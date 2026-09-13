@@ -8,7 +8,7 @@
     <div class="flex items-center justify-between mb-6">
         <div>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Post New Property</h1>
-            <p class="text-sm text-slate-500 mt-1">List residential, commercial, or plot properties for Rent or Sale.</p>
+            <p class="text-sm text-slate-500 mt-1" id="formSubtitle">List residential, commercial, or plot properties for Rent or Sale.</p>
         </div>
         <a href="{{ $draftsIndex ?? route('agent.rooms.drafts') }}" class="hidden sm:inline-flex items-center gap-2 text-sm font-bold text-indigo-600 hover:text-indigo-700">
             <i class="fas fa-folder-open"></i> My Drafts
@@ -73,18 +73,19 @@
     <form id="multiStepForm" method="POST" action="{{ $storeRoute ?? route('agent.rooms.store') }}" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
         @csrf
         <input type="hidden" name="draft_id" id="draft_id" value="">
+        <input type="hidden" name="listing_type" value="broker">
 
         {{-- ========== STEP 1: BASIC DETAILS ========== --}}
         <div class="step-pane" data-step="1">
             <h2 class="text-lg font-black text-slate-900 mb-1">Basic Property Information</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-5">Select purpose and primary property category.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">Select whether you are listing for Rent or Sale, and choose property category.</p>
 
             <div class="space-y-5">
                 {{-- Purpose Selector Cards --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Listing Purpose *</label>
                     <div class="grid grid-cols-2 gap-3 sm:gap-4">
-                        <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition select-none">
+                        <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition select-none" data-purpose="rent">
                             <input type="radio" name="purpose" value="rent" checked class="purpose-radio sr-only">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                                 <i class="fas fa-key text-base"></i>
@@ -98,14 +99,14 @@
                             </div>
                         </label>
 
-                        <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition select-none">
+                        <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition select-none" data-purpose="sell">
                             <input type="radio" name="purpose" value="sell" class="purpose-radio sr-only">
                             <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                                 <i class="fas fa-tags text-base"></i>
                             </div>
                             <div class="min-w-0">
                                 <span class="block font-black text-slate-900 text-sm">Sell Property</span>
-                                <span class="block text-[11px] text-slate-500 font-medium truncate">Direct sale & genuine buyers</span>
+                                <span class="block text-[11px] text-slate-500 font-medium truncate">Direct sale to genuine buyers</span>
                             </div>
                             <div class="absolute top-3 right-3 text-slate-300 purpose-check hidden">
                                 <i class="fas fa-circle-check text-lg"></i>
@@ -117,7 +118,7 @@
                 {{-- Property Title --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Title *</label>
-                    <input type="text" name="title" maxlength="120" placeholder="e.g. Premium 3BHK Apartment in Indiranagar"
+                    <input type="text" name="title" id="titleInput" maxlength="120" placeholder="e.g. Luxurious 3BHK Semi-Furnished Apartment in Indiranagar"
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-medium">
                 </div>
 
@@ -141,9 +142,9 @@
                     </div>
                 </div>
 
-                {{-- Room / Space Subtype (Standard / 1BHK / etc) --}}
+                {{-- Room / Space Subtype (Standard / 1BHK / etc - Hidden for Plot & Commercial) --}}
                 <div id="roomTypeContainer">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Room Configuration / Unit Type *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide" id="roomTypeLabel">Room Configuration / Unit Type *</label>
                     <select name="room_type" id="roomTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
                         @if(isset($roomTypeOptions) && $roomTypeOptions->isNotEmpty())
                             @foreach($roomTypeOptions as $opt)
@@ -164,7 +165,7 @@
                 {{-- Description --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Description *</label>
-                    <textarea name="description" rows="4" maxlength="2000" placeholder="Provide details like ventilation, road connectivity, water availability, nearby hotspots..."
+                    <textarea name="description" id="descriptionInput" rows="4" maxlength="2000" placeholder="Provide details like ventilation, road connectivity, water availability, nearby hotspots..."
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm"></textarea>
                     <p class="text-[10px] text-slate-400 mt-1 text-right"><span id="descCount">0</span>/2000</p>
                 </div>
@@ -186,67 +187,59 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">City *</label>
-                        <input type="text" name="city" id="cityInput" placeholder="e.g. Bangalore"
+                        <input type="text" name="city" id="cityInput" placeholder="e.g. Pune, Delhi"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">State</label>
-                        <input type="text" name="state" id="stateInput" placeholder="e.g. Karnataka"
+                        <input type="text" name="state" id="stateInput" placeholder="e.g. Maharashtra"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pincode *</label>
-                        <input type="text" name="pincode" maxlength="10" placeholder="e.g. 560038"
+                        <input type="text" name="pincode" pattern="[0-9]{6}" placeholder="6-digit pincode"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Major Landmark</label>
-                        <input type="text" name="landmark" placeholder="e.g. Near Metro Station / Behind Mall"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Country</label>
-                        <input type="text" name="country" value="India" readonly
-                            class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 cursor-not-allowed">
-                    </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Popular Landmark / Locality</label>
+                    <input type="text" name="landmark" placeholder="e.g. Near Metro Station Gate 2, Behind Phoenix Mall"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
                 </div>
 
-                {{-- Map Pinning Optional Coordinates --}}
-                <div class="grid grid-cols-2 gap-4 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide">Latitude (optional)</label>
-                        <input type="text" name="latitude" id="latitude" placeholder="e.g. 12.9716"
-                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Latitude</label>
+                        <input type="text" name="latitude" id="latitude" placeholder="Latitude coordinates (optional)"
+                            class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-mono">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide">Longitude (optional)</label>
-                        <input type="text" name="longitude" id="longitude" placeholder="e.g. 77.5946"
-                            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Longitude</label>
+                        <input type="text" name="longitude" id="longitude" placeholder="Longitude coordinates (optional)"
+                            class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-mono">
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- ========== STEP 3: SPECS & DIMENSIONS ========== --}}
+        {{-- ========== STEP 3: SPECIFICATIONS & DIMENSIONS ========== --}}
         <div class="step-pane hidden" data-step="3">
             <h2 class="text-lg font-black text-slate-900 mb-1">Property Specifications</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-5">Exact measurements and physical layout details.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">Dimensions, structure, layout, and possession status.</p>
 
             <div class="space-y-5">
                 {{-- RESIDENTIAL SPECIFICATIONS --}}
                 <div id="residentialSpecsGroup" class="space-y-4">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bathrooms *</label>
-                            <input type="number" name="bathrooms" min="0" max="20" value="2"
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bathrooms</label>
+                            <input type="number" name="bathrooms" min="0" max="20" placeholder="e.g. 2"
                                 class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Balconies</label>
-                            <input type="number" name="balconies" min="0" max="10" value="1"
+                            <input type="number" name="balconies" min="0" max="10" placeholder="e.g. 1"
                                 class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
                         </div>
                         <div>
@@ -417,10 +410,68 @@
                     </div>
                 </div>
 
-                <div>
+                {{-- RENT ONLY: Available From Date --}}
+                <div id="rentAvailableDateGroup">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Available From Date *</label>
                     <input type="date" name="available_from" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}"
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                    <p class="text-[11px] text-slate-400 mt-1">Date from which the property is ready for tenant move-in.</p>
+                </div>
+
+                {{-- SELL ONLY: Possession Status & Legal Credentials (Moved from Step 5 to Step 3) --}}
+                <div id="sellSpecsGroup" class="hidden space-y-4 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200">
+                    <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+                        <i class="fas fa-shield-check"></i> Possession Status & Ownership Details (Sale Only)
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Status *</label>
+                            <select name="possession_status" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
+                                <option value="ready_to_move">Ready to Move</option>
+                                <option value="under_construction">Under Construction</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Date / Target</label>
+                            <input type="text" name="possession_date" placeholder="e.g. Immediate / Dec 2026"
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Age</label>
+                            <select name="property_age" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
+                                <option value="Brand New">Brand New / Under Construction</option>
+                                <option value="0-1 Year">0 to 1 Year Old</option>
+                                <option value="1-5 Years">1 to 5 Years Old</option>
+                                <option value="5-10 Years">5 to 10 Years Old</option>
+                                <option value="10+ Years">10+ Years Old</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Ownership Title</label>
+                            <select name="ownership_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
+                                <option value="Freehold">Freehold Title</option>
+                                <option value="Leasehold">Leasehold</option>
+                                <option value="Co-operative Society">Co-operative Society</option>
+                                <option value="Power of Attorney">Power of Attorney (POA)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">RERA Registered ID (optional)</label>
+                            <input type="text" name="rera_id" placeholder="e.g. P52100012345"
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bank Loan Approved?</label>
+                            <select name="is_bank_loan_approved" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
+                                <option value="1">Yes (Loan Available)</option>
+                                <option value="0">No / Pending Approval</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -504,12 +555,16 @@
 
         {{-- ========== STEP 5: PRICING & MEDIA ========== --}}
         <div class="step-pane hidden" data-step="5">
-            <h2 class="text-lg font-black text-slate-900 mb-1">Pricing, Terms & Media</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-5">Set realistic pricing and upload attractive images.</p>
+            <h2 class="text-lg font-black text-slate-900 mb-1">Pricing & Media</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">Set your pricing terms and upload high quality photos.</p>
 
             <div class="space-y-5">
                 {{-- RENT PRICING SECTION --}}
                 <div id="rentPricingGroup" class="space-y-4">
+                    <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fas fa-indian-rupee-sign text-indigo-600"></i> Monthly Rental Terms
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Monthly Rent (₹) *</label>
@@ -549,17 +604,18 @@
                     </div>
                 </div>
 
-                {{-- SELL PRICING SECTION --}}
+                {{-- SELL PRICING SECTION (Cleaned up - Possession/Legal specs moved to Step 3) --}}
                 <div id="sellPricingGroup" class="hidden space-y-4 p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200">
                     <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                        <i class="fas fa-hand-holding-dollar"></i> Sale Pricing & Ownership Credentials
+                        <i class="fas fa-hand-holding-dollar"></i> Expected Sale Pricing
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Expected Sale Price (₹) *</label>
                             <input type="number" name="price" id="priceInput" min="0" placeholder="e.g. 4500000"
                                 class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-black text-emerald-700">
+                            <p class="text-[11px] text-slate-500 mt-1">Enter total expected price (e.g. 4500000 for ₹45 Lakhs)</p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Price Negotiable?</label>
@@ -568,71 +624,19 @@
                                 <option value="0">Fixed Price (Non-Negotiable)</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Status *</label>
-                            <select name="possession_status" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="ready_to_move">Ready to Move</option>
-                                <option value="under_construction">Under Construction</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Date / Target</label>
-                            <input type="text" name="possession_date" placeholder="e.g. Immediate / Dec 2026"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Age</label>
-                            <select name="property_age" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Brand New">Brand New / Under Construction</option>
-                                <option value="0-1 Year">0 to 1 Year Old</option>
-                                <option value="1-5 Years">1 to 5 Years Old</option>
-                                <option value="5-10 Years">5 to 10 Years Old</option>
-                                <option value="10+ Years">10+ Years Old</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Ownership Title</label>
-                            <select name="ownership_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Freehold">Freehold Title</option>
-                                <option value="Leasehold">Leasehold</option>
-                                <option value="Co-operative Society">Co-operative Society</option>
-                                <option value="Power of Attorney">Power of Attorney (POA)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">RERA Registered ID (optional)</label>
-                            <input type="text" name="rera_id" placeholder="e.g. P52100012345"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bank Loan Approved?</label>
-                            <select name="is_bank_loan_approved" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="1">Yes (Loan Available from Leading Banks)</option>
-                                <option value="0">No / Pending Approval</option>
-                            </select>
-                        </div>
                     </div>
                 </div>
 
-                {{-- Listing Type & Broker Fee --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {{-- Direct Owner / Verified Agent Info --}}
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Listing Role</label>
-                        <select name="listing_type" id="listingTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
-                            <option value="broker" selected>Verified Agent / Broker Listing</option>
-                            <option value="owner">Direct Owner Property</option>
-                        </select>
+                        <span class="block text-xs font-black text-slate-800 uppercase tracking-wide">Listing Role: Verified Broker Listing</span>
+                        <span class="block text-[11px] text-slate-500 font-medium">Your listings are tagged with your verified broker profile.</span>
                     </div>
-                    <div id="brokerFeeField">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Brokerage / Commission (₹)</label>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Broker Fee / Commission (₹)</label>
                         <input type="number" name="broker_fee" min="0" placeholder="e.g. 15000 (0 for Zero Brokerage)"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-indigo-500/20">
                     </div>
                 </div>
 
@@ -727,17 +731,21 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
     function $(id) { return document.getElementById(id); }
 
-    // --- Purpose Card Selection Handling ---
-    function updatePurposeCards() {
-        const selectedPurpose = document.querySelector('input[name="purpose"]:checked')?.value || 'rent';
-        const isSell = (selectedPurpose === 'sell');
+    // --- Dynamic Purpose Switching (Rent vs Sell) ---
+    function setListingPurpose(purpose) {
+        const isSell = (purpose === 'sell');
 
+        // Check the radio
+        const radio = form.querySelector(`input[name="purpose"][value="${purpose}"]`);
+        if (radio) radio.checked = true;
+
+        // Card Styling
         document.querySelectorAll('.purpose-card').forEach(card => {
-            const radio = card.querySelector('input[name="purpose"]');
+            const r = card.querySelector('input[name="purpose"]');
             const iconWrap = card.querySelector('div:first-of-type');
             const checkIcon = card.querySelector('.purpose-check');
 
-            if (radio.value === selectedPurpose) {
+            if (r && r.value === purpose) {
                 card.classList.add('border-indigo-600', 'bg-indigo-50/40');
                 card.classList.remove('border-slate-200', 'bg-white');
                 iconWrap.classList.add('bg-indigo-600', 'text-white');
@@ -752,39 +760,65 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             }
         });
 
-        // Toggle Pricing Sections
-        const rentPricing = $('rentPricingGroup');
-        const sellPricing = $('sellPricingGroup');
-        if (rentPricing && sellPricing) {
-            rentPricing.classList.toggle('hidden', isSell);
-            sellPricing.classList.toggle('hidden', !isSell);
+        // Dynamic Subtitle & Placeholders
+        const formSubtitle = $('formSubtitle');
+        if (formSubtitle) {
+            formSubtitle.textContent = isSell
+                ? 'List residential, commercial, or plot property for Sale to verified buyers.'
+                : 'List residential, commercial, or plot property for Rent to genuine tenants.';
         }
 
-        // Toggle Rental Preferences (Hide when Sell)
-        const rentalPreferences = $('rentalPreferencesGroup');
-        if (rentalPreferences) {
-            rentalPreferences.classList.toggle('hidden', isSell);
+        const titleInput = $('titleInput');
+        if (titleInput && (!titleInput.value || titleInput.value.trim() === '')) {
+            titleInput.placeholder = isSell
+                ? 'e.g. Luxurious 3BHK Flat with Covered Parking in Baner'
+                : 'e.g. Luxurious 2BHK Semi-Furnished Apartment in Indiranagar';
         }
+
+        const descInput = $('descriptionInput');
+        if (descInput && (!descInput.value || descInput.value.trim() === '')) {
+            descInput.placeholder = isSell
+                ? 'Describe construction quality, clear legal title, society amenities, road width, nearby hotspots...'
+                : 'Provide details like ventilation, road connectivity, water availability, nearby hotspots...';
+        }
+
+        // Step 3: Toggle Rent Available Date vs Sell Possession/Ownership Specs
+        const rentAvailableDateGroup = $('rentAvailableDateGroup');
+        const sellSpecsGroup = $('sellSpecsGroup');
+        if (rentAvailableDateGroup) rentAvailableDateGroup.classList.toggle('hidden', isSell);
+        if (sellSpecsGroup) sellSpecsGroup.classList.toggle('hidden', !isSell);
+
+        // Step 4: Toggle Tenant Guidelines (Rent Only)
+        const rentalPreferences = $('rentalPreferencesGroup');
+        if (rentalPreferences) rentalPreferences.classList.toggle('hidden', isSell);
 
         const step4Title = $('step4Title');
         const step4Subtitle = $('step4Subtitle');
         if (step4Title && step4Subtitle) {
             if (isSell) {
-                step4Title.textContent = 'Amenities & Features';
-                step4Subtitle.textContent = 'Select society and property amenities.';
+                step4Title.textContent = 'Society & Property Amenities';
+                step4Subtitle.textContent = 'Select society features, security, and amenities available for buyers.';
             } else {
                 step4Title.textContent = 'Amenities & Tenant Preferences';
                 step4Subtitle.textContent = 'Select facilities provided and preferred occupant guidelines.';
             }
         }
+
+        // Step 5: Toggle Pricing Sections
+        const rentPricing = $('rentPricingGroup');
+        const sellPricing = $('sellPricingGroup');
+        if (rentPricing) rentPricing.classList.toggle('hidden', isSell);
+        if (sellPricing) sellPricing.classList.toggle('hidden', !isSell);
+
+        // Re-sync Property Type details
+        syncPropertyTypes();
     }
 
     document.querySelectorAll('.purpose-card').forEach(card => {
         card.addEventListener('click', () => {
             const radio = card.querySelector('input[name="purpose"]');
             if (radio) {
-                radio.checked = true;
-                updatePurposeCards();
+                setListingPurpose(radio.value);
             }
         });
     });
@@ -798,7 +832,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         categorySelect.innerHTML = '<option value="">-- Select Category --</option>';
 
         const selectedType = (window.PROPERTY_CATALOG || []).find(t => t.id === typeId);
-        const slug = selectedType ? selectedType.slug : '';
+        const slug = selectedType ? (selectedType.slug || '').toLowerCase() : '';
 
         if (selectedType && selectedType.categories && selectedType.categories.length > 0) {
             selectedType.categories.forEach(cat => {
@@ -812,34 +846,38 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             });
         }
 
-        // Check if commercial, plot or residential
         const isCommercial = ['shop', 'office', 'showroom', 'warehouse'].includes(slug);
         const isPlot = ['plot-land', 'plot', 'land'].includes(slug);
         const selectedPurpose = document.querySelector('input[name="purpose"]:checked')?.value || 'rent';
         const isSell = (selectedPurpose === 'sell');
 
-        $('commercialSpecsGroup').classList.toggle('hidden', !isCommercial);
-        $('plotSpecsGroup').classList.toggle('hidden', !isPlot);
-        $('residentialSpecsGroup').classList.toggle('hidden', isCommercial || isPlot);
-        $('roomTypeContainer').classList.toggle('hidden', isPlot);
-        
+        // Specification Groups in Step 3
+        if ($('commercialSpecsGroup')) $('commercialSpecsGroup').classList.toggle('hidden', !isCommercial);
+        if ($('plotSpecsGroup')) $('plotSpecsGroup').classList.toggle('hidden', !isPlot);
+        if ($('residentialSpecsGroup')) $('residentialSpecsGroup').classList.toggle('hidden', isCommercial || isPlot);
+
+        // Room Configuration (BHK): Hide for Plot and Commercial!
+        const hideRoomType = isPlot || isCommercial;
+        if ($('roomTypeContainer')) {
+            $('roomTypeContainer').classList.toggle('hidden', hideRoomType);
+        }
+        const roomTypeLabel = $('roomTypeLabel');
+        if (roomTypeLabel) {
+            roomTypeLabel.textContent = isSell ? 'BHK / Unit Configuration' : 'Room Configuration / Unit Type *';
+        }
+
+        // Furnishing in Step 4: Hide for Plot!
         if ($('furnishingContainer')) {
             $('furnishingContainer').classList.toggle('hidden', isPlot);
         }
+
+        // Tenant Guidelines in Step 4: Hide if Plot or Sell!
         if ($('rentalPreferencesGroup')) {
-            $('rentalPreferencesGroup').classList.toggle('hidden', isPlot || isSell);
+            $('rentalPreferencesGroup').classList.toggle('hidden', isSell || isPlot);
         }
     }
 
     typeSelect.addEventListener('change', () => syncPropertyTypes());
-
-    // Listing Type Broker Toggle
-    const listingSelect = $('listingTypeSelect');
-    if (listingSelect) {
-        listingSelect.addEventListener('change', () => {
-            $('brokerFeeField').classList.toggle('hidden', listingSelect.value !== 'broker');
-        });
-    }
 
     // --- Stepper Navigation ---
     function showStep(step) {
@@ -926,7 +964,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             if (json.success) {
                 draftId = json.draft.id;
                 draftIdInput.value = draftId;
-                localStorage.setItem('agent_room_draft_id', draftId);
+                localStorage.setItem('broker_room_draft_id', draftId);
                 const time = new Date(json.draft.last_saved_at).toLocaleTimeString();
                 setSaveStatus('All changes saved at ' + time, false);
             } else {
@@ -942,12 +980,12 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
     function saveLocalOnly(step) {
         const data = collectStepData(step);
-        localStorage.setItem('agent_room_draft_data', JSON.stringify({ step, data, ts: Date.now() }));
+        localStorage.setItem('broker_room_draft_data', JSON.stringify({ step, data, ts: Date.now() }));
     }
 
     function loadLocalBackup() {
         try {
-            const raw = localStorage.getItem('agent_room_draft_data');
+            const raw = localStorage.getItem('broker_room_draft_data');
             return raw ? JSON.parse(raw) : null;
         } catch { return null; }
     }
@@ -973,7 +1011,10 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
                 }
             }
         });
-        updatePurposeCards();
+        
+        // Restore Purpose & Type
+        const purpose = data.purpose || 'rent';
+        setListingPurpose(purpose);
         if (data.property_type_id) {
             syncPropertyTypes(data.property_category_id);
         }
@@ -1016,8 +1057,8 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
                         headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
                         credentials: 'same-origin'
                     });
-                    localStorage.removeItem('agent_room_draft_id');
-                    localStorage.removeItem('agent_room_draft_data');
+                    localStorage.removeItem('broker_room_draft_id');
+                    localStorage.removeItem('broker_room_draft_data');
                     $('resumeBanner').classList.add('hidden');
                 };
             }
@@ -1040,23 +1081,35 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             ['Listing Purpose', isSell ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs">FOR SALE</span>' : '<span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs">FOR RENT</span>'],
             ['Property Title', data.title],
             ['City & Locality', (data.city || '') + (data.landmark ? ' (Near ' + data.landmark + ')' : '')],
-            ['Pricing', isSell ? ('₹' + (data.price ? Number(data.price).toLocaleString('en-IN') : '—')) : ('₹' + (data.rent ? Number(data.rent).toLocaleString('en-IN') + '/month' : '—'))],
-            ['Terms / Status', isSell ? (data.possession_status === 'ready_to_move' ? 'Ready to Move' : 'Under Construction') : ('Deposit: ₹' + (data.deposit || '0'))],
-            ['Furnishing', data.furnishing_type || '—'],
         ];
 
         if (isSell) {
-            rows.push(['Ownership Title', data.ownership_type || 'Freehold']);
-            if (data.property_age) rows.push(['Property Age', data.property_age]);
+            rows.push(['Expected Sale Price', '₹' + (data.price ? Number(data.price).toLocaleString('en-IN') : '—')]);
+            rows.push(['Price Negotiable', data.price_negotiable == '1' ? 'Yes (Negotiable)' : 'Fixed Price']);
+            rows.push(['Possession Status', data.possession_status === 'ready_to_move' ? 'Ready to Move' : (data.possession_status === 'under_construction' ? 'Under Construction' : '—')]);
             if (data.possession_date) rows.push(['Possession Target', data.possession_date]);
+            if (data.property_age) rows.push(['Property Age', data.property_age]);
+            rows.push(['Ownership Title', data.ownership_type || 'Freehold']);
             if (data.rera_id) rows.push(['RERA Registered ID', data.rera_id]);
-            rows.push(['Price Negotiable', data.price_negotiable == '1' ? 'Yes' : 'Fixed Price']);
+            rows.push(['Bank Loan Available', data.is_bank_loan_approved == '1' ? 'Yes' : 'No / Pending']);
         } else {
-            rows.push(['Preferred Occupant', data.tenant_type || 'Anyone']);
+            rows.push(['Monthly Rent', '₹' + (data.rent ? Number(data.rent).toLocaleString('en-IN') + '/month' : '—')]);
+            rows.push(['Security Deposit', '₹' + (data.deposit ? Number(data.deposit).toLocaleString('en-IN') : '0')]);
+            if (data.available_from) rows.push(['Available From', data.available_from]);
             if (data.maintenance_charges) rows.push(['Maintenance', '₹' + data.maintenance_charges + ' (' + (data.maintenance_type || 'extra') + ')']);
+            rows.push(['Preferred Occupants', data.tenant_type || 'Anyone']);
             if (data.food_preference) rows.push(['Food Preference', data.food_preference]);
             if (data.lockin_period_months) rows.push(['Lock-in Period', data.lockin_period_months + ' Months']);
+            if (data.notice_period_days) rows.push(['Notice Period', data.notice_period_days + ' Days']);
         }
+
+        if (data.broker_fee) {
+            rows.push(['Brokerage / Commission', '₹' + Number(data.broker_fee).toLocaleString('en-IN')]);
+        }
+
+        if (data.carpet_area) rows.push(['Carpet Area', data.carpet_area + ' sq ft']);
+        if (data.plot_area) rows.push(['Plot Area', data.plot_area + ' ' + (data.plot_area_unit || 'sqft')]);
+        if (data.furnishing_type) rows.push(['Furnishing Status', data.furnishing_type]);
 
         let html = '<div class="bg-slate-50 rounded-2xl p-5 space-y-3">';
         rows.forEach(([k, v]) => {
@@ -1068,6 +1121,13 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
     function validateAllSteps() {
         const purpose = document.querySelector('input[name="purpose"]:checked')?.value || 'rent';
+        const isSell = (purpose === 'sell');
+        const typeId = parseInt(typeSelect.value, 10);
+        const selectedType = (window.PROPERTY_CATALOG || []).find(t => t.id === typeId);
+        const slug = selectedType ? (selectedType.slug || '').toLowerCase() : '';
+        const isPlot = ['plot-land', 'plot', 'land'].includes(slug);
+        const isCommercial = ['shop', 'office', 'showroom', 'warehouse'].includes(slug);
+
         const requiredFields = [
             { step: 1, name: 'title',            label: 'Property Title' },
             { step: 1, name: 'property_type_id', label: 'Property Type' },
@@ -1077,9 +1137,12 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             { step: 2, name: 'pincode',          label: 'Pincode' },
         ];
 
-        if (purpose === 'sell') {
+        // Specific requirements based on purpose
+        if (isSell) {
+            requiredFields.push({ step: 3, name: 'possession_status', label: 'Possession Status' });
             requiredFields.push({ step: 5, name: 'price', label: 'Expected Sale Price' });
         } else {
+            requiredFields.push({ step: 3, name: 'available_from', label: 'Available From Date' });
             requiredFields.push({ step: 5, name: 'rent', label: 'Monthly Rent' });
         }
 
@@ -1101,7 +1164,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
         const photoInput = form.querySelector('[name="photos[]"]');
         if (photoInput && photoInput.files && photoInput.files.length === 0) {
-            const draftPhotosJson = localStorage.getItem('agent_room_draft_photos');
+            const draftPhotosJson = localStorage.getItem('broker_room_draft_photos');
             if (!draftPhotosJson) {
                 errors.push('Step 5: At least one property photo is required');
             }
@@ -1195,13 +1258,20 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && (data.success || data.room_id)) {
-                localStorage.removeItem('agent_room_draft_id');
-                localStorage.removeItem('agent_room_draft_data');
+                localStorage.removeItem('broker_room_draft_id');
+                localStorage.removeItem('broker_room_draft_data');
                 const msg = data.message || 'Property published successfully!';
-                toastr && toastr.success(msg, 'Success');
-                setTimeout(() => {
-                    window.location.href = '{{ route("agent.properties") }}';
-                }, 1500);
+                if (data.payment_required || data.payment_id) {
+                    toastr && toastr.info(msg + ' Redirecting to payment...', 'Success');
+                    setTimeout(() => {
+                        window.location.href = '/agent/properties';
+                    }, 1500);
+                } else {
+                    toastr && toastr.success(msg, 'Success');
+                    setTimeout(() => {
+                        window.location.href = '/agent/properties';
+                    }, 1500);
+                }
             } else {
                 toastr && toastr.error(data.message || 'Could not publish. Please check required fields.', 'Error');
                 isPublishing = false;
@@ -1250,7 +1320,9 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         });
     }
 
-    updatePurposeCards();
+    // Initialize with default or current purpose
+    const initialPurpose = document.querySelector('input[name="purpose"]:checked')?.value || 'rent';
+    setListingPurpose(initialPurpose);
     showStep(1);
     checkExistingDraft();
 })();
