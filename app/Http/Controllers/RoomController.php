@@ -435,7 +435,7 @@ class RoomController extends Controller {
             'ownership_type', 'rera_id', 'commercial_type', 'frontage_width_ft',
             'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
             'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
-            'pincode', 'available_from', 'room_type',
+            'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
             ...$booleanFeatureKeys,
         ];
 
@@ -502,6 +502,7 @@ class RoomController extends Controller {
             if ($isBroker) {
                 $data['broker_id'] = Auth::id();
                 $data['listed_by'] = 'broker';
+                $data['listing_type'] = 'broker';
                 $expiryDays = (int) \App\Models\BrokerSetting::get('broker_listing_expiry_days', 30);
                 $data['expires_at'] = now()->addDays($expiryDays > 0 ? $expiryDays : 30);
             } else {
@@ -983,7 +984,11 @@ class RoomController extends Controller {
     }
 
     public function edit(Room $room) {
-        if ($room->user_id !== Auth::id() || !in_array(Auth::user()->role, ['owner', 'broker'])) {
+        $user = Auth::user();
+        $isBroker = $user->role === 'broker';
+        $isOwner = $user->role === 'owner';
+
+        if ((!$isBroker && !$isOwner) || ($room->user_id !== $user->id && $room->broker_id !== $user->id)) {
             abort(403, 'Unauthorized');
         }
 
@@ -1000,11 +1005,16 @@ class RoomController extends Controller {
         $furnishingOptions = \App\Models\RoomOption::optionsFor('furnishing_type');
         $tenantOptions = \App\Models\RoomOption::optionsFor('tenant_type');
 
-        return view('owner.rooms.edit', compact('room', 'propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions'));
+        $redirectRoute = $isBroker ? route('agent.properties') : route('owner.rooms');
+        $updateRoute = $isBroker ? route('agent.rooms.update', $room) : route('owner.rooms.update', $room);
+        $view = $isBroker ? 'broker.rooms.edit' : 'owner.rooms.edit';
+
+        return view($view, compact('room', 'propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'isBroker', 'redirectRoute', 'updateRoute'));
     }
 
     public function update(Request $req, Room $room) {
-        if ($room->user_id !== Auth::id() || !in_array(Auth::user()->role, ['owner', 'broker'])) {
+        $user = Auth::user();
+        if (($room->user_id !== $user->id && $room->broker_id !== $user->id) || !in_array($user->role, ['owner', 'broker'])) {
             abort(403, 'Unauthorized');
         }
 
@@ -1040,7 +1050,16 @@ class RoomController extends Controller {
 
             $data = $this->mapRoomOptionData($data);
 
-            // Any owner edit requires moderation again before public display.
+            if ($user->role === 'broker') {
+                $data['broker_id'] = $user->id;
+                $data['listed_by'] = 'broker';
+                $data['listing_type'] = 'broker';
+            } else {
+                $data['listed_by'] = 'owner';
+                $data['listing_type'] = 'owner';
+            }
+
+            // Any owner/broker edit requires moderation again before public display.
             $data['listing_status'] = 'pending';
 
             $room->update($data);
@@ -1053,9 +1072,12 @@ class RoomController extends Controller {
                 Storage::disk('public')->delete($oldPhotoPath);
             }
 
+            $redirectUrl = $user->role === 'broker' ? route('agent.properties') : route('owner.rooms');
+
             return response()->json([
                 'success' => true,
-                'message' => 'Room updated successfully'
+                'message' => 'Property updated successfully',
+                'redirect_url' => $redirectUrl,
             ]);
 
         } catch (\Throwable $e) {
@@ -1074,7 +1096,8 @@ class RoomController extends Controller {
     }
 
     public function destroy(Room $room) {
-        if ($room->user_id !== Auth::id() || !in_array(Auth::user()->role, ['owner', 'broker'])) {
+        $user = Auth::user();
+        if (($room->user_id !== $user->id && $room->broker_id !== $user->id) || !in_array($user->role, ['owner', 'broker'])) {
             abort(403, 'Unauthorized');
         }
 

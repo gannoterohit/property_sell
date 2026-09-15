@@ -960,15 +960,16 @@ class AdminController extends Controller
     // Room Management by Admin
     public function createRoom()
     {
-        $owners = User::where('role', 'owner')->get();
+        $owners = User::whereIn('role', ['owner', 'broker'])->orderBy('role')->orderBy('name')->get();
+        $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
-        return view('admin.rooms.create', compact('owners'));
+        return view('admin.rooms.create', compact('owners', 'propertyTypes'));
     }
 
     public function storeRoom(Request $request)
     {
         $data = $request->validate([
-            'owner_id' => ['required', Rule::exists('users', 'id')->where('role', 'owner')],
+            'owner_id' => ['required', Rule::exists('users', 'id')->whereIn('role', ['owner', 'broker'])],
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'property_type_id' => ['required', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
@@ -996,9 +997,9 @@ class AdminController extends Controller
             'amenities.*' => ['string', Rule::in(RoomOption::activeLabelsFor('amenity')->all())],
             'landmarks' => 'nullable|array',
             'landmarks.*' => 'string',
-            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
-            'photos' => 'required|array|min:1|max:5',
-            'video' => 'nullable|mimes:mp4,avi,mov,wmv|max:10240',
+            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            'photos' => 'required|array|min:1|max:10',
+            'video' => 'nullable|mimes:mp4,avi,mov,wmv|max:20480',
             'video_url' => 'nullable|url|max:255',
             'listing_type' => 'nullable|in:owner,broker',
             'broker_fee' => 'nullable|numeric|min:0',
@@ -1006,18 +1007,57 @@ class AdminController extends Controller
             'listing_fee_paid' => 'nullable|boolean',
         ]);
 
+        $selectedUser = User::find($request->owner_id);
+        $isBroker = $selectedUser?->role === 'broker' || ($request->input('listing_type') === 'broker');
+
         $data['user_id'] = $request->owner_id;
         unset($data['owner_id']);
         $data['listing_status'] = 'approved';
         $data['listing_fee_paid'] = true;
         $data['is_featured'] = $request->has('is_featured');
-        $data['listing_type'] = $data['listing_type'] ?? 'owner';
-        $data['broker_fee'] = $data['listing_type'] === 'broker' ? ($data['broker_fee'] ?? 0) : 0;
         $data['status'] = 'active';
         $data['purpose'] = $data['purpose'] ?? 'rent';
+
+        if ($isBroker) {
+            $data['broker_id'] = $data['user_id'];
+            $data['listing_type'] = 'broker';
+            $data['listed_by'] = 'broker';
+            $data['broker_fee'] = $request->input('broker_fee', 0);
+        } else {
+            $data['listing_type'] = 'owner';
+            $data['listed_by'] = 'owner';
+            $data['broker_fee'] = 0;
+        }
+
         if ($data['purpose'] === 'sell') {
             $data['rent'] = !empty($data['rent']) ? $data['rent'] : ($data['price'] ?? 0);
         }
+
+        // Extended feature attributes stored into features JSON column
+        $booleanFeatureKeys = [
+            'price_negotiable', 'is_bank_loan_approved', 'is_main_road_facing',
+            'is_corner_property', 'gated_community', 'pet_friendly',
+        ];
+        $allFeatureKeys = [
+            'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit',
+            'facing', 'bathrooms', 'balconies', 'floor_no', 'total_floors',
+            'parking_type', 'water_supply', 'possession_date', 'property_age',
+            'ownership_type', 'rera_id', 'commercial_type', 'frontage_width_ft',
+            'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
+            'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
+            'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
+            ...$booleanFeatureKeys,
+        ];
+
+        $features = [];
+        foreach ($allFeatureKeys as $key) {
+            if ($request->has($key)) {
+                $features[$key] = in_array($key, $booleanFeatureKeys, true)
+                    ? $request->boolean($key)
+                    : $request->input($key);
+            }
+        }
+        $data['features'] = $features;
 
         // Convert empty latitude/longitude strings to null
         if (isset($data['latitude']) && $data['latitude'] === '') {
@@ -1070,15 +1110,16 @@ class AdminController extends Controller
 
     public function editRoom(Room $room)
     {
-        $owners = User::where('role', 'owner')->get();
+        $owners = User::whereIn('role', ['owner', 'broker'])->orderBy('role')->orderBy('name')->get();
+        $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
-        return view('admin.rooms.edit', compact('room', 'owners'));
+        return view('admin.rooms.edit', compact('room', 'owners', 'propertyTypes'));
     }
 
     public function updateRoom(Request $request, Room $room)
     {
         $data = $request->validate([
-            'owner_id' => ['required', Rule::exists('users', 'id')->where('role', 'owner')],
+            'owner_id' => ['required', Rule::exists('users', 'id')->whereIn('role', ['owner', 'broker'])],
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'property_type_id' => ['required', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
@@ -1106,9 +1147,9 @@ class AdminController extends Controller
             'amenities.*' => ['string', Rule::in(RoomOption::activeLabelsFor('amenity')->all())],
             'landmarks' => 'nullable|array',
             'landmarks.*' => 'string',
-            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
-            'photos' => 'nullable|array|max:5',
-            'video' => 'nullable|mimes:mp4,avi,mov,wmv|max:10240',
+            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            'photos' => 'nullable|array|max:10',
+            'video' => 'nullable|mimes:mp4,avi,mov,wmv|max:20480',
             'video_url' => 'nullable|url|max:255',
             'listing_type' => 'nullable|in:owner,broker',
             'broker_fee' => 'nullable|numeric|min:0',
@@ -1118,10 +1159,23 @@ class AdminController extends Controller
             'status' => 'nullable|in:active,booked',
         ]);
 
+        $selectedUser = User::find($request->owner_id);
+        $isBroker = $selectedUser?->role === 'broker' || ($request->input('listing_type') === 'broker');
+
         $data['user_id'] = $request->owner_id;
         unset($data['owner_id']);
-        $data['listing_type'] = $data['listing_type'] ?? $room->listing_type ?? 'owner';
-        $data['broker_fee'] = $data['listing_type'] === 'broker' ? ($data['broker_fee'] ?? 0) : 0;
+
+        if ($isBroker) {
+            $data['broker_id'] = $data['user_id'];
+            $data['listing_type'] = 'broker';
+            $data['listed_by'] = 'broker';
+            $data['broker_fee'] = $request->input('broker_fee', $room->broker_fee ?? 0);
+        } else {
+            $data['listing_type'] = 'owner';
+            $data['listed_by'] = 'owner';
+            $data['broker_fee'] = 0;
+        }
+
         $data['is_featured'] = $request->has('is_featured');
         $data['listing_fee_paid'] = $request->has('listing_fee_paid');
         $data['listing_status'] = $request->listing_status ?? $room->listing_status;
@@ -1130,6 +1184,32 @@ class AdminController extends Controller
         if ($resolvedPurpose === 'sell') {
             $data['rent'] = !empty($data['rent']) ? $data['rent'] : ($data['price'] ?? $room->rent ?? 0);
         }
+
+        // Extended feature attributes stored into features JSON column
+        $booleanFeatureKeys = [
+            'price_negotiable', 'is_bank_loan_approved', 'is_main_road_facing',
+            'is_corner_property', 'gated_community', 'pet_friendly',
+        ];
+        $allFeatureKeys = [
+            'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit',
+            'facing', 'bathrooms', 'balconies', 'floor_no', 'total_floors',
+            'parking_type', 'water_supply', 'possession_date', 'property_age',
+            'ownership_type', 'rera_id', 'commercial_type', 'frontage_width_ft',
+            'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
+            'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
+            'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
+            ...$booleanFeatureKeys,
+        ];
+
+        $features = is_array($room->features) ? $room->features : [];
+        foreach ($allFeatureKeys as $key) {
+            if ($request->has($key)) {
+                $features[$key] = in_array($key, $booleanFeatureKeys, true)
+                    ? $request->boolean($key)
+                    : $request->input($key);
+            }
+        }
+        $data['features'] = $features;
 
         // Convert empty latitude/longitude strings to null
         if (isset($data['latitude']) && $data['latitude'] === '') {

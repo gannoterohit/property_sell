@@ -95,12 +95,26 @@
                             </span>
                         @endif
                         @if($room->listing_type === 'broker')
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">
-                                Broker Fee: ₹{{ $room->broker_fee }}
-                            </span>
+                            @php
+                                $bType = $room->feature('brokerage_type');
+                                $bVal = $room->feature('brokerage_value') ?: $room->broker_fee;
+                            @endphp
+                            @if($bType === 'zero')
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <i class="fas fa-handshake-angle text-[10px]"></i> Zero Brokerage from Seeker
+                                </span>
+                            @elseif($bType === 'fixed' && $bVal)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">
+                                    <i class="fas fa-tag text-[10px]"></i> Broker Fee: ₹{{ number_format($bVal) }}
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                    <i class="fas fa-user-tie text-[10px]"></i> Verified Agent • Standard Terms
+                                </span>
+                            @endif
                         @else
                             <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                Zero Brokerage
+                                <i class="fas fa-shield-check text-[10px]"></i> Direct Owner • Zero Brokerage
                             </span>
                         @endif
                     </div>
@@ -241,6 +255,11 @@
                                         <div class="text-lg font-black text-slate-900 leading-snug">
                                             {{ $room->displayPrice() }}
                                         </div>
+                                        @if($room->feature('booking_token_amount'))
+                                            <div class="text-[10px] font-bold text-amber-700 mt-0.5">
+                                                Token: ₹{{ number_format((float)$room->feature('booking_token_amount')) }}
+                                            </div>
+                                        @endif
                                     @else
                                         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Monthly Rent</div>
                                         <div class="text-lg font-black text-slate-900 leading-snug">
@@ -456,6 +475,12 @@
 
                         {{-- Possession Date / Age / Sell Specific Attributes --}}
                         @if($room->isForSell())
+                            @if($room->feature('booking_token_amount'))
+                                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+                                    <span class="text-amber-800 block font-bold uppercase text-[10px]">Booking / Token</span>
+                                    <span class="font-black text-amber-950 text-sm">₹{{ number_format((float)$room->feature('booking_token_amount')) }}</span>
+                                </div>
+                            @endif
                             @if($room->feature('property_age'))
                                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
                                     <span class="text-slate-400 block font-medium uppercase text-[10px]">Property Age</span>
@@ -835,8 +860,19 @@
                                                 @endif
                                             </div>
                                             <div class="pt-1.5 border-t border-amber-200/60 text-[11px] text-amber-900 leading-tight">
-                                                <span class="font-bold">Brokerage:</span> {{ $room->broker_fee ? '₹' . number_format($room->broker_fee) : 'As per agreement' }}
-                                                <span class="text-[10px] text-amber-700 block mt-0.5">(Payable only after deal finalization)</span>
+                                                <span class="font-bold">Brokerage Terms:</span>
+                                                @php
+                                                    $cardBType = $room->feature('brokerage_type');
+                                                    $cardBVal = $room->feature('brokerage_value') ?: $room->broker_fee;
+                                                @endphp
+                                                @if($cardBType === 'zero')
+                                                    <span class="font-bold text-emerald-700">Zero Brokerage from Seeker</span>
+                                                @elseif($cardBType === 'fixed' && $cardBVal)
+                                                    <span class="font-bold text-slate-800">Fixed ₹{{ number_format((float)$cardBVal) }}</span>
+                                                @else
+                                                    <span class="font-bold text-slate-800">Standard Indian Real Estate Terms (15-30 days / 1-2%)</span>
+                                                @endif
+                                                <span class="text-[10px] text-amber-700 block mt-0.5">(Payable only after successful deal closing)</span>
                                             </div>
                                             @if($room->owner)
                                             <div class="mt-2.5 pt-2 border-t border-amber-200/60">
@@ -846,6 +882,16 @@
                                                 </a>
                                             </div>
                                             @endif
+                                        </div>
+                                        @else
+                                        <div class="mt-3 p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl shadow-2xs">
+                                            <div class="flex items-center gap-2">
+                                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white text-xs"><i class="fas fa-shield-check"></i></span>
+                                                <div>
+                                                    <p class="text-xs font-bold text-emerald-950">Direct Owner Listing</p>
+                                                    <p class="text-[10px] text-emerald-700 font-semibold">100% Zero Brokerage • Deal directly with homeowner</p>
+                                                </div>
+                                            </div>
                                         </div>
                                         @endif
 
@@ -859,7 +905,9 @@
                                 </div>
                             @else
                                 <div class="mb-3.5 rounded-2xl border border-slate-200/90 bg-slate-50/80 px-4 py-3.5 text-center">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Owner mobile number</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        {{ $room->listing_type === 'broker' ? 'Agent / Broker Mobile Number' : 'Owner Mobile Number' }}
+                                    </p>
                                     <p class="mt-1 text-2xl font-black tracking-[.18em] text-slate-800">{{ $maskedOwnerPhone }}</p>
                                     <p class="mt-1 text-xs text-slate-500 font-medium"><i class="fas fa-lock mr-1 text-slate-400"></i>Unlock to view complete number & WhatsApp</p>
                                 </div>
@@ -920,8 +968,14 @@
 
                             <div class="border-t border-slate-100 pt-3 mt-3 flex items-center justify-between text-xs">
                                 <div>
-                                    <span class="text-slate-400 text-[11px] block">Listed By</span>
-                                    <span class="font-bold text-slate-800">{{ $room->owner?->name ?? 'Property Owner' }}</span>
+                                    <span class="text-slate-400 text-[11px] block">{{ $room->listing_type === 'broker' ? 'Property Agent' : 'Listed By' }}</span>
+                                    <span class="font-bold text-slate-800">
+                                        @if($room->listing_type === 'broker')
+                                            {{ $room->owner?->agency_name ?: ($room->owner?->name ?? 'Verified Agent') }}
+                                        @else
+                                            {{ $room->owner?->name ?? 'Property Owner' }}
+                                        @endif
+                                    </span>
                                 </div>
                                 <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id]) : route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 transition">
                                     <i class="fas fa-flag text-[11px]"></i> Report listing

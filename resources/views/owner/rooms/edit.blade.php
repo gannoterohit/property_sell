@@ -2,6 +2,10 @@
 
 @section('title', 'Edit Property - RoomRental')
 
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
 @section('owner-content')
   @php
                     $logo = \App\Models\Setting::get('website_logo');
@@ -132,8 +136,9 @@
                                     <div class="grid grid-cols-2 gap-4">
                                         <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Monthly Rent (₹)</label>
-                                            <input type="number" name="rent" min="0" value="{{ $room->rent }}" placeholder="e.g. 15000"
+                                            <input type="number" name="rent" id="editRentInput" min="0" value="{{ $room->rent }}" placeholder="e.g. 15000"
                                                    class="w-full px-4 py-3 bg-white border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition text-sm font-bold text-indigo-700">
+                                            <p id="editRentBadge" class="text-xs font-bold text-indigo-600 mt-1"></p>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Deposit (₹)</label>
@@ -182,8 +187,9 @@
                                     <div class="grid grid-cols-2 gap-4">
                                         <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Sale Price (₹) *</label>
-                                            <input type="number" name="price" min="0" value="{{ $room->price }}" placeholder="e.g. 4500000"
+                                            <input type="number" name="price" id="editPriceInput" min="0" value="{{ $room->price }}" placeholder="e.g. 4500000"
                                                    class="w-full px-4 py-3 bg-white border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition text-sm font-bold text-emerald-700">
+                                            <p id="editPriceBadge" class="text-xs font-bold text-emerald-700 mt-1"></p>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Price Negotiable?</label>
@@ -195,18 +201,27 @@
                                     </div>
                                     <div class="grid grid-cols-2 gap-4">
                                         <div>
+                                            <div class="flex items-center justify-between mb-1 ml-1">
+                                                <label class="block text-xs font-black text-gray-500 uppercase tracking-wider">Booking / Token Amount (₹)</label>
+                                                <span id="editOwnerTokenBadge" class="text-xs font-bold text-amber-600"></span>
+                                            </div>
+                                            <input type="number" name="booking_token_amount" id="editOwnerTokenInput" min="0" value="{{ $room->feature('booking_token_amount') }}" placeholder="e.g. 51000"
+                                                   class="w-full px-4 py-3 bg-white border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition text-sm font-medium">
+                                        </div>
+                                        <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Possession Status</label>
                                             <select name="possession_status" class="w-full px-4 py-3 bg-white border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition text-sm font-medium">
                                                 <option value="ready_to_move" {{ $room->possession_status === 'ready_to_move' ? 'selected' : '' }}>Ready to Move</option>
                                                 <option value="under_construction" {{ $room->possession_status === 'under_construction' ? 'selected' : '' }}>Under Construction</option>
                                             </select>
                                         </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
                                         <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Possession Date</label>
                                             <input type="text" name="possession_date" value="{{ $room->feature('possession_date') }}" placeholder="e.g. Immediate / Dec 2026"
                                                    class="w-full px-4 py-3 bg-white border-none rounded-2xl focus:ring-2 focus:ring-emerald-500 transition text-sm font-medium">
                                         </div>
-                                    </div>
                                     <div class="grid grid-cols-2 gap-4">
                                         <div>
                                             <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Property Age</label>
@@ -587,7 +602,7 @@
                                 </div>
 
                                 <div class="relative rounded-[2rem] overflow-hidden border border-gray-100 shadow-inner group">
-                                    <div id="map" class="w-full h-80"></div>
+                                    <div id="map" style="height: 380px; min-height: 380px; width: 100%; display: block; position: relative; z-index: 1;" class="w-full rounded-2xl bg-slate-100"></div>
                                     <button type="button" id="getCurrentLocationBtn" 
                                             class="absolute bottom-6 right-6 px-6 py-4 bg-white text-gray-900 rounded-2xl text-xs font-black shadow-2xl hover:bg-gray-50 flex items-center gap-2 transition-all active:scale-95 uppercase tracking-widest border border-gray-100">
                                         <i class="fas fa-crosshairs text-indigo-600 text-base"></i> Locate Me
@@ -681,305 +696,153 @@
 </div>
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const ROOM_PRIMARY_COLOR = '{{ \App\Models\Setting::get("primary_color", "#4F46E5") }}';
 const razorpayKey = '{{ \App\Models\Setting::get("razorpay_key", "") }}';
-const googleMapsKey = '{{ trim(\App\Models\Setting::get("google_maps_api_key", "")) }}';
 
-window.gm_authFailure = function () {
-    const mapElement = document.getElementById('map');
-    if (mapElement) {
-        mapElement.innerHTML = '<div class="h-full min-h-[260px] flex flex-col items-center justify-center bg-slate-50 p-8 text-center"><span class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-3"><i class="fas fa-map-location-dot"></i></span><p class="font-bold text-slate-800">Map is temporarily unavailable</p><p class="mt-1 text-xs text-slate-500">You can still search and enter the property address.</p></div>';
-    }
-};
+// Leaflet Map Initialization
+let leafletMap = null;
+let leafletMarker = null;
 
-// Initialize Map
-let map;
-let marker;
-let geocoder;
-let autocomplete;
+function updateLocation(lat, lng, addressText) {
+    document.getElementById('latitude').value = lat.toFixed(7);
+    document.getElementById('longitude').value = lng.toFixed(7);
 
-// Function to extract and fill address components
-function fillAddressComponents(place) {
-    let country = '';
-    let state = '';
-    let city = '';
-    
-    if (place.address_components) {
-        for (const component of place.address_components) {
-            const types = component.types;
-            
-            if (types.includes('country')) country = component.long_name;
-            if (types.includes('administrative_area_level_1')) state = component.long_name;
-            if (types.includes('locality')) city = component.long_name;
-            else if (types.includes('administrative_area_level_2') && !city) city = component.long_name;
-        }
-    }
-    
-    document.getElementById('city-text').textContent = city || '–';
-    document.getElementById('state-text').textContent = state || '–';
-    document.getElementById('full-address-text').textContent = place.formatted_address || '–';
-    
-    document.getElementById('countryInput').value = country || '';
-    document.getElementById('stateInput').value = state || '';
-    document.getElementById('cityInput').value = city || '';
-    document.getElementById('location_address').value = place.formatted_address || '';
-}
-
-// Helper function to update location on map
-function updateLocation(lat, lng, address) {
-    document.getElementById('latitude').value = lat;
-    document.getElementById('longitude').value = lng;
-    
-    if (marker) {
-        marker.setPosition({ lat, lng });
+    if (addressText) {
+        document.getElementById('location_address').value = addressText;
+        document.getElementById('full-address-text').textContent = addressText;
     } else {
-        marker = new google.maps.Marker({
-            position: { lat, lng },
-            map: map,
-            draggable: true,
-            icon: {
-                path: google.maps.SymbolPath.CIRCLE,
-                scale: 10,
-                fillColor: ROOM_PRIMARY_COLOR,
-                fillOpacity: 1,
-                strokeWeight: 2,
-                strokeColor: "#FFFFFF",
-            }
-        });
-        
-        marker.addListener('dragend', function(event) {
-            const draggedLat = event.latLng.lat();
-            const draggedLng = event.latLng.lng();
-            document.getElementById('latitude').value = draggedLat;
-            document.getElementById('longitude').value = draggedLng;
-            
-            geocoder.geocode({ location: { lat: draggedLat, lng: draggedLng } }, function(results, status) {
-                if (status === 'OK' && results[0]) {
-                    document.getElementById('full-address-text').textContent = results[0].formatted_address;
-                    fillAddressComponents(results[0]);
-                }
-            });
-        });
-    }
-    
-    map.setCenter({ lat, lng });
-    map.setZoom(16);
-    
-    if (address) {
-        document.getElementById('location_address').value = address; // Update hidden input
-        document.getElementById('full-address-text').textContent = address;
-    } else {
-        geocoder.geocode({ location: { lat, lng } }, function(results, status) {
-            if (status === 'OK' && results[0]) {
-                document.getElementById('location_address').value = results[0].formatted_address; // Update hidden input
-                document.getElementById('full-address-text').textContent = results[0].formatted_address;
-                fillAddressComponents(results[0]);
-            }
-        });
-    }
-}
-
-// Function to get location using IP-based geolocation as fallback
-function getLocationByIP() {
-    const btn = document.getElementById('getCurrentLocationBtn');
-    if (!btn) return;
-    const originalText = btn.innerHTML;
-    
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Getting location...';
-    
-    fetch('https://ipapi.co/json/')
-        .then(response => response.json())
-        .then(data => {
-            if (data.latitude && data.longitude) {
-                updateLocation(data.latitude, data.longitude, data.city + ', ' + data.region);
-                
-                document.getElementById('state-text').textContent = data.region || 'Not set';
-                document.getElementById('city-text').textContent = data.city || 'Not set';
-                document.getElementById('full-address-text').textContent = data.city + ', ' + data.region + ', ' + data.country_name;
-                
-                document.getElementById('countryInput').value = data.country_name || '';
-                document.getElementById('stateInput').value = data.region || '';
-                document.getElementById('cityInput').value = data.city || '';
-                document.getElementById('location_address').value = data.city + ', ' + data.region + ', ' + data.country_name;
-                
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            } else {
-                throw new Error('Could not determine location from IP');
-            }
-        })
-        .catch(error => {
-            console.error('Error getting location by IP:', error);
-            alert('Could not determine your location. Please try selecting it manually on the map.');
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-        });
-}
-
-// Function to get current location
-function getCurrentLocation() {
-    const btn = document.getElementById('getCurrentLocationBtn');
-    if (!btn) return;
-    const originalText = btn.innerHTML;
-    
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Getting location...';
-    
-    // IP-based fallback (immediate but less accurate)
-    getLocationByIP();
-    
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                const accuracy = position.coords.accuracy;
-                
-                console.log(`GPS precision: ${accuracy} meters`);
-
-                // Update with GPS (usually more accurate than IP)
-                geocoder.geocode({ location: { lat, lng } }, function(results, status) {
-                    if (status === 'OK' && results[0]) {
-                        updateLocation(lat, lng, results[0].formatted_address);
-                        fillAddressComponents(results[0]);
-                        toastr.success('Precise location detected via GPS!');
+        // Reverse geocoding via Nominatim
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.display_name) {
+                    document.getElementById('location_address').value = data.display_name;
+                    document.getElementById('full-address-text').textContent = data.display_name;
+                    const addr = data.address || {};
+                    const city = addr.city || addr.town || addr.village || addr.county || '';
+                    const state = addr.state || '';
+                    if (city) {
+                        document.getElementById('cityInput').value = city;
+                        document.getElementById('city-text').textContent = city;
                     }
-                    btn.disabled = false;
-                    btn.innerHTML = originalText;
-                });
-            },
-            function(error) {
-                console.error('GPS failed:', error);
-                // If IP fallback already succeeded, button might have been re-enabled
-                // but we check here just in case.
-                if (btn.disabled) {
-                    btn.disabled = false;
-                    btn.innerHTML = originalText;
-                    toastr.info('Using approximate IP-based location.');
+                    if (state) {
+                        document.getElementById('stateInput').value = state;
+                        document.getElementById('state-text').textContent = state;
+                    }
                 }
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
-            }
-        );
-    } else {
-        toastr.error('Geolocation is not supported by your browser.');
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+            })
+            .catch(() => {});
     }
 }
 
-function initMap() {
-    if (!googleMapsKey) {
-        document.getElementById('map').innerHTML = '<div class="p-8 text-center text-gray-500"><i class="fas fa-exclamation-triangle text-3xl mb-3"></i><p>Google Maps API key not configured. Please add it in Business Settings.</p></div>';
+function initOwnerLeafletMap() {
+    const mapEl = document.getElementById('map');
+    if (!mapEl) return;
+
+    mapEl.style.height = '380px';
+    mapEl.style.minHeight = '380px';
+    mapEl.style.display = 'block';
+
+    if (typeof L === 'undefined') {
+        setTimeout(initOwnerLeafletMap, 150);
         return;
     }
 
-    const existingLat = parseFloat(document.getElementById('latitude').value) || 20.5937;
-    const existingLng = parseFloat(document.getElementById('longitude').value) || 78.9629;
-    const initialLocation = { lat: existingLat, lng: existingLng };
-    
-    map = new google.maps.Map(document.getElementById('map'), {
-        center: initialLocation,
-        zoom: existingLat !== 20.5937 ? 16 : 6,
-        mapTypeControl: true,
-        streetViewControl: true,
-        fullscreenControl: true,
-        styles: [
-            {
-                "featureType": "poi",
-                "elementType": "labels",
-                "stylers": [
-                    { "visibility": "off" }
-                ]
-            }
-        ]
-    });
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
 
-    geocoder = new google.maps.Geocoder();
+    let initialLat = parseFloat(latInput?.value) || 22.7196;
+    let initialLng = parseFloat(lngInput?.value) || 75.8577;
+    const hasExistingCoords = Boolean(latInput?.value && lngInput?.value);
 
-    const searchInput = document.getElementById('locationSearch');
-    if (searchInput) {
-        autocomplete = new google.maps.places.Autocomplete(searchInput, {
-            componentRestrictions: { country: 'in' },
-            fields: ['geometry', 'formatted_address', 'name', 'address_components'],
-            types: ['establishment', 'geocode']
+    if (!leafletMap) {
+        leafletMap = L.map('map').setView([initialLat, initialLng], hasExistingCoords ? 15 : 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(leafletMap);
+
+        leafletMarker = L.marker([initialLat, initialLng], { draggable: true }).addTo(leafletMap);
+
+        leafletMarker.on('dragend', () => {
+            const pos = leafletMarker.getLatLng();
+            updateLocation(pos.lat, pos.lng);
         });
 
-        autocomplete.addListener('place_changed', function() {
-            const place = autocomplete.getPlace();
-            if (!place.geometry || !place.geometry.location) {
-                toastr.warning('No details available for the selected location');
-                return;
-            }
-            const lat = place.geometry.location.lat();
-            const lng = place.geometry.location.lng();
-            const address = place.formatted_address || place.name;
-            updateLocation(lat, lng, address);
-            fillAddressComponents(place);
-        });
-    }
-
-    if (existingLat !== 20.5937 && existingLng !== 78.9629) {
-        marker = new google.maps.Marker({
-            position: initialLocation,
-            map: map,
-            draggable: true,
-            animation: google.maps.Animation.DROP
+        leafletMap.on('click', (e) => {
+            leafletMarker.setLatLng(e.latlng);
+            updateLocation(e.latlng.lat, e.latlng.lng);
         });
 
-        marker.addListener('dragend', function(event) {
-            const draggedLat = event.latLng.lat();
-            const draggedLng = event.latLng.lng();
-            document.getElementById('latitude').value = draggedLat;
-            document.getElementById('longitude').value = draggedLng;
-            
-            geocoder.geocode({ location: { lat: draggedLat, lng: draggedLng } }, function(results, status) {
-                if (status === 'OK' && results[0]) {
-                    fillAddressComponents(results[0]);
+        // Search Input handler
+        const searchInput = document.getElementById('locationSearch');
+        if (searchInput) {
+            const doSearch = () => {
+                const q = searchInput.value.trim();
+                if (!q) return;
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data && data.length > 0) {
+                            const lat = parseFloat(data[0].lat);
+                            const lon = parseFloat(data[0].lon);
+                            leafletMap.setView([lat, lon], 15);
+                            leafletMarker.setLatLng([lat, lon]);
+                            updateLocation(lat, lon, data[0].display_name);
+                            toastr.success('Location found and marker updated!');
+                        } else {
+                            toastr.warning('Location not found. Try searching with city name.');
+                        }
+                    })
+                    .catch(() => toastr.error('Search failed. Please click directly on the map.'));
+            };
+
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    doSearch();
                 }
             });
-        });
-    }
-
-    map.addListener('click', function(event) {
-        const lat = event.latLng.lat();
-        const lng = event.latLng.lng();
-        updateLocation(lat, lng);
-    });
-
-    if (currentLocationBtn) {
-        currentLocationBtn.addEventListener('click', getCurrentLocation);
-    }
-}
-window.initMap = initMap;
-
-function loadGoogleMapsScript() {
-    if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
-        if (googleMapsKey) {
-            const script = document.createElement('script');
-            script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapsKey}&libraries=places&callback=initMap&loading=async`;
-            script.async = true;
-            script.defer = true;
-            script.onerror = function() {
-                document.getElementById('map').innerHTML = '<div class="p-8 text-center text-red-500"><i class="fas fa-exclamation-triangle text-3xl mb-3"></i><p>Failed to load Google Maps.</p></div>';
-            };
-            document.head.appendChild(script);
-        } else {
-            document.getElementById('map').innerHTML = '<div class="p-8 text-center text-gray-500"><i class="fas fa-exclamation-triangle text-3xl mb-3"></i><p>Google Maps API key not configured.</p></div>';
         }
-    } else {
-        initMap();
+
+        // GPS Locate Me Button
+        const locateBtn = document.getElementById('getCurrentLocationBtn');
+        if (locateBtn) {
+            locateBtn.addEventListener('click', () => {
+                if (navigator.geolocation) {
+                    const orig = locateBtn.innerHTML;
+                    locateBtn.disabled = true;
+                    locateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Locating...';
+
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        leafletMap.setView([lat, lng], 16);
+                        leafletMarker.setLatLng([lat, lng]);
+                        updateLocation(lat, lng);
+                        locateBtn.disabled = false;
+                        locateBtn.innerHTML = orig;
+                        toastr.success('Current GPS location pinned!');
+                    }, () => {
+                        locateBtn.disabled = false;
+                        locateBtn.innerHTML = orig;
+                        toastr.warning('Could not detect location. Please allow browser location access.');
+                    });
+                } else {
+                    toastr.error('Geolocation is not supported by your browser.');
+                }
+            });
+        }
     }
+
+    setTimeout(() => {
+        if (leafletMap) leafletMap.invalidateSize();
+    }, 200);
 }
 
-if (document.getElementById('map')) {
-    loadGoogleMapsScript();
-}
+document.addEventListener('DOMContentLoaded', initOwnerLeafletMap);
 
 // Landmark Tag Logic
 const landmarkInput = document.getElementById('landmark-input');
@@ -1104,7 +967,7 @@ document.getElementById('editRoomForm').addEventListener('submit', async functio
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
     
     try {
-        const response = await fetch('{{ route("owner.rooms.update", $room->id) }}', {
+        const response = await fetch('{{ $updateRoute ?? route("owner.rooms.update", $room->id) }}', {
             method: 'POST',
             body: formData,
             headers: {
@@ -1125,7 +988,7 @@ document.getElementById('editRoomForm').addEventListener('submit', async functio
         if (data.success) {
             toastr.success(data.message || 'Property updated successfully!');
             setTimeout(() => {
-                window.location.href = '{{ route("owner.rooms") }}';
+                window.location.href = data.redirect_url || '{{ $redirectRoute ?? route("owner.rooms") }}';
             }, 1500);
         } else {
             showRoomFormErrors(this, data, 'Failed to update room');
@@ -1142,9 +1005,43 @@ document.getElementById('editRoomForm').addEventListener('submit', async functio
     }
 });
 
+function formatIndianCurrency(val) {
+    const num = parseFloat(val);
+    if (isNaN(num) || num <= 0) return '';
+    if (num >= 10000000) {
+        const cr = (num / 10000000).toFixed(2).replace(/\.00$/, '');
+        return `₹ ${cr} Crore`;
+    }
+    if (num >= 100000) {
+        const lakh = (num / 100000).toFixed(2).replace(/\.00$/, '');
+        return `₹ ${lakh} Lakh`;
+    }
+    if (num >= 1000) {
+        return `₹ ${num.toLocaleString('en-IN')}`;
+    }
+    return `₹ ${num}`;
+}
+
+function bindLiveBadge(inputId, badgeId, suffix = '') {
+    const el = document.getElementById(inputId);
+    const bg = document.getElementById(badgeId);
+    if (!el || !bg) return;
+    const upd = () => {
+        const txt = formatIndianCurrency(el.value);
+        bg.textContent = txt ? (txt + (suffix ? ' ' + suffix : '')) : '';
+    };
+    el.addEventListener('input', upd);
+    upd();
+}
+
+bindLiveBadge('editRentInput', 'editRentBadge', '/ month');
+bindLiveBadge('editPriceInput', 'editPriceBadge', 'Total Sale Price');
+bindLiveBadge('editOwnerTokenInput', 'editOwnerTokenBadge', '');
+
 function toggleBrokerFee(type) {
     const container = document.getElementById('broker_fee_container');
     const input = document.getElementById('broker_fee');
+    if (!container || !input) return;
     if (type === 'broker') {
         container.classList.remove('hidden');
         input.required = true;

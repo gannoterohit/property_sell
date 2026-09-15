@@ -2,6 +2,26 @@
 
 @section('title', 'Post Property - Multi Step')
 
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+#ownerLocationMap {
+    height: 380px !important;
+    min-height: 380px !important;
+    width: 100% !important;
+    display: block !important;
+    position: relative !important;
+    z-index: 1 !important;
+    border-radius: 16px !important;
+}
+.leaflet-container {
+    height: 100% !important;
+    width: 100% !important;
+}
+</style>
+@endpush
+
 @section('owner-content')
 <div class="max-w-4xl mx-auto px-4 py-6">
     {{-- Header --}}
@@ -205,6 +225,40 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Popular Landmark / Locality</label>
                     <input type="text" name="landmark" placeholder="e.g. Near Metro Station Gate 2, Behind Phoenix Mall"
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
+                </div>
+
+                {{-- Interactive Map Location Picker --}}
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wide">
+                                <i class="fas fa-map-location-dot text-indigo-600 mr-1"></i> Pin Exact Location on Map
+                            </label>
+                            <p class="text-[11px] text-slate-500">Search address, click on map or drag the marker to set GPS coordinates</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="ownerLocateMeBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+                                <i class="fas fa-crosshairs text-indigo-600"></i> My Location
+                            </button>
+                            <span id="ownerMapPinBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hidden">
+                                <i class="fas fa-check-circle mr-1"></i> Pin Set
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Search on Map --}}
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <input type="text" id="ownerMapSearchInput" placeholder="Search area, locality, colony, landmark or city on map..." class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium">
+                            <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
+                        </div>
+                        <button type="button" id="ownerMapSearchBtn" class="px-4 h-10 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                            Search Pin
+                        </button>
+                    </div>
+
+                    {{-- Map Container --}}
+                    <div id="ownerLocationMap" style="height: 380px; min-height: 380px; width: 100%; display: block; position: relative; z-index: 1;" class="w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-inner"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -507,6 +561,7 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Monthly Rent (₹) *</label>
                             <input type="number" name="rent" id="rentInput" min="0" placeholder="e.g. 18000"
                                 class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-black text-indigo-700">
+                            <p id="rentFormattedBadge" class="text-xs font-bold text-indigo-600 mt-1 hidden"></p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Security Deposit (₹)</label>
@@ -552,6 +607,7 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Expected Sale Price (₹) *</label>
                             <input type="number" name="price" id="priceInput" min="0" placeholder="e.g. 4500000"
                                 class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-black text-emerald-700">
+                            <p id="priceFormattedBadge" class="text-xs font-bold text-emerald-700 mt-1 hidden"></p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Price Negotiable?</label>
@@ -561,15 +617,21 @@
                             </select>
                         </div>
                         <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Booking / Token (₹)</label>
+                            <input type="number" name="booking_token_amount" id="tokenInput" min="0" placeholder="e.g. 51000"
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
+                            <p id="tokenFormattedBadge" class="text-xs font-bold text-emerald-700 mt-1 hidden"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Status *</label>
                             <select name="possession_status" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="ready_to_move">Ready to Move</option>
                                 <option value="under_construction">Under Construction</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Date / Target</label>
                             <input type="text" name="possession_date" placeholder="e.g. Immediate / Dec 2026"
@@ -585,6 +647,9 @@
                                 <option value="10+ Years">10+ Years Old</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Ownership Title</label>
                             <select name="ownership_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
@@ -594,9 +659,6 @@
                                 <option value="Power of Attorney">Power of Attorney (POA)</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">RERA Registered ID (optional)</label>
                             <input type="text" name="rera_id" placeholder="e.g. P52100012345"
@@ -612,20 +674,19 @@
                     </div>
                 </div>
 
-                {{-- Listing Type & Broker Fee --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Listing Role</label>
-                        <select name="listing_type" id="listingTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
-                            <option value="owner" selected>Direct Owner (Zero Brokerage)</option>
-                            <option value="broker">Verified Agent / Broker</option>
-                        </select>
+                {{-- Direct Owner Guarantee Badge --}}
+                <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <div>
+                            <p class="font-black text-slate-900 text-sm">Direct Owner Listing</p>
+                            <p class="text-xs text-slate-500 font-medium">100% Zero Brokerage for Tenants & Buyers • Connect directly without middlemen</p>
+                        </div>
                     </div>
-                    <div id="brokerFeeField" class="hidden">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Broker Fee / Commission (₹)</label>
-                        <input type="number" name="broker_fee" min="0" placeholder="e.g. 15000"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
-                    </div>
+                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-full uppercase tracking-wider shrink-0">0% Brokerage</span>
+                    <input type="hidden" name="listing_type" value="owner">
                 </div>
 
                 {{-- Photos Upload --}}
@@ -702,6 +763,7 @@
 .step-connector.completed { background: #10b981; }
 </style>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 window.PROPERTY_CATALOG = @json($propertyTypes);
 
@@ -825,11 +887,51 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
     typeSelect.addEventListener('change', () => syncPropertyTypes());
 
-    // Listing Type Broker Toggle
+    function formatIndianCurrency(val) {
+        const num = parseFloat(val);
+        if (isNaN(num) || num <= 0) return '';
+        if (num >= 10000000) {
+            const cr = (num / 10000000).toFixed(2).replace(/\.00$/, '');
+            return `₹ ${cr} Crore`;
+        }
+        if (num >= 100000) {
+            const lakh = (num / 100000).toFixed(2).replace(/\.00$/, '');
+            return `₹ ${lakh} Lakh`;
+        }
+        if (num >= 1000) {
+            return `₹ ${num.toLocaleString('en-IN')}`;
+        }
+        return `₹ ${num}`;
+    }
+
+    function bindLiveCurrencyBadge(inputId, badgeId, suffix = '') {
+        const input = $(inputId);
+        const badge = $(badgeId);
+        if (!input || !badge) return;
+        const update = () => {
+            const text = formatIndianCurrency(input.value);
+            if (text) {
+                badge.textContent = text + (suffix ? ' ' + suffix : '');
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        };
+        input.addEventListener('input', update);
+        update();
+    }
+
+    bindLiveCurrencyBadge('rentInput', 'rentFormattedBadge', '/ month');
+    bindLiveCurrencyBadge('priceInput', 'priceFormattedBadge', 'Total Price');
+    bindLiveCurrencyBadge('tokenInput', 'tokenFormattedBadge', 'Token Amount');
+
     const listingSelect = $('listingTypeSelect');
-    listingSelect.addEventListener('change', () => {
-        $('brokerFeeField').classList.toggle('hidden', listingSelect.value !== 'broker');
-    });
+    if (listingSelect) {
+        listingSelect.addEventListener('change', () => {
+            const feeField = $('brokerFeeField');
+            if (feeField) feeField.classList.toggle('hidden', listingSelect.value !== 'broker');
+        });
+    }
 
     // --- Stepper Navigation ---
     function showStep(step) {
@@ -866,6 +968,13 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         $('nextBtn').classList.toggle('hidden', step === TOTAL_STEPS);
         $('publishBtn').classList.toggle('hidden', step !== TOTAL_STEPS);
         $('currentStepLabel').textContent = step;
+
+        if (step === 2) {
+            setTimeout(initOwnerStep2Map, 50);
+            setTimeout(() => {
+                if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
+            }, 250);
+        }
 
         if (step === TOTAL_STEPS) renderReview();
 
@@ -1031,11 +1140,12 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             ['Property Title', data.title],
             ['City & Locality', (data.city || '') + (data.landmark ? ' (Near ' + data.landmark + ')' : '')],
             ['Pricing', isSell ? ('₹' + (data.price ? Number(data.price).toLocaleString('en-IN') : '—')) : ('₹' + (data.rent ? Number(data.rent).toLocaleString('en-IN') + '/month' : '—'))],
-            ['Terms / Status', isSell ? (data.possession_status === 'ready_to_move' ? 'Ready to Move' : 'Under Construction') : ('Deposit: ₹' + (data.deposit || '0'))],
+            ['Terms / Status', isSell ? (data.possession_status === 'ready_to_move' ? 'Ready to Move' : 'Under Construction') : ('Deposit: ₹' + (data.deposit ? Number(data.deposit).toLocaleString('en-IN') : '0'))],
             ['Furnishing', data.furnishing_type || '—'],
         ];
 
         if (isSell) {
+            if (data.booking_token_amount) rows.push(['Booking / Token', '₹' + Number(data.booking_token_amount).toLocaleString('en-IN')]);
             rows.push(['Ownership Title', data.ownership_type || 'Freehold']);
             if (data.property_age) rows.push(['Property Age', data.property_age]);
             if (data.possession_date) rows.push(['Possession Target', data.possession_date]);
@@ -1047,6 +1157,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             if (data.food_preference) rows.push(['Food Preference', data.food_preference]);
             if (data.lockin_period_months) rows.push(['Lock-in Period', data.lockin_period_months + ' Months']);
         }
+        rows.push(['Listing Authority', 'Direct Owner (0% Brokerage)']);
 
         let html = '<div class="bg-slate-50 rounded-2xl p-5 space-y-3">';
         rows.forEach(([k, v]) => {
@@ -1245,6 +1356,148 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             };
             reader.readAsDataURL(file);
         });
+    }
+
+    // Interactive Map Picker (Step 2)
+    let ownerLocationMap = null;
+    let ownerLocationMarker = null;
+
+    function initOwnerStep2Map() {
+        const mapEl = $('ownerLocationMap');
+        if (!mapEl) return;
+
+        mapEl.style.height = '380px';
+        mapEl.style.minHeight = '380px';
+        mapEl.style.display = 'block';
+
+        if (typeof L === 'undefined') {
+            setTimeout(initOwnerStep2Map, 150);
+            return;
+        }
+
+        const latInput = $('latitude');
+        const lngInput = $('longitude');
+        const badge = $('ownerMapPinBadge');
+
+        let initialLat = parseFloat(latInput?.value) || 22.7196;
+        let initialLng = parseFloat(lngInput?.value) || 75.8577;
+        const hasExistingCoords = Boolean(latInput?.value && lngInput?.value);
+
+        if (ownerLocationMap) {
+            setTimeout(() => {
+                ownerLocationMap.invalidateSize(true);
+            }, 100);
+            return;
+        }
+
+        ownerLocationMap = L.map('ownerLocationMap', {
+            attributionControl: true
+        }).setView([initialLat, initialLng], hasExistingCoords ? 15 : 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(ownerLocationMap);
+
+        ownerLocationMarker = L.marker([initialLat, initialLng], { draggable: true }).addTo(ownerLocationMap);
+
+        const updateCoords = (lat, lng) => {
+            if (latInput) latInput.value = lat.toFixed(7);
+            if (lngInput) lngInput.value = lng.toFixed(7);
+            if (badge) {
+                badge.classList.remove('hidden');
+                badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            }
+        };
+
+        if (hasExistingCoords) {
+            updateCoords(initialLat, initialLng);
+        }
+
+        ownerLocationMarker.on('dragend', () => {
+            const pos = ownerLocationMarker.getLatLng();
+            updateCoords(pos.lat, pos.lng);
+        });
+
+        ownerLocationMap.on('click', (e) => {
+            ownerLocationMarker.setLatLng(e.latlng);
+            updateCoords(e.latlng.lat, e.latlng.lng);
+        });
+
+        // Search address / area on Map
+        const doSearch = () => {
+            const q = $('ownerMapSearchInput')?.value.trim();
+            if (!q) return;
+            const btn = $('ownerMapSearchBtn');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lon = parseFloat(data[0].lon);
+                        ownerLocationMap.setView([lat, lon], 15);
+                        ownerLocationMarker.setLatLng([lat, lon]);
+                        updateCoords(lat, lon);
+                        toastr && toastr.success('Location found and pinned on map!');
+                    } else {
+                        toastr && toastr.warning('Location not found. Try entering city name with area.');
+                    }
+                })
+                .catch(() => toastr && toastr.error('Search failed. Please click directly on the map.'))
+                .finally(() => {
+                    if (btn) btn.innerHTML = orig;
+                });
+        };
+
+        $('ownerMapSearchBtn')?.addEventListener('click', doSearch);
+        $('ownerMapSearchInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+        });
+
+        // Current Location (GPS)
+        $('ownerLocateMeBtn')?.addEventListener('click', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    ownerLocationMap.setView([lat, lng], 16);
+                    ownerLocationMarker.setLatLng([lat, lng]);
+                    updateCoords(lat, lng);
+                    toastr && toastr.success('Current GPS location pinned!');
+                }, () => {
+                    toastr && toastr.warning('Could not retrieve location. Please allow browser GPS access.');
+                });
+            } else {
+                toastr && toastr.warning('Geolocation is not supported by your browser.');
+            }
+        });
+
+        // Manual edit sync
+        const syncInputs = () => {
+            const lat = parseFloat(latInput?.value);
+            const lng = parseFloat(lngInput?.value);
+            if (!isNaN(lat) && !isNaN(lng)) {
+                ownerLocationMarker.setLatLng([lat, lng]);
+                ownerLocationMap.setView([lat, lng], 15);
+                if (badge) {
+                    badge.classList.remove('hidden');
+                    badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                }
+            }
+        };
+        latInput?.addEventListener('change', syncInputs);
+        lngInput?.addEventListener('change', syncInputs);
+
+        setTimeout(() => {
+            if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
+        }, 150);
+        setTimeout(() => {
+            if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
+        }, 400);
+    }
     }
 
     updatePurposeCards();

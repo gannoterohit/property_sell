@@ -1,5 +1,6 @@
 /* admin-rooms-create.css */
 .upload-drop{min-height:130px;border:2px dashed #cbd5e1;transition:.2s}.upload-drop:hover{border-color:#6366f1;background:#eef2ff}.preview-image{height:80px;width:112px;object-fit:cover;border-radius:12px;border:1px solid #e2e8f0}
+#adminLocationMap { height: 380px !important; min-height: 380px !important; width: 100% !important; display: block !important; border-radius: 16px !important; background: #e2e8f0; }
 
 
 /* admin-rooms-edit.css */
