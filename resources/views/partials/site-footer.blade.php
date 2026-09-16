@@ -161,13 +161,12 @@
                     <a href="{{ route('rooms.index', ['city' => $city->name, 'purpose' => 'sell']) }}" class="text-slate-400 hover:text-indigo-400 transition">
                         Buy in {{ $city->name }}
                     </a>
+                    @foreach(\App\Services\CityOperations::getPopularLocalities($city->name, 4) as $loc)
+                        <a href="{{ route('rooms.index', ['city' => $city->name, 'q' => $loc]) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                            {{ $loc }} ({{ $city->name }})
+                        </a>
+                    @endforeach
                 @endforeach
-                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Vijay Nagar']) }}" class="text-slate-400 hover:text-indigo-400 transition">Vijay Nagar Indore</a>
-                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Palasia']) }}" class="text-slate-400 hover:text-indigo-400 transition">Palasia Indore</a>
-                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Bhawarkua']) }}" class="text-slate-400 hover:text-indigo-400 transition">Bhawarkua Indore</a>
-                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Super Corridor']) }}" class="text-slate-400 hover:text-indigo-400 transition">Super Corridor Indore</a>
-                <a href="{{ route('rooms.index', ['city' => 'Bhopal', 'q' => 'MP Nagar']) }}" class="text-slate-400 hover:text-indigo-400 transition">MP Nagar Bhopal</a>
-                <a href="{{ route('rooms.index', ['city' => 'Bhopal', 'q' => 'Arera Colony']) }}" class="text-slate-400 hover:text-indigo-400 transition">Arera Colony Bhopal</a>
             </div>
         </div>
 

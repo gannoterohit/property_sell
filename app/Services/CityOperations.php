@@ -69,4 +69,34 @@ class CityOperations
                 ->get();
         });
     }
+
+    public static function getPopularLocalities(?string $cityName = null, int $limit = 8): array
+    {
+        $cityName = trim((string) $cityName);
+        $cacheKey = 'popular_localities_' . ($cityName !== '' ? strtolower($cityName) : 'all');
+
+        return Cache::remember($cacheKey, 1800, function () use ($cityName, $limit) {
+            $query = \App\Models\Room::publicVisible()->whereNotNull('landmarks');
+            if ($cityName !== '') {
+                $query->where('city', 'like', '%' . $cityName . '%');
+            }
+
+            $rawLandmarks = $query->pluck('landmarks');
+            $counts = [];
+
+            foreach ($rawLandmarks as $list) {
+                if (is_array($list)) {
+                    foreach ($list as $item) {
+                        $clean = trim((string) $item);
+                        if ($clean !== '' && strlen($clean) >= 3 && strlen($clean) <= 35) {
+                            $counts[$clean] = ($counts[$clean] ?? 0) + 1;
+                        }
+                    }
+                }
+            }
+
+            arsort($counts);
+            return array_slice(array_keys($counts), 0, $limit);
+        });
+    }
 }

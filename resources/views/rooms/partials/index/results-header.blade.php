@@ -123,14 +123,10 @@
                 </div>
             @endif
 
-            <!-- Popular Localities Quick Filter -->
+            <!-- Popular Localities Quick Filter (Dynamic from active properties like Housing/Booking.com) -->
             @php
-                $activeCityName = $cityContext['activeCityName'] ?? $displayCity ?? '';
-                $cityLocalities = [
-                    'Indore' => ['Vijay Nagar', 'Palasia', 'Bhawarkua', 'Khajrana', 'Super Corridor', 'Rau', 'Bicholi Mardana'],
-                    'Bhopal' => ['MP Nagar', 'Arera Colony', 'Hoshangabad Road', 'Kolar Road', 'Ayodhya Bypass'],
-                ];
-                $localities = $cityLocalities[$activeCityName] ?? [];
+                $activeCityName = $cityContext['activeCityName'] ?? $displayCity ?? null;
+                $localities = \App\Services\CityOperations::getPopularLocalities($activeCityName, 8);
             @endphp
             @if(!empty($localities))
                 <div class="flex items-center gap-1.5 flex-wrap mb-5 overflow-x-auto pb-1 text-xs">
