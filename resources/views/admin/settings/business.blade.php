@@ -896,6 +896,12 @@
                                     <input type="text" name="meta_pixel_id" value="{{ \App\Models\Setting::get('meta_pixel_id') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0  transition-colors bg-gray-50 focus:bg-white sm:text-sm font-mono" placeholder="123456789012345">
                                     <p class="mt-1 text-xs text-gray-500">Events used: PageView, Search, ViewContent, InitiateCheckout and Purchase.</p>
                                 </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Facebook Domain Verification Code</label>
+                                    <input type="text" name="facebook_domain_verification" value="{{ \App\Models\Setting::get('facebook_domain_verification') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 transition-colors bg-gray-50 focus:bg-white sm:text-sm font-mono" placeholder="Ex: abcdef0123456789 (from Meta Business Suite)">
+                                    <p class="mt-1 text-xs text-gray-500">Meta Business Suite &rarr; Brand Safety &rarr; Domains verification code (paste code or meta tag).</p>
+                                </div>
                             </div>
 
                             <div data-seo-part="google_ads" class="p-4 bg-blue-50 border border-blue-200 rounded-lg">

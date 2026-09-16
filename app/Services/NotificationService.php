@@ -30,7 +30,7 @@ class NotificationService
     public static function notifyContactUnlocked(User $user, Room $room): void
     {
         try {
-            $room->loadMissing('owner');
+            $room->loadMissing(['owner', 'broker']);
 
             // 1. Bell icon notification to Tenant
             try {
@@ -101,38 +101,38 @@ class NotificationService
             }
 
             // 5. Send Instant Lead Email Alert to Property Host (Owner / Broker)
-            $owner = $room->owner;
-            if ($owner && $owner->email) {
+            $host = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+            if ($host && $host->email) {
                 try {
-                    $ownerRoute = $owner->role === 'broker' ? route('agent.enquiries') : route('owner.enquiries');
+                    $hostRoute = $host->role === 'broker' ? route('agent.enquiries') : route('owner.enquiries');
 
-                    // Bell Notification to Owner
+                    // Bell Notification to Host
                     UserNotification::send(
-                        $owner->id,
+                        $host->id,
                         'lead_received',
                         "New Lead: {$user->name} unlocked '{$room->title}'",
                         "Tenant {$user->name} (Phone: " . ($user->phone ?? 'N/A') . ") has unlocked contact details for your listing '{$room->title}'.",
-                        $ownerRoute,
+                        $hostRoute,
                         'fa-user-clock'
                     );
 
-                    // Firebase Push to Owner
+                    // Firebase Push to Host
                     FirebaseService::sendToUser(
-                        $owner,
+                        $host,
                         "New Lead Received ⚡",
                         "{$user->name} unlocked contact details for '{$room->title}'. Tap to view lead details.",
                         ['type' => 'lead_received', 'room_id' => (string) $room->id],
-                        $ownerRoute
+                        $hostRoute
                     );
 
-                    // Email to Owner / Broker
-                    Mail::to($owner->email)->send(new BrandedMessageMail(
+                    // Email to Host (Owner / Broker)
+                    Mail::to($host->email)->send(new BrandedMessageMail(
                         "New Lead Alert: Contact Unlocked for {$room->title} ⚡",
                         "New Lead Interested in Your Property",
                         "A prospective tenant has unlocked contact details for your listing '{$room->title}' on ApnaNest. Please reach out to them promptly!",
                         "New Lead Alert",
                         "View Lead Details",
-                        $ownerRoute,
+                        $hostRoute,
                         [
                             'Tenant Name'  => $user->name,
                             'Tenant Phone' => $user->phone ?? 'N/A',
@@ -143,8 +143,8 @@ class NotificationService
                         'success',
                         'Pro tip: Replying or calling leads within 15 minutes increases closing success rates!'
                     ));
-                } catch (\Exception $ownerMailEx) {
-                    Log::warning("Lead alert email to owner failed: " . $ownerMailEx->getMessage());
+                } catch (\Exception $hostMailEx) {
+                    Log::warning("Lead alert email to host failed: " . $hostMailEx->getMessage());
                 }
             }
 

@@ -59,9 +59,33 @@
 @stack('head')
 
 @php
-    $gsc = \App\Models\Setting::get('google_search_console_code');
+    $gscRaw = trim((string) \App\Models\Setting::get('google_search_console_code', ''));
+    $gsc = '';
+    if ($gscRaw !== '') {
+        if (preg_match('/content=[\'"]([^\'"]+)[\'"]/i', $gscRaw, $matches)) {
+            $gsc = trim($matches[1]);
+        } else {
+            $gsc = trim(strip_tags($gscRaw));
+        }
+    }
 @endphp
 
-@if($gsc)
+@if($gsc !== '')
     <meta name="google-site-verification" content="{{ $gsc }}">
+@endif
+
+@php
+    $fbDomainVerificationRaw = trim((string) \App\Models\Setting::get('facebook_domain_verification', ''));
+    $fbDomainVerification = '';
+    if ($fbDomainVerificationRaw !== '') {
+        if (preg_match('/content=[\'"]([^\'"]+)[\'"]/i', $fbDomainVerificationRaw, $fbMatches)) {
+            $fbDomainVerification = trim($fbMatches[1]);
+        } else {
+            $fbDomainVerification = trim(strip_tags($fbDomainVerificationRaw));
+        }
+    }
+@endphp
+
+@if($fbDomainVerification !== '')
+    <meta name="facebook-domain-verification" content="{{ $fbDomainVerification }}">
 @endif
