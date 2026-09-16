@@ -8,8 +8,7 @@ use App\Http\Controllers\Api\ApiRoomDraftController;
 Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(function () {
 
     Route::get('/dashboard',    [ApiOwnerController::class, 'dashboard']);
-
-
+    Route::get('/plans',        [\App\Http\Controllers\Api\ApiSubscriptionController::class, 'plans']);
     Route::get('/enquiries',    [ApiOwnerController::class, 'enquiries']);
     Route::get('/rooms/drafts', [ApiRoomDraftController::class, 'index']);
     Route::get('/rooms/drafts/latest', [ApiRoomDraftController::class, 'latest']);

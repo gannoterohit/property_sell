@@ -84,6 +84,18 @@ class AgencyController extends Controller
         $totalAgenciesCount = User::where('role', 'broker')->where('is_broker_active', true)->count();
         $totalBrokerProperties = Room::publicVisible()->where('listing_type', 'broker')->count();
 
+        if ($request->wantsJson() || $request->ajax() || $request->is('api/*')) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'agencies' => $agencies,
+                    'available_cities' => $availableCities,
+                    'total_agencies' => $totalAgenciesCount,
+                    'total_properties' => $totalBrokerProperties,
+                ]
+            ]);
+        }
+
         return view('agency.index', compact('agencies', 'availableCities', 'totalAgenciesCount', 'totalBrokerProperties'));
     }
 
@@ -174,6 +186,33 @@ class AgencyController extends Controller
         $recentReviews = $allReviews->take(15);
         $userExistingReview = auth()->check() ? $allReviews->firstWhere('user_id', auth()->id()) : null;
 
+        if ($request->wantsJson() || $request->ajax() || $request->is('api/*')) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'agency' => [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'agency_name' => $user->agency_name,
+                        'agency_address' => $user->agency_address,
+                        'agency_gst' => $user->agency_gst,
+                        'broker_license' => $user->broker_license,
+                        'broker_experience_years' => $user->broker_experience_years,
+                        'broker_rating' => $avgRating,
+                        'broker_reviews_count' => $totalReviewsCount,
+                        'is_featured_agency' => (bool) $user->is_featured_agency,
+                        'whatsapp_link' => $waLink,
+                        'phone' => $user->phone,
+                    ],
+                    'properties' => $properties,
+                    'total_listings' => $totalListingsCount,
+                    'active_cities' => $activeCities,
+                    'reviews' => $recentReviews,
+                    'rating_distribution' => $ratingCounts,
+                ]
+            ]);
+        }
+
         return view('agency.show', compact(
             'user',
             'properties',
@@ -199,10 +238,16 @@ class AgencyController extends Controller
         abort_if($user->role !== 'broker' || !$user->is_broker_active, 404);
 
         if (!auth()->check()) {
+            if ($request->wantsJson() || $request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => 'Please log in to submit a review.'], 401);
+            }
             return redirect()->route('login')->with('error', 'Please log in to submit a review.');
         }
 
         if (auth()->id() === $user->id) {
+            if ($request->wantsJson() || $request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => 'You cannot submit a review for your own agency.'], 400);
+            }
             return back()->with('error', 'You cannot submit a review for your own agency.');
         }
 
@@ -227,6 +272,17 @@ class AgencyController extends Controller
         $user->recalculateBrokerRating();
 
         \App\Services\NotificationService::notifyBrokerReviewReceived($user, $review);
+
+        if ($request->wantsJson() || $request->is('api/*')) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Thank you! Your review has been published successfully.',
+                'data' => [
+                    'review' => $review,
+                    'new_rating' => $user->broker_rating,
+                ]
+            ]);
+        }
 
         return back()->with('success', 'Thank you! Your review has been published successfully.');
     }

@@ -54,12 +54,17 @@ Route::middleware('auth:sanctum')->group(function () {
     // Coupons
     Route::post('/coupon/apply',  [ApiCouponController::class, 'apply'])->middleware('throttle:20,1');
     Route::post('/coupon/remove', [ApiCouponController::class, 'remove'])->middleware('throttle:20,1');
+
+    // Dashboard & Referral (Shared for User, Owner, Broker)
+    Route::get('/dashboard',        [ApiDashboardController::class, 'index']);
+    Route::get('/referral-stats',   [ApiDashboardController::class, 'referralStats']);
+
+    // Broker / Agency Review
+    Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview']);
 });
 
 // ── Renter / User Specific Features ──────────────────────────
 Route::middleware(['auth:sanctum', 'role:user'])->group(function () {
-    Route::get('/dashboard',        [ApiDashboardController::class, 'index']);
-    Route::get('/referral-stats',   [ApiDashboardController::class, 'referralStats']);
     Route::post('/rooms/set-city',  [ApiRoomController::class, 'setCity']);
 
     // Unlocking Contacts

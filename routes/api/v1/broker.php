@@ -9,6 +9,7 @@ Route::middleware(['auth:sanctum', 'role:broker'])->prefix('broker')->group(func
 
     Route::get('/dashboard',    [ApiBrokerController::class, 'dashboard']);
     Route::get('/pending',      [ApiBrokerController::class, 'pending']);
+    Route::get('/plans',        [\App\Http\Controllers\Api\ApiSubscriptionController::class, 'plans']);
 
     Route::middleware('broker.active')->group(function () {
     Route::get('/properties',   [ApiBrokerController::class, 'properties']);

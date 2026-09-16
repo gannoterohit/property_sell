@@ -282,11 +282,15 @@ class ApiRoomController extends BaseApiController
     }
 
     /**
-     * List rooms owned by the authenticated user
+     * List rooms owned by the authenticated user or managed as broker
      */
     public function myRooms(Request $request)
     {
-        $rooms = Room::where('user_id', Auth::id())
+        $userId = Auth::id();
+        $rooms = Room::where(function ($q) use ($userId) {
+                $q->where('user_id', $userId)
+                  ->orWhere('broker_id', $userId);
+            })
             ->orderBy('created_at', 'desc')
             ->paginate($request->get('limit', 10));
 
@@ -583,7 +587,7 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
 
-        if (! $room || $room->user_id !== Auth::id()) {
+        if (! $this->canManageRoom($room)) {
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
@@ -689,11 +693,32 @@ class ApiRoomController extends BaseApiController
 
     public function ownerShow(Request $request, $id)
     {
-        $room = Room::where('user_id', $request->user()->id)
+        $userId = $request->user()->id;
+        $room = Room::where(function ($q) use ($userId) {
+                $q->where('user_id', $userId)
+                  ->orWhere('broker_id', $userId);
+            })
             ->with('owner')
             ->findOrFail($id);
 
         return $this->sendSuccess(new RoomResource($room), 'Owner room fetched successfully');
+    }
+
+    /**
+     * Determine whether the authenticated user has permission to manage the given room.
+     */
+    protected function canManageRoom(?Room $room): bool
+    {
+        if (! $room) {
+            return false;
+        }
+
+        $userId = Auth::id();
+        if ($room->user_id === $userId || $room->broker_id === $userId) {
+            return true;
+        }
+
+        return Auth::user()?->role === 'admin';
     }
 
     /**
@@ -722,7 +747,7 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
 
-        if (! $room || $room->user_id !== Auth::id()) {
+        if (! $this->canManageRoom($room)) {
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
@@ -738,7 +763,7 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
 
-        if (! $room || $room->user_id !== Auth::id()) {
+        if (! $this->canManageRoom($room)) {
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
@@ -885,7 +910,7 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
 
-        if (! $room || $room->user_id !== Auth::id()) {
+        if (! $this->canManageRoom($room)) {
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
@@ -900,7 +925,7 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
 
-        if (! $room || $room->user_id !== Auth::id()) {
+        if (! $this->canManageRoom($room)) {
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
@@ -918,7 +943,7 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
 
-        if (! $room || $room->user_id !== Auth::id()) {
+        if (! $this->canManageRoom($room)) {
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 

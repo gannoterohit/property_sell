@@ -30,6 +30,10 @@ Route::get('/room-options',            [ApiRoomOptionController::class, 'index']
 Route::get('/property-types',          [ApiPropertyCatalogController::class, 'propertyTypes']);
 Route::get('/property-categories',     [ApiPropertyCatalogController::class, 'propertyCategories']);
 
+// ── Agencies & Brokers (Public Directory) ────
+Route::get('/agencies',                [\App\Http\Controllers\AgencyController::class, 'index']);
+Route::get('/agency/{user}',           [\App\Http\Controllers\AgencyController::class, 'show']);
+
 // ── Blogs ─────────────────────────────────
 Route::get('/blogs',           [ApiGeneralController::class, 'blogs']);
 Route::get('/blogs/{slug}',    [ApiGeneralController::class, 'blogShow']);

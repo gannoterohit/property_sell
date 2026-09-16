@@ -25,7 +25,7 @@ class ApiUnlockController extends BaseApiController
             'coupon_code'    => 'nullable|string|max:30',
         ]);
 
-        $room = Room::with('owner')->find($id);
+        $room = Room::with(['owner', 'broker'])->find($id);
 
         if (!$room) {
             return $this->sendError('Room not found');
@@ -34,9 +34,12 @@ class ApiUnlockController extends BaseApiController
             return $this->sendError('This room is not available for contact unlock', [], 422);
         }
 
-        if (Auth::id() === $room->user_id) {
+        $contactPerson = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+        $contactInfo = $contactPerson?->phone ?: ($contactPerson?->email ?: '');
+
+        if (Auth::id() === $room->user_id || Auth::id() === $room->broker_id) {
             return $this->sendSuccess([
-                'contact' => $room->owner->phone ?? $room->owner->email,
+                'contact' => $contactInfo,
             ], 'You are the owner of this room');
         }
 
@@ -47,7 +50,7 @@ class ApiUnlockController extends BaseApiController
 
         if ($existingEnquiry) {
             return $this->sendSuccess([
-                'contact' => $room->owner->phone ?? $room->owner->email,
+                'contact' => $contactInfo,
             ], 'Already unlocked');
         }
 
@@ -71,7 +74,7 @@ class ApiUnlockController extends BaseApiController
                 \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                 return $this->sendSuccess([
-                    'contact' => $room->owner->phone ?? $room->owner->email,
+                    'contact' => $contactInfo,
                     'free_unlock' => true,
                 ], 'Unlocked for free');
             }
@@ -100,7 +103,7 @@ class ApiUnlockController extends BaseApiController
                     \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                     return $this->sendSuccess([
-                        'contact' => $room->owner->phone ?? $room->owner->email,
+                        'contact' => $contactInfo,
                         'subscription_used' => true,
                         'remaining_contacts' => $remaining - 1,
                     ], 'Unlocked via subscription');
@@ -129,7 +132,7 @@ class ApiUnlockController extends BaseApiController
                 \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                 return $this->sendSuccess([
-                    'contact' => $room->owner->phone ?? $room->owner->email,
+                    'contact' => $contactInfo,
                     'free_credit_used' => true,
                     'remaining_credits' => $user->free_unlocks,
                 ], 'Unlocked with free credit');
@@ -173,7 +176,7 @@ class ApiUnlockController extends BaseApiController
                 \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                 return $this->sendSuccess([
-                    'contact' => $room->owner->phone ?? $room->owner->email,
+                    'contact' => $contactInfo,
                     'coupon_discount' => $discountAmount,
                 ], 'Unlocked with coupon discount');
             }
@@ -207,7 +210,7 @@ class ApiUnlockController extends BaseApiController
                     \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                     return $this->sendSuccess([
-                        'contact' => $room->owner->phone ?? $room->owner->email,
+                        'contact' => $contactInfo,
                         'new_balance' => (float) $user->wallet_balance,
                         'coupon_discount' => $discountAmount,
                     ], 'Unlocked via wallet');
@@ -232,7 +235,7 @@ class ApiUnlockController extends BaseApiController
                 );
                 DB::commit();
                 return $this->sendSuccess([
-                    'contact' => $room->owner->phone ?? $room->owner->email,
+                    'contact' => $contactInfo,
                 ], 'Unlocked for free');
             }
 
