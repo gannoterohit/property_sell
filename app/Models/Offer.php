@@ -62,6 +62,14 @@ class Offer extends Model
         return $query->active()->where('show_as_banner', true);
     }
 
+    public function scopeForAudience($query, string $audience = 'user')
+    {
+        return $query->where(function ($q) use ($audience) {
+            $q->whereIn('target_audience', ['all', 'both', $audience])
+              ->orWhereNull('target_audience');
+        });
+    }
+
     // ─── Validity Methods ─────────────────────────────────────────────────────
 
     public function isCurrentlyActive(): bool

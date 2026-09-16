@@ -25,14 +25,18 @@ class ApiPropertyCatalogController extends Controller
     public function propertyCategories(Request $request)
     {
         $request->validate([
-            'property_type_id' => ['required', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
+            'property_type_id' => ['nullable', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
         ]);
 
-        $categories = PropertyCategory::query()
-            ->where('property_type_id', $request->property_type_id)
+        $query = PropertyCategory::query()
             ->publicSelectable()
-            ->orderBy('name')
-            ->get(['id', 'property_type_id', 'name', 'slug']);
+            ->orderBy('name');
+
+        if ($request->filled('property_type_id')) {
+            $query->where('property_type_id', $request->property_type_id);
+        }
+
+        $categories = $query->get(['id', 'property_type_id', 'name', 'slug']);
 
         return response()->json([
             'data' => $categories,
