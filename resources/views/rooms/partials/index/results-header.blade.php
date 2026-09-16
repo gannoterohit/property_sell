@@ -122,3 +122,33 @@
                     </a>
                 </div>
             @endif
+
+            <!-- Popular Localities Quick Filter -->
+            @php
+                $activeCityName = $cityContext['activeCityName'] ?? $displayCity ?? '';
+                $cityLocalities = [
+                    'Indore' => ['Vijay Nagar', 'Palasia', 'Bhawarkua', 'Khajrana', 'Super Corridor', 'Rau', 'Bicholi Mardana'],
+                    'Bhopal' => ['MP Nagar', 'Arera Colony', 'Hoshangabad Road', 'Kolar Road', 'Ayodhya Bypass'],
+                ];
+                $localities = $cityLocalities[$activeCityName] ?? [];
+            @endphp
+            @if(!empty($localities))
+                <div class="flex items-center gap-1.5 flex-wrap mb-5 overflow-x-auto pb-1 text-xs">
+                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-1 shrink-0 mr-1">
+                        <i class="fas fa-location-dot text-indigo-500"></i> Areas:
+                    </span>
+                    @foreach($localities as $loc)
+                        @php
+                            $isLocActive = request('q') === $loc;
+                            $locParams = request()->except(['page', 'q']);
+                            if (!$isLocActive) {
+                                $locParams['q'] = $loc;
+                            }
+                        @endphp
+                        <a href="{{ route('rooms.index', $locParams) }}"
+                           class="inline-flex items-center px-2.5 py-1 rounded-lg font-bold text-xs transition-all {{ $isLocActive ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-600' }}">
+                            {{ $loc }}
+                        </a>
+                    @endforeach
+                </div>
+            @endif

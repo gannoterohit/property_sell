@@ -147,6 +147,30 @@
             </div>
         </div>
 
+        <!-- Popular Property Destinations (SEO Internal Linking) -->
+        <div class="py-6 border-t border-slate-800/80">
+            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Popular Property Destinations</h4>
+            <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                @foreach(\App\Models\City::where('is_active', true)->orderBy('sort_order')->get() as $city)
+                    <a href="{{ route('rooms.index', ['city' => $city->name]) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                        Properties in {{ $city->name }}
+                    </a>
+                    <a href="{{ route('rooms.index', ['city' => $city->name, 'purpose' => 'rent']) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                        Rent in {{ $city->name }}
+                    </a>
+                    <a href="{{ route('rooms.index', ['city' => $city->name, 'purpose' => 'sell']) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                        Buy in {{ $city->name }}
+                    </a>
+                @endforeach
+                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Vijay Nagar']) }}" class="text-slate-400 hover:text-indigo-400 transition">Vijay Nagar Indore</a>
+                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Palasia']) }}" class="text-slate-400 hover:text-indigo-400 transition">Palasia Indore</a>
+                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Bhawarkua']) }}" class="text-slate-400 hover:text-indigo-400 transition">Bhawarkua Indore</a>
+                <a href="{{ route('rooms.index', ['city' => 'Indore', 'q' => 'Super Corridor']) }}" class="text-slate-400 hover:text-indigo-400 transition">Super Corridor Indore</a>
+                <a href="{{ route('rooms.index', ['city' => 'Bhopal', 'q' => 'MP Nagar']) }}" class="text-slate-400 hover:text-indigo-400 transition">MP Nagar Bhopal</a>
+                <a href="{{ route('rooms.index', ['city' => 'Bhopal', 'q' => 'Arera Colony']) }}" class="text-slate-400 hover:text-indigo-400 transition">Arera Colony Bhopal</a>
+            </div>
+        </div>
+
         <!-- Bottom Bar -->
         <div class="pt-6 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
             <p class="text-sm">
