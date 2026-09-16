@@ -41,7 +41,10 @@ class AdminRoomController extends BaseApiController
         $room->update(['listing_status' => 'approved', 'status' => 'active']);
 
         try {
-            Mail::to($room->owner->email)->send(new \App\Mail\RoomApprovedMail($room, $room->owner));
+            $recipient = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+            if ($recipient?->email) {
+                Mail::to($recipient->email)->send(new \App\Mail\RoomApprovedMail($room, $recipient));
+            }
             $alerts = \App\Models\CityAlert::with('user')->where('city', $room->city)->get();
             foreach ($alerts as $alert) {
                 if ($alert->user && $alert->user->email) {
@@ -76,7 +79,12 @@ class AdminRoomController extends BaseApiController
         $reasons = RejectionReason::whereIn('id', $request->reasons ?? [])->pluck('reason')->toArray();
         if ($request->custom_reason) $reasons[] = $request->custom_reason;
 
-        try { Mail::to($room->owner->email)->send(new \App\Mail\RoomRejectedMail($room, $room->owner, $reasons)); } 
+        try {
+            $recipient = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+            if ($recipient?->email) {
+                Mail::to($recipient->email)->send(new \App\Mail\RoomRejectedMail($room, $recipient, $reasons));
+            }
+        } 
         catch (\Exception $e) { Log::error('Mail fail: ' . $e->getMessage()); }
 
         $reasonsText = implode(', ', $reasons);

@@ -48,12 +48,34 @@ class BrokerRoomController extends Controller
             'updated_at',
         ]);
 
+        $listingFeePaid = true;
+        $brokerListingChargesEnabled = \App\Models\BrokerSetting::isEnabled('broker_listing_charges_enabled', false);
+        if ($brokerListingChargesEnabled) {
+            $freeQuota = (int) \App\Models\BrokerSetting::get('broker_free_listing_limit', 0);
+            $existingBrokerRooms = Room::where('broker_id', $broker->id)->count();
+            if ($existingBrokerRooms >= $freeQuota) {
+                $credit = \App\Models\BrokerListingCredit::where('broker_id', $broker->id)
+                    ->where('credits_remaining', '>', 0)
+                    ->where(function ($q) {
+                        $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                    })
+                    ->where('type', 'listing')
+                    ->first();
+                if ($credit) {
+                    $credit->decrement('credits_remaining');
+                    $listingFeePaid = true;
+                } else {
+                    $listingFeePaid = false;
+                }
+            }
+        }
+
         $newRoom->title = '[Copy] ' . $room->title;
         $newRoom->slug = Room::generateUniqueSlug($newRoom->title);
         $newRoom->status = 'pending';
         $newRoom->listing_status = 'pending';
         $newRoom->is_featured = false;
-        $newRoom->listing_fee_paid = true;
+        $newRoom->listing_fee_paid = $listingFeePaid;
         $newRoom->user_id = $broker->id;
         $newRoom->broker_id = $broker->id;
         $newRoom->listed_by = 'broker';

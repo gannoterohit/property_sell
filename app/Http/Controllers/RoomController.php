@@ -1135,7 +1135,7 @@ class RoomController extends Controller {
     }
 
     public function makeFeatured(Request $request, Room $room) {
-        if ($room->user_id !== Auth::id() || !in_array(Auth::user()->role, ['owner', 'broker'])) {
+        if (($room->user_id !== Auth::id() && $room->broker_id !== Auth::id()) || !in_array(Auth::user()->role, ['owner', 'broker'])) {
             return back()->with('error', 'Unauthorized');
         }
 
@@ -1248,7 +1248,7 @@ class RoomController extends Controller {
     }
 
     public function markBooked(Room $room) {
-        if ($room->user_id !== Auth::id() || !in_array(Auth::user()->role, ['owner', 'broker'])) {
+        if (($room->user_id !== Auth::id() && $room->broker_id !== Auth::id()) || !in_array(Auth::user()->role, ['owner', 'broker'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized'
@@ -1271,7 +1271,7 @@ class RoomController extends Controller {
     }
 
     public function markAvailable(Request $request, Room $room) {
-        if ($room->user_id !== Auth::id() || !in_array(Auth::user()->role, ['owner', 'broker'])) {
+        if (($room->user_id !== Auth::id() && $room->broker_id !== Auth::id()) || !in_array(Auth::user()->role, ['owner', 'broker'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized'

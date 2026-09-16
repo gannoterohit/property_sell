@@ -973,7 +973,7 @@ class ApiRoomController extends BaseApiController
 
                 Payment::create([
                     'user_id' => $user->id,
-                    'type' => $isBroker ? 'broker_featured' : 'featured',
+                    'type' => 'featured',
                     'amount' => $featuredFee,
                     'gateway' => 'wallet',
                     'reference_id' => $room->id,

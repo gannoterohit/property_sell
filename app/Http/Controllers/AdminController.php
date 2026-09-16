@@ -348,7 +348,7 @@ class AdminController extends Controller
     {
         $data = $request->validate(['room_ids' => 'required|array|min:1', 'room_ids.*' => 'exists:rooms,id', 'action' => 'required|in:approve,suspend,activate,mark_reported']);
         $updates = match ($data['action']) {
-            'approve' => ['listing_status' => 'approved', 'moderation_status' => 'normal'],'suspend' => ['moderation_status' => 'suspended'],'activate' => ['moderation_status' => 'normal', 'status' => 'active'],'mark_reported' => ['moderation_status' => 'reported']
+            'approve' => ['listing_status' => 'approved', 'status' => 'active', 'moderation_status' => 'normal'],'suspend' => ['moderation_status' => 'suspended'],'activate' => ['moderation_status' => 'normal', 'status' => 'active'],'mark_reported' => ['moderation_status' => 'reported']
         };
         Room::whereIn('id', $data['room_ids'])->update($updates);
 
@@ -360,13 +360,14 @@ class AdminController extends Controller
         try {
             // Update room status
             $room->listing_status = 'approved';
+            $room->status = 'active';
             $room->save();
 
-            // Send email to owner (try-catch to prevent failure if mail not configured)
+            // Send email to owner or broker (try-catch to prevent failure if mail not configured)
             try {
-                $owner = $room->owner;
-                if ($owner?->email) {
-                    Mail::to($owner->email)->queue(new RoomApprovedMail($room, $owner));
+                $recipient = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+                if ($recipient?->email) {
+                    Mail::to($recipient->email)->queue(new RoomApprovedMail($room, $recipient));
                 }
 
                 // Trigger City Alerts (queued to prevent HTTP request timeouts with multiple subscribers)

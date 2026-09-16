@@ -21,6 +21,11 @@ class WishlistController extends Controller
             return response()->json(['success' => false, 'message' => 'Please login first'], 401);
         }
 
+        $room = Room::find($roomId);
+        if (!$room) {
+            return response()->json(['success' => false, 'message' => 'Property not found'], 404);
+        }
+
         $wishlist = Wishlist::where('user_id', Auth::id())->where('room_id', $roomId)->first();
 
         if ($wishlist) {

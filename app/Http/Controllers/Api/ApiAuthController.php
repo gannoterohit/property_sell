@@ -255,6 +255,10 @@ class ApiAuthController extends BaseApiController
             'phone'         => 'nullable|string',
             'role'          => 'nullable|in:user,owner,broker',
             'otp'           => 'required|string|min:6|max:6',
+            'agency_name'     => 'nullable|string|max:255',
+            'agency_address'  => 'nullable|string|max:500',
+            'broker_license'  => 'nullable|string|max:100',
+            'agency_gst'      => 'nullable|string|max:50',
             'referral_code' => 'nullable|string',
             'fcm_token'     => 'nullable|string',
         ]);
@@ -293,18 +297,34 @@ class ApiAuthController extends BaseApiController
             }
         }
 
-        $user = User::create([
+        $role = $request->input('role', 'user');
+        $userData = [
             'name'              => $request->name,
             'email'             => $email,
             'phone'             => $phone,
-            'role'              => $request->input('role', 'user'),
+            'role'              => $role,
             'password'          => Hash::make(Str::random(64)),
             'email_verified_at' => now(),
             'referred_by_id'    => $referredBy,
             'wallet'            => 0,
             'free_unlocks'      => $initialFreeUnlocks,
             'fcm_token'         => $request->fcm_token ?? null,
-        ]);
+        ];
+
+        if ($role === 'broker') {
+            $userData['broker_verification_status'] = \App\Models\BrokerSetting::isEnabled('broker_verification_enabled', true) ? 'pending' : 'approved';
+            $userData['agency_name']    = $request->agency_name ?? null;
+            $userData['agency_address'] = $request->agency_address ?? null;
+            $userData['broker_license'] = $request->broker_license ?? null;
+            $userData['agency_gst']     = $request->agency_gst ?? null;
+            if ($userData['broker_verification_status'] === 'approved') {
+                $userData['is_broker_active'] = true;
+                $userData['broker_verified_at'] = now();
+                $userData['broker_approved_at'] = now();
+            }
+        }
+
+        $user = User::create($userData);
 
         \App\Services\NotificationService::notifyWelcome($user);
 

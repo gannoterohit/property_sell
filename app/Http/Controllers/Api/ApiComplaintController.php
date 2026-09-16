@@ -43,9 +43,7 @@ class ApiComplaintController extends BaseApiController
             'room_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('rooms', 'id')->where(function ($query) use ($request) {
-                    $query->where('user_id', $request->user()->id);
-                }),
+                'exists:rooms,id',
             ],
             'priority' => ['nullable', Rule::in(['low', 'medium', 'high', 'urgent'])],
             'evidence' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
@@ -55,7 +53,8 @@ class ApiComplaintController extends BaseApiController
             $data['evidence_path'] = $request->file('evidence')->store('complaints/evidence', 'local');
         }
         if (!empty($data['room_id'])) {
-            $data['against_user_id'] = Room::find($data['room_id'])?->user_id;
+            $targetRoom = Room::find($data['room_id']);
+            $data['against_user_id'] = $targetRoom?->broker_id ?: $targetRoom?->user_id;
         }
         $data['priority'] ??= 'medium';
         unset($data['evidence']);

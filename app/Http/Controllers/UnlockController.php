@@ -18,17 +18,18 @@ class UnlockController extends Controller
         $unlocks = Enquiry::where('user_id', Auth::id())
             ->where('unlocked', true)
             ->whereNotNull('unlocked_at')
-            ->whereHas('room.owner', function ($query) {
-                $query->where(function ($contactQuery) {
-                    $contactQuery->whereNotNull('phone')
-                        ->where('phone', '!=', '')
-                        ->orWhere(function ($emailQuery) {
-                            $emailQuery->whereNotNull('email')
-                                ->where('email', '!=', '');
-                        });
+            ->whereHas('room', function ($query) {
+                $query->where(function ($rq) {
+                    $rq->whereHas('owner', function ($oq) {
+                        $oq->whereNotNull('phone')->where('phone', '!=', '')
+                           ->orWhere(function ($eq) { $eq->whereNotNull('email')->where('email', '!=', ''); });
+                    })->orWhereHas('broker', function ($bq) {
+                        $bq->whereNotNull('phone')->where('phone', '!=', '')
+                           ->orWhere(function ($eq) { $eq->whereNotNull('email')->where('email', '!=', ''); });
+                    });
                 });
             })
-            ->with(['room.owner', 'payment'])
+            ->with(['room.owner', 'room.broker', 'payment'])
             ->latest('unlocked_at')
             ->paginate(12);
 
@@ -48,13 +49,17 @@ class UnlockController extends Controller
             return response()->json(['success' => false, 'message' => 'This room is not available for contact unlock.'], 422);
         }
 
-        // Check if user is owner - owner can see their own room contact
-        if (Auth::id() === $room->user_id && Auth::user()->role === 'owner') {
+        $room->loadMissing(['owner', 'broker']);
+        $contactPerson = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+        $contact = $contactPerson?->phone ?: ($contactPerson?->email ?: '');
+
+        // Check if user is owner / broker - can see their own room contact
+        if (Auth::id() === $room->user_id || Auth::id() === $room->broker_id) {
             return response()->json([
                 'success' => true,
                 'already_unlocked' => true,
                 'is_owner' => true,
-                'contact' => $room->owner->phone ?? $room->owner->email
+                'contact' => $contact,
             ]);
         }
 
@@ -68,7 +73,7 @@ class UnlockController extends Controller
             return response()->json([
                 'success' => true,
                 'already_unlocked' => true,
-                'contact' => $room->owner->phone ?? $room->owner->email
+                'contact' => $contact,
             ]);
         }
 
@@ -97,7 +102,7 @@ class UnlockController extends Controller
                     'success' => true,
                     'already_unlocked' => true,
                     'free_unlock' => true,
-                    'contact' => $room->owner->phone ?? $room->owner->email,
+                    'contact' => $contact,
                 ]);
             }
 
@@ -142,7 +147,7 @@ class UnlockController extends Controller
                         'already_unlocked' => true,
                         'subscription_used' => true,
                         'remaining_contacts' => $remaining - 1,
-                        'contact' => $room->owner->phone ?? $room->owner->email
+                        'contact' => $contact,
                     ]);
                 }
             }
@@ -177,7 +182,7 @@ class UnlockController extends Controller
                     'already_unlocked' => true,
                     'free_credit_used' => true,
                     'remaining_credits' => $user->free_unlocks,
-                    'contact' => $room->owner->phone ?? $room->owner->email
+                    'contact' => $contact,
                 ]);
             }
 
@@ -223,7 +228,7 @@ class UnlockController extends Controller
                         'already_unlocked' => true,
                         'wallet_used' => true,
                         'new_balance' => $user->wallet_balance,
-                        'contact' => $room->owner->phone ?? $room->owner->email
+                        'contact' => $contact,
                     ]);
                 } else {
                     DB::rollBack();
@@ -260,7 +265,7 @@ class UnlockController extends Controller
                  return response()->json([
                      'success' => true,
                      'already_unlocked' => true, // Frontend handles this by showing success message
-                     'contact' => $room->owner->phone ?? $room->owner->email
+                     'contact' => $contact,
                  ]);
             }
             

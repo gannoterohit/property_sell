@@ -28,6 +28,11 @@ class ApiWishlistController extends BaseApiController
      */
     public function toggle($roomId)
     {
+        $room = Room::find($roomId);
+        if (!$room) {
+            return $this->sendError('Property not found', [], 404);
+        }
+
         $userId = Auth::id();
         $wishlist = Wishlist::where('user_id', $userId)
             ->where('room_id', $roomId)

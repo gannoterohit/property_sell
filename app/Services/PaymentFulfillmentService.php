@@ -60,7 +60,11 @@ class PaymentFulfillmentService
                 throw new \RuntimeException('Listing room was not found or is not owned by the payer.');
             }
         } elseif ($payment->type === 'featured') {
-            $updated = Room::whereKey($payment->reference_id)->where('user_id', $payment->user_id)
+            $updated = Room::whereKey($payment->reference_id)
+                ->where(function ($q) use ($payment) {
+                    $q->where('user_id', $payment->user_id)
+                      ->orWhere('broker_id', $payment->user_id);
+                })
                 ->update(['is_featured' => true]);
             if ($updated !== 1) {
                 throw new \RuntimeException('Featured room was not found or is not owned by the payer.');
