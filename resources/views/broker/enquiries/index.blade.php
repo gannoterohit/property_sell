@@ -70,6 +70,59 @@
 .lead-badge-visit_scheduled { background: #fdf4ff; color: #9333ea; border-color: #f0abfc; }
 .lead-badge-closed { background: #f0fdf4; color: #16a34a; border-color: #86efac; font-weight: 900; }
 .lead-badge-lost { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+
+.pipeline-board {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 24px;
+    margin-top: 16px;
+    align-items: flex-start;
+    -webkit-overflow-scrolling: touch;
+}
+.pipeline-col {
+    flex: 0 0 310px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 480px;
+}
+.pipeline-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+}
+.pipeline-col-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.pipeline-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.pipeline-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: all 0.2s ease;
+}
+.pipeline-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-color: #cbd5e1;
+}
 </style>
 @endpush
 
@@ -80,10 +133,22 @@
 <div class="owner-rooms-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     {{-- Page Header --}}
-    <div class="agent-page-header">
+    <div class="agent-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h2 class="agent-page-header-title">Leads &amp; Enquiries</h2>
             <p class="agent-page-header-sub">Track potential tenants, schedule visits and close rental deals.</p>
+        </div>
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('view'), ['view' => 'list'])) }}"
+               class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 {{ ($currentView ?? 'list') !== 'pipeline' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                <i class="fas fa-list"></i>
+                <span>List View</span>
+            </a>
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('view'), ['view' => 'pipeline'])) }}"
+               class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 {{ ($currentView ?? 'list') === 'pipeline' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                <i class="fas fa-table-columns"></i>
+                <span>Pipeline / Kanban</span>
+            </a>
         </div>
     </div>
 
@@ -155,36 +220,140 @@
         @endif
     </div>
 
-    {{-- Filter Pills --}}
-    <div class="lead-filter-pills">
-        <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), [])) }}" class="lead-filter-pill {{ !request('lead_status') ? 'active' : '' }}">
-            <span>All Leads</span>
-            <span class="lead-filter-count">{{ $statusCounts['all'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'new'])) }}" class="lead-filter-pill {{ request('lead_status') === 'new' ? 'active' : '' }}">
-            <span>New Leads</span>
-            <span class="lead-filter-count">{{ $statusCounts['new'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'contacted'])) }}" class="lead-filter-pill {{ request('lead_status') === 'contacted' ? 'active' : '' }}">
-            <span>Contacted</span>
-            <span class="lead-filter-count">{{ $statusCounts['contacted'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'visit_scheduled'])) }}" class="lead-filter-pill {{ request('lead_status') === 'visit_scheduled' ? 'active' : '' }}">
-            <span>Visit Scheduled</span>
-            <span class="lead-filter-count">{{ $statusCounts['visit_scheduled'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'closed'])) }}" class="lead-filter-pill {{ request('lead_status') === 'closed' ? 'active' : '' }}">
-            <span>Deal Closed</span>
-            <span class="lead-filter-count">{{ $statusCounts['closed'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'lost'])) }}" class="lead-filter-pill {{ request('lead_status') === 'lost' ? 'active' : '' }}">
-            <span>Lost</span>
-            <span class="lead-filter-count">{{ $statusCounts['lost'] ?? 0 }}</span>
-        </a>
-    </div>
+    @if(($currentView ?? 'list') === 'pipeline')
+        @php
+            $stages = [
+                'new' => ['title' => 'New Leads', 'badgeClass' => 'lead-badge-new', 'dot' => '#059669', 'items' => $pipelineEnquiries['new'] ?? collect()],
+                'contacted' => ['title' => 'Contacted', 'badgeClass' => 'lead-badge-contacted', 'dot' => '#2563eb', 'items' => $pipelineEnquiries['contacted'] ?? collect()],
+                'visit_scheduled' => ['title' => 'Visit Scheduled', 'badgeClass' => 'lead-badge-visit_scheduled', 'dot' => '#9333ea', 'items' => $pipelineEnquiries['visit_scheduled'] ?? collect()],
+                'closed' => ['title' => 'Deal Closed', 'badgeClass' => 'lead-badge-closed', 'dot' => '#16a34a', 'items' => $pipelineEnquiries['closed'] ?? collect()],
+                'lost' => ['title' => 'Lost', 'badgeClass' => 'lead-badge-lost', 'dot' => '#64748b', 'items' => $pipelineEnquiries['lost'] ?? collect()],
+            ];
+        @endphp
 
-    {{-- Leads Grid --}}
-    <section class="owner-listing-section">
+        <div class="pipeline-board">
+            @foreach($stages as $stageKey => $stage)
+                <div class="pipeline-col" id="col-{{ $stageKey }}">
+                    <div class="pipeline-col-header">
+                        <div class="pipeline-col-title">
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ $stage['dot'] }}"></span>
+                            <span>{{ $stage['title'] }}</span>
+                        </div>
+                        <span class="lead-filter-count" style="background:#e2e8f0;color:#334155;">{{ $stage['items']->count() }}</span>
+                    </div>
+
+                    <div class="pipeline-cards">
+                        @forelse($stage['items'] as $enquiry)
+                            @php
+                                $room = $enquiry->room;
+                                $seeker = $enquiry->user;
+                                $currentStatus = $enquiry->status ?: 'new';
+                            @endphp
+                            <div class="pipeline-card" id="pipeline-card-{{ $enquiry->id }}">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                            {{ strtoupper(substr($seeker->name ?? 'U', 0, 1)) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-900 truncate">{{ $seeker->name ?? 'Tenant' }}</p>
+                                            <p class="text-[10px] text-slate-400">{{ ($enquiry->unlocked_at ?? $enquiry->created_at)->diffForHumans() }}</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ $enquiry->unlocked ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                        {{ $enquiry->unlocked ? 'Unlocked' : 'Inquiry' }}
+                                    </span>
+                                </div>
+
+                                @if($room)
+                                <div class="bg-slate-50 border border-slate-100 rounded-lg p-2 mb-2.5 flex items-center gap-2">
+                                    @if($room->photo_url)
+                                        <img src="{{ $room->photo_url }}" alt="{{ $room->title }}" class="w-10 h-10 rounded object-cover shrink-0" onerror="this.style.display='none'">
+                                    @endif
+                                    <div class="min-w-0 flex-1">
+                                        <a href="{{ route('rooms.show', $room) }}" target="_blank" class="text-[11px] font-semibold text-slate-800 hover:text-indigo-600 truncate block">
+                                            {{ $room->title }}
+                                        </a>
+                                        <div class="text-[10px] font-bold text-slate-500">
+                                            {{ $room->isForSell() ? $room->displayPrice() : '₹' . number_format($room->rent ?? 0) . '/mo' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                @endif
+
+                                <div class="flex items-center gap-1 mb-2.5">
+                                    @if(!empty($seeker?->phone))
+                                        @php
+                                            $seekerDigits = preg_replace('/[^0-9]/', '', $seeker->phone);
+                                            if(strlen($seekerDigits) === 10) { $seekerDigits = '91' . $seekerDigits; }
+                                            elseif(strlen($seekerDigits) === 11 && str_starts_with($seekerDigits, '0')) { $seekerDigits = '91' . substr($seekerDigits, 1); }
+                                            $roomUrl = route('rooms.show', $room);
+                                            $priceLine = $room?->isForSell() ? "💰 Price: " . $room->displayPrice() : "💰 Rent: ₹" . number_format($room?->rent ?? 0) . "/month";
+                                            $waMsg = "Hello " . ($seeker->name ?? 'Sir/Madam') . "! 👋\n\nAapne hamari property me interest show kiya tha:\n🏠 *" . ($room?->title ?? 'Property') . "*\n📍 *" . ($room?->city ?? '') . "*\n" . $priceLine . "\n\nDetails: " . $roomUrl . "\n\nAap kab visit karna chahenge?";
+                                        @endphp
+                                        <a href="tel:{{ $seeker->phone }}" class="flex-1 py-1 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-center text-[11px] font-bold transition flex items-center justify-center gap-1">
+                                            <i class="fas fa-phone-alt text-[9px]"></i> Call
+                                        </a>
+                                        <a href="https://wa.me/{{ $seekerDigits }}?text={{ rawurlencode($waMsg) }}" target="_blank" rel="noopener" class="flex-1 py-1 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-center text-[11px] font-bold transition flex items-center justify-center gap-1">
+                                            <i class="fa-brands fa-whatsapp text-[10px]"></i> WhatsApp
+                                        </a>
+                                    @else
+                                        <span class="text-[10px] text-slate-400 italic">No phone available</span>
+                                    @endif
+                                </div>
+
+                                <div>
+                                    <select onchange="updateLeadStatus({{ $enquiry->id }}, this.value, true)"
+                                            class="w-full lead-status-select lead-badge-{{ $currentStatus }} text-[11px]"
+                                            id="status-select-{{ $enquiry->id }}">
+                                        <option value="new" {{ $currentStatus === 'new' ? 'selected' : '' }}>🟢 New Lead</option>
+                                        <option value="contacted" {{ $currentStatus === 'contacted' ? 'selected' : '' }}>🔵 Contacted</option>
+                                        <option value="visit_scheduled" {{ $currentStatus === 'visit_scheduled' ? 'selected' : '' }}>🟣 Visit Scheduled</option>
+                                        <option value="closed" {{ $currentStatus === 'closed' ? 'selected' : '' }}>🏆 Deal Closed</option>
+                                        <option value="lost" {{ $currentStatus === 'lost' ? 'selected' : '' }}>⚫ Lost</option>
+                                    </select>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-10 px-3 bg-white/60 rounded-xl border border-dashed border-slate-200">
+                                <p class="text-xs text-slate-400 font-semibold">No leads</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @else
+        {{-- Filter Pills --}}
+        <div class="lead-filter-pills">
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), [])) }}" class="lead-filter-pill {{ !request('lead_status') ? 'active' : '' }}">
+                <span>All Leads</span>
+                <span class="lead-filter-count">{{ $statusCounts['all'] ?? 0 }}</span>
+            </a>
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'new'])) }}" class="lead-filter-pill {{ request('lead_status') === 'new' ? 'active' : '' }}">
+                <span>New Leads</span>
+                <span class="lead-filter-count">{{ $statusCounts['new'] ?? 0 }}</span>
+            </a>
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'contacted'])) }}" class="lead-filter-pill {{ request('lead_status') === 'contacted' ? 'active' : '' }}">
+                <span>Contacted</span>
+                <span class="lead-filter-count">{{ $statusCounts['contacted'] ?? 0 }}</span>
+            </a>
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'visit_scheduled'])) }}" class="lead-filter-pill {{ request('lead_status') === 'visit_scheduled' ? 'active' : '' }}">
+                <span>Visit Scheduled</span>
+                <span class="lead-filter-count">{{ $statusCounts['visit_scheduled'] ?? 0 }}</span>
+            </a>
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'closed'])) }}" class="lead-filter-pill {{ request('lead_status') === 'closed' ? 'active' : '' }}">
+                <span>Deal Closed</span>
+                <span class="lead-filter-count">{{ $statusCounts['closed'] ?? 0 }}</span>
+            </a>
+            <a href="{{ route('agent.enquiries', array_merge(request()->except('lead_status', 'page'), ['lead_status' => 'lost'])) }}" class="lead-filter-pill {{ request('lead_status') === 'lost' ? 'active' : '' }}">
+                <span>Lost</span>
+                <span class="lead-filter-count">{{ $statusCounts['lost'] ?? 0 }}</span>
+            </a>
+        </div>
+
+        {{-- Leads Grid --}}
+        <section class="owner-listing-section">
         <div class="owner-listing-heading">
             <div>
                 <h2 class="owner-listing-title">Enquiry List</h2>
@@ -318,12 +487,13 @@
             <div style="margin-top:2rem">{{ $enquiries->links() }}</div>
         @endif
     </section>
+    @endif
 </div>
 @endsection
 
 @push('scripts')
 <script>
-function updateLeadStatus(enquiryId, newStatus) {
+function updateLeadStatus(enquiryId, newStatus, isPipeline = false) {
     const select = document.getElementById(`status-select-${enquiryId}`);
     if (!select) return;
 
@@ -353,8 +523,12 @@ function updateLeadStatus(enquiryId, newStatus) {
                     icon: 'success',
                     title: data.message || 'Status updated!',
                     showConfirmButton: false,
-                    timer: 2000
+                    timer: 1500
                 });
+            }
+
+            if (isPipeline) {
+                setTimeout(() => window.location.reload(), 600);
             }
         } else {
             alert(data.message || 'Could not update status');

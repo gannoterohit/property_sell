@@ -21,6 +21,13 @@
                         </select>
                     </div>
 
+                    <!-- Map View Toggle -->
+                    <a href="{{ route('rooms.map', request()->query()) }}"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 border border-indigo-200 rounded-xl text-xs font-bold transition-all shadow-sm">
+                        <i class="fas fa-map-location-dot text-indigo-600"></i>
+                        <span>Map View</span>
+                    </a>
+
                     <!-- Layout Grid/List selectors -->
                     <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                         <button class="rooms-theme-link w-7 h-7 bg-white rounded-lg flex items-center justify-center text-xs shadow-sm" title="Grid view">

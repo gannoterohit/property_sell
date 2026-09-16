@@ -13,44 +13,65 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 @php
     $publicAmenities = $room->publicAmenities();
+    $propertyCategoryName = $room->propertyCategory?->name ?? 'Apartment';
+    $schemaType = $room->isCommercial() ? 'CommercialRealEstate' : ($room->isPlot() ? 'LandPlots' : 'SingleFamilyResidence');
+    $priceValue = $room->isForSell() ? ($room->price ?? 0) : ($room->rent ?? 0);
+    $priceFormatted = (string) $priceValue;
+    
     $ld = [
         "@context" => "https://schema.org",
-        "@type" => "Accommodation",
-        "name" => ($room->title ?? 'Room') . ' in ' . $room->city,
-        "description" => Str::limit($room->description ?? '', 200),
-        "image" => $room->photo_url ?: asset('assets/images/default-room.svg'),
-        "address" => [
-            "@type" => "PostalAddress",
-            "addressLocality" => $room->city ?? '',
-            "addressRegion" => $room->state ?? '',
-            "addressCountry" => "IN"
-        ],
+        "@type" => "RealEstateListing",
+        "name" => ($room->title ?? 'Property') . ' in ' . ($room->city ?? 'India'),
+        "description" => Str::limit($room->description ?? '', 250),
+        "url" => route('rooms.show', $room),
+        "datePosted" => $room->created_at ? $room->created_at->toIso8601String() : now()->toIso8601String(),
+        "image" => array_filter([$room->photo_url ?: asset('assets/images/default-room.svg')]),
         "offers" => [
             "@type" => "Offer",
-            "price" => (string) ($room->isForSell() ? ($room->price ?? 0) : ($room->rent ?? 0)),
+            "price" => $priceFormatted,
             "priceCurrency" => "INR",
-            "availability" => ($room->status === 'active') ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            "businessFunction" => $room->isForSell() ? "https://schema.org/SellAction" : "https://schema.org/LeaseAction",
+            "availability" => ($room->status === 'active' && $room->listing_status === 'approved') ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            "priceValidUntil" => now()->addMonths(3)->toDateString(),
+        ],
+        "about" => [
+            "@type" => $schemaType,
+            "name" => $room->title,
+            "description" => Str::limit($room->description ?? '', 200),
+            "numberOfRooms" => $room->roomTypeOption?->label ?? '1',
+            "floorSize" => [
+                "@type" => "QuantitativeValue",
+                "value" => (float) ($room->area_sqft ?? 0),
+                "unitCode" => "FTK"
+            ],
+            "address" => [
+                "@type" => "PostalAddress",
+                "streetAddress" => $room->address ?? '',
+                "addressLocality" => $room->city ?? '',
+                "addressRegion" => $room->state ?? '',
+                "addressCountry" => "IN"
+            ]
         ]
     ];
 
     if (!empty($publicAmenities)) {
-        $ld['amenityFeature'] = array_map(function($a) {
+        $ld['about']['amenityFeature'] = array_map(function($a) {
             return ["@type" => "LocationFeatureSpecification", "name" => $a, "value" => true];
         }, $publicAmenities);
     }
 
     if (!empty($room->latitude) && !empty($room->longitude)) {
-        $ld['geo'] = [
+        $ld['about']['geo'] = [
             "@type" => "GeoCoordinates",
             "latitude" => (string) $room->latitude,
             "longitude" => (string) $room->longitude,
         ];
     }
 @endphp
-<script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT) !!}</script>
 <link rel="preload" href="{{ asset('css/room-show.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="{{ asset('css/room-show.css') }}"></noscript>
-</push>
+@endpush
 
 @section('content')
 <div class="room-detail-page bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-4">

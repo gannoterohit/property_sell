@@ -67,34 +67,8 @@ class ApiComplaintController extends BaseApiController
             'description'=> 'Complaint submitted.',
         ]);
 
-        // Notify admin (API side)
-        try {
-            \App\Models\AdminNotification::send(
-                'complaint_submitted',
-                'New Complaint (App)',
-                $request->user()->name . ': ' . \Illuminate\Support\Str::limit($complaint->subject, 55),
-                route('admin.complaints.show', $complaint->id),
-                'fa-triangle-exclamation'
-            );
-        } catch (\Throwable $e) {
-            report($e);
-        }
-
-        try {
-            $adminEmail = Setting::get('contact_email', config('mail.from.address'));
-            if ($adminEmail) {
-                Mail::to($adminEmail)->send(new BrandedMessageMail(
-                    "New complaint {$complaint->ticket_number}", 'A new complaint needs review',
-                    'A user has submitted a new complaint via Mobile App. Review the ticket and assign it to the appropriate team member.',
-                    'Admin notification', 'Review complaint', route('admin.complaints.show', $complaint),
-                    ['Ticket' => $complaint->ticket_number, 'Subject' => $complaint->subject], 'warning'
-                ));
-            }
-        } catch (\Throwable $e) {
-            report($e);
-        }
-
-        // Send acknowledgement email & notification to user
+        // NotificationService handles: user bell, user Firebase push, user email,
+        // admin bell notification, and admin email — all in one place (no duplicates).
         \App\Services\NotificationService::notifyComplaintSubmitted($request->user(), $complaint);
 
         return $this->sendSuccess($complaint->load('room:id,slug,title'), 'Complaint submitted successfully', 201);
@@ -137,16 +111,20 @@ class ApiComplaintController extends BaseApiController
     public function evidence(Request $request, Complaint $complaint)
     {
         $this->authorizeReporter($request, $complaint);
-        abort_unless($complaint->evidence_path && Storage::disk('local')->exists($complaint->evidence_path), 404);
-        return Storage::disk('local')->download($complaint->evidence_path);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $storage */
+        $storage = Storage::disk('local');
+        abort_unless($complaint->evidence_path && $storage->exists($complaint->evidence_path), 404);
+        return $storage->download($complaint->evidence_path);
     }
 
     public function attachment(Request $request, Complaint $complaint, ComplaintReply $reply)
     {
         $this->authorizeReporter($request, $complaint);
         abort_unless($reply->complaint_id === $complaint->id && !$reply->is_internal, 404);
-        abort_unless($reply->attachment_path && Storage::disk('local')->exists($reply->attachment_path), 404);
-        return Storage::disk('local')->download($reply->attachment_path);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $storage */
+        $storage = Storage::disk('local');
+        abort_unless($reply->attachment_path && $storage->exists($reply->attachment_path), 404);
+        return $storage->download($reply->attachment_path);
     }
 
     private function authorizeReporter(Request $request, Complaint $complaint): void

@@ -144,7 +144,32 @@ class BrokerDashboardController extends Controller
             'lost' => $baseCountQuery()->where('status', 'lost')->count(),
         ];
 
-        return view('broker.enquiries.index', compact('enquiries', 'statusCounts'));
+        $currentView = $request->get('view', 'list');
+        $pipelineEnquiries = null;
+        if ($currentView === 'pipeline') {
+            $pipelineQuery = Enquiry::whereHas('room', function ($q) use ($broker) {
+                $q->where('broker_id', $broker->id)->orWhere('user_id', $broker->id);
+            })->with(['user', 'room', 'payment']);
+
+            if ($search !== '') {
+                $pipelineQuery->where(function ($q) use ($search) {
+                    $q->whereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                           ->orWhere('phone', 'like', "%{$search}%")
+                           ->orWhere('email', 'like', "%{$search}%");
+                    })->orWhereHas('room', function ($rq) use ($search) {
+                        $rq->where('title', 'like', "%{$search}%")
+                           ->orWhere('city', 'like', "%{$search}%");
+                    });
+                });
+            }
+
+            $pipelineEnquiries = $pipelineQuery->latest()->limit(150)->get()->groupBy(function($item) {
+                return $item->status ?: 'new';
+            });
+        }
+
+        return view('broker.enquiries.index', compact('enquiries', 'statusCounts', 'currentView', 'pipelineEnquiries'));
     }
 
     public function updateEnquiryStatus(Request $request, Enquiry $enquiry)

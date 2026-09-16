@@ -9,9 +9,9 @@
             @foreach($unlocks as $unlock)
                 @php
                     $room = $unlock->room;
-                    $owner = $room->owner;
-                    $contact = trim((string) ($owner->phone ?: $owner->email));
-                    $phoneDigits = preg_replace('/\D+/', '', (string) $owner->phone);
+                    $contactPerson = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+                    $contact = trim((string) ($contactPerson?->phone ?: $contactPerson?->email));
+                    $phoneDigits = preg_replace('/\D+/', '', (string) ($contactPerson?->phone ?? ''));
                     $whatsappNumber = $phoneDigits && strlen($phoneDigits) === 10 ? '91'.$phoneDigits : $phoneDigits;
                     $isAvailable = $room->status === 'active' && $room->listing_status === 'approved';
                 @endphp
@@ -38,11 +38,11 @@
                         <p class="unlock-location"><i class="fas fa-location-dot"></i>{{ $room->city ?: $room->address }}</p>
 
                         <div class="contact-box">
-                            <span class="contact-avatar">{{ strtoupper(substr($owner->name, 0, 1)) }}</span>
+                            <span class="contact-avatar">{{ strtoupper(substr($contactPerson?->name ?? 'U', 0, 1)) }}</span>
                             <div>
                                 <small>{{ $room->listing_type === 'broker' ? 'Broker contact' : 'Owner contact' }}</small>
-                                <strong>{{ $owner->name }}</strong>
-                                <a href="{{ $owner->phone ? 'tel:'.$owner->phone : 'mailto:'.$owner->email }}">{{ $contact }}</a>
+                                <strong>{{ $contactPerson?->name ?? 'Direct Contact' }}</strong>
+                                <a href="{{ $contactPerson?->phone ? 'tel:'.$contactPerson->phone : 'mailto:'.$contactPerson?->email }}">{{ $contact }}</a>
                             </div>
                         </div>
 
@@ -52,11 +52,11 @@
                         </div>
 
                         <div class="unlock-actions">
-                            @if($owner->phone)
+                            @if(!empty($contactPerson?->phone))
                                 @php
-                                    $unlockedWaMsg = "Hello " . ($owner->name ?? 'ji') . "! Maine aapka room '" . $room->title . "' dekha hai. Kya yeh room abhi available hai? " . route('rooms.show', $room->id);
+                                    $unlockedWaMsg = "Hello " . ($contactPerson->name ?? 'ji') . "! Maine ApnaNest par aapka property '" . $room->title . "' dekha hai. Kya yeh abhi available hai? " . route('rooms.show', $room->id);
                                 @endphp
-                                <a class="call" href="tel:{{ $owner->phone }}"><i class="fas fa-phone"></i> Call</a>
+                                <a class="call" href="tel:{{ $contactPerson->phone }}"><i class="fas fa-phone"></i> Call</a>
                                 <a class="whatsapp" href="https://wa.me/{{ $whatsappNumber }}?text={{ rawurlencode($unlockedWaMsg) }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                             @endif
                             <a class="view" href="{{ route('rooms.show', $room) }}"><i class="fas fa-eye"></i> View Room</a>

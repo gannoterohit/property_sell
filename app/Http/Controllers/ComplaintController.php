@@ -110,8 +110,10 @@ class ComplaintController extends Controller
     public function evidence(Request $request, Complaint $complaint)
     {
         abort_unless($complaint->user_id === $request->user()->id || $request->user()->role === 'admin', 403);
-        abort_unless($complaint->evidence_path && Storage::disk('local')->exists($complaint->evidence_path), 404);
-        return Storage::disk('local')->download($complaint->evidence_path);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $storage */
+        $storage = Storage::disk('local');
+        abort_unless($complaint->evidence_path && $storage->exists($complaint->evidence_path), 404);
+        return $storage->download($complaint->evidence_path);
     }
 
     public function attachment(Request $request, Complaint $complaint, ComplaintReply $reply)
@@ -119,7 +121,9 @@ class ComplaintController extends Controller
         abort_unless($reply->complaint_id === $complaint->id, 404);
         abort_unless($complaint->user_id === $request->user()->id || $request->user()->role === 'admin', 403);
         abort_if($reply->is_internal && $request->user()->role !== 'admin', 403);
-        abort_unless($reply->attachment_path && Storage::disk('local')->exists($reply->attachment_path), 404);
-        return Storage::disk('local')->download($reply->attachment_path);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $storage */
+        $storage = Storage::disk('local');
+        abort_unless($reply->attachment_path && $storage->exists($reply->attachment_path), 404);
+        return $storage->download($reply->attachment_path);
     }
 }

@@ -386,7 +386,9 @@ class ApiAuthController extends BaseApiController
         ]]);
 
         try {
-            $socialUser = Socialite::driver($provider)->userFromToken($token);
+            /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
+            $driver = Socialite::driver($provider);
+            $socialUser = $driver->userFromToken($token);
         } catch (\Exception $e) {
             return $this->sendError('Invalid social token. Please try again.', [], 401);
         }

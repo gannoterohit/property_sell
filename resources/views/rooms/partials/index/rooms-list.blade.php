@@ -33,6 +33,11 @@
                                                 <i class="fas fa-star text-[8px]"></i> Featured
                                             </span>
                                         @endif
+                                        @if($room->video || $room->video_url)
+                                            <span class="inline-flex items-center gap-1 bg-rose-600 text-white text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md shadow-sm" title="Video tour available">
+                                                <i class="fas fa-video text-[8px]"></i> Video Tour
+                                            </span>
+                                        @endif
                                     </div>
 
                                     <!-- Quick Actions (Top Right) -->
