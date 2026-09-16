@@ -147,25 +147,48 @@
             </div>
         </div>
 
-        <!-- Popular Property Destinations (SEO Internal Linking) -->
+        <!-- Popular Property Destinations (Active City Specific) -->
+        @php
+            $footerCityContext = \App\Services\CityOperations::resolve(request('city'), session('user_city'));
+            $currentFooterCity = $footerCityContext['activeCityName'] ?? $footerCityContext['defaultCityName'] ?? 'Bhopal';
+            $currentCityLocalities = \App\Services\CityOperations::getPopularLocalities($currentFooterCity, 10);
+            $otherCities = \App\Models\City::where('is_active', true)
+                ->where('name', '!=', $currentFooterCity)
+                ->orderBy('sort_order')
+                ->get();
+        @endphp
         <div class="py-6 border-t border-slate-800/80">
-            <h4 class="text-white font-bold text-xs uppercase tracking-wider mb-3">Popular Property Destinations</h4>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                <h4 class="text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fas fa-location-dot text-indigo-400 text-xs"></i>
+                    Popular Property Destinations in {{ $currentFooterCity }}
+                </h4>
+                @if($otherCities->isNotEmpty())
+                    <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
+                        <span class="text-slate-500">Other Cities:</span>
+                        @foreach($otherCities as $otherCity)
+                            <a href="{{ route('rooms.index', ['city' => $otherCity->name]) }}" class="text-slate-400 hover:text-indigo-400 underline decoration-slate-600 transition">
+                                {{ $otherCity->name }}
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
             <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                @foreach(\App\Models\City::where('is_active', true)->orderBy('sort_order')->get() as $city)
-                    <a href="{{ route('rooms.index', ['city' => $city->name]) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                        Properties in {{ $city->name }}
+                <a href="{{ route('rooms.index', ['city' => $currentFooterCity]) }}" class="text-indigo-400 font-semibold hover:text-white transition">
+                    Properties in {{ $currentFooterCity }}
+                </a>
+                <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'rent']) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                    Rent in {{ $currentFooterCity }}
+                </a>
+                <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'sell']) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                    Buy in {{ $currentFooterCity }}
+                </a>
+                @foreach($currentCityLocalities as $loc)
+                    <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'q' => $loc]) }}" class="text-slate-400 hover:text-indigo-400 transition">
+                        {{ $loc }} ({{ $currentFooterCity }})
                     </a>
-                    <a href="{{ route('rooms.index', ['city' => $city->name, 'purpose' => 'rent']) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                        Rent in {{ $city->name }}
-                    </a>
-                    <a href="{{ route('rooms.index', ['city' => $city->name, 'purpose' => 'sell']) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                        Buy in {{ $city->name }}
-                    </a>
-                    @foreach(\App\Services\CityOperations::getPopularLocalities($city->name, 4) as $loc)
-                        <a href="{{ route('rooms.index', ['city' => $city->name, 'q' => $loc]) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                            {{ $loc }} ({{ $city->name }})
-                        </a>
-                    @endforeach
                 @endforeach
             </div>
         </div>
