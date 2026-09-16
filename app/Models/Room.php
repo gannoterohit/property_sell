@@ -443,10 +443,6 @@ class Room extends Model
             $path = substr($path, strlen('storage/'));
         }
 
-        if (!\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
-            return asset('assets/images/default-room.svg');
-        }
-
         return asset('storage/' . $path);
     }
 

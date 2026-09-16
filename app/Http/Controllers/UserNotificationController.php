@@ -13,21 +13,24 @@ class UserNotificationController extends Controller
      */
     public function index(Request $request)
     {
-        $notifications = UserNotification::where('user_id', Auth::id())
-            ->where('is_read', false)
-            ->latest()
-            ->take(15)
-            ->get();
-
-        $unreadCount = $notifications->count();
-
         if ($request->wantsJson() || $request->ajax()) {
+            $notifications = UserNotification::where('user_id', Auth::id())
+                ->where('is_read', false)
+                ->latest()
+                ->take(15)
+                ->get();
+
             return response()->json([
-                'success'      => true,
+                'success'       => true,
                 'notifications' => $notifications,
-                'unread_count'  => $unreadCount,
+                'unread_count'  => $notifications->count(),
             ]);
         }
+
+        $notifications = UserNotification::where('user_id', Auth::id())
+            ->latest()
+            ->paginate(15);
+        $unreadCount = UserNotification::where('user_id', Auth::id())->where('is_read', false)->count();
 
         return view('account.notifications', compact('notifications', 'unreadCount'));
     }

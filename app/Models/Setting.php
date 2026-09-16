@@ -65,24 +65,31 @@ class Setting extends Model
         }
     }
 
+    protected static function booted()
+    {
+        static::saved(function () {
+            self::clearCache();
+        });
+
+        static::deleted(function () {
+            self::clearCache();
+        });
+    }
+
     /**
      * Get setting value by key
      */
     public static function get($key, $default = null)
     {
-        if (!Schema::hasTable('settings')) {
+        try {
+            $settings = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+                return self::all(['key', 'value'])->mapWithKeys(fn ($setting) => [$setting->key => $setting->value])->toArray();
+            });
+
+            return $settings[$key] ?? $default;
+        } catch (\Throwable) {
             return $default;
         }
-
-        $settings = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
-            try {
-                return self::all(['key', 'value'])->mapWithKeys(fn ($setting) => [$setting->key => $setting->value])->toArray();
-            } catch (\Throwable $e) {
-                return [];
-            }
-        });
-
-        return $settings[$key] ?? $default;
     }
 
     public static function mediaUrl(?string $path, string $default = ''): string
@@ -100,11 +107,7 @@ class Setting extends Model
             $path = substr($path, strlen('storage/'));
         }
 
-        if (Storage::disk('public')->exists($path)) {
-            return asset('storage/' . $path);
-        }
-
-        return $default !== '' ? asset($default) : '';
+        return asset('storage/' . $path);
     }
 
     /**

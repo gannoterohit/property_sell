@@ -32,9 +32,7 @@ class ComplaintController extends Controller
             'room_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('rooms', 'id')->where(function ($query) use ($request) {
-                    $query->where('user_id', $request->user()->id);
-                }),
+                'exists:rooms,id',
             ],
             'evidence' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
@@ -44,7 +42,8 @@ class ComplaintController extends Controller
         }
 
         if (!empty($data['room_id'])) {
-            $data['against_user_id'] = Room::find($data['room_id'])?->user_id;
+            $targetRoom = Room::find($data['room_id']);
+            $data['against_user_id'] = $targetRoom?->broker_id ?: $targetRoom?->user_id;
         }
 
         unset($data['evidence']);

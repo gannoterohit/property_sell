@@ -159,16 +159,25 @@ class AdminController extends Controller
             
             // Market Opportunity: Localities with high search volume vs low available room supply
             $marketOpportunities = collect();
-            if (\Illuminate\Support\Facades\Schema::hasTable('search_logs')) {
-                $marketOpportunities = \App\Models\SearchLog::whereNotNull('city')
+            try {
+                $topSearchLogs = \App\Models\SearchLog::whereNotNull('city')
                     ->where('city', '!=', '')
                     ->select('city', DB::raw('count(*) as searches'))
                     ->groupBy('city')
                     ->orderByDesc('searches')
                     ->limit(10)
-                    ->get()
-                    ->map(function ($log) {
-                        $roomsCount = Room::where('city', $log->city)->where('status', 'active')->count();
+                    ->get();
+
+                if ($topSearchLogs->isNotEmpty()) {
+                    $searchCities = $topSearchLogs->pluck('city')->all();
+                    $roomsByCity = Room::whereIn('city', $searchCities)
+                        ->where('status', 'active')
+                        ->select('city', DB::raw('count(*) as total'))
+                        ->groupBy('city')
+                        ->pluck('total', 'city');
+
+                    $marketOpportunities = $topSearchLogs->map(function ($log) use ($roomsByCity) {
+                        $roomsCount = (int) ($roomsByCity[$log->city] ?? 0);
                         return [
                             'city' => $log->city,
                             'searches' => $log->searches,
@@ -180,6 +189,9 @@ class AdminController extends Controller
                     ->sortByDesc('ratio')
                     ->take(4)
                     ->values();
+                }
+            } catch (\Throwable $e) {
+                report($e);
             }
             $data['marketOpportunities'] = $marketOpportunities;
 
@@ -196,27 +208,31 @@ class AdminController extends Controller
             $quickLinks[] = ['label' => 'Activity logs', 'route' => route('admin.activity.index'), 'icon' => 'fa-clock-rotate-left'];
         }
 
-        // Today's Operational Business Snapshot
-        $todayUsers = User::where('role', 'user')->whereDate('created_at', today())->count();
-        $yesterdayUsers = User::where('role', 'user')->whereDate('created_at', today()->subDay())->count();
+        // Today's Operational Business Snapshot (cached for 60 seconds to avoid repeating 8 heavy queries on each page load)
+        $todaySnapshot = \Illuminate\Support\Facades\Cache::remember('admin_today_snapshot', 60, function () {
+            $todayUsers = User::where('role', 'user')->whereDate('created_at', today())->count();
+            $yesterdayUsers = User::where('role', 'user')->whereDate('created_at', today()->subDay())->count();
 
-        $todayRooms = Room::whereDate('created_at', today())->count();
-        $yesterdayRooms = Room::whereDate('created_at', today()->subDay())->count();
+            $todayRooms = Room::whereDate('created_at', today())->count();
+            $yesterdayRooms = Room::whereDate('created_at', today()->subDay())->count();
 
-        $todayUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today())->count();
-        $yesterdayUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today()->subDay())->count();
+            $todayUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today())->count();
+            $yesterdayUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today()->subDay())->count();
 
-        $todayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today())->sum('amount')
-            + \App\Models\BrokerPayment::where('status', 'completed')->whereDate('created_at', today())->sum('amount');
-        $yesterdayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount')
-            + \App\Models\BrokerPayment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount');
+            $todayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today())->sum('amount')
+                + \App\Models\BrokerPayment::where('status', 'completed')->whereDate('created_at', today())->sum('amount');
+            $yesterdayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount')
+                + \App\Models\BrokerPayment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount');
 
-        $data['todaySnapshot'] = [
-            'users' => ['today' => $todayUsers, 'yesterday' => $yesterdayUsers, 'diff' => $todayUsers - $yesterdayUsers],
-            'rooms' => ['today' => $todayRooms, 'yesterday' => $yesterdayRooms, 'diff' => $todayRooms - $yesterdayRooms],
-            'unlocks' => ['today' => $todayUnlocks, 'yesterday' => $yesterdayUnlocks, 'diff' => $todayUnlocks - $yesterdayUnlocks],
-            'revenue' => ['today' => $todayRevenue, 'yesterday' => $yesterdayRevenue, 'diff' => $todayRevenue - $yesterdayRevenue],
-        ];
+            return [
+                'users' => ['today' => $todayUsers, 'yesterday' => $yesterdayUsers, 'diff' => $todayUsers - $yesterdayUsers],
+                'rooms' => ['today' => $todayRooms, 'yesterday' => $yesterdayRooms, 'diff' => $todayRooms - $yesterdayRooms],
+                'unlocks' => ['today' => $todayUnlocks, 'yesterday' => $yesterdayUnlocks, 'diff' => $todayUnlocks - $yesterdayUnlocks],
+                'revenue' => ['today' => $todayRevenue, 'yesterday' => $yesterdayRevenue, 'diff' => $todayRevenue - $yesterdayRevenue],
+            ];
+        });
+
+        $data['todaySnapshot'] = $todaySnapshot;
 
         // Stale SLA Alerts (Unassigned > 24h & Pending Approvals > 24h)
         $staleComplaints = \App\Models\Complaint::whereNull('assigned_to')
@@ -349,17 +365,19 @@ class AdminController extends Controller
             // Send email to owner (try-catch to prevent failure if mail not configured)
             try {
                 $owner = $room->owner;
-                Mail::to($owner->email)->send(new RoomApprovedMail($room, $owner));
+                if ($owner?->email) {
+                    Mail::to($owner->email)->queue(new RoomApprovedMail($room, $owner));
+                }
 
-                // Trigger City Alerts
+                // Trigger City Alerts (queued to prevent HTTP request timeouts with multiple subscribers)
                 $alerts = \App\Models\CityAlert::with('user')->where('city', $room->city)->get();
                 foreach ($alerts as $alert) {
                     if ($alert->user && $alert->user->email) {
-                        Mail::to($alert->user->email)->send(new \App\Mail\NewRoomInCityAlert($room, $room->city));
+                        Mail::to($alert->user->email)->queue(new \App\Mail\NewRoomInCityAlert($room, $room->city));
                     }
                 }
             } catch (\Exception $e) {
-                \Log::error('Mail sending failed: '.$e->getMessage());
+                \Log::error('Mail queuing failed: '.$e->getMessage());
                 // Continue execution even if mail fails
             }
 

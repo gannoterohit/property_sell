@@ -9,11 +9,17 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         DB::statement("ALTER TABLE `plans` MODIFY COLUMN `type` ENUM('owner','user') NOT NULL");
     }
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
         DB::statement("ALTER TABLE `plans` MODIFY COLUMN `type` ENUM('owner','user','broker') NOT NULL");
     }
 };

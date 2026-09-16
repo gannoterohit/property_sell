@@ -246,8 +246,14 @@ class OtpController extends Controller
 
         $email = strtolower(trim((string)$request->email));
         $otp   = preg_replace('/\D/', '', (string) $request->otp);
+        $phone = $request->filled('phone') ? preg_replace('/[^0-9]/', '', (string)$request->phone) : null;
 
-        if (!Otp::verify($email, $otp)) {
+        $isValidOtp = Otp::verify($email, $otp);
+        if (!$isValidOtp && $phone) {
+            $isValidOtp = Otp::verifyByIdentifier($phone, $otp);
+        }
+
+        if (!$isValidOtp) {
             return response()->json([
                 'success' => false,
                 'message' => 'The verification code you entered is invalid or has expired. Please check or click Resend code.'

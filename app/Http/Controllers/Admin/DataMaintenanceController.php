@@ -45,7 +45,7 @@ class DataMaintenanceController extends Controller
         abort_unless(config('database.default') === 'mysql', 400, 'Database backups currently support MySQL only.');
 
         $connection = config('database.connections.mysql');
-        $dumpBinary = env('MYSQLDUMP_PATH', 'C:\\xampp\\mysql\\bin\\mysqldump.exe');
+        $dumpBinary = config('database.connections.mysql.dump_path', 'C:\\xampp\\mysql\\bin\\mysqldump.exe');
         if (! is_file($dumpBinary)) {
             $dumpBinary = 'mysqldump';
         }

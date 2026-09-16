@@ -19,7 +19,7 @@ class NotificationService
      */
     public static function getAdminEmail(): string
     {
-        return env('ADMIN_EMAIL')
+        return config('mail.admin_email')
             ?: Setting::get('contact_email')
             ?: User::where('role', 'admin')->value('email')
             ?: config('mail.from.address', 'rohitgannote9009@gmail.com');
