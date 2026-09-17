@@ -149,6 +149,9 @@ class ImageOptimizer
         $originalHeight = imagesy($image);
 
         if ($originalWidth <= $maxWidth && $originalHeight <= $maxHeight) {
+            if ($preset === 'room_photo') {
+                self::applyWatermark($image, $originalWidth, $originalHeight);
+            }
             $mainPath = self::storeAsFormat($file, $preset, $format, $quality, $image, $originalWidth, $originalHeight, $disk);
             imagedestroy($image);
             return $mainPath;
@@ -168,6 +171,10 @@ class ImageOptimizer
         }
 
         imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $originalWidth, $originalHeight);
+
+        if ($preset === 'room_photo') {
+            self::applyWatermark($resized, $newWidth, $newHeight);
+        }
 
         $mainPath = self::storeResizedImage($preset, $format, $quality, $resized, $newWidth, $newHeight, $disk);
 
@@ -386,6 +393,75 @@ class ImageOptimizer
             if (!empty($path) && Storage::disk('public')->exists(ltrim($path, '/'))) {
                 Storage::disk('public')->delete($path);
             }
+        }
+    }
+
+    /**
+     * Stamp a sleek semi-transparent "ApnaNest Verified" watermark badge on the image.
+     */
+    public static function applyWatermark($im, int $width, int $height): void
+    {
+        if (!is_resource($im) && !($im instanceof \GdImage)) {
+            return;
+        }
+
+        // Only stamp photos large enough for a badge
+        if ($width < 350 || $height < 220) {
+            return;
+        }
+
+        imagealphablending($im, true);
+
+        $text = 'ApnaNest Verified';
+        $fontPath = public_path('fonts/poppins/poppins-600.ttf');
+        $hasTtf = function_exists('imagettftext') && file_exists($fontPath);
+
+        $paddingX = 14;
+        $paddingY = 7;
+        $marginRight = 20;
+        $marginBottom = 20;
+
+        if ($hasTtf) {
+            $fontSize = max(11, min(15, (int) round($width * 0.014)));
+            $bbox = imagettfbbox($fontSize, 0, $fontPath, $text);
+            $textWidth = abs($bbox[4] - $bbox[0]);
+            $textHeight = abs($bbox[5] - $bbox[1]);
+        } else {
+            $fontNum = 4;
+            $textWidth = imagefontwidth($fontNum) * strlen($text);
+            $textHeight = imagefontheight($fontNum);
+        }
+
+        $badgeWidth = $textWidth + ($paddingX * 2);
+        $badgeHeight = $textHeight + ($paddingY * 2);
+
+        $x1 = $width - $badgeWidth - $marginRight;
+        $y1 = $height - $badgeHeight - $marginBottom;
+        $x2 = $x1 + $badgeWidth;
+        $y2 = $y1 + $badgeHeight;
+
+        // Semi-transparent dark pill background (Slate 900 with ~55% opacity)
+        $bgAlpha = imagecolorallocatealpha($im, 15, 23, 42, 55);
+        if ($bgAlpha !== false) {
+            imagefilledrectangle($im, $x1, $y1, $x2, $y2, $bgAlpha);
+        }
+
+        // Subtle light border around the badge
+        $borderAlpha = imagecolorallocatealpha($im, 255, 255, 255, 100);
+        if ($borderAlpha !== false) {
+            imagerectangle($im, $x1, $y1, $x2, $y2, $borderAlpha);
+        }
+
+        // Render text
+        $textColor = imagecolorallocatealpha($im, 255, 255, 255, 15);
+        if ($hasTtf) {
+            $textX = $x1 + $paddingX;
+            $textY = $y1 + $paddingY + $textHeight;
+            imagettftext($im, $fontSize, 0, $textX, $textY, $textColor, $fontPath, $text);
+        } else {
+            $textX = $x1 + $paddingX;
+            $textY = $y1 + $paddingY;
+            imagestring($im, $fontNum, $textX, $textY, $text, $textColor);
         }
     }
 }

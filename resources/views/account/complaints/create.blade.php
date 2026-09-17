@@ -23,7 +23,7 @@
             <label class="mb-2 block text-sm font-bold text-slate-700">Category *</label>
             <select name="category" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
                 @foreach(\App\Models\Complaint::CATEGORIES as $key => $label)
-                    <option value="{{ $key }}" @selected(old('category') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}" @selected(old('category', request('category')) === $key)>{{ $label }}</option>
                 @endforeach
             </select>
         </div>
@@ -33,12 +33,12 @@
             <input type="number" name="room_id" value="{{ old('room_id', $room?->id) }}"
                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                    placeholder="Property ID">
-            @if($room)<p class="mt-1.5 text-xs text-slate-500">Selected: {{ $room->title }}</p>@endif
+            @if($room)<p class="mt-1.5 text-xs text-slate-500 font-medium">Selected: {{ $room->title }} (ID: #{{ $room->id }})</p>@endif
         </div>
 
         <div>
             <label class="mb-2 block text-sm font-bold text-slate-700">Subject *</label>
-            <input name="subject" value="{{ old('subject') }}" maxlength="255" required
+            <input name="subject" value="{{ old('subject', request('subject', $room ? 'Report for listing #' . $room->id . ' (' . \Illuminate\Support\Str::limit($room->title, 40) . ')' : '')) }}" maxlength="255" required
                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
                    placeholder="Short summary of the issue">
         </div>

@@ -113,6 +113,7 @@ class RoomController extends Controller {
     // No more hidden fallback to session('user_city') if not verified or requested
 
     // Purpose filter (rent vs sell)
+    $currentPurpose = $request->input('purpose', 'rent');
     if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
         $query->where('purpose', $request->purpose);
     }
@@ -1099,25 +1100,39 @@ class RoomController extends Controller {
         
         $room->load(['owner', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption']);
 
-        // 1. Primary match: same city + same category/type
+        $purpose = $room->purpose ?? 'rent';
+        $basePrice = $room->isForSell() ? (float)($room->price ?? 0) : (float)($room->rent ?? 0);
+        $minBudget = max(1, $basePrice * 0.70);
+        $maxBudget = $basePrice * 1.35;
+
+        // 1. Primary match: same city + same purpose + similar budget window + same category/type
         $relatedRooms = Room::publicVisible()
             ->whereKeyNot($room->getKey())
             ->where('city', $room->city)
+            ->where('purpose', $purpose)
+            ->when($basePrice > 0, function ($q) use ($room, $minBudget, $maxBudget) {
+                if ($room->isForSell()) {
+                    $q->whereBetween('price', [$minBudget, $maxBudget]);
+                } else {
+                    $q->whereBetween('rent', [$minBudget, $maxBudget]);
+                }
+            })
             ->when($room->property_category_id, fn ($query) => $query->where('property_category_id', $room->property_category_id))
             ->when(!$room->property_category_id && $room->property_type_id, fn ($query) => $query->where('property_type_id', $room->property_type_id))
-            ->with(['owner', 'propertyType', 'propertyCategory'])
+            ->with(['owner', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
             ->orderByDesc('is_featured')
             ->latest()
             ->take(4)
             ->get();
 
-        // 2. Fallback: If fewer than 4, backfill with other rooms in the same city
+        // 2. Fallback: If fewer than 4, find other properties in the same city with same purpose
         if ($relatedRooms->count() < 4) {
             $excludeIds = $relatedRooms->pluck('id')->push($room->id);
             $cityBackfill = Room::publicVisible()
                 ->whereNotIn('id', $excludeIds)
                 ->where('city', $room->city)
-                ->with(['owner', 'propertyType', 'propertyCategory'])
+                ->where('purpose', $purpose)
+                ->with(['owner', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->latest()
                 ->take(4 - $relatedRooms->count())
@@ -1125,12 +1140,13 @@ class RoomController extends Controller {
             $relatedRooms = $relatedRooms->concat($cityBackfill);
         }
 
-        // 3. Global fallback: If still fewer than 4 (e.g. small city), backfill with top active featured/latest rooms
+        // 3. Global fallback: If still fewer than 4, find top active properties with same purpose
         if ($relatedRooms->count() < 4) {
             $excludeIds = $relatedRooms->pluck('id')->push($room->id);
             $globalBackfill = Room::publicVisible()
                 ->whereNotIn('id', $excludeIds)
-                ->with(['owner', 'propertyType', 'propertyCategory'])
+                ->where('purpose', $purpose)
+                ->with(['owner', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->latest()
                 ->take(4 - $relatedRooms->count())

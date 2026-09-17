@@ -199,6 +199,15 @@
                             <i class="fas fa-file-pdf text-indigo-600 text-sm"></i>
                             <span>Brochure</span>
                         </a>
+
+                        {{-- Report Listing Button --}}
+                        <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id, 'category' => 'fake_listing']) : route('login') }}"
+                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-xs font-bold text-slate-600 hover:text-rose-600 transition shadow-2xs"
+                           aria-label="Report listing"
+                           title="Report Fake, Fraud or Already Rented Listing">
+                            <i class="fas fa-flag text-rose-500 text-xs"></i>
+                            <span class="hidden sm:inline">Report</span>
+                        </a>
                     </div>
                 </div>
 
@@ -725,6 +734,9 @@
                 </div>
                 @endif
 
+                {{-- COMMUTE & TRAVEL TIME CALCULATOR --}}
+                @include('rooms.partials.show.commute-calculator')
+
                 {{-- VIDEO (if exists) --}}
                 @if($room->video || $room->video_url)
                 <div class="bg-white rounded-xl p-4 shadow-xl">
@@ -1165,6 +1177,13 @@
                 <i class="fa-brands fa-whatsapp"></i>
             </button>
 
+            {{-- Mobile Report Button --}}
+            <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id, 'category' => 'property_unavailable']) : route('login') }}"
+               class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-sm transition"
+               title="Report Fake / Already Rented">
+                <i class="fas fa-flag"></i>
+            </a>
+
             {{-- Unlock Contact Button --}}
             <button type="button" onclick="unlockContact({{ $room->id }})"
                     class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-black shadow-md shadow-indigo-200 transition active:scale-95">
@@ -1182,15 +1201,20 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         let recent = JSON.parse(localStorage.getItem('recently_viewed_rooms') || '[]');
         recent = recent.filter(r => String(r.id) !== String({{ $room->id }}));
+        const photoUrl = @json($room->photo_url ?: asset('assets/images/default-room.svg'));
         recent.unshift({
             id: {{ $room->id }},
             title: @json($room->title),
             slug: @json($room->slug),
             rent: {{ (float) ($room->isForSell() ? ($room->price ?? 0) : ($room->rent ?? 0)) }},
+            price: {{ (float) ($room->price ?? 0) }},
             display_price: @json($room->displayPrice()),
             is_sell: {{ $room->isForSell() ? 'true' : 'false' }},
+            is_for_sell: {{ $room->isForSell() ? 'true' : 'false' }},
             city: @json($room->city),
-            image: @json($room->photo_url ?: asset('assets/images/default-room.svg')),
+            image: photoUrl,
+            photo: photoUrl,
+            property_type: @json($room->propertyType?->name ?? ($room->roomTypeOption?->label ?? 'Property')),
             room_type: @json($room->roomTypeOption?->label ?? 'Room'),
             url: @json(route('rooms.show', $room->slug ?: $room->id)),
             viewed_at: Date.now()
