@@ -65,7 +65,12 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/data-tools/export/{dataset}', [DataTransferController::class, 'export'])->name('data-tools.export');
     Route::get('/data-tools/template/{dataset}', [DataTransferController::class, 'template'])->name('data-tools.template');
     Route::post('/data-tools/import/{dataset}', [DataTransferController::class, 'import'])->name('data-tools.import');
-    Route::get('/data-tools/report/{dataset}', [DataTransferController::class, 'report'])->name('data-tools.report');
+    // Colonies & Townships Module
+    Route::get('/colonies/leads', [\App\Http\Controllers\Admin\ColonyController::class, 'leads'])->name('colonies.leads');
+    Route::post('/colonies/leads/{enquiry}/status', [\App\Http\Controllers\Admin\ColonyController::class, 'updateLeadStatus'])->name('colonies.leads.status');
+    Route::post('/colonies/{colony}/toggle-featured', [\App\Http\Controllers\Admin\ColonyController::class, 'toggleFeatured'])->name('colonies.toggle-featured');
+    Route::resource('colonies', \App\Http\Controllers\Admin\ColonyController::class);
+
     Route::get('/cities', [CityController::class, 'index'])->name('cities.index');
     Route::get('/cities/create', [CityController::class, 'create'])->name('cities.create');
     Route::post('/cities', [CityController::class, 'store'])->name('cities.store');

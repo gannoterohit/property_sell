@@ -219,6 +219,21 @@
                     <input type="text" name="address" id="adminAddressInput" value="{{ old('address') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-medium" placeholder="Flat No / Unit, Building Name, Street & Colony">
                 </div>
 
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                        Colony / Gated Township (Optional Society Grouping)
+                    </label>
+                    <select name="colony_id" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+                        <option value="">-- Standalone / None --</option>
+                        @foreach(\App\Models\Colony::active()->orderBy('name')->get() as $colonyOption)
+                            <option value="{{ $colonyOption->id }}" @selected(old('colony_id') == $colonyOption->id)>
+                                {{ $colonyOption->name }} ({{ $colonyOption->city }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-[11px] text-slate-400 mt-1">If this flat or plot is inside a registered colony/township, link it here to showcase on the colony microsite.</p>
+                </div>
+
                 {{-- Interactive Map Location Picker --}}
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">

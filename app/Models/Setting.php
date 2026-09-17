@@ -159,6 +159,11 @@ class Setting extends Model
         return self::isEnabled('module_sell_enabled', true);
     }
 
+    public static function isColoniesEnabled(): bool
+    {
+        return self::isEnabled('module_colonies_enabled', true);
+    }
+
     /**
      * Set setting value
      */

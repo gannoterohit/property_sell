@@ -134,6 +134,9 @@ class User extends Authenticatable
     public function rooms() {
         return $this->hasMany(Room::class);
     }
+    public function colonies() {
+        return $this->hasMany(Colony::class);
+    }
     public function subscriptions() {
         return $this->hasMany(Subscription::class);
     }

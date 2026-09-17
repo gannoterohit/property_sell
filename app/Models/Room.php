@@ -46,6 +46,7 @@ class Room extends Model
         'listing_type',
         'broker_fee',
         'broker_id',
+        'colony_id',
         'expires_at',
         'moderation_status',
         'moderation_note',
@@ -416,6 +417,11 @@ class Room extends Model
 
     public function complaints() {
         return $this->hasMany(Complaint::class);
+    }
+
+    public function colony()
+    {
+        return $this->belongsTo(Colony::class);
     }
     
     public function rejectionReasons()

@@ -61,6 +61,23 @@ class SitemapController extends Controller
             ];
         }
 
+        if (Setting::isColoniesEnabled()) {
+            $urls[] = [
+                'loc' => $publicUrl('colonies'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '0.8'
+            ];
+            foreach (\App\Models\Colony::active()->get(['slug', 'updated_at']) as $colonyItem) {
+                $urls[] = [
+                    'loc' => $publicUrl('colony/' . $colonyItem->slug),
+                    'lastmod' => optional($colonyItem->updated_at)->toAtomString() ?? now()->toAtomString(),
+                    'changefreq' => 'weekly',
+                    'priority' => '0.7',
+                ];
+            }
+        }
+
         foreach (City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['slug', 'updated_at']) as $city) {
             $urls[] = [
                 'loc' => $publicUrl($city->slug),

@@ -88,6 +88,12 @@
                     <i class="fas fa-key w-5 text-indigo-500"></i> Properties For Rent
                 </a>
                 @endif
+                @if(\App\Models\Setting::isColoniesEnabled())
+                <a href="{{ route('colonies.index') }}" class="flex items-center justify-between p-3 rounded-xl hover:bg-emerald-50 transition text-emerald-800 font-bold {{ request()->routeIs('colonies.*') ? 'bg-emerald-50 text-emerald-700' : '' }}">
+                    <span class="flex items-center gap-4"><i class="fas fa-map-location-dot w-5 text-emerald-600"></i> Colonies & Townships</span>
+                    <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-black uppercase">VIP</span>
+                </a>
+                @endif
                 <a href="{{ route('rooms.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('rooms.index') && !request()->filled('purpose') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-search w-5 text-indigo-500"></i> All Properties
                 </a>

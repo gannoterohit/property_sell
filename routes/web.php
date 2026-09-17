@@ -78,6 +78,26 @@ Route::get('/agencies', [\App\Http\Controllers\AgencyController::class, 'index']
 Route::get('/agency/{user}', [\App\Http\Controllers\AgencyController::class, 'show'])->name('agency.show');
 Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview'])->name('agency.review.store');
 
+// Dedicated Colony / Township / Society Showcase Module
+Route::get('/colonies', [\App\Http\Controllers\ColonyController::class, 'index'])->name('colonies.index');
+Route::get('/colony/{slug}', [\App\Http\Controllers\ColonyController::class, 'show'])->name('colonies.show');
+Route::post('/colony/{colony}/enquire', [\App\Http\Controllers\ColonyController::class, 'enquire'])->name('colonies.enquire');
+Route::get('/colony/{colony}/brochure', [\App\Http\Controllers\ColonyController::class, 'downloadBrochure'])->name('colonies.brochure');
+
+// Backward compatibility redirects for /projects
+Route::get('/projects', function () {
+    if (!\App\Models\Setting::isColoniesEnabled()) {
+        return redirect()->route('home');
+    }
+    return redirect()->route('colonies.index', request()->query(), 301);
+});
+Route::get('/projects/{slug}', function ($slug) {
+    if (!\App\Models\Setting::isColoniesEnabled()) {
+        return redirect()->route('home');
+    }
+    return redirect()->route('colonies.show', $slug, 301);
+});
+
 // Wishlist & coupon routes (accessible to all authenticated users: user, admin, owner, broker)
 Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
