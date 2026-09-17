@@ -192,6 +192,10 @@ class RoomController extends Controller {
         $query->where('listing_type', $request->listing_type);
     }
 
+    if (\App\Models\Setting::isColoniesEnabled() && $request->filled('colony_id')) {
+        $query->where('colony_id', $request->colony_id);
+    }
+
     if ($request->filled('area')) {
         $area = trim($request->area);
         if ($area !== '') {
@@ -410,11 +414,12 @@ class RoomController extends Controller {
         $roomTypeOptions = \App\Models\RoomOption::optionsFor('room_type');
         $furnishingOptions = \App\Models\RoomOption::optionsFor('furnishing_type');
         $tenantOptions = \App\Models\RoomOption::optionsFor('tenant_type');
+        $colonies = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::active()->orderBy('name')->get() : collect();
 
         $storeRoute = route('owner.rooms.store');
         $draftsIndex = route('owner.rooms.drafts');
 
-        return view('owner.rooms.create-multistep', compact('propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'storeRoute', 'draftsIndex'));
+        return view('owner.rooms.create-multistep', compact('propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'colonies', 'storeRoute', 'draftsIndex'));
     }
 
     /**
@@ -467,6 +472,7 @@ class RoomController extends Controller {
             'listing_type'          => 'nullable|in:owner,broker',
             'broker_fee'            => 'nullable|numeric|min:0',
             'hide_exact_address'    => 'nullable|boolean',
+            'colony_id'              => 'nullable|integer|exists:colonies,id',
         ];
 
         $data = $req->validate($rules);
@@ -536,6 +542,10 @@ class RoomController extends Controller {
         }
 
         $data['hide_exact_address'] = $req->boolean('hide_exact_address');
+
+        if (!\App\Models\Setting::isColoniesEnabled()) {
+            $data['colony_id'] = null;
+        }
 
         return $data;
     }
@@ -1206,12 +1216,13 @@ class RoomController extends Controller {
         $roomTypeOptions = \App\Models\RoomOption::optionsFor('room_type');
         $furnishingOptions = \App\Models\RoomOption::optionsFor('furnishing_type');
         $tenantOptions = \App\Models\RoomOption::optionsFor('tenant_type');
+        $colonies = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::active()->orderBy('name')->get() : collect();
 
         $redirectRoute = $isBroker ? route('agent.properties') : route('owner.rooms');
         $updateRoute = $isBroker ? route('agent.rooms.update', $room) : route('owner.rooms.update', $room);
         $view = $isBroker ? 'broker.rooms.edit' : 'owner.rooms.edit';
 
-        return view($view, compact('room', 'propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'isBroker', 'redirectRoute', 'updateRoute'));
+        return view($view, compact('room', 'propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'colonies', 'isBroker', 'redirectRoute', 'updateRoute'));
     }
 
     public function update(Request $req, Room $room) {

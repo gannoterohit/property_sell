@@ -146,6 +146,10 @@ class Colony extends Model
 
     public function scopeActive($query)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return $query->whereRaw('0 = 1');
+        }
+
         return $query->where('status', 'active');
     }
 

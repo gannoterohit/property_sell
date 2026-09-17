@@ -121,11 +121,18 @@
         @endforeach
 
         {{-- Stat Cards Row 2 --}}
-        @foreach([
-            ['Featured Properties', $stats['featured_properties'],             'fa-star',   'bg-amber-50 text-amber-600',    route('agent.properties')],
-            ['Credits Remaining',   $credits->sum('credits_remaining'),         'fa-coins',  'bg-emerald-50 text-emerald-600', route('agent.plans')],
-            ['Wallet Balance',      '₹' . number_format($wallet?->balance ?? 0),'fa-wallet', 'bg-purple-50 text-purple-600',  route('agent.payments')],
-        ] as $stat)
+        @php
+            $row2Stats = [
+                ['Featured Properties', $stats['featured_properties'],             'fa-star',   'bg-amber-50 text-amber-600',    route('agent.properties')],
+                ['Credits Remaining',   $credits->sum('credits_remaining'),         'fa-coins',  'bg-emerald-50 text-emerald-600', route('agent.plans')],
+                ['Wallet Balance',      '₹' . number_format($wallet?->balance ?? 0),'fa-wallet', 'bg-purple-50 text-purple-600',  route('agent.payments')],
+            ];
+            if (\App\Models\Setting::isColoniesEnabled()) {
+                $myColoniesCount = \App\Models\Colony::where('user_id', Auth::id())->count();
+                $row2Stats[] = ['My Townships', $myColoniesCount, 'fa-map-location-dot', 'bg-teal-50 text-teal-600', route('agent.colonies.index')];
+            }
+        @endphp
+        @foreach($row2Stats as $stat)
             <a href="{{ $stat[4] }}" class="owner-dashboard-stat block">
                 <div class="flex items-start justify-between gap-3">
                     <div>

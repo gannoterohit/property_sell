@@ -138,6 +138,13 @@
                                 <i class="fas fa-shield-check text-[10px]"></i> Direct Owner • Zero Brokerage
                             </span>
                         @endif
+
+                        @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
+                            <a href="{{ route('colonies.show', $room->colony->slug) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition shadow-xs">
+                                <i class="fas fa-map-location-dot text-emerald-600 text-xs"></i> In {{ $room->colony->name }}
+                                <span class="bg-emerald-200 text-emerald-900 text-[9px] px-1.5 py-0.5 rounded font-black">Society Layout</span>
+                            </a>
+                        @endif
                     </div>
 
                     <div class="flex items-center gap-2">

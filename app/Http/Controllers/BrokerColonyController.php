@@ -119,6 +119,10 @@ class BrokerColonyController extends Controller
      */
     public function edit(Colony $colony)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
         if ($colony->user_id !== Auth::id()) {
             abort(403, 'Unauthorized. You do not own this colony showcase.');
         }
@@ -134,6 +138,10 @@ class BrokerColonyController extends Controller
      */
     public function update(Request $request, Colony $colony)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
         if ($colony->user_id !== Auth::id()) {
             abort(403, 'Unauthorized.');
         }
@@ -221,6 +229,10 @@ class BrokerColonyController extends Controller
      */
     public function destroy(Colony $colony)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
         if ($colony->user_id !== Auth::id()) {
             abort(403, 'Unauthorized.');
         }
@@ -247,6 +259,10 @@ class BrokerColonyController extends Controller
      */
     public function leads(Request $request)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
         $broker = Auth::user();
 
         $query = ColonyEnquiry::whereHas('colony', function ($q) use ($broker) {
@@ -281,6 +297,10 @@ class BrokerColonyController extends Controller
      */
     public function updateLeadStatus(Request $request, ColonyEnquiry $enquiry)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
         // Security check: lead must belong to a colony owned by this broker
         if ($enquiry->colony->user_id !== Auth::id()) {
             abort(403, 'Unauthorized.');

@@ -23,18 +23,28 @@
                 @php
                     $heroRentEnabled = \App\Models\Setting::isRentEnabled();
                     $heroSellEnabled = \App\Models\Setting::isSellEnabled();
+                    $heroColoniesEnabled = \App\Models\Setting::isColoniesEnabled();
                     $defaultPurpose = $heroRentEnabled ? 'rent' : ($heroSellEnabled ? 'sell' : 'rent');
                 @endphp
 
-                @if($heroRentEnabled && $heroSellEnabled)
-                <!-- Purpose Switcher Tabs (Rent vs Buy) -->
-                <div class="hero-purpose-tabs" style="display:flex;gap:8px;margin-bottom:12px;">
-                    <button type="button" id="heroTabRent" onclick="setHeroPurpose('rent')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:#2563eb;color:#fff;display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;box-shadow:0 2px 10px rgba(37,99,235,0.35);">
+                @if(($heroRentEnabled && $heroSellEnabled) || $heroColoniesEnabled)
+                <!-- Purpose Switcher Tabs (Rent vs Buy vs Townships) -->
+                <div class="hero-purpose-tabs" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+                    @if($heroRentEnabled)
+                    <button type="button" id="heroTabRent" onclick="setHeroPurpose('rent')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:{{ $defaultPurpose === 'rent' ? '#2563eb' : 'rgba(255,255,255,0.9)' }};color:{{ $defaultPurpose === 'rent' ? '#fff' : '#475569' }};display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;{{ $defaultPurpose === 'rent' ? 'box-shadow:0 2px 10px rgba(37,99,235,0.35);' : '' }}">
                         <i class="fas fa-key text-xs"></i> Rent
                     </button>
-                    <button type="button" id="heroTabSell" onclick="setHeroPurpose('sell')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:rgba(255,255,255,0.9);color:#475569;display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;">
-                        <i class="fas fa-tag text-xs" style="color:#7c3aed;"></i> Buy / Sale <span style="background:#f3e8ff;color:#7c3aed;font-size:9px;padding:2px 7px;border-radius:999px;font-weight:900;margin-left:3px;">NEW</span>
+                    @endif
+                    @if($heroSellEnabled)
+                    <button type="button" id="heroTabSell" onclick="setHeroPurpose('sell')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:{{ $defaultPurpose === 'sell' ? '#7c3aed' : 'rgba(255,255,255,0.9)' }};color:{{ $defaultPurpose === 'sell' ? '#fff' : '#475569' }};display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;{{ $defaultPurpose === 'sell' ? 'box-shadow:0 2px 10px rgba(124,58,237,0.35);' : '' }}">
+                        <i class="fas fa-tag text-xs" style="{{ $defaultPurpose === 'sell' ? 'color:#fff;' : 'color:#7c3aed;' }}"></i> Buy / Sale <span style="background:{{ $defaultPurpose === 'sell' ? 'rgba(255,255,255,0.25)' : '#f3e8ff' }};color:{{ $defaultPurpose === 'sell' ? '#fff' : '#7c3aed' }};font-size:9px;padding:2px 7px;border-radius:999px;font-weight:900;margin-left:3px;">NEW</span>
                     </button>
+                    @endif
+                    @if($heroColoniesEnabled)
+                    <a href="{{ route('colonies.index') }}" class="hero-purpose-btn" style="padding:9px 18px;border-radius:12px;font-size:13px;font-weight:800;text-decoration:none;background:rgba(255,255,255,0.9);color:#059669;display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;border:1px solid #d1fae5;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+                        <i class="fas fa-map-location-dot text-xs text-emerald-600"></i> Townships &amp; Plots <span style="background:#d1fae5;color:#065f46;font-size:9px;padding:2px 7px;border-radius:999px;font-weight:900;">EXPLORE</span>
+                    </a>
+                    @endif
                 </div>
                 @endif
 

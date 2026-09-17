@@ -36,6 +36,10 @@
             ['route' => 'agent.profile', 'match' => 'agent.profile', 'icon' => 'fa-user-gear', 'label' => 'Profile Settings'],
         ]],
     ];
+
+    if (!\App\Models\Setting::isColoniesEnabled()) {
+        unset($navGroups['colonies']);
+    }
 @endphp
 
 @once

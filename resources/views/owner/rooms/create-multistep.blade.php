@@ -217,6 +217,23 @@
                     <input type="text" name="address" id="location_address" placeholder="Flat/Shop no., Building name, Street, Landmark"
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
                 </div>
+                @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide flex items-center justify-between">
+                        <span>Gated Society / Township / Colony (Optional)</span>
+                        <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fas fa-map-marked-alt mr-1"></i>Society Grouping</span>
+                    </label>
+                    <select name="colony_id" id="colonySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                        <option value="">-- None / Standalone Building --</option>
+                        @foreach($colonies as $col)
+                            <option value="{{ $col->id }}" {{ old('colony_id') == $col->id ? 'selected' : '' }}>
+                                {{ $col->name }} ({{ $col->city }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-[11px] text-slate-400 mt-1">Select if your property is inside a gated township or society to feature it in the society showcase.</p>
+                </div>
+                @endif
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>

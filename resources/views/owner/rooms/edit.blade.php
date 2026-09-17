@@ -669,8 +669,26 @@
                                         </p>
                                     </div>
                                     <i class="fas fa-map-marked-alt absolute -right-4 -bottom-4 text-8xl opacity-10 -rotate-12"></i>
+                                @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
+                                <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100">
+                                    <label class="block text-xs font-black text-emerald-900 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                        <span>Gated Society / Township / Colony (Optional)</span>
+                                        <span class="text-[10px] text-emerald-700 font-bold bg-white px-2 py-0.5 rounded-full shadow-2xs border border-emerald-200">
+                                            <i class="fas fa-map-marked-alt mr-1"></i>Society Grouping
+                                        </span>
+                                    </label>
+                                    <select name="colony_id" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 transition text-sm font-semibold text-slate-800">
+                                        <option value="">-- None / Standalone Building --</option>
+                                        @foreach($colonies as $col)
+                                            <option value="{{ $col->id }}" {{ (old('colony_id', $room->colony_id) == $col->id) ? 'selected' : '' }}>
+                                                {{ $col->name }} ({{ $col->city }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <p class="text-[11px] text-slate-500 mt-1">Link this property to a township to showcase it on the society layout page.</p>
                                 </div>
-                                
+                                @endif
+
                                 <div class="hidden">
                                     <input type="text" name="country" id="countryInput" value="{{ $room->country }}">
                                     <input type="text" name="state" id="stateInput" value="{{ $room->state }}">
