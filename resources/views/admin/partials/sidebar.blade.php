@@ -4,8 +4,10 @@
     $navGroups = [
         'property' => ['label' => 'Property Management', 'icon' => 'fa-building', 'items' => [
             ['route' => 'admin.all-rooms', 'match' => 'admin.all-rooms', 'icon' => 'fa-building', 'label' => 'All Rooms'],
-            ['route' => 'admin.colonies.index', 'match' => 'admin.colonies*', 'icon' => 'fa-map-marked-alt', 'label' => 'Colonies / Townships'],
-            ['route' => 'admin.colonies.leads', 'match' => 'admin.colonies.leads*', 'icon' => 'fa-user-tag', 'label' => 'Colony Leads'],
+            ...( \App\Models\Setting::isColoniesEnabled() ? [
+                ['route' => 'admin.colonies.index', 'match' => 'admin.colonies*', 'icon' => 'fa-map-marked-alt', 'label' => 'Colonies / Townships'],
+                ['route' => 'admin.colonies.leads', 'match' => 'admin.colonies.leads*', 'icon' => 'fa-user-tag', 'label' => 'Colony Leads'],
+            ] : [] ),
             ['route' => 'admin.property-types.index', 'match' => 'admin.property-types*', 'icon' => 'fa-layer-group', 'label' => 'Property Types'],
             ['route' => 'admin.property-categories.index', 'match' => 'admin.property-categories*', 'icon' => 'fa-list-ul', 'label' => 'Property Categories'],
             ['route' => 'admin.room-options.index', 'match' => 'admin.room-options*', 'icon' => 'fa-sliders-h', 'label' => 'Property Options'],

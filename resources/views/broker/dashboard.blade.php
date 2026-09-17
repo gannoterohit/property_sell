@@ -129,7 +129,9 @@
             ];
             if (\App\Models\Setting::isColoniesEnabled()) {
                 $myColoniesCount = \App\Models\Colony::where('user_id', Auth::id())->count();
+                $myColonyLeads   = \App\Models\ColonyEnquiry::whereHas('colony', fn($q) => $q->where('user_id', Auth::id()))->count();
                 $row2Stats[] = ['My Townships', $myColoniesCount, 'fa-map-location-dot', 'bg-teal-50 text-teal-600', route('agent.colonies.index')];
+                $row2Stats[] = ['Township Leads', $myColonyLeads, 'fa-user-tag', 'bg-cyan-50 text-cyan-700', route('agent.colonies.leads')];
             }
         @endphp
         @foreach($row2Stats as $stat)

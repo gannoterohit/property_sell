@@ -111,7 +111,7 @@ class BrokerColonyController extends Controller
 
         $colony = Colony::create($validated);
 
-        return redirect()->route('agent.colonies.index')->with('success', "Colony '{$colony->name}' created successfully and is now live!");
+        return redirect()->route('agent.colonies.edit', $colony)->with('success', "Colony '{$colony->name}' created successfully and is now live!");
     }
 
     /**
@@ -221,7 +221,7 @@ class BrokerColonyController extends Controller
 
         $colony->update($validated);
 
-        return redirect()->route('agent.colonies.index')->with('success', "Colony '{$colony->name}' updated successfully.");
+        return redirect()->route('agent.colonies.edit', $colony)->with('success', "Colony '{$colony->name}' updated successfully.");
     }
 
     /**

@@ -139,7 +139,17 @@ class ColonyController extends Controller
 
         $colony = Colony::create($validated);
 
-        return redirect()->route('admin.colonies.index')->with('success', "Colony '{$colony->name}' created successfully.");
+        return redirect()->route('admin.colonies.show', $colony)->with('success', "Colony '{$colony->name}' created successfully.");
+    }
+
+    /**
+     * Show the full detail of the specified colony (Admin view)
+     */
+    public function show(Colony $colony)
+    {
+        $colony->load(['user', 'rooms', 'enquiries']);
+        $enquiries = $colony->enquiries()->latest()->take(10)->get();
+        return view('admin.colonies.show', compact('colony', 'enquiries'));
     }
 
     /**
@@ -246,7 +256,7 @@ class ColonyController extends Controller
 
         $colony->update($validated);
 
-        return redirect()->route('admin.colonies.index')->with('success', "Colony '{$colony->name}' updated successfully.");
+        return redirect()->route('admin.colonies.show', $colony)->with('success', "Colony '{$colony->name}' updated successfully.");
     }
 
     /**

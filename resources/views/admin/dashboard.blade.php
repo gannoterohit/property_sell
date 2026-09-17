@@ -160,7 +160,34 @@
         @endif
         @if($access['people'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Users & owners</p><p class="mt-2 text-2xl font-extrabold">{{ $users }} <small class="text-xs text-slate-400">users</small></p><p class="text-xs text-slate-500">{{ $owners }} property owners</p></article>@endif
         @if($access['brokers'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Brokers</p><p class="mt-2 text-2xl font-extrabold">{{ $brokers }} <small class="text-xs text-slate-400">total</small></p><p class="text-xs text-slate-500">{{ $approvedBrokers }} approved · {{ $pendingBrokers }} pending</p></article>@endif
+        @if($access['listings'] && \App\Models\Setting::isColoniesEnabled())
+        @php
+            $colonyStats = [
+                'total'       => \App\Models\Colony::count(),
+                'active'      => \App\Models\Colony::where('status', 'active')->count(),
+                'featured'    => \App\Models\Colony::where('is_featured', true)->count(),
+                'total_leads' => \App\Models\ColonyEnquiry::count(),
+            ];
+        @endphp
+        <article class="rounded-2xl border bg-white p-4 shadow-sm col-span-full sm:col-span-1">
+            <div class="flex justify-between items-start">
+                <div class="min-w-0 flex-1">
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Colonies / Townships</p>
+                    <p class="mt-2 text-2xl font-extrabold">{{ $colonyStats['total'] }}</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                        <span class="text-emerald-600"><i class="fas fa-circle-check text-[9px]"></i> Active: {{ $colonyStats['active'] }}</span>
+                        <span class="text-amber-600"><i class="fas fa-star text-[9px]"></i> Featured: {{ $colonyStats['featured'] }}</span>
+                        <span class="text-indigo-600"><i class="fas fa-user-tag text-[9px]"></i> Leads: {{ $colonyStats['total_leads'] }}</span>
+                    </div>
+                </div>
+                <a href="{{ route('admin.colonies.index') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 hover:bg-teal-100 transition ml-2">
+                    <i class="fas fa-map-marked-alt"></i>
+                </a>
+            </div>
+        </article>
+        @endif
         @if($access['support'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Support desk</p><p class="mt-2 text-2xl font-extrabold">{{ $openComplaints }} <small class="text-xs text-slate-400">open</small></p><p class="text-xs text-slate-500">{{ $unreadContacts }} unread enquiries</p></article>@endif
+
         @if($access['finance'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Platform revenue</p><p class="mt-2 text-2xl font-extrabold">₹{{ number_format($totalEarnings) }}</p><p class="text-xs text-slate-500">₹{{ number_format($todayEarnings) }} collected today</p></article>@endif
         @if($access['content'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Website content</p><p class="mt-2 text-2xl font-extrabold">{{ $contentStats['blogs'] }} <small class="text-xs text-slate-400">blogs</small></p><p class="text-xs text-slate-500">{{ $contentStats['offers'] }} offers · {{ $contentStats['pages'] }} pages</p><p class="text-xs text-slate-500">{{ $contentStats['home_features'] }} why choose · {{ $contentStats['how_it_works'] }} steps · {{ $contentStats['testimonials'] }} reviews</p></article>@endif
         @if($access['reports'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Activity today</p><p class="mt-2 text-2xl font-extrabold">{{ $reportStats['searches_today'] }} <small class="text-xs text-slate-400">searches</small></p><p class="text-xs text-slate-500">{{ $reportStats['unlocks_today'] }} contact unlocks</p></article>@endif
