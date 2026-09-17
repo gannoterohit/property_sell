@@ -67,27 +67,35 @@
                     <nav class="desktop-navbar-menu" aria-label="Main navigation">
                         <a href="{{ route('home') }}" class="nav-tab {{ request()->routeIs('home') ? 'nav-tab-active' : '' }}">Home</a>
 
+                        @if(\App\Models\Setting::isSellEnabled())
                         <a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="nav-tab {{ request('purpose') === 'sell' ? 'nav-tab-active' : '' }}">
                             Buy <span class="nav-tab-badge">Hot</span>
                         </a>
+                        @endif
 
+                        @if(\App\Models\Setting::isRentEnabled())
                         <a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="nav-tab {{ request('purpose') === 'rent' ? 'nav-tab-active' : '' }}">
                             Rent
                         </a>
+                        @endif
 
                         <div class="relative" id="browse-dropdown-wrapper">
                             <button id="browse-dropdown-btn" type="button" class="nav-tab {{ request()->routeIs('rooms.*') && !request()->filled('purpose') ? 'nav-tab-active' : '' }}">
                                 Browse <i class="fas fa-chevron-down nav-dropdown-icon"></i>
                             </button>
                             <div id="browse-dropdown-panel" class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-56 rounded-2xl border border-slate-100 bg-white shadow-xl z-50 overflow-hidden py-1">
+                                @if(\App\Models\Setting::isSellEnabled())
                                 <a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="flex items-center justify-between px-4 py-2.5 text-xs font-bold text-purple-700 hover:bg-purple-50 transition">
                                     <span class="flex items-center gap-2"><i class="fas fa-tag text-purple-600 w-4"></i> Properties For Sale</span>
                                     <span class="bg-purple-100 text-purple-700 text-[9px] px-1.5 py-0.5 rounded font-black">BUY</span>
                                 </a>
+                                @endif
+                                @if(\App\Models\Setting::isRentEnabled())
                                 <a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="flex items-center justify-between px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
                                     <span class="flex items-center gap-2"><i class="fas fa-key text-indigo-500 w-4"></i> Properties For Rent</span>
                                     <span class="bg-indigo-50 text-indigo-700 text-[9px] px-1.5 py-0.5 rounded font-bold">RENT</span>
                                 </a>
+                                @endif
                                 <a href="{{ route('rooms.index') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
                                     <i class="fas fa-th-list text-slate-400 w-4"></i> All Properties
                                 </a>

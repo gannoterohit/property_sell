@@ -49,6 +49,12 @@
                         </select>
                     </div>
 
+                    @php
+                        $sidebarRentEnabled = \App\Models\Setting::isRentEnabled();
+                        $sidebarSellEnabled = \App\Models\Setting::isSellEnabled();
+                    @endphp
+
+                    @if($sidebarRentEnabled && $sidebarSellEnabled)
                     <!-- Purpose Filter -->
                     <div class="space-y-1.5 pb-3 border-b border-slate-100">
                         <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
@@ -71,6 +77,11 @@
                             </label>
                         </div>
                     </div>
+                    @elseif($sidebarRentEnabled)
+                        <input type="hidden" name="purpose" value="rent">
+                    @elseif($sidebarSellEnabled)
+                        <input type="hidden" name="purpose" value="sell">
+                    @endif
 
                     <!-- Listed By Filter -->
                     <div class="space-y-1.5 pb-3 border-b border-slate-100">
@@ -150,10 +161,9 @@
                                 </p>
                             @endforelse
                         </div>
-                    </div>
-
-                    <!-- Budget Range — conditional: Rent or Sell price -->
+                    </di                    <!-- Budget Range — conditional: Rent or Sell price -->
                     <div class="space-y-1.5 pb-3 border-b border-slate-100" id="filterBudgetSection">
+                        @if($sidebarRentEnabled)
                         <!-- Rent Budget (shown when purpose=rent) -->
                         <div id="filterRentBudget" class="{{ ($currentPurpose ?? '') === 'sell' ? 'hidden' : '' }} space-y-2">
                             <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
@@ -173,8 +183,8 @@
                                     @php $isSel = request('min_rent') == $range['min'] && request('max_rent') == $range['max']; @endphp
                                     <label class="flex items-center gap-2 text-xs text-slate-700 font-semibold cursor-pointer hover:text-indigo-600 transition-colors">
                                         <input type="radio" name="budget_range" onchange="document.querySelector('input[name=min_rent]').value='{{ $range['min'] }}'; document.querySelector('input[name=max_rent]').value='{{ $range['max'] }}';"
-                                               {{ $isSel ? 'checked' : '' }}
-                                               class="accent-indigo-600 w-3.5 h-3.5">
+                                                {{ $isSel ? 'checked' : '' }}
+                                                class="accent-indigo-600 w-3.5 h-3.5">
                                         <span>{{ $range['label'] }}</span>
                                     </label>
                                 @endforeach
@@ -192,7 +202,9 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
 
+                        @if($sidebarSellEnabled)
                         <!-- Sell Price Range (shown when purpose=sell) -->
                         <div id="filterSellPrice" class="{{ ($currentPurpose ?? '') === 'sell' ? '' : 'hidden' }} space-y-2">
                             <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
@@ -212,8 +224,8 @@
                                     @php $isPSel = request('min_price') == $range['min'] && request('max_price') == $range['max']; @endphp
                                     <label class="flex items-center gap-2 text-xs text-slate-700 font-semibold cursor-pointer hover:text-indigo-600 transition-colors">
                                         <input type="radio" name="price_range" onchange="document.querySelector('input[name=min_price]').value='{{ $range['min'] }}'; document.querySelector('input[name=max_price]').value='{{ $range['max'] }}';"
-                                               {{ $isPSel ? 'checked' : '' }}
-                                               class="accent-indigo-600 w-3.5 h-3.5">
+                                                {{ $isPSel ? 'checked' : '' }}
+                                                class="accent-indigo-600 w-3.5 h-3.5">
                                         <span>{{ $range['label'] }}</span>
                                     </label>
                                 @endforeach
@@ -231,8 +243,10 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                     </div>
 
+                    @if($sidebarSellEnabled)
                     <!-- Possession Status (only for sell) -->
                     <div id="filterPossessionSection" class="space-y-1.5 pb-3 border-b border-slate-100 {{ ($currentPurpose ?? '') === 'sell' ? '' : 'hidden' }}">
                         <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
@@ -251,6 +265,8 @@
                                 <span class="flex items-center gap-1 text-amber-700 font-bold"><i class="fas fa-hard-hat text-[11px]"></i> Under Construction</span>
                             </label>
                         </div>
+                    </div>
+                    @endif             </div>
                     </div>
 
                     <!-- Area Filter (sq ft) -->
@@ -391,20 +407,22 @@
         const possessionSec  = document.getElementById('filterPossessionSection');
         const tenantSec      = document.getElementById('filterTenantSection');
 
+        if (!rentTab || !sellTab) return;
+
         function applyPurpose(isSell) {
             // Tab styles
-            rentTab.className = rentTab.className.replace(/border-\S+ text-\S+ bg-\S+/g, '');
-            sellTab.className = sellTab.className.replace(/border-\S+ text-\S+ bg-\S+/g, '');
+            if (rentTab) rentTab.className = rentTab.className.replace(/border-\S+ text-\S+ bg-\S+/g, '');
+            if (sellTab) sellTab.className = sellTab.className.replace(/border-\S+ text-\S+ bg-\S+/g, '');
             if (isSell) {
-                rentTab.classList.add('border-slate-200','text-slate-500','bg-white');
-                sellTab.classList.add('border-purple-500','text-purple-700','bg-purple-50');
+                if (rentTab) rentTab.classList.add('border-slate-200','text-slate-500','bg-white');
+                if (sellTab) sellTab.classList.add('border-purple-500','text-purple-700','bg-purple-50');
             } else {
-                rentTab.classList.add('border-indigo-500','text-indigo-700','bg-indigo-50');
-                sellTab.classList.add('border-slate-200','text-slate-500','bg-white');
+                if (rentTab) rentTab.classList.add('border-indigo-500','text-indigo-700','bg-indigo-50');
+                if (sellTab) sellTab.classList.add('border-slate-200','text-slate-500','bg-white');
             }
             // Show/hide budget sections
-            rentBudget.classList.toggle('hidden', isSell);
-            sellPrice.classList.toggle('hidden', !isSell);
+            if (rentBudget) rentBudget.classList.toggle('hidden', isSell);
+            if (sellPrice) sellPrice.classList.toggle('hidden', !isSell);
             // Show/hide possession section
             if (possessionSec) possessionSec.classList.toggle('hidden', !isSell);
             // Show/hide tenant type section
@@ -412,7 +430,7 @@
         }
 
         radios.forEach(r => r.addEventListener('change', () => applyPurpose(r.value === 'sell')));
-        [rentTab, sellTab].forEach(tab => tab.addEventListener('click', () => {
+        [rentTab, sellTab].filter(Boolean).forEach(tab => tab.addEventListener('click', () => {
             const r = tab.querySelector('input');
             if (r) { r.checked = true; applyPurpose(r.value === 'sell'); }
         }));

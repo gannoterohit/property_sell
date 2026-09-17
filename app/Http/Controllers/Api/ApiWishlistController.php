@@ -18,7 +18,7 @@ class ApiWishlistController extends BaseApiController
     {
         $userId = Auth::id();
         $roomIds = Wishlist::where('user_id', $userId)->pluck('room_id');
-        $rooms = Room::with('owner')->whereIn('id', $roomIds)->get();
+        $rooms = Room::publicVisible()->with('owner')->whereIn('id', $roomIds)->get();
 
         return $this->sendSuccess(RoomResource::collection($rooms));
     }

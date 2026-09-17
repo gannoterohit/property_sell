@@ -112,6 +112,12 @@
                                     </div>
                                 </div>
 
+                                @php
+                                    $editRentEnabled = \App\Models\Setting::isRentEnabled();
+                                    $editSellEnabled = \App\Models\Setting::isSellEnabled();
+                                @endphp
+
+                                @if($editRentEnabled && $editSellEnabled)
                                 <div>
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2 ml-1">Purpose</label>
                                     <div class="grid grid-cols-2 gap-3">
@@ -127,6 +133,9 @@
                                         </label>
                                     </div>
                                 </div>
+                                @else
+                                    <input type="hidden" name="purpose" value="{{ $room->purpose ?? ($editRentEnabled ? 'rent' : 'sell') }}">
+                                @endif
 
                                 {{-- RENT PRICING FIELDS --}}
                                 <div id="editRentSection" class="{{ ($room->purpose ?? 'rent') === 'sell' ? 'hidden' : '' }} space-y-4 p-4 rounded-2xl bg-indigo-50/30 border border-indigo-100">
@@ -1069,6 +1078,31 @@ function bindLiveBadge(inputId, badgeId, suffix = '') {
 bindLiveBadge('editRentInput', 'editRentBadge', '/ month');
 bindLiveBadge('editPriceInput', 'editPriceBadge', 'Total Sale Price');
 bindLiveBadge('editOwnerTokenInput', 'editOwnerTokenBadge', '');
+
+// Purpose Radio Toggle
+document.querySelectorAll('.edit-purpose-radio').forEach(function(r) {
+    r.addEventListener('change', function() {
+        const isSell = (this.value === 'sell');
+        const rentSec = document.getElementById('editRentSection');
+        const sellSec = document.getElementById('editSellSection');
+        const tenantGrp = document.getElementById('editTenantGroup');
+
+        if (rentSec) rentSec.classList.toggle('hidden', isSell);
+        if (sellSec) sellSec.classList.toggle('hidden', !isSell);
+        if (tenantGrp) tenantGrp.classList.toggle('hidden', isSell);
+
+        document.querySelectorAll('.edit-purpose-card').forEach(function(card) {
+            const radio = card.querySelector('.edit-purpose-radio');
+            if (radio && radio.checked) {
+                card.className = isSell 
+                    ? 'edit-purpose-card flex items-center gap-2.5 p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/50 text-emerald-900 font-black cursor-pointer transition'
+                    : 'edit-purpose-card flex items-center gap-2.5 p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 text-indigo-900 font-black cursor-pointer transition';
+            } else {
+                card.className = 'edit-purpose-card flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold cursor-pointer transition';
+            }
+        });
+    });
+});
 
 function toggleBrokerFee(type) {
     const container = document.getElementById('broker_fee_container');

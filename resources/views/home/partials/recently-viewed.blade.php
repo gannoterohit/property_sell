@@ -48,14 +48,23 @@ function renderRecentlyViewedHome() {
             return;
         }
 
-        const items = JSON.parse(raw);
-        if (!Array.isArray(items) || items.length === 0) {
+        const sellEnabled = {{ \App\Models\Setting::isSellEnabled() ? 'true' : 'false' }};
+        const rentEnabled = {{ \App\Models\Setting::isRentEnabled() ? 'true' : 'false' }};
+
+        const filteredItems = items.filter(item => {
+            const isSell = Boolean(item.is_for_sell || item.is_sell);
+            if (isSell && !sellEnabled) return false;
+            if (!isSell && !rentEnabled) return false;
+            return true;
+        });
+
+        if (filteredItems.length === 0) {
             sec.classList.add('hidden');
             return;
         }
 
         let html = '';
-        items.slice(0, 4).forEach(item => {
+        filteredItems.slice(0, 4).forEach(item => {
             const isSell = Boolean(item.is_for_sell || item.is_sell);
             const priceHtml = isSell
                 ? `<span class="text-emerald-700 font-black text-base">${item.display_price || ('₹' + Number(item.price || item.rent || 0).toLocaleString('en-IN'))}</span>`

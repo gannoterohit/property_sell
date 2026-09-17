@@ -112,10 +112,21 @@ class RoomController extends Controller {
     }
     // No more hidden fallback to session('user_city') if not verified or requested
 
-    // Purpose filter (rent vs sell)
-    $currentPurpose = $request->input('purpose', 'rent');
-    if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
-        $query->where('purpose', $request->purpose);
+    // Purpose filter (rent vs sell) with Module ON/OFF enforcement
+    $rentEnabled = \App\Models\Setting::isRentEnabled();
+    $sellEnabled = \App\Models\Setting::isSellEnabled();
+
+    if (!$sellEnabled && $rentEnabled) {
+        $currentPurpose = 'rent';
+        $query->where('purpose', 'rent');
+    } elseif (!$rentEnabled && $sellEnabled) {
+        $currentPurpose = 'sell';
+        $query->where('purpose', 'sell');
+    } else {
+        $currentPurpose = $request->input('purpose', 'rent');
+        if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
+            $query->where('purpose', $request->purpose);
+        }
     }
 
     // Rent range filter (for rent listings)
@@ -414,13 +425,20 @@ class RoomController extends Controller {
     {
         $isUpdate = $existingRoom !== null;
 
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        $allowedPurposes = [];
+        if ($rentEnabled) $allowedPurposes[] = 'rent';
+        if ($sellEnabled) $allowedPurposes[] = 'sell';
+        if (empty($allowedPurposes)) $allowedPurposes = ['rent'];
+
         $rules = [
             'title'                 => 'required|string|max:255',
             'description'           => 'nullable|string',
             'property_type_id'      => ['required', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
             'property_category_id'  => ['nullable', 'integer', Rule::exists('property_categories', 'id')->where('status', true)],
             'room_type'             => ['nullable'],
-            'purpose'               => 'required|in:rent,sell',
+            'purpose'               => 'required|in:' . implode(',', $allowedPurposes),
             'rent'                  => 'required_if:purpose,rent|nullable|numeric|min:0',
             'price'                 => 'required_if:purpose,sell|nullable|numeric|min:0',
             'deposit'               => 'nullable|numeric|min:0',
@@ -1009,6 +1027,13 @@ class RoomController extends Controller {
         }
 
         if (!$isOwner && !$isAdmin) {
+            if ($room->isForSell() && !\App\Models\Setting::isSellEnabled()) {
+                abort(404);
+            }
+            if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
+                abort(404);
+            }
+
             if (! Room::publicVisible()->whereKey($room->getKey())->exists()) {
                 abort(404);
             }
@@ -1733,7 +1758,8 @@ class RoomController extends Controller {
 
         $rooms = collect();
         if (!empty($ids)) {
-            $rooms = Room::whereIn('id', $ids)
+            $rooms = Room::publicVisible()
+                ->whereIn('id', $ids)
                 ->with(['propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
                 ->get()
                 ->sortBy(function ($room) use ($ids) {

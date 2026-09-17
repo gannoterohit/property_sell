@@ -576,6 +576,17 @@ class Room extends Model
 
     public function scopePublicVisible($query)
     {
+        $rentEnabled = Setting::isRentEnabled();
+        $sellEnabled = Setting::isSellEnabled();
+
+        if ($rentEnabled && !$sellEnabled) {
+            $query->where('purpose', 'rent');
+        } elseif (!$rentEnabled && $sellEnabled) {
+            $query->where('purpose', 'sell');
+        } elseif (!$rentEnabled && !$sellEnabled) {
+            $query->whereRaw('0 = 1');
+        }
+
         return $query->where('status', 'active')
             ->where('listing_status', 'approved')
             ->where('listing_fee_paid', true)

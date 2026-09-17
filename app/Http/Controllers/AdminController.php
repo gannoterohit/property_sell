@@ -371,10 +371,13 @@ class AdminController extends Controller
                 }
 
                 // Trigger City Alerts (queued to prevent HTTP request timeouts with multiple subscribers)
-                $alerts = \App\Models\CityAlert::with('user')->where('city', $room->city)->get();
-                foreach ($alerts as $alert) {
-                    if ($alert->user && $alert->user->email) {
-                        Mail::to($alert->user->email)->queue(new \App\Mail\NewRoomInCityAlert($room, $room->city));
+                $canSendAlert = ($room->isForSell() && \App\Models\Setting::isSellEnabled()) || ($room->isForRent() && \App\Models\Setting::isRentEnabled());
+                if ($canSendAlert) {
+                    $alerts = \App\Models\CityAlert::with('user')->where('city', $room->city)->get();
+                    foreach ($alerts as $alert) {
+                        if ($alert->user && $alert->user->email) {
+                            Mail::to($alert->user->email)->queue(new \App\Mail\NewRoomInCityAlert($room, $room->city));
+                        }
                     }
                 }
             } catch (\Exception $e) {

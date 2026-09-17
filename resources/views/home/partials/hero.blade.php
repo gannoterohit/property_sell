@@ -20,6 +20,13 @@
                 <div class="market-city-card"><small><i class="fas fa-location-arrow"></i> Currently available in</small><strong>{{ $displayCity ?: 'Your city' }}</strong><span>More cities coming soon!</span></div>
             </div>
             <div class="market-search-wrap">
+                @php
+                    $heroRentEnabled = \App\Models\Setting::isRentEnabled();
+                    $heroSellEnabled = \App\Models\Setting::isSellEnabled();
+                    $defaultPurpose = $heroRentEnabled ? 'rent' : ($heroSellEnabled ? 'sell' : 'rent');
+                @endphp
+
+                @if($heroRentEnabled && $heroSellEnabled)
                 <!-- Purpose Switcher Tabs (Rent vs Buy) -->
                 <div class="hero-purpose-tabs" style="display:flex;gap:8px;margin-bottom:12px;">
                     <button type="button" id="heroTabRent" onclick="setHeroPurpose('rent')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:#2563eb;color:#fff;display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;box-shadow:0 2px 10px rgba(37,99,235,0.35);">
@@ -29,9 +36,10 @@
                         <i class="fas fa-tag text-xs" style="color:#7c3aed;"></i> Buy / Sale <span style="background:#f3e8ff;color:#7c3aed;font-size:9px;padding:2px 7px;border-radius:999px;font-weight:900;margin-left:3px;">NEW</span>
                     </button>
                 </div>
+                @endif
 
                 <form action="{{ route('rooms.index') }}" method="GET" class="market-search" id="heroSearchForm">
-                    <input type="hidden" name="purpose" id="heroPurposeInput" value="rent">
+                    <input type="hidden" name="purpose" id="heroPurposeInput" value="{{ $defaultPurpose }}">
                     <div class="market-search-grid">
                           <div class="market-field market-field-location" style="position:relative;">
                               <i class="market-field-icon fas fa-location-dot"></i>
@@ -42,37 +50,41 @@
                          <div class="market-field"><i class="market-field-icon fas fa-house"></i><label for="property_type_id">Property Type</label><select id="property_type_id" name="property_type_id"><option value="">Any type</option>@foreach($propertyTypes as $type)<option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>@endforeach</select></div>
                          
                          {{-- Budget field: Rent vs Sell --}}
-                         <div class="market-field" id="heroBudgetRent">
+                         <div class="market-field" id="heroBudgetRent" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
                              <i class="market-field-icon fas fa-indian-rupee-sign"></i>
                              <label for="max_rent">Monthly Budget</label>
-                             <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max rent (e.g. 15000)">
+                             <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max rent (e.g. 15000)" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
                          </div>
-                         <div class="market-field" id="heroBudgetSell" style="display:none;">
+                         @if($heroSellEnabled)
+                         <div class="market-field" id="heroBudgetSell" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
                              <i class="market-field-icon fas fa-tag" style="color:#7c3aed;"></i>
                              <label for="max_price">Total Budget (₹)</label>
-                             <input id="max_price" type="number" min="0" name="max_price" placeholder="Max price (e.g. 5000000)" disabled>
+                             <input id="max_price" type="number" min="0" name="max_price" placeholder="Max price (e.g. 5000000)" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
                          </div>
+                         @endif
 
                          {{-- 4th field: Tenant (Rent) / Possession (Sell) --}}
-                         <div class="market-field" id="heroFieldTenant">
+                         <div class="market-field" id="heroFieldTenant" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
                              <i class="market-field-icon fas fa-user"></i>
                              <label for="tenant_type">Preferred For</label>
-                             <select id="tenant_type" name="tenant_type[]">
+                             <select id="tenant_type" name="tenant_type[]" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
                                  <option value="">Anyone</option>
                                  @foreach(\App\Models\RoomOption::optionsFor('tenant_type') as $option)
                                      <option value="{{ $option->id }}">{{ $option->label }}</option>
                                  @endforeach
                              </select>
                          </div>
-                         <div class="market-field" id="heroFieldPossession" style="display:none;">
+                         @if($heroSellEnabled)
+                         <div class="market-field" id="heroFieldPossession" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
                              <i class="market-field-icon fas fa-clock" style="color:#7c3aed;"></i>
                              <label for="hero_possession_status">Possession</label>
-                             <select id="hero_possession_status" name="possession_status" disabled>
+                             <select id="hero_possession_status" name="possession_status" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
                                  <option value="">Any status</option>
                                  <option value="ready_to_move">Ready to Move</option>
                                  <option value="under_construction">Under Construction</option>
                              </select>
                          </div>
+                         @endif
 
                         <button type="submit" id="heroSearchBtn"><i class="fas fa-magnifying-glass"></i><span id="heroSearchBtnText">{{ $text('home_search_button','Search Properties') }}</span></button>
                     </div>

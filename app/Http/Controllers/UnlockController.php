@@ -19,7 +19,7 @@ class UnlockController extends Controller
             ->where('unlocked', true)
             ->whereNotNull('unlocked_at')
             ->whereHas('room', function ($query) {
-                $query->where(function ($rq) {
+                $query->publicVisible()->where(function ($rq) {
                     $rq->whereHas('owner', function ($oq) {
                         $oq->whereNotNull('phone')->where('phone', '!=', '')
                            ->orWhere(function ($eq) { $eq->whereNotNull('email')->where('email', '!=', ''); });
@@ -43,6 +43,13 @@ class UnlockController extends Controller
                 'success' => false,
                 'message' => 'Please login to unlock contact details'
             ], 401);
+        }
+
+        if ($room->isForSell() && !\App\Models\Setting::isSellEnabled()) {
+            return response()->json(['success' => false, 'message' => 'The purchase/sale module is currently disabled.'], 403);
+        }
+        if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
+            return response()->json(['success' => false, 'message' => 'The rental module is currently disabled.'], 403);
         }
 
         if ($room->status !== 'active' || $room->listing_status !== 'approved' || !$room->listing_fee_paid) {

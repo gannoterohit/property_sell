@@ -3,8 +3,16 @@
     <div class="w-full">
         <div class="rooms-search-panel bg-white border border-slate-200/90 px-4 py-2.5 rounded-2xl shadow-sm">
             <form action="{{ route('rooms.index') }}" method="GET" class="flex flex-wrap gap-4 items-center justify-between">
-                @if(request('purpose'))
-                    <input type="hidden" name="purpose" value="{{ request('purpose') }}">
+                @php
+                    $hdrPurpose = request('purpose');
+                    if (!\App\Models\Setting::isSellEnabled() && $hdrPurpose === 'sell') {
+                        $hdrPurpose = \App\Models\Setting::isRentEnabled() ? 'rent' : '';
+                    } elseif (!\App\Models\Setting::isRentEnabled() && $hdrPurpose === 'rent') {
+                        $hdrPurpose = \App\Models\Setting::isSellEnabled() ? 'sell' : '';
+                    }
+                @endphp
+                @if($hdrPurpose)
+                    <input type="hidden" name="purpose" value="{{ $hdrPurpose }}">
                 @endif
                 <!-- Location -->
                 <div class="flex-1 min-w-[200px] border-r border-slate-100 pr-4">

@@ -104,6 +104,12 @@
             <p class="text-xs sm:text-sm text-slate-500 mb-5">Select whether you want to Rent or Sell, and choose property category.</p>
 
             <div class="space-y-5">
+                @php
+                    $formRentEnabled = \App\Models\Setting::isRentEnabled();
+                    $formSellEnabled = \App\Models\Setting::isSellEnabled();
+                @endphp
+
+                @if($formRentEnabled && $formSellEnabled)
                 {{-- Purpose Selector Cards --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Listing Purpose *</label>
@@ -137,6 +143,11 @@
                         </label>
                     </div>
                 </div>
+                @elseif($formRentEnabled)
+                    <input type="hidden" name="purpose" value="rent">
+                @elseif($formSellEnabled)
+                    <input type="hidden" name="purpose" value="sell">
+                @endif
 
                 {{-- Property Title --}}
                 <div>
@@ -879,6 +890,9 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     const draftIdInput = document.getElementById('draft_id');
 
     function $(id) { return document.getElementById(id); }
+    function getListingPurpose() {
+        return document.querySelector('input[name="purpose"]:checked')?.value || document.querySelector('input[name="purpose"]')?.value || '{{ $formRentEnabled ? "rent" : ($formSellEnabled ? "sell" : "rent") }}';
+    }
 
     // --- Dynamic Purpose Switching (Rent vs Sell) ---
     function setListingPurpose(purpose) {
@@ -997,7 +1011,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
         const isCommercial = ['shop', 'office', 'showroom', 'warehouse'].includes(slug);
         const isPlot = ['plot-land', 'plot', 'land'].includes(slug);
-        const selectedPurpose = document.querySelector('input[name="purpose"]:checked')?.value || 'rent';
+        const selectedPurpose = getListingPurpose();
         const isSell = (selectedPurpose === 'sell');
 
         // Specification Groups in Step 3
@@ -1319,7 +1333,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     }
 
     function validateAllSteps() {
-        const purpose = document.querySelector('input[name="purpose"]:checked')?.value || 'rent';
+        const purpose = getListingPurpose();
         const isSell = (purpose === 'sell');
         const typeId = parseInt(typeSelect.value, 10);
         const selectedType = (window.PROPERTY_CATALOG || []).find(t => t.id === typeId);
@@ -1660,7 +1674,8 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         }, 400);
     }
 
-    updatePurposeCards();
+    const initialPurpose = getListingPurpose();
+    setListingPurpose(initialPurpose);
     showStep(1);
     checkExistingDraft();
 })();

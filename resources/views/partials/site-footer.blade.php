@@ -74,8 +74,12 @@
             <div>
                 <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
                 <ul class="space-y-2.5 text-sm">
+                    @if(\App\Models\Setting::isSellEnabled())
                     <li><a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="text-purple-400 hover:text-white transition font-bold flex items-center gap-1.5"><i class="fas fa-tag text-xs"></i> Properties For Sale (Buy)</a></li>
+                    @endif
+                    @if(\App\Models\Setting::isRentEnabled())
                     <li><a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="text-slate-400 hover:text-white transition flex items-center gap-1.5"><i class="fas fa-key text-xs"></i> Properties For Rent</a></li>
+                    @endif
                     <li><a href="{{ route('rooms.index') }}" class="text-slate-400 hover:text-white transition">All Properties Directory</a></li>
                     <li><a href="{{ route('pages.how-it-works') }}" class="{{ request()->routeIs('pages.how-it-works') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">How It Works</a></li>
                     <li><a href="{{ route('pages.faq') }}" class="{{ request()->routeIs('pages.faq') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">FAQ</a></li>
@@ -179,12 +183,16 @@
                 <a href="{{ route('rooms.index', ['city' => $currentFooterCity]) }}" class="text-indigo-400 font-semibold hover:text-white transition">
                     Properties in {{ $currentFooterCity }}
                 </a>
+                @if(\App\Models\Setting::isRentEnabled())
                 <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'rent']) }}" class="text-slate-400 hover:text-indigo-400 transition">
                     Rent in {{ $currentFooterCity }}
                 </a>
+                @endif
+                @if(\App\Models\Setting::isSellEnabled())
                 <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'sell']) }}" class="text-slate-400 hover:text-indigo-400 transition">
                     Buy in {{ $currentFooterCity }}
                 </a>
+                @endif
                 @foreach($currentCityLocalities as $loc)
                     <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'q' => $loc]) }}" class="text-slate-400 hover:text-indigo-400 transition">
                         {{ $loc }} ({{ $currentFooterCity }})

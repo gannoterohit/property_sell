@@ -45,10 +45,13 @@ class AdminRoomController extends BaseApiController
             if ($recipient?->email) {
                 Mail::to($recipient->email)->send(new \App\Mail\RoomApprovedMail($room, $recipient));
             }
-            $alerts = \App\Models\CityAlert::with('user')->where('city', $room->city)->get();
-            foreach ($alerts as $alert) {
-                if ($alert->user && $alert->user->email) {
-                    Mail::to($alert->user->email)->send(new \App\Mail\NewRoomInCityAlert($room, $room->city));
+            $canSendAlert = ($room->isForSell() && \App\Models\Setting::isSellEnabled()) || ($room->isForRent() && \App\Models\Setting::isRentEnabled());
+            if ($canSendAlert) {
+                $alerts = \App\Models\CityAlert::with('user')->where('city', $room->city)->get();
+                foreach ($alerts as $alert) {
+                    if ($alert->user && $alert->user->email) {
+                        Mail::to($alert->user->email)->send(new \App\Mail\NewRoomInCityAlert($room, $room->city));
+                    }
                 }
             }
         } catch (\Exception $e) { Log::error('Mail fail: ' . $e->getMessage()); }

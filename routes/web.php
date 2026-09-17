@@ -46,15 +46,27 @@ Route::get('/dashboard', function () {
 
 Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
 Route::get('/buy', function () {
+    if (!\App\Models\Setting::isSellEnabled()) {
+        return redirect()->route('rooms.index');
+    }
     return redirect()->route('rooms.index', ['purpose' => 'sell']);
 })->name('rooms.buy');
 Route::get('/rent', function () {
+    if (!\App\Models\Setting::isRentEnabled()) {
+        return redirect()->route('rooms.index');
+    }
     return redirect()->route('rooms.index', ['purpose' => 'rent']);
 })->name('rooms.rent');
 Route::get('/properties-for-sale', function () {
+    if (!\App\Models\Setting::isSellEnabled()) {
+        return redirect()->route('rooms.index');
+    }
     return redirect()->route('rooms.index', ['purpose' => 'sell']);
 });
 Route::get('/properties-for-rent', function () {
+    if (!\App\Models\Setting::isRentEnabled()) {
+        return redirect()->route('rooms.index');
+    }
     return redirect()->route('rooms.index', ['purpose' => 'rent']);
 });
 Route::get('/api/localities/suggest', [RoomController::class, 'suggestLocalities'])->name('api.localities.suggest');

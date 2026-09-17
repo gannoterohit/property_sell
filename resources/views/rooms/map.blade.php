@@ -50,6 +50,12 @@
                 </div>
             </div>
 
+            @php
+                $mapRentEnabled = \App\Models\Setting::isRentEnabled();
+                $mapSellEnabled = \App\Models\Setting::isSellEnabled();
+            @endphp
+
+            @if($mapRentEnabled && $mapSellEnabled)
             <div class="ms-filter-group">
                 <label class="ms-filter-label"><i class="fas fa-tags"></i> Purpose</label>
                 <div class="ms-select-wrap">
@@ -61,6 +67,11 @@
                     <i class="fas fa-chevron-down ms-select-caret"></i>
                 </div>
             </div>
+            @elseif($mapRentEnabled)
+                <input type="hidden" id="purposeFilter" value="rent">
+            @elseif($mapSellEnabled)
+                <input type="hidden" id="purposeFilter" value="sell">
+            @endif
 
             <div class="ms-filter-group">
                 <label class="ms-filter-label"><i class="fas fa-indian-rupee-sign"></i> Min Budget</label>

@@ -132,12 +132,23 @@
             <form action="{{ route('agent.requirements.index') }}" method="GET" class="flex flex-wrap items-center gap-2.5">
                 <input type="hidden" name="tab" value="{{ $tab }}">
                 
+                @php
+                    $reqRentEnabled = \App\Models\Setting::isRentEnabled();
+                    $reqSellEnabled = \App\Models\Setting::isSellEnabled();
+                @endphp
+
+                @if($reqRentEnabled && $reqSellEnabled)
                 {{-- Purpose --}}
                 <select name="purpose" onchange="this.form.submit()" class="h-9 px-3 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
                     <option value="">All Types (Rent/Buy)</option>
                     <option value="rent" {{ request('purpose') === 'rent' ? 'selected' : '' }}>For Rent</option>
                     <option value="sell" {{ request('purpose') === 'sell' ? 'selected' : '' }}>For Buy / Sale</option>
                 </select>
+                @elseif($reqRentEnabled)
+                    <input type="hidden" name="purpose" value="rent">
+                @elseif($reqSellEnabled)
+                    <input type="hidden" name="purpose" value="sell">
+                @endif
 
                 {{-- Property Type --}}
                 <select name="property_type" onchange="this.form.submit()" class="h-9 px-3 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
@@ -349,6 +360,7 @@
         <form action="{{ route('agent.requirements.store') }}" method="POST" class="overflow-y-auto p-6 space-y-4">
             @csrf
 
+            @if($reqRentEnabled && $reqSellEnabled)
             {{-- Purpose Selection --}}
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Requirement Purpose <span class="text-rose-500">*</span></label>
@@ -363,6 +375,11 @@
                     </label>
                 </div>
             </div>
+            @elseif($reqRentEnabled)
+                <input type="hidden" name="purpose" value="rent">
+            @elseif($reqSellEnabled)
+                <input type="hidden" name="purpose" value="buy">
+            @endif
 
             {{-- Property Type & Configuration --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

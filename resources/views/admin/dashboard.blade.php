@@ -125,9 +125,15 @@
                         <p class="text-[10px] font-bold uppercase text-slate-400">Active listings</p>
                         <p class="mt-2 text-2xl font-extrabold">{{ $activeRooms }}</p>
                         <div class="mt-1 flex items-center gap-2 text-[11px] font-bold">
+                            @if(\App\Models\Setting::isRentEnabled())
                             <span class="text-blue-600"><i class="fas fa-key text-[9px]"></i> Rent: {{ $activeRentRooms ?? 0 }}</span>
+                            @endif
+                            @if(\App\Models\Setting::isRentEnabled() && \App\Models\Setting::isSellEnabled())
                             <span class="text-slate-300">|</span>
+                            @endif
+                            @if(\App\Models\Setting::isSellEnabled())
                             <span class="text-purple-600"><i class="fas fa-tag text-[9px]"></i> Sell: {{ $activeSellRooms ?? 0 }}</span>
+                            @endif
                         </div>
                     </div>
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fas fa-building-circle-check"></i></span>

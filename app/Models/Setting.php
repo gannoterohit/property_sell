@@ -149,6 +149,16 @@ class Setting extends Model
         return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $value;
     }
 
+    public static function isRentEnabled(): bool
+    {
+        return self::isEnabled('module_rent_enabled', true);
+    }
+
+    public static function isSellEnabled(): bool
+    {
+        return self::isEnabled('module_sell_enabled', true);
+    }
+
     /**
      * Set setting value
      */

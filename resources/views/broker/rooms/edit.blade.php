@@ -112,6 +112,12 @@
                                     </div>
                                 </div>
 
+                                @php
+                                    $editRentEnabled = \App\Models\Setting::isRentEnabled();
+                                    $editSellEnabled = \App\Models\Setting::isSellEnabled();
+                                @endphp
+
+                                @if($editRentEnabled && $editSellEnabled)
                                 <div>
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-2 ml-1">Purpose</label>
                                     <div class="grid grid-cols-2 gap-3">
@@ -127,6 +133,9 @@
                                         </label>
                                     </div>
                                 </div>
+                                @else
+                                    <input type="hidden" name="purpose" value="{{ $room->purpose ?? ($editRentEnabled ? 'rent' : 'sell') }}">
+                                @endif
 
                                 {{-- RENT PRICING FIELDS --}}
                                 <div id="editRentSection" class="{{ ($room->purpose ?? 'rent') === 'sell' ? 'hidden' : '' }} space-y-4 p-4 rounded-2xl bg-indigo-50/30 border border-indigo-100">

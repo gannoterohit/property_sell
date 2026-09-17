@@ -63,6 +63,65 @@
 
                 <!-- General Section -->
                 <div data-settings-panel="general" class="space-y-6">
+                    <!-- Platform Core Business Modules -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
+                            <div class="h-10 w-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-4">
+                                <i class="fas fa-cubes text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Business Modules (Rent & Sell Control)</h2>
+                                <p class="text-sm text-gray-500">Select which property operations are currently live on the portal</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Rent Module Switch -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-blue-50/30">
+                                <label class="flex items-start justify-between gap-4 cursor-pointer">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="block text-base font-extrabold text-gray-900">Enable Rent Module</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isRentEnabled() ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' }}">
+                                                {{ \App\Models\Setting::isRentEnabled() ? 'ACTIVE' : 'DISABLED' }}
+                                            </span>
+                                        </div>
+                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
+                                            Enables room & flat rentals, monthly rent searches, tenant preference filters, and deposit calculations across the website.
+                                        </span>
+                                    </div>
+                                    <span class="relative inline-flex shrink-0 items-center mt-1">
+                                        <input type="checkbox" name="module_rent_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isRentEnabled())>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <!-- Sell / Purchase Module Switch -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-purple-50/30">
+                                <label class="flex items-start justify-between gap-4 cursor-pointer">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="block text-base font-extrabold text-gray-900">Enable Sell / Purchase Module</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isSellEnabled() ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-600' }}">
+                                                {{ \App\Models\Setting::isSellEnabled() ? 'ACTIVE' : 'DISABLED' }}
+                                            </span>
+                                        </div>
+                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
+                                            When OFF: All "Buy / Sell" options, property sales, and purchase filters are 100% hidden across the entire portal. Turn ON when ready to sell properties.
+                                        </span>
+                                    </div>
+                                    <span class="relative inline-flex shrink-0 items-center mt-1">
+                                        <input type="checkbox" name="module_sell_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isSellEnabled())>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
                         <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
                              <div class="h-10 w-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-4">

@@ -13,6 +13,7 @@ class BusinessSettingsController extends Controller
     private const TAB_FIELDS = [
         'general' => [
             'listing_fee', 'featured_fee', 'unlock_fee', 'listing_fee_enabled', 'unlock_fee_enabled',
+            'module_rent_enabled', 'module_sell_enabled',
         ],
         'broker' => [
             'broker_module_enabled', 'broker_verification_enabled', 'broker_listing_charges_enabled',
@@ -94,6 +95,8 @@ class BusinessSettingsController extends Controller
     public function update(Request $request)
     {
         $rules = [
+            'module_rent_enabled' => ['nullable', 'boolean'],
+            'module_sell_enabled' => ['nullable', 'boolean'],
             'listing_fee' => ['nullable', 'numeric', 'min:0'],
             'featured_fee' => ['nullable', 'numeric', 'min:0'],
             'unlock_fee' => ['nullable', 'numeric', 'min:0'],
@@ -197,6 +200,8 @@ class BusinessSettingsController extends Controller
             'meta_pixel_enabled',
             'listing_fee_enabled',
             'unlock_fee_enabled',
+            'module_rent_enabled',
+            'module_sell_enabled',
             'firebase_push_enabled',
             'google_login_enabled',
             'facebook_login_enabled',

@@ -11,7 +11,11 @@ class WishlistController extends Controller
 {
     public function index()
     {
-        $wishlists = Wishlist::where('user_id', Auth::id())->with('room')->latest()->get();
+        $wishlists = Wishlist::where('user_id', Auth::id())
+            ->whereHas('room', fn ($q) => $q->publicVisible())
+            ->with('room')
+            ->latest()
+            ->get();
         return view('account.wishlist', compact('wishlists'));
     }
 
