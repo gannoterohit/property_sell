@@ -55,6 +55,7 @@ class Colony extends Model
         'unit_configurations',
         'specifications',
         'developer_name',
+        'developer_logo',
         'developer_phone',
         'developer_whatsapp',
         'developer_email',
@@ -308,6 +309,15 @@ class Colony extends Model
     {
         if ($this->master_layout_image) {
             $path = ltrim($this->master_layout_image, '/');
+            return str_starts_with($path, 'http') ? $path : asset('storage/' . str_replace('storage/', '', $path));
+        }
+        return null;
+    }
+
+    public function getDeveloperLogoUrlAttribute(): ?string
+    {
+        if ($this->developer_logo) {
+            $path = ltrim($this->developer_logo, '/');
             return str_starts_with($path, 'http') ? $path : asset('storage/' . str_replace('storage/', '', $path));
         }
         return null;

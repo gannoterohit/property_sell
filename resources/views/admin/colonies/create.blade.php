@@ -42,7 +42,7 @@
         </a>
     </header>
 
-    @if($errors->any())
+    @if(isset($errors) && $errors->any())
         <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">
             <p class="font-bold flex items-center gap-2"><i class="fas fa-circle-exclamation"></i> Please fix the following errors:</p>
             <ul class="list-disc list-inside mt-2 space-y-1 text-xs">
@@ -95,19 +95,42 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">RERA Number (if applicable)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">RERA Registration Number</label>
                     <input type="text" name="rera_number" value="{{ old('rera_number') }}" placeholder="e.g. P-IND-24-1234" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
-                <div class="flex items-center gap-6 pt-2">
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="rera_approved" value="1" {{ old('rera_approved') ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                        <span class="text-xs font-bold text-slate-700">RERA Approved Project</span>
-                    </label>
+                <!-- Legal Approvals & Bank Finance -->
+                <div class="md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="block text-xs font-black text-slate-800 uppercase tracking-wider mb-2.5">
+                        <i class="fas fa-shield-halved text-indigo-600 mr-1"></i> Government Approvals & Bank Loan Facility
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
+                            <input type="checkbox" name="rera_approved" value="1" {{ old('rera_approved') ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-bold text-slate-700">RERA Approved</span>
+                        </label>
 
+                        <label class="inline-flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
+                            <input type="checkbox" name="tncp_approved" value="1" {{ old('tncp_approved') ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-bold text-slate-700">T&CP Approved (Town & Country)</span>
+                        </label>
+
+                        <label class="inline-flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
+                            <input type="checkbox" name="bank_approved" value="1" {{ old('bank_approved') ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-bold text-slate-700">Bank Loan Approved (80% Loan)</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Approved Banks (e.g. SBI, HDFC, ICICI, LIC Housing Finance, PNB)</label>
+                        <input type="text" name="approved_banks" value="{{ old('approved_banks', 'SBI, HDFC Bank, ICICI Bank, LIC Housing Finance, Bank of Baroda') }}" placeholder="e.g. SBI, HDFC Bank, ICICI Bank, LIC Housing Finance" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-6 pt-1">
                     <label class="inline-flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                        <span class="text-xs font-bold text-slate-700">Featured Spotlight (VIP badge)</span>
+                        <span class="text-xs font-bold text-slate-700">Featured Spotlight (VIP badge on homepage)</span>
                     </label>
                 </div>
 

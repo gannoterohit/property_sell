@@ -66,6 +66,9 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/data-tools/template/{dataset}', [DataTransferController::class, 'template'])->name('data-tools.template');
     Route::post('/data-tools/import/{dataset}', [DataTransferController::class, 'import'])->name('data-tools.import');
     // Colonies & Townships Module
+    Route::get('/colonies/leads/export', [\App\Http\Controllers\Admin\ColonyController::class, 'exportLeads'])->name('colonies.leads.export');
+    Route::post('/colonies/leads/store', [\App\Http\Controllers\Admin\ColonyController::class, 'storeLead'])->name('colonies.leads.store');
+    Route::delete('/colonies/leads/{enquiry}', [\App\Http\Controllers\Admin\ColonyController::class, 'destroyLead'])->name('colonies.leads.destroy');
     Route::get('/colonies/leads', [\App\Http\Controllers\Admin\ColonyController::class, 'leads'])->name('colonies.leads');
     Route::post('/colonies/leads/{enquiry}/status', [\App\Http\Controllers\Admin\ColonyController::class, 'updateLeadStatus'])->name('colonies.leads.status');
     Route::post('/colonies/{colony}/toggle-featured', [\App\Http\Controllers\Admin\ColonyController::class, 'toggleFeatured'])->name('colonies.toggle-featured');

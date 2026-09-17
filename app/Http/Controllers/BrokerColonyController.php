@@ -107,6 +107,9 @@ class BrokerColonyController extends Controller
 
         $validated['user_id'] = Auth::id();
         $validated['rera_approved'] = $request->boolean('rera_approved');
+        $validated['tncp_approved'] = $request->boolean('tncp_approved');
+        $validated['bank_approved'] = $request->boolean('bank_approved');
+        $validated['approved_banks'] = $request->input('approved_banks');
         $validated['status'] = $request->input('status', 'active');
 
         $colony = Colony::create($validated);
@@ -218,6 +221,9 @@ class BrokerColonyController extends Controller
         $validated['amenities'] = $this->cleanArrayInput($request->input('amenities'));
 
         $validated['rera_approved'] = $request->boolean('rera_approved');
+        $validated['tncp_approved'] = $request->boolean('tncp_approved');
+        $validated['bank_approved'] = $request->boolean('bank_approved');
+        $validated['approved_banks'] = $request->input('approved_banks');
 
         $colony->update($validated);
 
@@ -336,6 +342,9 @@ class BrokerColonyController extends Controller
             'google_map_embed_url' => 'nullable|string|max:1000',
             'rera_number' => 'nullable|string|max:100',
             'rera_approved' => 'nullable|boolean',
+            'tncp_approved' => 'nullable|boolean',
+            'bank_approved' => 'nullable|boolean',
+            'approved_banks' => 'nullable|string|max:500',
             'possession_date' => 'nullable|string|max:100',
             'status' => 'required|in:active,draft,sold_out',
             'min_price' => 'nullable|numeric|min:0',

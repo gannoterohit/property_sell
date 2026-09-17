@@ -136,6 +136,9 @@ class ColonyController extends Controller
 
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['rera_approved'] = $request->boolean('rera_approved');
+        $validated['tncp_approved'] = $request->boolean('tncp_approved');
+        $validated['bank_approved'] = $request->boolean('bank_approved');
+        $validated['approved_banks'] = $request->input('approved_banks');
 
         $colony = Colony::create($validated);
 
@@ -253,6 +256,9 @@ class ColonyController extends Controller
 
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['rera_approved'] = $request->boolean('rera_approved');
+        $validated['tncp_approved'] = $request->boolean('tncp_approved');
+        $validated['bank_approved'] = $request->boolean('bank_approved');
+        $validated['approved_banks'] = $request->input('approved_banks');
 
         $colony->update($validated);
 
@@ -312,6 +318,8 @@ class ColonyController extends Controller
 
         if ($colony) {
             $query->where('colony_id', $colony->id);
+        } elseif ($request->filled('colony')) {
+            $query->where('colony_id', $request->colony);
         }
 
         if ($request->filled('status')) {
@@ -330,11 +338,43 @@ class ColonyController extends Controller
         $leads = $query->latest()->paginate(20)->withQueryString();
         $coloniesList = Colony::orderBy('name')->get();
 
-        return view('admin.colonies.leads', compact('leads', 'colony', 'coloniesList'));
+        $stats = [
+            'total' => ColonyEnquiry::count(),
+            'new' => ColonyEnquiry::where('status', 'new')->count(),
+            'site_visits' => ColonyEnquiry::where('status', 'site_visit_scheduled')->count(),
+            'converted' => ColonyEnquiry::where('status', 'converted')->count(),
+        ];
+
+        return view('admin.colonies.leads', compact('leads', 'colony', 'coloniesList', 'stats'));
     }
 
     /**
-     * Update status of a specific lead
+     * Store a manual walk-in or offline lead
+     */
+    public function storeLead(Request $request)
+    {
+        $validated = $request->validate([
+            'colony_id' => 'required|exists:colonies,id',
+            'name' => 'required|string|max:150',
+            'phone' => ['required', 'string', 'max:25'],
+            'email' => 'nullable|email|max:150',
+            'intent' => 'required|string|in:site_visit,price_quote,callback,brochure,walk_in',
+            'preferred_unit' => 'nullable|string|max:150',
+            'message' => 'nullable|string|max:500',
+            'status' => 'required|in:new,contacted,site_visit_scheduled,converted,lost',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $validated['source'] = 'admin_manual_entry';
+        $lead = ColonyEnquiry::create($validated);
+
+        Colony::where('id', $validated['colony_id'])->increment('leads_count');
+
+        return redirect()->back()->with('success', "Lead for '{$lead->name}' recorded successfully.");
+    }
+
+    /**
+     * Update status and remarks for a specific lead
      */
     public function updateLeadStatus(Request $request, ColonyEnquiry $enquiry)
     {
@@ -345,7 +385,69 @@ class ColonyController extends Controller
 
         $enquiry->update($validated);
 
-        return redirect()->back()->with('success', 'Lead status updated successfully.');
+        return redirect()->back()->with('success', 'Lead status & notes updated successfully.');
+    }
+
+    /**
+     * Delete a specific lead
+     */
+    public function destroyLead(ColonyEnquiry $enquiry)
+    {
+        $name = $enquiry->name;
+        $enquiry->delete();
+
+        return redirect()->back()->with('success', "Lead '{$name}' deleted successfully.");
+    }
+
+    /**
+     * Export Leads to CSV for Telecalling
+     */
+    public function exportLeads(Request $request)
+    {
+        $query = ColonyEnquiry::with('colony');
+
+        if ($request->filled('colony')) {
+            $query->where('colony_id', $request->colony);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $leads = $query->latest()->get();
+        $filename = 'colony_leads_' . date('Y_m_d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        $callback = function () use ($leads) {
+            $file = fopen('php://output', 'w');
+            fputs($file, "\xEF\xBB\xBF"); // UTF-8 BOM
+            fputcsv($file, ['Lead ID', 'Buyer Name', 'Phone', 'Email', 'Colony Name', 'City', 'Interested Unit', 'Intent', 'Status', 'Notes', 'Received Date']);
+
+            foreach ($leads as $l) {
+                fputcsv($file, [
+                    $l->id,
+                    $l->name,
+                    $l->phone,
+                    $l->email,
+                    $l->colony?->name ?? 'N/A',
+                    $l->colony?->city ?? 'N/A',
+                    $l->preferred_unit ?? '',
+                    str_replace('_', ' ', $l->intent ?? ''),
+                    $l->status ?? 'new',
+                    $l->notes ?? '',
+                    $l->created_at ? $l->created_at->format('Y-m-d H:i') : '',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     /**
@@ -372,6 +474,9 @@ class ColonyController extends Controller
             'google_map_embed_url' => 'nullable|string|max:1000',
             'rera_number' => 'nullable|string|max:100',
             'rera_approved' => 'nullable|boolean',
+            'tncp_approved' => 'nullable|boolean',
+            'bank_approved' => 'nullable|boolean',
+            'approved_banks' => 'nullable|string|max:500',
             'launch_year' => 'nullable|integer|min:1990|max:2035',
             'possession_date' => 'nullable|string|max:100',
             'status' => 'required|in:draft,active,inactive,sold_out',
