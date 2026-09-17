@@ -29,6 +29,7 @@ class Room extends Model
         'state',
         'country',
         'address',
+        'hide_exact_address',
         'latitude',
         'longitude',
         'availability_from',
@@ -54,6 +55,7 @@ class Room extends Model
     protected $casts = [
         'is_featured'         => 'boolean',
         'listing_fee_paid'    => 'boolean',
+        'hide_exact_address'  => 'boolean',
         'area_sqft'           => 'decimal:2',
         'price'               => 'integer',
         'photos'              => 'array',
@@ -62,6 +64,33 @@ class Room extends Model
         'features'            => 'array',
         'expires_at'          => 'datetime',
     ];
+
+    /**
+     * Get display address with anti-bypass privacy protection if enabled.
+     */
+    public function displayAddress(): string
+    {
+        if ($this->hide_exact_address) {
+            $landmarkStr = '';
+            if (is_array($this->landmarks) && count($this->landmarks) > 0) {
+                $landmarkStr = implode(', ', array_slice($this->landmarks, 0, 2));
+            } elseif (is_string($this->landmarks) && !empty(trim($this->landmarks))) {
+                $landmarkStr = trim($this->landmarks);
+            }
+
+            if (!empty($landmarkStr)) {
+                return 'Near ' . $landmarkStr . ', ' . $this->city;
+            }
+            return 'Prime Locality, ' . $this->city;
+        }
+
+        return $this->address ?: $this->city;
+    }
+
+    public function hasProtectedAddress(): bool
+    {
+        return (bool) $this->hide_exact_address;
+    }
 
     // =========================================================
     // SELL / RENT HELPER METHODS

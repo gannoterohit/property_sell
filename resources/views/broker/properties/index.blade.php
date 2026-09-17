@@ -118,10 +118,10 @@
                                 <a href="{{ route('agent.rooms.edit', $property) }}" class="owner-room-btn owner-room-btn-indigo" title="Edit details">
                                     <i class="fas fa-pen"></i> Edit
                                 </a>
-                                <form action="{{ route('agent.rooms.duplicate', $property) }}" method="POST" class="inline" onsubmit="return confirm('Clone this listing to quickly add another unit in the same property?');">
+                                <form action="{{ route('agent.rooms.duplicate', $property) }}" method="POST" class="inline" onsubmit="return confirm('Duplicate this listing? A fresh copy will be created so you can quickly change the floor/unit number and rent.');">
                                     @csrf
-                                    <button type="submit" class="owner-room-btn owner-room-btn-outline" title="Quick clone/duplicate unit">
-                                        <i class="fas fa-copy"></i> Copy
+                                    <button type="submit" class="owner-room-btn owner-room-btn-outline hover:text-indigo-600 hover:border-indigo-300" title="1-Click Duplicate: Clone for another floor/unit in the same building">
+                                        <i class="fas fa-clone text-indigo-500"></i> Duplicate
                                     </button>
                                 </form>
                                 <button type="button" 

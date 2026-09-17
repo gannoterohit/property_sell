@@ -516,6 +516,21 @@
                                     <i class="fas fa-map-marked-alt absolute -right-4 -bottom-4 text-8xl opacity-10 -rotate-12"></i>
                                 </div>
                                 
+                                {{-- Anti-Bypass Protection Toggle --}}
+                                <div class="p-3.5 rounded-2xl border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-50 transition">
+                                    <label class="flex items-start gap-3 cursor-pointer">
+                                        <input type="checkbox" name="hide_exact_address" value="1" {{ old('hide_exact_address', $room->hide_exact_address) ? 'checked' : '' }} class="mt-1 rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                                        <div>
+                                            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                                <i class="fas fa-user-shield text-indigo-600"></i> 🛡️ Hide Exact Flat / House Number (Anti-Bypass Protection)
+                                            </span>
+                                            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                                                Hides the flat/house number and building name from public visitors so clients cannot bypass you directly. Public will only see the locality & landmark.
+                                            </p>
+                                        </div>
+                                    </label>
+                                </div>
+                                
                                 <div class="hidden">
                                     <input type="text" name="country" id="countryInput" value="{{ $room->country }}">
                                     <input type="text" name="state" id="stateInput" value="{{ $room->state }}">

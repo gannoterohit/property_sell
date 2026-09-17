@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BrokerDashboardController;
+use App\Http\Controllers\BrokerRequirementController;
 use App\Http\Controllers\BrokerRoomController;
 use App\Http\Controllers\BrokerRoomDraftController;
 use App\Http\Controllers\PlanController;
@@ -16,6 +17,7 @@ Route::middleware(['auth', 'role:broker'])->prefix('agent')->name('agent.')->gro
     Route::get('/rooms/drafts', [BrokerRoomDraftController::class, 'index'])->name('rooms.drafts');
     Route::get('/rooms/drafts/latest', [BrokerRoomDraftController::class, 'latest'])->name('rooms.drafts.latest');
     Route::get('/rooms/drafts/{id}', [BrokerRoomDraftController::class, 'load'])->name('rooms.drafts.load');
+    Route::get('/requirements', [BrokerRequirementController::class, 'index'])->name('requirements.index');
     Route::get('/plans', [PlanController::class, 'index'])->name('plans');
     Route::get('/payments', [BrokerDashboardController::class, 'payments'])->name('payments');
     Route::get('/transactions', [BrokerDashboardController::class, 'transactions'])->name('transactions');
@@ -24,6 +26,9 @@ Route::middleware(['auth', 'role:broker'])->prefix('agent')->name('agent.')->gro
 
     // Mutating actions / Property listing features (Requires approved & active broker account)
     Route::middleware('broker.active')->group(function () {
+        Route::post('/requirements', [BrokerRequirementController::class, 'store'])->name('requirements.store');
+        Route::patch('/requirements/{requirement}/status', [BrokerRequirementController::class, 'updateStatus'])->name('requirements.status');
+        Route::delete('/requirements/{requirement}', [BrokerRequirementController::class, 'destroy'])->name('requirements.destroy');
         Route::get('/rooms/create', [BrokerRoomController::class, 'create'])->name('rooms.create');
         Route::post('/rooms', [RoomController::class, 'store'])->name('rooms.store');
         Route::get('/rooms/{room}/edit', [RoomController::class, 'edit'])->name('rooms.edit');

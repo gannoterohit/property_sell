@@ -187,6 +187,21 @@
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
                 </div>
 
+                {{-- Anti-Bypass Protection Toggle --}}
+                <div class="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-50 transition">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" name="hide_exact_address" value="1" class="mt-1 rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <i class="fas fa-user-shield text-indigo-600"></i> 🛡️ Hide Exact Flat / House Number (Anti-Bypass Protection)
+                            </span>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                                Recommended for Brokers: Hides the exact flat/unit number and society name from public view so buyers/tenants cannot bypass you directly. Visitors will only see the locality & landmark until a visit is verified.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">City *</label>

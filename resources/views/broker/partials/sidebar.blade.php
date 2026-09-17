@@ -14,6 +14,9 @@
         'leads' => ['label' => 'Leads', 'icon' => 'fa-address-card', 'items' => [
             ['route' => 'agent.enquiries', 'match' => 'agent.enquiries', 'icon' => 'fa-inbox', 'label' => 'All Enquiries'],
         ]],
+        'network' => ['label' => 'B2B Network', 'icon' => 'fa-handshake', 'items' => [
+            ['route' => 'agent.requirements.index', 'match' => 'agent.requirements.*', 'icon' => 'fa-handshake', 'label' => 'Co-Broker Demands'],
+        ]],
         'plans' => ['label' => 'Plans', 'icon' => 'fa-tags', 'items' => [
             ['route' => 'agent.plans', 'match' => 'agent.plans', 'icon' => 'fa-layer-group', 'label' => 'Listing Plans'],
         ]],

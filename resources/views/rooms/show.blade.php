@@ -1049,25 +1049,37 @@
                                 </span>
                                 Property Location
                             </h2>
-                            @if($room->address)
+                            @if($room->address || $room->hide_exact_address)
                                 <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 mb-3 relative overflow-hidden">
                                     <div class="distance-tag hidden absolute top-0 right-0 bg-slate-900 text-white px-2.5 py-0.5 rounded-bl-lg text-[10px] font-bold shadow-xs" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}">
                                         <i class="fas fa-location-arrow mr-1 text-emerald-400"></i><span class="distance-km">...</span> km away
                                     </div>
-                                    @if($room->latitude && $room->longitude)
+                                    @php
+                                        $displayAddr = ($room->hide_exact_address && !($isOwner ?? false)) ? $room->displayAddress() : ($room->address . ', ' . $room->city);
+                                    @endphp
+                                    @if($room->latitude && $room->longitude && !$room->hide_exact_address)
                                         <a href="https://www.google.com/maps?q={{ $room->latitude }},{{ $room->longitude }}"
                                            target="_blank"
                                            class="text-slate-800 font-semibold flex items-center gap-2 hover:text-indigo-600 transition group text-sm">
                                             <i class="fas fa-location-dot text-indigo-500"></i>
-                                            <span class="group-hover:underline">{{ $room->address }}, {{ $room->city }}@if($room->feature('pincode')) - {{ $room->feature('pincode') }}@endif</span>
+                                            <span class="group-hover:underline">{{ $displayAddr }}@if($room->feature('pincode')) - {{ $room->feature('pincode') }}@endif</span>
                                             <i class="fas fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-indigo-600"></i>
                                         </a>
                                     @else
-                                        <p class="text-sm text-slate-700"><i class="fas fa-location-dot text-indigo-500 mr-2"></i>{{ $room->address }}, {{ $room->city }}@if($room->feature('pincode')) - {{ $room->feature('pincode') }}@endif</p>
+                                        <p class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                                            <i class="fas fa-location-dot text-indigo-500"></i>
+                                            <span>{{ $displayAddr }}@if($room->feature('pincode') && !$room->hide_exact_address) - {{ $room->feature('pincode') }}@endif</span>
+                                        </p>
+                                    @endif
+                                    @if($room->hide_exact_address && !($isOwner ?? false))
+                                        <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                                            <i class="fas fa-shield-halved text-emerald-600"></i>
+                                            <span>Anti-Bypass Privacy Protected: Exact flat & building number shared on verified visit request.</span>
+                                        </div>
                                     @endif
                                 </div>
                             @endif
-                            @if($room->latitude && $room->longitude)
+                            @if($room->latitude && $room->longitude && !$room->hide_exact_address)
                                 <div id="roomMap" class="rounded-xl overflow-hidden shadow-xs border border-slate-200" style="height: 220px;"></div>
                             @elseif($room->address || $room->city)
                                 <iframe
@@ -1075,7 +1087,7 @@
                                     style="height:220px;width:100%;"
                                     loading="lazy"
                                     referrerpolicy="no-referrer-when-downgrade"
-                                    src="https://www.google.com/maps?q={{ urlencode(trim(($room->address ? $room->address . ', ' : '') . ($room->city ?? '') . ', ' . ($room->state ?? '') . ', ' . ($room->country ?? 'India'))) }}&output=embed">
+                                    src="https://www.google.com/maps?q={{ urlencode(trim(($room->hide_exact_address && !($isOwner ?? false) ? $room->displayAddress() : ($room->address ? $room->address . ', ' : '')) . ($room->city ?? '') . ', ' . ($room->state ?? '') . ', ' . ($room->country ?? 'India'))) }}&output=embed">
                                 </iframe>
                             @endif
                         </div>

@@ -448,6 +448,7 @@ class RoomController extends Controller {
             'video_url'             => 'nullable|url|max:255',
             'listing_type'          => 'nullable|in:owner,broker',
             'broker_fee'            => 'nullable|numeric|min:0',
+            'hide_exact_address'    => 'nullable|boolean',
         ];
 
         $data = $req->validate($rules);
@@ -515,6 +516,8 @@ class RoomController extends Controller {
         if (isset($data['longitude']) && $data['longitude'] === '') {
             $data['longitude'] = null;
         }
+
+        $data['hide_exact_address'] = $req->boolean('hide_exact_address');
 
         return $data;
     }
