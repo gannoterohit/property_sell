@@ -38,7 +38,27 @@
                                         <p class="shrink-0 text-sm font-extrabold text-slate-950">&#8377;{{ number_format($room->rent) }}<span class="block text-right text-[10px] font-medium text-slate-400">per month</span></p>
                                     @endif
                                 </div>
-                                <div class="mt-5 grid grid-cols-2 gap-3"><a href="{{ route('owner.rooms.show', $room) }}" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fas fa-eye"></i>View</a><a href="{{ route('owner.rooms.edit', $room) }}" class="flex items-center justify-center gap-2 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"><i class="fas fa-pen"></i>Edit</a></div>
+                                <div class="mt-5 grid grid-cols-2 gap-3">
+                                    <a href="{{ route('owner.rooms.show', $room) }}" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fas fa-eye"></i>View</a>
+                                    <a href="{{ route('owner.rooms.edit', $room) }}" class="flex items-center justify-center gap-2 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"><i class="fas fa-pen"></i>Edit</a>
+                                </div>
+                                <button type="button"
+                                        data-share-title="{{ $room->title }}"
+                                        data-share-price="{{ $room->displayPrice() }}"
+                                        data-share-purpose="{{ $room->purpose ?? 'rent' }}"
+                                        data-share-deposit="{{ $room->deposit ? number_format($room->deposit) : '' }}"
+                                        data-share-location="{{ $room->displayAddress() }}"
+                                        data-share-amenities="{{ is_array($room->amenities) ? implode(', ', array_slice($room->amenities, 0, 5)) : '' }}"
+                                        data-share-furnishing="{{ ucfirst(str_replace('_', ' ', $room->furnishing_type ?? 'Semi-Furnished')) }}"
+                                        data-share-type="{{ $room->roomTypeLabel() !== 'N/A' ? $room->roomTypeLabel() : ($room->isForSell() ? 'Property for Sale' : 'Flat/Room') }}"
+                                        data-share-agency="{{ Auth::user()->name }}"
+                                        data-share-phone="{{ Auth::user()->phone }}"
+                                        data-share-link="{{ route('rooms.show', $room->slug ?: $room->id) }}"
+                                        onclick="shareBrochureFromBtn(this)"
+                                        class="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"
+                                        title="1-Click WhatsApp Client Brochure">
+                                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Share on WhatsApp
+                                </button>
                                 @if($room->status === 'active')
                                     @if($room->isForSell())
                                         <button type="button" onclick="markRoomRented({{ $room->id }}, 'sold')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-purple-50 py-2.5 text-xs font-bold text-purple-700 hover:bg-purple-100"><i class="fas fa-tag"></i>Mark as Sold</button>
@@ -124,6 +144,42 @@ async function startAvailabilityPayment(paymentId, amount, roomId) {
             }, prefill: { name: '{{ Auth::user()->name }}', email: '{{ Auth::user()->email }}' }, theme: { color: '#4f46e5' }
         }).open();
     } catch (error) { Swal.fire('Payment could not start', error.message, 'error'); }
+}
+
+function shareBrochureFromBtn(btn) {
+    if (!btn) return;
+    var title = btn.getAttribute('data-share-title') || 'Property';
+    var price = btn.getAttribute('data-share-price') || '0';
+    var purpose = btn.getAttribute('data-share-purpose') || 'rent';
+    var deposit = btn.getAttribute('data-share-deposit') || '';
+    var location = btn.getAttribute('data-share-location') || '';
+    var amenities = btn.getAttribute('data-share-amenities') || '';
+    var furnishing = btn.getAttribute('data-share-furnishing') || 'Semi-Furnished';
+    var type = btn.getAttribute('data-share-type') || 'Property';
+    var agency = btn.getAttribute('data-share-agency') || @json(Auth::user()->name);
+    var phone = btn.getAttribute('data-share-phone') || @json(Auth::user()->phone);
+    var link = btn.getAttribute('data-share-link') || window.location.href;
+
+    var isSell = (purpose === 'sell');
+    var priceLine = isSell 
+        ? ("💰 *Price:* " + price + " (Total Price)\n") 
+        : ("💰 *Rent:* " + price + "/mo" + (deposit ? " | *Deposit:* ₹" + deposit : "") + "\n");
+
+    var amenitiesLine = amenities ? ("✨ *Key Amenities:* " + amenities + "\n") : "";
+    var contactLine = "📞 *For Visit / Enquiries:* Contact " + agency + (phone ? " (" + phone + ")" : "") + "\n";
+
+    var text = "🏡 *" + title + "* (" + type + ")\n" +
+               (isSell ? "🏷️ *Status:* For Purchase / Sale\n" : "") +
+               priceLine +
+               amenitiesLine +
+               (location ? "📍 *Location:* " + location + "\n" : "") +
+               "🛋️ *Furnishing:* " + furnishing + "\n" +
+               contactLine + "\n" +
+               "🔗 *View Full Photos & Video:* \n" + link + "\n\n" +
+               "_Interested? Reply to this message to schedule an immediate site visit!_";
+
+    var waUrl = "https://wa.me/?text=" + encodeURIComponent(text);
+    window.open(waUrl, '_blank');
 }
 </script>
 @endpush

@@ -129,12 +129,17 @@
                                         data-share-price="{{ $property->displayPrice() }}"
                                         data-share-purpose="{{ $property->purpose ?? 'rent' }}"
                                         data-share-deposit="{{ $property->deposit ? number_format($property->deposit) : '' }}"
-                                        data-share-city="{{ $property->city }}"
-                                        data-share-link="{{ route('rooms.show', $property) }}"
+                                        data-share-location="{{ $property->displayAddress() }}"
+                                        data-share-amenities="{{ is_array($property->amenities) ? implode(', ', array_slice($property->amenities, 0, 5)) : '' }}"
+                                        data-share-furnishing="{{ ucfirst(str_replace('_', ' ', $property->furnishing_type ?? 'Semi-Furnished')) }}"
+                                        data-share-type="{{ $property->roomTypeLabel() !== 'N/A' ? $property->roomTypeLabel() : ($property->isForSell() ? 'Property for Sale' : 'Flat/Room') }}"
+                                        data-share-agency="{{ Auth::user()->agency_name ?: Auth::user()->name }}"
+                                        data-share-phone="{{ Auth::user()->phone }}"
+                                        data-share-link="{{ route('rooms.show', $property->slug ?: $property->id) }}"
                                         onclick="shareBrochureFromBtn(this)" 
-                                        class="owner-room-btn owner-room-btn-outline" 
+                                        class="owner-room-btn owner-room-btn-outline hover:text-emerald-700 hover:border-emerald-300" 
                                         style="color: #059669; border-color: #a7f3d0;" 
-                                        title="Share WhatsApp brochure with clients">
+                                        title="1-Click WhatsApp Client Brochure">
                                     <i class="fa-brands fa-whatsapp text-emerald-600"></i> Share
                                 </button>
                                 @if($property->status === 'active')
@@ -238,21 +243,31 @@ function shareBrochureFromBtn(btn) {
     var price = btn.getAttribute('data-share-price') || '0';
     var purpose = btn.getAttribute('data-share-purpose') || 'rent';
     var deposit = btn.getAttribute('data-share-deposit') || '';
-    var city = btn.getAttribute('data-share-city') || '';
+    var location = btn.getAttribute('data-share-location') || '';
+    var amenities = btn.getAttribute('data-share-amenities') || '';
+    var furnishing = btn.getAttribute('data-share-furnishing') || 'Semi-Furnished';
+    var type = btn.getAttribute('data-share-type') || 'Property';
+    var agency = btn.getAttribute('data-share-agency') || @json(Auth::user()->agency_name ?: Auth::user()->name);
+    var phone = btn.getAttribute('data-share-phone') || @json(Auth::user()->phone);
     var link = btn.getAttribute('data-share-link') || window.location.href;
-    sharePropertyBrochure(title, price, deposit, city, link, purpose);
-}
 
-function sharePropertyBrochure(title, price, deposit, city, link, purpose) {
-    var agency = @json(Auth::user()->agency_name ?: Auth::user()->name);
     var isSell = (purpose === 'sell');
-    var priceLine = isSell ? ("💰 *Sale Price:* " + price + "\n") : ("💰 *Rent:* " + price + (deposit ? " | *Deposit:* ₹" + deposit : "") + "\n");
-    var text = "🏠 *" + title + "* (" + (isSell ? 'For Sale' : 'For Rent') + ")\n" +
+    var priceLine = isSell 
+        ? ("💰 *Price:* " + price + " (Total Price)\n") 
+        : ("💰 *Rent:* " + price + "/mo" + (deposit ? " | *Deposit:* ₹" + deposit : "") + "\n");
+
+    var amenitiesLine = amenities ? ("✨ *Key Amenities:* " + amenities + "\n") : "";
+    var contactLine = "📞 *For Visit / Enquiries:* Contact " + agency + (phone ? " (" + phone + ")" : "") + "\n";
+
+    var text = "🏡 *" + title + "* (" + type + ")\n" +
+               (isSell ? "🏷️ *Status:* For Purchase / Sale\n" : "") +
                priceLine +
-               (city ? "📍 *Location:* " + city + "\n" : "") +
-               "✨ *Managed by:* " + agency + " (Verified Agent)\n\n" +
-               "📸 *Photos, Video & Complete Details:* \n" + link + "\n\n" +
-               "_Interested? Reply to this message for immediate visit scheduling!_";
+               amenitiesLine +
+               (location ? "📍 *Location:* " + location + "\n" : "") +
+               "🛋️ *Furnishing:* " + furnishing + "\n" +
+               contactLine + "\n" +
+               "🔗 *View Full Photos & Video:* \n" + link + "\n\n" +
+               "_Interested? Reply to this message to schedule an immediate site visit!_";
 
     var waUrl = "https://wa.me/?text=" + encodeURIComponent(text);
     window.open(waUrl, '_blank');

@@ -1,21 +1,49 @@
 @php
     $isSell = $room->isForSell();
     $shareTitle = $room->title;
-    $sharePriceText = $isSell ? "💰 *Price:* " . $room->displayPrice() . "\n" : "💰 *Rent:* ₹" . number_format((float)$room->rent) . "/month\n";
-    $shareDepositText = $isSell ? "" : "🔒 *Security Deposit:* ₹" . number_format((float)($room->deposit ?? 0)) . "\n";
-    $shareLocality = ($room->locality ? $room->locality . ', ' : '') . $room->city;
+    $shareType = $room->roomTypeLabel() !== 'N/A' ? $room->roomTypeLabel() : ($isSell ? 'Property for Sale' : 'Flat/Room');
     $shareFurnishing = ucfirst(str_replace('_', ' ', $room->furnishing_type ?? 'Semi-Furnished'));
-    $shareType = $room->roomTypeOption?->label ?? ($isSell ? 'Property for Sale' : 'Rental Property');
+    
+    // Price Line
+    if ($isSell) {
+        $priceLine = "💰 *Price:* " . $room->displayPrice() . " (Total Price)\n";
+    } else {
+        $depositPart = $room->deposit ? " | *Deposit:* ₹" . number_format((float)$room->deposit) : "";
+        $priceLine = "💰 *Rent:* ₹" . number_format((float)$room->rent) . "/mo" . $depositPart . "\n";
+    }
+
+    // Key Amenities (top 4-5)
+    $amenitiesList = [];
+    if (is_array($room->amenities) && count($room->amenities) > 0) {
+        $amenitiesList = array_slice($room->amenities, 0, 5);
+    }
+    $amenitiesLine = !empty($amenitiesList) ? "✨ *Key Amenities:* " . implode(', ', $amenitiesList) . "\n" : "";
+
+    // Location (honors anti-bypass protection)
+    $shareLocation = $room->displayAddress();
+
+    // Contact info (broker agency or host)
+    if (Auth::check() && Auth::user()->role === 'broker') {
+        $contactAgency = Auth::user()->agency_name ?: Auth::user()->name;
+        $contactPhone = Auth::user()->phone;
+    } else {
+        $contactAgency = $room->broker?->agency_name ?: ($room->broker?->name ?: ($room->user?->name ?: 'ApnaNest Host'));
+        $contactPhone = $room->broker?->phone ?: ($room->user?->phone ?: '');
+    }
+    $contactLine = "📞 *For Visit / Enquiries:* Contact " . $contactAgency . ($contactPhone ? " (" . $contactPhone . ")" : "") . "\n";
+
     $shareUrl = route('rooms.show', $room->slug ?: $room->id);
 
-    $cardMessage = "🏠 *{$shareTitle}*\n"
-        . ($isSell ? "🏷️ *Purpose:* Property For Sale\n" : "")
-        . $sharePriceText
-        . $shareDepositText
-        . "📍 *Location:* {$shareLocality}\n"
+    $cardMessage = "🏡 *{$shareTitle}* ({$shareType})\n"
+        . ($isSell ? "🏷️ *Status:* For Purchase / Sale\n" : "")
+        . $priceLine
+        . (!empty($amenitiesLine) ? $amenitiesLine : "")
+        . "📍 *Location:* {$shareLocation}\n"
         . "🛋️ *Furnishing:* {$shareFurnishing}\n"
-        . "🛏️ *Type:* {$shareType}\n\n"
-        . "📸 *View Photos & Full Details:* \n{$shareUrl}";
+        . $contactLine . "\n"
+        . "🔗 *View Full Photos & Video:* \n{$shareUrl}\n\n"
+        . "_Interested? Reply to this message to schedule an immediate site visit!_";
+
     $waCardUrl = "https://api.whatsapp.com/send?text=" . rawurlencode($cardMessage);
 @endphp
 
