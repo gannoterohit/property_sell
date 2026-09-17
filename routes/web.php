@@ -57,7 +57,9 @@ Route::get('/properties-for-sale', function () {
 Route::get('/properties-for-rent', function () {
     return redirect()->route('rooms.index', ['purpose' => 'rent']);
 });
+Route::get('/api/localities/suggest', [RoomController::class, 'suggestLocalities'])->name('api.localities.suggest');
 Route::get('/rooms/compare', [RoomController::class, 'compare'])->name('rooms.compare');
+Route::get('/rooms/{room}/brochure', [RoomController::class, 'brochure'])->name('rooms.brochure');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
 Route::get('/map-search', [MapSearchController::class, 'index'])->name('rooms.map');
 Route::get('/agencies', [\App\Http\Controllers\AgencyController::class, 'index'])->name('agencies.index');

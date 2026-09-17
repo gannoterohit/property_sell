@@ -19,7 +19,9 @@
                         <input type="text" name="city" id="hero-city-input"
                                value="{{ $displayCity }}"
                                placeholder="City or area..."
+                               autocomplete="off"
                                class="w-full py-2 pl-8 pr-7 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white outline-none transition-all">
+                        <div id="searchHeaderLocalityDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.15);border:1px solid #e2e8f0;margin-top:6px;max-height:240px;overflow-y:auto;text-align:left;"></div>
                         @if(request('city') || session('user_city'))
                             <a href="{{ route('rooms.index', ['clear' => 1]) }}" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500">
                                 <i class="fas fa-times-circle text-xs"></i>
@@ -96,3 +98,67 @@
 <div class="md:hidden">
     @include('partials.mobile-search')
 </div>
+
+<script>
+(function() {
+    const input = document.getElementById('hero-city-input');
+    const dropdown = document.getElementById('searchHeaderLocalityDropdown');
+    if (!input || !dropdown) return;
+
+    let timer = null;
+
+    input.addEventListener('input', function() {
+        clearTimeout(timer);
+        const q = this.value.trim();
+        if (q.length < 2) {
+            dropdown.style.display = 'none';
+            dropdown.innerHTML = '';
+            return;
+        }
+
+        timer = setTimeout(() => {
+            fetch(`/api/localities/suggest?q=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        dropdown.style.display = 'none';
+                        dropdown.innerHTML = '';
+                        return;
+                    }
+
+                    dropdown.innerHTML = data.map(item => `
+                        <div class="locality-item" style="padding:9px 12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9;font-size:11px;"
+                             onmouseover="this.style.background='#f8fafc'"
+                             onmouseout="this.style.background='#fff'"
+                             onclick="selectSearchHeaderLocality('${item.name.replace(/'/g, "\\'")}')">
+                            <span style="font-weight:700;color:#1e293b;display:flex;align-items:center;gap:5px;">
+                                <i class="fas fa-location-dot" style="color:#6366f1;font-size:10px;"></i>
+                                ${item.name} <span style="font-size:10px;color:#94a3b8;">(${item.city})</span>
+                            </span>
+                            <span style="font-size:10px;font-weight:800;color:#059669;background:#ecfdf5;padding:2px 6px;border-radius:6px;">
+                                ${item.count}
+                            </span>
+                        </div>
+                    `).join('');
+
+                    dropdown.style.display = 'block';
+                })
+                .catch(() => {
+                    dropdown.style.display = 'none';
+                });
+        }, 220);
+    });
+
+    window.selectSearchHeaderLocality = function(name) {
+        input.value = name;
+        dropdown.style.display = 'none';
+        input.closest('form')?.submit();
+    };
+
+    document.addEventListener('click', function(e) {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+})();
+</script>

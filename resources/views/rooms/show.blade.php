@@ -74,7 +74,7 @@
 @endpush
 
 @section('content')
-<div class="room-detail-page bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-4">
+<div class="room-detail-page bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen py-4 pb-24 md:pb-6">
     <div class="container mx-auto px-4 max-w-7xl">
         
         @include('rooms.partials.show.breadcrumb')
@@ -188,6 +188,16 @@
                            aria-label="Share {{ $room->title }} on Facebook"
                            title="Share on Facebook">
                             <i class="fa-brands fa-facebook-f text-sm"></i>
+                        </a>
+
+                        {{-- Printable / PDF Brochure Button --}}
+                        <a href="{{ route('rooms.brochure', $room->slug ?: $room->id) }}"
+                           target="_blank"
+                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition shadow-2xs"
+                           aria-label="Download or print property factsheet brochure for {{ $room->title }}"
+                           title="Download / Print PDF Brochure">
+                            <i class="fas fa-file-pdf text-indigo-600 text-sm"></i>
+                            <span>Brochure</span>
                         </a>
                     </div>
                 </div>
@@ -530,10 +540,19 @@
                                 </div>
                             @endif
 
-                            @if($room->feature('is_bank_loan_approved'))
+                            @if($room->feature('is_bank_loan_approved') || $room->feature('bank_loan_available'))
                                 <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
                                     <span class="text-emerald-600 block font-medium uppercase text-[10px]">Bank Loan</span>
-                                    <span class="font-extrabold text-emerald-900 text-sm">Approved / Available</span>
+                                    <span class="font-extrabold text-emerald-900 text-sm">Up to {{ $room->feature('max_loan_pct', 80) }}% Available</span>
+                                </div>
+                            @endif
+
+                            @if($room->feature('existing_loan_status'))
+                                <div class="p-3 rounded-xl {{ $room->feature('existing_loan_status') === 'active_loan' ? 'bg-amber-50/70 border-amber-200/80' : 'bg-emerald-50/70 border-emerald-200/80' }} border">
+                                    <span class="{{ $room->feature('existing_loan_status') === 'active_loan' ? 'text-amber-700' : 'text-emerald-600' }} block font-medium uppercase text-[10px]">Mortgage Status</span>
+                                    <span class="font-extrabold {{ $room->feature('existing_loan_status') === 'active_loan' ? 'text-amber-950' : 'text-emerald-900' }} text-sm">
+                                        {{ $room->feature('existing_loan_status') === 'active_loan' ? 'Active Bank Loan' : '100% Clear Title' }}
+                                    </span>
                                 </div>
                             @endif
 
@@ -680,6 +699,9 @@
                         </div>
                     @endif
                 </div>
+
+                {{-- BANK LOAN & TITLE CLARITY (For Sale Properties) --}}
+                @include('rooms.partials.show.loan-clarity')
 
                 {{-- NEARBY LANDMARKS Section --}}
                 @if($room->landmarks && count($room->landmarks) > 0)
@@ -1097,6 +1119,61 @@
 @include('rooms.partials.share-card-modal')
 
 @include('rooms.partials.show.modals')
+
+{{-- MOBILE STICKY BOTTOM CONTACT DOCK --}}
+<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-2.5 shadow-[0_-6px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
+    {{-- Left: Price info --}}
+    <div class="min-w-0 flex-1">
+        @if($room->isForSell())
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 leading-none">Sale Price</div>
+            <div class="text-base font-black text-slate-900 leading-tight truncate mt-0.5">₹{{ $room->displayPrice() }}</div>
+            @if($room->ratePerSqft())
+                <div class="text-[10px] font-bold text-emerald-600 leading-none">₹{{ number_format($room->ratePerSqft()) }}/sq.ft</div>
+            @endif
+        @else
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 leading-none">Monthly Rent</div>
+            <div class="text-base font-black text-slate-900 leading-tight truncate mt-0.5">
+                ₹{{ number_format($room->rent) }}<span class="text-[10px] font-semibold text-slate-400">/mo</span>
+            </div>
+            <div class="text-[10px] font-semibold text-slate-500 truncate leading-none">
+                Deposit: {{ $room->deposit ? '₹' . number_format($room->deposit) : 'Nil' }}
+            </div>
+        @endif
+    </div>
+
+    {{-- Right: Actions --}}
+    <div class="flex items-center gap-2 shrink-0">
+        @if($isUnlocked && $hasOwnerPhone)
+            {{-- WhatsApp Direct --}}
+            <a href="{{ $waLink }}" target="_blank" rel="noopener"
+               class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm text-lg transition active:scale-95"
+               aria-label="WhatsApp chat with owner">
+                <i class="fa-brands fa-whatsapp"></i>
+            </a>
+
+            {{-- Call Directly --}}
+            <a href="tel:{{ $localPhoneDigits }}"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md shadow-indigo-200 transition active:scale-95">
+                <i class="fas fa-phone-alt text-[11px]"></i>
+                <span>Call Now</span>
+            </a>
+        @else
+            {{-- Share / WhatsApp Preview --}}
+            <button type="button" onclick="openShareModal()"
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-lg transition active:scale-95"
+                    title="Share property on WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+            </button>
+
+            {{-- Unlock Contact Button --}}
+            <button type="button" onclick="unlockContact({{ $room->id }})"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-black shadow-md shadow-indigo-200 transition active:scale-95">
+                <i class="fas fa-unlock text-[11px]"></i>
+                <span>Unlock Contact</span>
+            </button>
+        @endif
+    </div>
+</div>
 
 @push('scripts')
 <script>
@@ -1704,5 +1781,40 @@ function initLeafletMap() {
     </script>
 @endif
 
+<script>
+    // Record property in Recently Viewed list
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const currentItem = {
+                id: {{ $room->id }},
+                title: @json($room->title),
+                slug: @json($room->slug ?: $room->id),
+                url: @json(route('rooms.show', $room->slug ?: $room->id)),
+                image: @json($room->displayPhotoUrl()),
+                photo: @json($room->displayPhotoUrl()),
+                purpose: @json($room->purpose ?? 'rent'),
+                is_for_sell: {{ $room->isForSell() ? 'true' : 'false' }},
+                rent: {{ (float) ($room->rent ?? 0) }},
+                price: @json($room->displayPrice()),
+                city: @json($room->city),
+                room_type: @json($room->propertyType->name ?? $room->type ?? 'Property'),
+                property_type: @json($room->propertyType->name ?? $room->type ?? 'Property'),
+                furnishing: @json(ucfirst($room->furnishingOption->name ?? $room->furnishing ?? '')),
+                area_sqft: @json($room->area_sqft ? number_format((float)$room->area_sqft) . ' sqft' : ''),
+                viewed_at: Date.now()
+            };
+
+            let recentList = JSON.parse(localStorage.getItem('recently_viewed_rooms') || '[]');
+            recentList = recentList.filter(item => String(item.id) !== String(currentItem.id));
+            recentList.unshift(currentItem);
+            if (recentList.length > 10) {
+                recentList = recentList.slice(0, 10);
+            }
+            localStorage.setItem('recently_viewed_rooms', JSON.stringify(recentList));
+        } catch (err) {
+            // LocalStorage safety catch
+        }
+    });
+</script>
 @endpush
 @endsection

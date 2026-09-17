@@ -33,7 +33,12 @@
                 <form action="{{ route('rooms.index') }}" method="GET" class="market-search" id="heroSearchForm">
                     <input type="hidden" name="purpose" id="heroPurposeInput" value="rent">
                     <div class="market-search-grid">
-                         <div class="market-field market-field-location"><i class="market-field-icon fas fa-location-dot"></i><label for="city">Location</label><input id="city" name="city" value="{{ $displayCity }}" placeholder="City or locality"></div>
+                          <div class="market-field market-field-location" style="position:relative;">
+                              <i class="market-field-icon fas fa-location-dot"></i>
+                              <label for="city">Location</label>
+                              <input id="city" name="city" value="{{ $displayCity }}" placeholder="City or locality" autocomplete="off">
+                              <div id="heroLocalityDropdown" class="locality-suggestions-box" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.15);border:1px solid #e2e8f0;margin-top:6px;max-height:240px;overflow-y:auto;text-align:left;"></div>
+                          </div>
                          <div class="market-field"><i class="market-field-icon fas fa-house"></i><label for="property_type_id">Property Type</label><select id="property_type_id" name="property_type_id"><option value="">Any type</option>@foreach($propertyTypes as $type)<option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>@endforeach</select></div>
                          
                          {{-- Budget field: Rent vs Sell --}}
@@ -121,6 +126,69 @@ function setHeroPurpose(purpose) {
         btnText.textContent = isSell ? 'Search for Sale' : 'Search Properties';
     }
 }
+
+// Live Locality Auto-Suggest
+(function() {
+    const input = document.getElementById('city');
+    const dropdown = document.getElementById('heroLocalityDropdown');
+    if (!input || !dropdown) return;
+
+    let timer = null;
+
+    input.addEventListener('input', function() {
+        clearTimeout(timer);
+        const q = this.value.trim();
+        if (q.length < 2) {
+            dropdown.style.display = 'none';
+            dropdown.innerHTML = '';
+            return;
+        }
+
+        timer = setTimeout(() => {
+            fetch(`/api/localities/suggest?q=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        dropdown.style.display = 'none';
+                        dropdown.innerHTML = '';
+                        return;
+                    }
+
+                    dropdown.innerHTML = data.map(item => `
+                        <div class="locality-item" style="padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9;font-size:12px;"
+                             onmouseover="this.style.background='#f8fafc'"
+                             onmouseout="this.style.background='#fff'"
+                             onclick="selectHeroLocality('${item.name.replace(/'/g, "\\'")}')">
+                            <span style="font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px;">
+                                <i class="fas fa-location-dot" style="color:#6366f1;font-size:11px;"></i>
+                                ${item.name} <span style="font-size:10px;color:#94a3b8;font-weight:500;">(${item.city})</span>
+                            </span>
+                            <span style="font-size:10px;font-weight:800;color:#059669;background:#ecfdf5;padding:2px 8px;border-radius:6px;">
+                                ${item.count} ${item.count === 1 ? 'Property' : 'Properties'}
+                            </span>
+                        </div>
+                    `).join('');
+
+                    dropdown.style.display = 'block';
+                })
+                .catch(() => {
+                    dropdown.style.display = 'none';
+                });
+        }, 220);
+    });
+
+    window.selectHeroLocality = function(name) {
+        input.value = name;
+        dropdown.style.display = 'none';
+        document.getElementById('heroSearchForm')?.submit();
+    };
+
+    document.addEventListener('click', function(e) {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+})();
 </script>
         </div>
     </div>

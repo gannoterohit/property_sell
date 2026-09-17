@@ -1054,5 +1054,87 @@ class NotificationService
             Log::error("NotificationService notifyReferralBonusReceived error: " . $e->getMessage());
         }
     }
+
+    /**
+     * Notify all users who saved this property in their Wishlist when the price/rent drops.
+     */
+    public static function notifyPriceDrop(Room $room, float $oldPrice, float $newPrice): void
+    {
+        try {
+            $wishlists = \App\Models\Wishlist::where('room_id', $room->id)->with('user')->get();
+            if ($wishlists->isEmpty()) {
+                return;
+            }
+
+            $isRent = $room->isForSell() ? false : true;
+            $unit = $isRent ? '/month' : '';
+            $formattedOld = '₹' . number_format($oldPrice) . $unit;
+            $formattedNew = '₹' . number_format($newPrice) . $unit;
+
+            $title = "Price Drop Alert: {$room->title}";
+            $message = "Good news! Price for '{$room->title}' in {$room->city} dropped from {$formattedOld} to {$formattedNew}. Check it out now!";
+            $actionUrl = route('rooms.show', $room->slug ?: $room->id);
+
+            foreach ($wishlists as $wishlist) {
+                $user = $wishlist->user;
+                if (!$user) {
+                    continue;
+                }
+
+                // 1. In-app Bell Notification
+                try {
+                    UserNotification::send(
+                        $user->id,
+                        'price_drop',
+                        $title,
+                        $message,
+                        $actionUrl,
+                        'fa-arrow-trend-down'
+                    );
+                } catch (\Exception $e) {
+                    Log::warning("Price drop bell notification failed for user {$user->id}: " . $e->getMessage());
+                }
+
+                // 2. Firebase Push Notification
+                try {
+                    FirebaseService::sendToUser(
+                        $user,
+                        "Price Drop Alert! 📉",
+                        "Price reduced to {$formattedNew} for '{$room->title}'. Don't miss out!",
+                        ['type' => 'price_drop', 'room_id' => (string) $room->id, 'room_slug' => $room->slug ?? ''],
+                        $actionUrl
+                    );
+                } catch (\Exception $e) {
+                    // Push notification exception handled silently
+                }
+
+                // 3. Email Notification
+                if ($user->email) {
+                    try {
+                        Mail::to($user->email)->send(new BrandedMessageMail(
+                            "Price Drop Alert: {$room->title} 📉",
+                            "Price Reduced on a Property You Saved!",
+                            "Good news! The price for a property saved in your ApnaNest Wishlist has just been reduced.<br><br>Original Price: <del style='color:#ef4444;'>{$formattedOld}</del><br>New Price: <strong style='color:#059669; font-size:18px;'>{$formattedNew}</strong>",
+                            "Price Drop",
+                            "View Property Details",
+                            $actionUrl,
+                            [
+                                'Property Title' => $room->title,
+                                'Previous Price' => $formattedOld,
+                                'New Price'      => $formattedNew,
+                                'Location'       => $room->city ?? 'N/A',
+                            ],
+                            'success',
+                            'Properties with reduced prices tend to get booked quickly. Contact the property owner today!'
+                        ));
+                    } catch (\Exception $e) {
+                        Log::warning("Price drop email failed for user {$user->id}: " . $e->getMessage());
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error("NotificationService notifyPriceDrop error: " . $e->getMessage());
+        }
+    }
 }
 

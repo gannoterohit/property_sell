@@ -424,7 +424,7 @@ class RoomController extends Controller {
 
         // Extended market & specification attributes stored directly into 'features' JSON column
         $booleanFeatureKeys = [
-            'price_negotiable', 'is_bank_loan_approved', 'is_main_road_facing',
+            'price_negotiable', 'is_bank_loan_approved', 'bank_loan_available', 'is_main_road_facing',
             'is_corner_property', 'gated_community', 'pet_friendly',
         ];
 
@@ -436,6 +436,7 @@ class RoomController extends Controller {
             'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
             'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
             'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
+            'existing_loan_status', 'min_down_payment_pct', 'max_loan_pct', 'approved_banks',
             ...$booleanFeatureKeys,
         ];
 
@@ -830,6 +831,134 @@ class RoomController extends Controller {
                     : 'The room could not be created. Please try again.'
             ], 500);
         }
+    }
+
+    /**
+     * Live auto-suggest localities and areas for hero search inputs.
+     */
+    public function suggestLocalities(Request $request)
+    {
+        $query = trim((string) $request->input('q', $request->input('query', '')));
+        $city = trim((string) $request->input('city', ''));
+
+        if (mb_strlen($query) < 2) {
+            return response()->json([]);
+        }
+
+        $cacheKey = 'locality_suggest_' . md5(mb_strtolower($query . '_' . $city));
+
+        $suggestions = \Illuminate\Support\Facades\Cache::remember($cacheKey, 600, function () use ($query, $city) {
+            $roomQuery = Room::publicVisible()->whereNotNull('landmarks');
+
+            if ($city !== '') {
+                $roomQuery->where('city', $city);
+            }
+
+            $rooms = $roomQuery->select('id', 'city', 'landmarks')
+                ->limit(250)
+                ->get();
+
+            $matches = [];
+            $qLower = mb_strtolower($query);
+
+            foreach ($rooms as $room) {
+                $landmarks = is_array($room->landmarks) ? $room->landmarks : [];
+                foreach ($landmarks as $landmark) {
+                    $landmarkTrim = trim((string) $landmark);
+                    if ($landmarkTrim === '') {
+                        continue;
+                    }
+
+                    if (str_contains(mb_strtolower($landmarkTrim), $qLower)) {
+                        $key = mb_strtolower($landmarkTrim) . '___' . $room->city;
+                        if (!isset($matches[$key])) {
+                            $matches[$key] = [
+                                'name'  => $landmarkTrim,
+                                'city'  => $room->city,
+                                'count' => 0,
+                            ];
+                        }
+                        $matches[$key]['count']++;
+                    }
+                }
+            }
+
+            // Also search city names matching the query
+            if ($city === '') {
+                $cities = \App\Models\City::where('name', 'LIKE', "%{$query}%")
+                    ->where('status', 'active')
+                    ->limit(5)
+                    ->get();
+
+                foreach ($cities as $c) {
+                    $key = mb_strtolower($c->name) . '___city';
+                    if (!isset($matches[$key])) {
+                        $count = Room::publicVisible()->where('city', $c->name)->count();
+                        $matches[$key] = [
+                            'name'    => $c->name,
+                            'city'    => $c->name,
+                            'is_city' => true,
+                            'count'   => $count,
+                        ];
+                    }
+                }
+            }
+
+            usort($matches, fn ($a, $b) => $b['count'] <=> $a['count']);
+
+            return array_slice(array_values($matches), 0, 8);
+        });
+
+        return response()->json($suggestions);
+    }
+
+    /**
+     * Display printable property factsheet / PDF brochure.
+     */
+    public function brochure(Request $request, Room $room)
+    {
+        $isOwner = false;
+        $isAdmin = false;
+        if (Auth::check()) {
+            $isOwner = Auth::id() === $room->user_id && in_array(Auth::user()->role, ['owner', 'broker']);
+            $isAdmin = Auth::user()->role === 'admin';
+        }
+
+        if (!$isOwner && !$isAdmin) {
+            if (! Room::publicVisible()->whereKey($room->getKey())->exists()) {
+                abort(404);
+            }
+        }
+
+        $room->loadMissing([
+            'owner',
+            'broker',
+            'propertyType',
+            'propertyCategory',
+            'roomTypeOption',
+            'furnishingOption',
+            'tenantOption',
+        ]);
+
+        $isUnlocked = false;
+        if (Auth::check()) {
+            if ($isOwner || $isAdmin) {
+                $isUnlocked = true;
+            } else {
+                $unlockFee = Setting::get('unlock_fee', 49);
+                $unlockFeeEnabled = filter_var(Setting::get('unlock_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
+                if (!$unlockFeeEnabled || $unlockFee <= 0) {
+                    $isUnlocked = true;
+                } else {
+                    $isUnlocked = Enquiry::where('user_id', Auth::id())
+                        ->where('room_id', $room->id)
+                        ->where('unlocked', true)
+                        ->exists();
+                }
+            }
+        }
+
+        return view('rooms.brochure', compact('room', 'isUnlocked'));
     }
 
     public function show(Request $request, Room $room) {

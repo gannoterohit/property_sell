@@ -298,6 +298,32 @@ class Room extends Model
             }
         });
 
+        static::updated(function ($room) {
+            // Check if rent or price dropped
+            $oldRent = (float) $room->getOriginal('rent');
+            $newRent = (float) $room->rent;
+            $oldPrice = (float) $room->getOriginal('price');
+            $newPrice = (float) $room->price;
+
+            $priceDropped = false;
+            $previousVal = 0;
+            $currentVal = 0;
+
+            if ($oldRent > 0 && $newRent > 0 && $newRent < $oldRent) {
+                $priceDropped = true;
+                $previousVal = $oldRent;
+                $currentVal = $newRent;
+            } elseif ($oldPrice > 0 && $newPrice > 0 && $newPrice < $oldPrice) {
+                $priceDropped = true;
+                $previousVal = $oldPrice;
+                $currentVal = $newPrice;
+            }
+
+            if ($priceDropped) {
+                \App\Services\NotificationService::notifyPriceDrop($room, $previousVal, $currentVal);
+            }
+        });
+
         static::deleting(function ($room) {
             foreach ($room->publicMediaPaths() as $path) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($path);

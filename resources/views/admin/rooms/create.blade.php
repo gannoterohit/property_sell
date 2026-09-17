@@ -460,6 +460,38 @@
                                 <span>Bank Loan Approved</span>
                             </label>
                         </div>
+
+                        {{-- Bank Loan & Title Mortgage Clarity --}}
+                        <div class="col-span-full mt-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                            <div class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fas fa-building-columns text-emerald-600"></i>
+                                <span>Bank Loan, Down Payment & Title Mortgage</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Active Loan on Property?</label>
+                                    <select name="existing_loan_status" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                        <option value="no_loan" @selected(old('existing_loan_status') === 'no_loan')>No Loan (100% Clear Title)</option>
+                                        <option value="active_loan" @selected(old('existing_loan_status') === 'active_loan')>Active Loan Running</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Min Down Payment %</label>
+                                    <input type="number" name="min_down_payment_pct" min="5" max="50" value="{{ old('min_down_payment_pct', 20) }}" placeholder="e.g. 20"
+                                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Max Bank Loan %</label>
+                                    <input type="number" name="max_loan_pct" min="50" max="95" value="{{ old('max_loan_pct', 80) }}" placeholder="e.g. 80"
+                                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Approved Banks</label>
+                                    <input type="text" name="approved_banks" value="{{ old('approved_banks', 'SBI, HDFC, ICICI, Axis Bank') }}" placeholder="e.g. SBI, HDFC, ICICI"
+                                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

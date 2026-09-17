@@ -1054,7 +1054,7 @@ class AdminController extends Controller
 
         // Extended feature attributes stored into features JSON column
         $booleanFeatureKeys = [
-            'price_negotiable', 'is_bank_loan_approved', 'is_main_road_facing',
+            'price_negotiable', 'is_bank_loan_approved', 'bank_loan_available', 'is_main_road_facing',
             'is_corner_property', 'gated_community', 'pet_friendly',
         ];
         $allFeatureKeys = [
@@ -1065,6 +1065,7 @@ class AdminController extends Controller
             'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
             'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
             'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
+            'existing_loan_status', 'min_down_payment_pct', 'max_loan_pct', 'approved_banks',
             ...$booleanFeatureKeys,
         ];
 
@@ -1206,7 +1207,7 @@ class AdminController extends Controller
 
         // Extended feature attributes stored into features JSON column
         $booleanFeatureKeys = [
-            'price_negotiable', 'is_bank_loan_approved', 'is_main_road_facing',
+            'price_negotiable', 'is_bank_loan_approved', 'bank_loan_available', 'is_main_road_facing',
             'is_corner_property', 'gated_community', 'pet_friendly',
         ];
         $allFeatureKeys = [
@@ -1217,6 +1218,7 @@ class AdminController extends Controller
             'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
             'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
             'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
+            'existing_loan_status', 'min_down_payment_pct', 'max_loan_pct', 'approved_banks',
             ...$booleanFeatureKeys,
         ];
 

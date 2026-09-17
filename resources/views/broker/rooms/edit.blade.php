@@ -260,6 +260,38 @@
                                              <span class="text-xs font-black text-gray-700">Bank Loan Approved</span>
                                          </label>
                                      </div>
+
+                                     {{-- Bank Loan & Mortgage Clarity --}}
+                                     <div class="mt-4 p-4 rounded-2xl bg-white/70 border border-slate-200/80 space-y-3">
+                                         <div class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                             <i class="fas fa-building-columns text-emerald-600"></i>
+                                             <span>Bank Loan, Down Payment & Title Mortgage</span>
+                                         </div>
+                                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                             <div>
+                                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Active Loan on Property?</label>
+                                                 <select name="existing_loan_status" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                                     <option value="no_loan" {{ $room->feature('existing_loan_status', 'no_loan') === 'no_loan' ? 'selected' : '' }}>No Loan (100% Clear Title)</option>
+                                                     <option value="active_loan" {{ $room->feature('existing_loan_status') === 'active_loan' ? 'selected' : '' }}>Active Loan Running</option>
+                                                 </select>
+                                             </div>
+                                             <div>
+                                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Min Down Payment %</label>
+                                                 <input type="number" name="min_down_payment_pct" min="5" max="50" value="{{ $room->feature('min_down_payment_pct', 20) }}"
+                                                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                             </div>
+                                             <div>
+                                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Max Bank Loan %</label>
+                                                 <input type="number" name="max_loan_pct" min="50" max="95" value="{{ $room->feature('max_loan_pct', 80) }}"
+                                                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                             </div>
+                                             <div>
+                                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Approved Banks</label>
+                                                 <input type="text" name="approved_banks" value="{{ $room->feature('approved_banks', 'SBI, HDFC, ICICI, Axis Bank') }}"
+                                                     class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500/20">
+                                             </div>
+                                         </div>
+                                     </div>
                                 </div>
 
                                 {{-- BROKER COMMISSION / BROKERAGE --}}

@@ -116,4 +116,8 @@ function clearRecentlyViewed() {
         }
     } catch (e) {}
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderRecentlyViewed();
+});
 </script>
