@@ -91,6 +91,7 @@
             </form>
         </div>
 
+        @include('rooms.partials.index.locality-chips')
     </div>
 </div>
 

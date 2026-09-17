@@ -1780,41 +1780,5 @@ function initLeafletMap() {
         });
     </script>
 @endif
-
-<script>
-    // Record property in Recently Viewed list
-    document.addEventListener('DOMContentLoaded', function() {
-        try {
-            const currentItem = {
-                id: {{ $room->id }},
-                title: @json($room->title),
-                slug: @json($room->slug ?: $room->id),
-                url: @json(route('rooms.show', $room->slug ?: $room->id)),
-                image: @json($room->photo_url),
-                photo: @json($room->photo_url),
-                purpose: @json($room->purpose ?? 'rent'),
-                is_for_sell: {{ $room->isForSell() ? 'true' : 'false' }},
-                rent: {{ (float) ($room->rent ?? 0) }},
-                price: @json($room->displayPrice()),
-                city: @json($room->city),
-                room_type: @json($room->propertyType->name ?? $room->type ?? 'Property'),
-                property_type: @json($room->propertyType->name ?? $room->type ?? 'Property'),
-                furnishing: @json(ucfirst($room->furnishingOption->name ?? $room->furnishing ?? '')),
-                area_sqft: @json($room->area_sqft ? number_format((float)$room->area_sqft) . ' sqft' : ''),
-                viewed_at: Date.now()
-            };
-
-            let recentList = JSON.parse(localStorage.getItem('recently_viewed_rooms') || '[]');
-            recentList = recentList.filter(item => String(item.id) !== String(currentItem.id));
-            recentList.unshift(currentItem);
-            if (recentList.length > 10) {
-                recentList = recentList.slice(0, 10);
-            }
-            localStorage.setItem('recently_viewed_rooms', JSON.stringify(recentList));
-        } catch (err) {
-            // LocalStorage safety catch
-        }
-    });
-</script>
 @endpush
 @endsection

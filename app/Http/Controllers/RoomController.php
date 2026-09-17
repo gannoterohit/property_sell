@@ -184,7 +184,8 @@ class RoomController extends Controller {
         $area = trim($request->area);
         if ($area !== '') {
             $query->where(function ($q) use ($area) {
-                $q->where('address', 'like', '%' . $area . '%');
+                $q->where('address', 'like', '%' . $area . '%')
+                  ->orWhere('landmarks', 'like', '%' . $area . '%');
             });
         }
     }
@@ -344,14 +345,42 @@ class RoomController extends Controller {
     // Furnishing counts from DB
     $furnishingCounts = $filterStats['furnishing_counts'];
 
-    // Current purpose for view
-    $currentPurpose = $request->get('purpose', '');
+    // Top localities for current city
+    $activeCityName = $cityContext['activeCityName'] ?? session('user_city') ?? request('city') ?? '';
+    $topLocalities = Cache::remember('rooms.top-localities:' . md5((string) $activeCityName), now()->addMinutes(10), function () use ($activeCityName) {
+        $lQuery = Room::publicVisible()->whereNotNull('landmarks');
+        if (!empty($activeCityName)) {
+            $lQuery->where('city', 'like', '%' . $activeCityName . '%');
+        }
+        $raw = $lQuery->limit(100)->pluck('landmarks')->flatten();
+        $counted = $raw->filter(fn ($l) => is_string($l) && mb_strlen(trim($l)) >= 2)
+            ->map(fn ($l) => trim($l))
+            ->countBy()
+            ->sortDesc()
+            ->take(8)
+            ->keys();
+
+        if ($counted->isNotEmpty()) {
+            return $counted->values()->all();
+        }
+
+        // Smart popular defaults based on selected/active city
+        $cLower = strtolower(trim((string)$activeCityName));
+        if (str_contains($cLower, 'indore')) {
+            return ['Vijay Nagar', 'Bhawarkua', 'Palasia', 'Super Corridor', 'Rau', 'Mahalaxmi Nagar', 'Geeta Bhawan', 'Annapurna'];
+        } elseif (str_contains($cLower, 'bhopal')) {
+            return ['MP Nagar', 'Arera Colony', 'Hoshangabad Road', 'Kolar Road', 'Indrapuri', 'Ayodhya Bypass'];
+        } elseif (str_contains($cLower, 'pune')) {
+            return ['Hinjewadi', 'Kothrud', 'Wakad', 'Baner', 'Viman Nagar', 'Hadapsar'];
+        }
+        return ['Central', 'Market Area', 'Station Road', 'Civil Lines'];
+    });
 
     return view('rooms.index', compact(
         'rooms', 'popularCities', 'propertyTypes', 'propertyTypeCounts',
         'propertyCategories', 'propertyCategoryCounts', 'rentBounds', 'priceBounds',
         'tenantTypeCounts', 'furnishingCounts', 'cityContext', 'userWishlistIds',
-        'currentPurpose'
+        'currentPurpose', 'topLocalities'
     ));
     }
     

@@ -91,6 +91,11 @@
             </div>
         </form>
     </div>
+
+    <!-- Locality Quick Chips (Mobile) -->
+    <div class="px-4">
+        @include('rooms.partials.index.locality-chips')
+    </div>
     
     <!-- Popular Cities (Dynamic) -->
     <div class="mt-4 px-4 pb-2">

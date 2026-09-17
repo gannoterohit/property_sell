@@ -89,6 +89,9 @@
         </div>
     </div>
 
+    {{-- Listing Quality / Health Score Meter --}}
+    @include('partials.listing-health-meter')
+
     {{-- Form --}}
     <form id="multiStepForm" method="POST" action="{{ $storeRoute ?? route('owner.rooms.store') }}" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
         @csrf
