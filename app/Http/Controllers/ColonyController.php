@@ -168,7 +168,8 @@ class ColonyController extends Controller
         }
         $whatsappMsg .= ". My name is {$validated['name']} ({$validated['phone']}). Please share the details/brochure.";
 
-        $contactPhone = preg_replace('/[^0-9]/', '', $colony->contact_phone ?: config('app.support_phone', '919876543210'));
+        $targetNumber = $colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: config('app.support_phone', '919876543210'))));
+        $contactPhone = preg_replace('/[^0-9]/', '', $targetNumber);
         if (!str_starts_with($contactPhone, '91') && strlen($contactPhone) === 10) {
             $contactPhone = '91' . $contactPhone;
         }

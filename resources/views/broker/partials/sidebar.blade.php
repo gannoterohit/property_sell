@@ -11,6 +11,10 @@
             ['route' => 'agent.rooms.create', 'match' => 'agent.rooms.create', 'icon' => 'fa-plus-circle', 'label' => 'Add New Property'],
             ['route' => 'agent.rooms.drafts', 'match' => 'agent.rooms.drafts*', 'icon' => 'fa-folder-open', 'label' => 'My Drafts'],
         ]],
+        'colonies' => ['label' => 'Townships & Societies', 'icon' => 'fa-map-location-dot', 'items' => [
+            ['route' => 'agent.colonies.index', 'match' => 'agent.colonies*', 'icon' => 'fa-map-marked-alt', 'label' => 'My Colonies / Townships'],
+            ['route' => 'agent.colonies.leads', 'match' => 'agent.colonies.leads*', 'icon' => 'fa-user-tag', 'label' => 'Colony Buyer Leads'],
+        ]],
         'leads' => ['label' => 'Leads', 'icon' => 'fa-address-card', 'items' => [
             ['route' => 'agent.enquiries', 'match' => 'agent.enquiries', 'icon' => 'fa-inbox', 'label' => 'All Enquiries'],
         ]],

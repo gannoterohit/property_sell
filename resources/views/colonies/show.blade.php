@@ -104,7 +104,14 @@
                                 <i class="fas fa-compass text-amber-400 mr-1"></i>Near {{ $colony->landmark }}
                             </span>
                         @endif
-                        @if($colony->developer_name)
+                        @if($colony->user && $colony->user->isBroker())
+                            <span class="text-slate-300 inline-flex items-center gap-1.5">
+                                <i class="fas fa-user-tie text-emerald-400"></i> Marketed by <strong class="text-white">{{ $colony->user->agency_name ?: $colony->user->name }}</strong>
+                                <span class="bg-emerald-500/30 text-emerald-300 text-[10px] px-2 py-0.5 rounded-full font-extrabold border border-emerald-400/40 ml-1 inline-flex items-center gap-1">
+                                    <i class="fas fa-circle-check text-[9px]"></i> Verified Partner
+                                </span>
+                            </span>
+                        @elseif($colony->developer_name)
                             <span class="text-slate-300">
                                 <i class="fas fa-building text-indigo-400 mr-1"></i>By <strong class="text-white">{{ $colony->developer_name }}</strong>
                             </span>
@@ -510,7 +517,124 @@
             </section>
         @endif
 
-        <!-- 8. Overview Description & Highlights -->
+        <!-- 7.5 Authorized Channel Partner / Colonizer Sales Desk & Direct Lead Booking -->
+        <section class="rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-indigo-50/30 p-6 lg:p-8 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Left: Partner / Colonizer Profile -->
+                <div class="lg:col-span-5 space-y-4 border-b lg:border-b-0 lg:border-r border-slate-200 pb-6 lg:pb-0 lg:pr-8">
+                    @php
+                        $listingUser = $colony->user;
+                        $isBroker = $listingUser && $listingUser->isBroker();
+                        $partnerName = $isBroker ? ($listingUser->agency_name ?: $listingUser->name) : ($colony->developer_name ?: ($colony->name . ' Sales Office'));
+                        $contactPerson = $colony->contact_person ?: ($listingUser?->name ?: 'Sales Team');
+                        $contactPhone = $colony->contact_phone ?: ($listingUser?->phone ?: config('app.support_phone', '919876543210'));
+                        $contactWhatsapp = $colony->contact_whatsapp ?: ($listingUser?->whatsapp_no ?: $contactPhone);
+                    @endphp
+
+                    <div class="flex items-center gap-3.5">
+                        @if($isBroker && ($listingUser->agency_logo || $listingUser->avatar))
+                            <img src="{{ asset('storage/' . ($listingUser->agency_logo ?: $listingUser->avatar)) }}" alt="{{ $partnerName }}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shadow-sm bg-white p-1">
+                        @else
+                            <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-black shadow-md">
+                                <i class="fas {{ $isBroker ? 'fa-user-tie' : 'fa-building' }}"></i>
+                            </div>
+                        @endif
+
+                        <div>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider {{ $isBroker ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800' }}">
+                                <i class="fas fa-circle-check text-[9px]"></i> {{ $isBroker ? 'Authorized Marketing Partner' : 'Official Colonizer Desk' }}
+                            </span>
+                            <h3 class="text-lg font-black text-slate-900 leading-tight mt-1">{{ $partnerName }}</h3>
+                            <p class="text-xs text-slate-500 font-semibold mt-0.5">Contact: {{ $contactPerson }}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        {{ $isBroker 
+                            ? 'Connect directly with the authorized channel partner for verified plot availability, booking assistance, government registry guidance, and exclusive site visit tours.'
+                            : 'Connect directly with the official township desk for verified layouts, transparent pricing, and direct booking.'
+                        }}
+                    </p>
+
+                    <div class="flex flex-wrap gap-2.5 pt-1">
+                        <a href="{{ $colony->whatsapp_link }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-extrabold text-white shadow-md transition">
+                            <i class="fab fa-whatsapp text-sm"></i>
+                            <span>Chat on WhatsApp</span>
+                        </a>
+
+                        @if($contactPhone)
+                            <a href="tel:{{ $contactPhone }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+                                <i class="fas fa-phone text-indigo-600 text-xs"></i>
+                                <span>Call {{ $contactPhone }}</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Right: Instant Callback & Free Site Visit Booking Form -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Book Free Site Visit or Request Quote</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Get direct price quote and free pickup for site inspection.</p>
+                            </div>
+                            <span class="h-8 w-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm shrink-0">
+                                <i class="fas fa-calendar-check"></i>
+                            </span>
+                        </div>
+
+                        <form method="POST" action="{{ route('colonies.enquire', $colony->id) }}" onsubmit="handleInlineLeadSubmit(event, this)">
+                            @csrf
+                            <input type="hidden" name="intent" value="site_visit">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
+                                <div>
+                                    <label class="block text-slate-700 mb-1">Your Full Name <span class="text-rose-500">*</span></label>
+                                    <input type="text" name="name" required placeholder="e.g. Rahul Sharma" value="{{ Auth::user()?->name }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold py-2 focus:border-indigo-500 focus:ring-indigo-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-slate-700 mb-1">10-Digit Mobile Number <span class="text-rose-500">*</span></label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 font-bold">+91</span>
+                                        <input type="tel" name="phone" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="9826012345" value="{{ Auth::user()?->phone }}" class="w-full pl-12 rounded-xl border-slate-200 text-xs font-semibold py-2 focus:border-indigo-500 focus:ring-indigo-500">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-slate-700 mb-1">Preferred Unit / Configuration</label>
+                                    <select name="preferred_unit" class="w-full rounded-xl border-slate-200 text-xs font-semibold py-2 focus:border-indigo-500 focus:ring-indigo-500">
+                                        <option value="">Any Available Plot / House</option>
+                                        @if(is_array($colony->unit_configurations))
+                                            @foreach($colony->unit_configurations as $uc)
+                                                <option value="{{ $uc['name'] }}">{{ $uc['name'] }} ({{ $uc['dimension'] ?: ($uc['size'] ? $uc['size'] . ' sqft' : '') }})</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-slate-700 mb-1">Optional Message</label>
+                                    <input type="text" name="message" placeholder="e.g. Looking for East facing plot..." class="w-full rounded-xl border-slate-200 text-xs font-semibold py-2 focus:border-indigo-500 focus:ring-indigo-500">
+                                </div>
+
+                                <div class="sm:col-span-2 pt-1">
+                                    <button type="submit" class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 text-xs shadow-md transition flex items-center justify-center gap-2">
+                                        <i class="fab fa-whatsapp text-emerald-400 text-sm"></i>
+                                        <span>Submit Inquiry & Connect on WhatsApp</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
         <section class="bg-white rounded-3xl p-6 lg:p-8 border border-slate-200 shadow-sm">
             <h3 class="text-lg font-extrabold text-slate-900 mb-3">About {{ $colony->name }}</h3>
             <div class="prose prose-sm text-slate-600 max-w-none leading-relaxed">
@@ -793,7 +917,45 @@ async function handleLeadSubmit(e) {
             submitBtn.innerHTML = origHtml;
         }
     } catch (err) {
-        // Fallback to regular form submission
+        form.submit();
+    }
+}
+
+async function handleInlineLeadSubmit(e, form) {
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Submitting...`;
+
+    try {
+        const formData = new FormData(form);
+        const res = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            btn.innerHTML = `<i class="fas fa-check text-emerald-400"></i> Inquiry Received!`;
+            if (data.whatsapp_url) {
+                window.open(data.whatsapp_url, '_blank');
+            }
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                form.reset();
+            }, 3000);
+        } else {
+            alert(data.message || 'Error submitting enquiry.');
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    } catch (err) {
         form.submit();
     }
 }
