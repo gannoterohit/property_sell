@@ -231,7 +231,7 @@ class User extends Authenticatable
 
     public function getBrokerVerificationStatusAttribute($value)
     {
-        return $value ?: $this->broker_verification_status;
+        return $value ?: ($this->attributes['broker_verification_status'] ?? 'pending');
     }
 
     public function brokerReviews()

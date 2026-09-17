@@ -423,6 +423,11 @@ class Room extends Model
         return $finalUrl;
     }
 
+    public function displayPhotoUrl(): string
+    {
+        return $this->photo_url;
+    }
+
     public function getPhotoUrlsAttribute()
     {
         $urls = [];
