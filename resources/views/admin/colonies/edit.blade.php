@@ -521,33 +521,32 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-2">Amenities Checklist</label>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-700">Amenities Checklist</label>
+                        <a href="{{ route('admin.room-options.index') }}" target="_blank" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800">
+                            <i class="fas fa-sliders mr-1"></i> Manage Amenities & Icons
+                        </a>
+                    </div>
+                    @php
+                        $activeAmenities = is_array($colony->amenities) ? $colony->amenities : [];
+                        $knownLabels = ($amenityOptions ?? collect())->pluck('label')->toArray();
+                        $customAmenities = array_diff($activeAmenities, $knownLabels);
+                    @endphp
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                        @php
-                            $commonAmenities = [
-                                'Gated Campus & Security Gate',
-                                'Clubhouse & Party Hall',
-                                'Children Play Garden',
-                                'Temple Inside Campus',
-                                'CCTV Surveillance 24/7',
-                                '40 & 60 Ft Wide CC Roads',
-                                'Underground Drainage System',
-                                'Underground Electric Cabling',
-                                'Overhead Water Tank / Narmada Water',
-                                'LED Street Lighting',
-                                'Senior Citizen Seating Area',
-                                'Jogging & Walking Track',
-                                'Swimming Pool',
-                                'Gymnasium',
-                                'Commercial Shopping Complex',
-                                'Rainwater Harvesting',
-                            ];
-                            $activeAmenities = is_array($colony->amenities) ? $colony->amenities : [];
-                        @endphp
-                        @foreach($commonAmenities as $am)
+                        @foreach(($amenityOptions ?? []) as $opt)
                             <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700">
-                                <input type="checkbox" name="amenities[]" value="{{ $am }}" {{ in_array($am, (array)old('amenities', $activeAmenities)) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                                <span>{{ $am }}</span>
+                                <input type="checkbox" name="amenities[]" value="{{ $opt->label }}" {{ in_array($opt->label, (array)old('amenities', $activeAmenities)) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                @if($opt->icon)
+                                    <i class="fas {{ $opt->icon }} text-slate-400 text-xs shrink-0"></i>
+                                @endif
+                                <span>{{ $opt->label }}</span>
+                            </label>
+                        @endforeach
+                        @foreach($customAmenities as $customAm)
+                            <label class="flex items-center gap-2 p-2 rounded-lg border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-50 cursor-pointer text-xs font-medium text-indigo-800">
+                                <input type="checkbox" name="amenities[]" value="{{ $customAm }}" checked class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500">
+                                <i class="fas fa-check-circle text-indigo-500 text-xs shrink-0"></i>
+                                <span>{{ $customAm }}</span>
                             </label>
                         @endforeach
                     </div>

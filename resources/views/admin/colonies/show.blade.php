@@ -199,7 +199,7 @@
                     <div class="flex flex-wrap gap-2">
                         @foreach($colony->amenities as $am)
                             <span class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-1.5 text-[11px] font-bold text-emerald-800">
-                                <i class="fas fa-circle-check text-emerald-500 text-[9px]"></i> {{ $am }}
+                                <i class="fas {{ \App\Models\RoomOption::getIcon('colony_amenity', $am) }} text-emerald-600 text-[10px]"></i> {{ $am }}
                             </span>
                         @endforeach
                     </div>

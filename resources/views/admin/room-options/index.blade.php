@@ -18,6 +18,7 @@
         'furnishing_type' => ['label' => 'Furnishing', 'icon' => 'fa-couch', 'badge' => 'bg-amber-50 text-amber-700 border-amber-100'],
         'tenant_type' => ['label' => 'Preferred Tenant', 'icon' => 'fa-user-friends', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-100'],
         'amenity' => ['label' => 'Facilities', 'icon' => 'fa-bell-concierge', 'badge' => 'bg-sky-50 text-sky-700 border-sky-100'],
+        'colony_amenity' => ['label' => 'Colony Amenities', 'icon' => 'fa-map-location-dot', 'badge' => 'bg-teal-50 text-teal-700 border-teal-100'],
     ];
 @endphp
 
@@ -77,7 +78,14 @@
                             <td class="px-5">
                                 <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold {{ $meta['badge'] }}"><i class="fas {{ $meta['icon'] }} w-3 text-center"></i>{{ $meta['label'] }}</span>
                             </td>
-                            <td class="px-4"><span class="text-sm font-bold text-slate-800">{{ $option->label }}</span></td>
+                            <td class="px-4">
+                                <div class="flex items-center gap-2">
+                                    @if($option->icon)
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-indigo-600 text-xs shadow-2xs shrink-0"><i class="fas {{ $option->icon }}"></i></span>
+                                    @endif
+                                    <span class="text-sm font-bold text-slate-800">{{ $option->label }}</span>
+                                </div>
+                            </td>
                             <td class="px-4"><code class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs">{{ $option->key }}</code></td>
                             <td class="px-4 text-center"><span class="inline-flex min-w-7 justify-center px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">{{ $option->sort_order }}</span></td>
                             <td class="px-4 text-center">

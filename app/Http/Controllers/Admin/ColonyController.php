@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Colony;
 use App\Models\ColonyEnquiry;
+use App\Models\RoomOption;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,8 +73,9 @@ class ColonyController extends Controller
             ->orderBy('name')
             ->limit(50)
             ->get();
+        $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
 
-        return view('admin.colonies.create', compact('cities', 'users'));
+        return view('admin.colonies.create', compact('cities', 'users', 'amenityOptions'));
     }
 
     /**
@@ -165,8 +167,9 @@ class ColonyController extends Controller
             ->orderBy('name')
             ->limit(50)
             ->get();
+        $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
 
-        return view('admin.colonies.edit', compact('colony', 'cities', 'users'));
+        return view('admin.colonies.edit', compact('colony', 'cities', 'users', 'amenityOptions'));
     }
 
     /**

@@ -465,30 +465,13 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-2">Amenities Checklist</label>
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                        @php
-                            $commonAmenities = [
-                                'Gated Campus & Security Gate',
-                                'Clubhouse & Party Hall',
-                                'Children Play Garden',
-                                'Temple Inside Campus',
-                                'CCTV Surveillance 24/7',
-                                '40 & 60 Ft Wide CC Roads',
-                                'Underground Drainage System',
-                                'Underground Electric Cabling',
-                                'Overhead Water Tank / Narmada Water',
-                                'LED Street Lighting',
-                                'Senior Citizen Seating Area',
-                                'Jogging & Walking Track',
-                                'Swimming Pool',
-                                'Gymnasium',
-                                'Commercial Shopping Complex',
-                                'Rainwater Harvesting',
-                            ];
-                        @endphp
-                        @foreach($commonAmenities as $am)
+                        @foreach($amenityOptions as $opt)
                             <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700">
-                                <input type="checkbox" name="amenities[]" value="{{ $am }}" {{ in_array($am, (array)old('amenities', [])) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                                <span>{{ $am }}</span>
+                                <input type="checkbox" name="amenities[]" value="{{ $opt->label }}" {{ in_array($opt->label, (array)old('amenities', [])) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                @if($opt->icon)
+                                    <i class="fas {{ $opt->icon }} text-slate-400 text-xs shrink-0"></i>
+                                @endif
+                                <span>{{ $opt->label }}</span>
                             </label>
                         @endforeach
                     </div>

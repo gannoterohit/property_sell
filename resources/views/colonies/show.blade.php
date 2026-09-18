@@ -185,28 +185,6 @@
 
 @section('content')
 @php
-    // Helper function for dynamic amenity icons based on keyword matching
-    function getColonyAmenityIcon($name) {
-        $n = strtolower($name);
-        if (str_contains($n, 'security') || str_contains($n, 'guard') || str_contains($n, 'gate')) return 'fa-shield-halved';
-        if (str_contains($n, 'cctv') || str_contains($n, 'camera')) return 'fa-video';
-        if (str_contains($n, 'water') || str_contains($n, 'tank') || str_contains($n, 'narmada')) return 'fa-faucet-drip';
-        if (str_contains($n, 'electric') || str_contains($n, 'power') || str_contains($n, 'cable') || str_contains($n, 'transformer')) return 'fa-bolt';
-        if (str_contains($n, 'light') || str_contains($n, 'street') || str_contains($n, 'led')) return 'fa-lightbulb';
-        if (str_contains($n, 'garden') || str_contains($n, 'park') || str_contains($n, 'tree') || str_contains($n, 'green') || str_contains($n, 'lawn')) return 'fa-tree';
-        if (str_contains($n, 'play') || str_contains($n, 'children') || str_contains($n, 'kid')) return 'fa-child-reaching';
-        if (str_contains($n, 'club') || str_contains($n, 'hall') || str_contains($n, 'community')) return 'fa-landmark';
-        if (str_contains($n, 'pool') || str_contains($n, 'swim')) return 'fa-person-swimming';
-        if (str_contains($n, 'road') || str_contains($n, 'street') || str_contains($n, 'wide') || str_contains($n, 'concrete') || str_contains($n, 'cc')) return 'fa-road';
-        if (str_contains($n, 'drainage') || str_contains($n, 'sewer') || str_contains($n, 'stp')) return 'fa-water';
-        if (str_contains($n, 'harvest') || str_contains($n, 'rain')) return 'fa-cloud-showers-water';
-        if (str_contains($n, 'temple') || str_contains($n, 'mandir') || str_contains($n, 'shiv')) return 'fa-om';
-        if (str_contains($n, 'gym') || str_contains($n, 'fitness')) return 'fa-dumbbell';
-        if (str_contains($n, 'shop') || str_contains($n, 'commercial') || str_contains($n, 'market')) return 'fa-store';
-        if (str_contains($n, 'track') || str_contains($n, 'jogging') || str_contains($n, 'walking')) return 'fa-person-walking';
-        return 'fa-circle-check';
-    }
-
     // Dynamic Video Embed URL
     $hasVideo = !empty($colony->video_url);
     $videoEmbedUrl = '';
@@ -247,21 +225,10 @@
         $filterTypes = collect([$colony->type_label]);
     }
 
-    // Dynamic Amenities
-    $amenitiesList = is_array($colony->amenities) ? array_filter($colony->amenities) : [];
+    // Dynamic Amenities from Colony or active database options
+    $amenitiesList = is_array($colony->amenities) ? array_values(array_filter($colony->amenities)) : [];
     if (empty($amenitiesList)) {
-        $amenitiesList = [
-            'Gated Security & Guard',
-            'CCTV Surveillance 24/7',
-            '24X7 Water Supply',
-            'Underground Electricity',
-            'Street Lighting',
-            'Parks & Greenery',
-            'Children Play Area',
-            'Wide Concrete CC Roads',
-            'Underground Drainage',
-            'Rainwater Harvesting'
-        ];
+        $amenitiesList = \App\Models\RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->take(10)->pluck('label')->toArray();
     }
 
     // Developer Display
@@ -710,7 +677,7 @@
                         <!-- Dynamic Facilities from Amenities -->
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-500 font-semibold">
                             @foreach(array_slice($amenitiesList, 0, 5) as $fam)
-                                <span><i class="fas {{ getColonyAmenityIcon($fam) }} text-emerald-600 mr-1"></i> {{ $fam }}</span>
+                                <span><i class="fas {{ \App\Models\RoomOption::getIcon('colony_amenity', $fam) }} text-emerald-600 mr-1"></i> {{ $fam }}</span>
                             @endforeach
                         </div>
                     </div>
@@ -780,7 +747,7 @@
                     <div class="grid grid-cols-4 gap-1.5 text-center">
                         @foreach(array_slice($amenitiesList, 0, 12) as $amItem)
                             <div class="p-1.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition" title="{{ $amItem }}">
-                                <i class="fas {{ getColonyAmenityIcon($amItem) }} text-emerald-600 text-xs"></i>
+                                <i class="fas {{ \App\Models\RoomOption::getIcon('colony_amenity', $amItem) }} text-emerald-600 text-xs"></i>
                                 <span class="text-[9px] font-bold text-slate-700 block mt-0.5 leading-tight line-clamp-1">{{ $amItem }}</span>
                             </div>
                         @endforeach

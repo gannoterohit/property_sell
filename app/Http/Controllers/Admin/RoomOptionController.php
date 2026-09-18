@@ -14,6 +14,7 @@ class RoomOptionController extends Controller
         'furnishing_type' => 'Furnishing',
         'tenant_type' => 'Preferred Tenant',
         'amenity' => 'Facilities',
+        'colony_amenity' => 'Colony & Township Amenities',
     ];
 
     public function index()
@@ -41,24 +42,26 @@ class RoomOptionController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'group' => 'required|in:room_type,furnishing_type,tenant_type,amenity',
+            'group' => 'required|in:room_type,furnishing_type,tenant_type,amenity,colony_amenity',
             'key' => 'required|string|max:100|regex:/^[a-z0-9_\-]+$/|unique:room_options,key',
             'label' => 'required|string|max:100',
+            'icon' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer',
             'is_active' => 'required|boolean',
         ]);
 
         RoomOption::create($data);
 
-        return redirect()->route('admin.room-options.index')->with('success', 'Room option added successfully.');
+        return redirect()->route('admin.room-options.index')->with('success', 'Property option added successfully.');
     }
 
     public function update(Request $request, RoomOption $roomOption)
     {
         $data = $request->validate([
-            'group' => 'required|in:room_type,furnishing_type,tenant_type,amenity',
+            'group' => 'required|in:room_type,furnishing_type,tenant_type,amenity,colony_amenity',
             'key' => 'required|string|max:100|regex:/^[a-z0-9_\-]+$/|unique:room_options,key,' . $roomOption->id,
             'label' => 'required|string|max:100',
+            'icon' => 'nullable|string|max:100',
             'sort_order' => 'nullable|integer',
             'is_active' => 'required|boolean',
         ]);
@@ -77,6 +80,7 @@ class RoomOptionController extends Controller
             'furnishing_type' => Room::where('furnishing_option_id', $roomOption->id)->exists(),
             'tenant_type' => Room::where('tenant_option_id', $roomOption->id)->exists(),
             'amenity' => Room::whereJsonContains('amenities', $roomOption->label)->exists(),
+            'colony_amenity' => \App\Models\Colony::whereJsonContains('amenities', $roomOption->label)->exists(),
             default => false,
         };
 

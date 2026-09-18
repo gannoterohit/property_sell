@@ -12,6 +12,7 @@ class RoomOption extends Model
         'group',
         'key',
         'label',
+        'icon',
         'sort_order',
         'is_active',
     ];
@@ -176,5 +177,70 @@ class RoomOption extends Model
         $fallbackLabel = $fallback ?? (is_string($value) ? str_replace('_', ' ', $value) : (string) $value);
 
         return ucwords((string) $fallbackLabel);
+    }
+
+    public static function getIcon(string $group, ?string $label, string $default = 'fa-circle-check'): string
+    {
+        if (!$label) {
+            return $default;
+        }
+
+        static $cachedMaps = [];
+        if (!isset($cachedMaps[$group])) {
+            $options = static::active()
+                ->where('group', $group)
+                ->whereNotNull('icon')
+                ->where('icon', '!=', '')
+                ->get(['key', 'label', 'icon']);
+
+            $labelMap = [];
+            $keyMap = [];
+            foreach ($options as $item) {
+                $icon = trim($item->icon);
+                $labelMap[mb_strtolower(trim($item->label))] = $icon;
+                $keyMap[mb_strtolower(trim($item->key))] = $icon;
+            }
+
+            $cachedMaps[$group] = [
+                'labels' => $labelMap,
+                'keys' => $keyMap,
+            ];
+        }
+
+        $needle = mb_strtolower(trim($label));
+
+        // 1. Direct label match
+        if (isset($cachedMaps[$group]['labels'][$needle])) {
+            return $cachedMaps[$group]['labels'][$needle];
+        }
+
+        // 2. Direct key match
+        if (isset($cachedMaps[$group]['keys'][$needle])) {
+            return $cachedMaps[$group]['keys'][$needle];
+        }
+
+        // 3. Substring match against DB labels
+        foreach ($cachedMaps[$group]['labels'] as $dbLabel => $dbIcon) {
+            if (str_contains($needle, $dbLabel) || str_contains($dbLabel, $needle)) {
+                return $dbIcon;
+            }
+        }
+
+        // 4. Token-level keyword match (sorted by length descending so specific words match first)
+        $words = array_filter(preg_split('/[\s\/\,\&\-]+/', $needle));
+        usort($words, fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        $genericWords = ['grand', 'area', 'zone', 'with', 'full', 'system', 'line', 'inside'];
+        foreach ($words as $word) {
+            if (mb_strlen($word) < 4 || in_array($word, $genericWords)) {
+                continue;
+            }
+            foreach ($cachedMaps[$group]['labels'] as $dbLabel => $dbIcon) {
+                if (stripos($dbLabel, $word) !== false) {
+                    return $dbIcon;
+                }
+            }
+        }
+
+        return $default;
     }
 }

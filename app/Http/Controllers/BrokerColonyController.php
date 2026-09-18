@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\City;
 use App\Models\Colony;
 use App\Models\ColonyEnquiry;
+use App\Models\RoomOption;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,8 +51,9 @@ class BrokerColonyController extends Controller
 
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $broker = Auth::user();
+        $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
 
-        return view('broker.colonies.create', compact('cities', 'broker'));
+        return view('broker.colonies.create', compact('cities', 'broker', 'amenityOptions'));
     }
 
     /**
@@ -137,8 +139,9 @@ class BrokerColonyController extends Controller
 
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $broker = Auth::user();
+        $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
 
-        return view('broker.colonies.edit', compact('colony', 'cities', 'broker'));
+        return view('broker.colonies.edit', compact('colony', 'cities', 'broker', 'amenityOptions'));
     }
 
     /**
