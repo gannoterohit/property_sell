@@ -47,20 +47,20 @@ class ColonyController extends Controller
 
         // Budget filters
         if ($request->filled('min_price')) {
-            $query->where('min_price', '>=', (float) $request->min_price);
+            $query->where('price_starting_from', '>=', (float) $request->min_price);
         }
         if ($request->filled('max_price')) {
-            $query->where('min_price', '<=', (float) $request->max_price);
+            $query->where('price_starting_from', '<=', (float) $request->max_price);
         }
 
         // Sorting
         $sort = $request->get('sort', 'latest');
         switch ($sort) {
             case 'price_low':
-                $query->orderBy('min_price', 'asc');
+                $query->orderBy('price_starting_from', 'asc');
                 break;
             case 'price_high':
-                $query->orderByDesc('max_price');
+                $query->orderByRaw('COALESCE(price_max, price_starting_from) DESC');
                 break;
             case 'popular':
                 $query->orderByDesc('views_count');
@@ -161,9 +161,12 @@ class ColonyController extends Controller
 
         $colony->increment('leads_count');
 
+        // Notify Broker and Admin of the new lead
+        \App\Services\NotificationService::notifyColonyLeadReceived($colony, $enquiry);
+
         // Generate WhatsApp link for instant contact
         $whatsappMsg = "Namaste, I am interested in {$colony->name}";
-        if ($validated['preferred_unit']) {
+        if (!empty($validated['preferred_unit'])) {
             $whatsappMsg .= " ({$validated['preferred_unit']})";
         }
         $whatsappMsg .= ". My name is {$validated['name']} ({$validated['phone']}). Please share the details/brochure.";

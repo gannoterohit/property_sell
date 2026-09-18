@@ -2,6 +2,10 @@
 
 @section('title', $colony->meta_title ?: ($colony->name . ', ' . $colony->city . ' - Plots, Houses & Master Layout | ' . \App\Models\Setting::get('website_name', 'ApnaNest')))
 @section('description', $colony->meta_description ?: ($colony->name . ' in ' . $colony->city . '. ' . ($colony->tagline ?: 'Explore plots, sample houses, master layout naksha, pricing, and amenities.')))
+@section('og_title', $colony->name . ' - ' . ($colony->tagline ?: 'Gated Township & Plots in ' . $colony->city))
+@section('og_description', $colony->tagline ?: ($colony->name . ' offers plots & villas starting from ' . $colony->formatted_price_range . '. View layout naksha, brochure & details.'))
+@section('og_image', $colony->cover_image_url ?: ($colony->master_layout_url ?: asset('images/default-colony.jpg')))
+@section('canonical', route('colonies.show', $colony->slug))
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />

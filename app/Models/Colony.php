@@ -251,6 +251,14 @@ class Colony extends Model
         );
     }
 
+    public function contactEmail(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->developer_email,
+            set: fn ($value) => ['developer_email' => $value]
+        );
+    }
+
     public function overview(): Attribute
     {
         return Attribute::make(

@@ -75,6 +75,11 @@ class BrokerColonyController extends Controller
             $validated['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
         }
 
+        // Upload Developer Logo
+        if ($request->hasFile('developer_logo')) {
+            $validated['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
+        }
+
         // Upload Brochure PDF
         if ($request->hasFile('brochure_file')) {
             $validated['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
@@ -167,6 +172,14 @@ class BrokerColonyController extends Controller
             $validated['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
         }
 
+        // Upload Developer Logo
+        if ($request->hasFile('developer_logo')) {
+            if ($colony->developer_logo) {
+                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
+            }
+            $validated['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
+        }
+
         // Upload Brochure PDF
         if ($request->hasFile('brochure_file')) {
             if ($colony->brochure_file) {
@@ -251,8 +264,21 @@ class BrokerColonyController extends Controller
         if ($colony->master_layout_image) {
             Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->master_layout_image, '/')));
         }
+        if ($colony->developer_logo) {
+            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
+        }
         if ($colony->brochure_file) {
             Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->brochure_file, '/')));
+        }
+        if (is_array($colony->gallery_images)) {
+            foreach ($colony->gallery_images as $img) {
+                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
+            }
+        }
+        if (is_array($colony->floor_plan_images)) {
+            foreach ($colony->floor_plan_images as $img) {
+                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
+            }
         }
 
         $colony->delete();
@@ -323,6 +349,72 @@ class BrokerColonyController extends Controller
     }
 
     /**
+     * Export broker's township leads to CSV
+     */
+    public function exportLeads(Request $request)
+    {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
+        $broker = Auth::user();
+        $query = ColonyEnquiry::whereHas('colony', fn ($q) => $q->where('user_id', $broker->id))->with('colony');
+
+        if ($request->filled('colony_id')) {
+            $query->where('colony_id', $request->colony_id);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $term = trim($request->search);
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                  ->orWhere('phone', 'like', "%{$term}%")
+                  ->orWhere('email', 'like', "%{$term}%");
+            });
+        }
+
+        $leads = $query->latest()->get();
+        $filename = 'my_township_leads_' . date('Y_m_d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        $callback = function () use ($leads) {
+            $file = fopen('php://output', 'w');
+            fputs($file, "\xEF\xBB\xBF"); // UTF-8 BOM
+            fputcsv($file, ['Lead ID', 'Buyer Name', 'Phone', 'Email', 'Colony Name', 'City', 'Interested Unit', 'Intent', 'Status', 'Notes', 'Received Date']);
+
+            foreach ($leads as $l) {
+                fputcsv($file, [
+                    $l->id,
+                    $l->name,
+                    $l->phone,
+                    $l->email,
+                    $l->colony?->name ?? 'N/A',
+                    $l->colony?->city ?? 'N/A',
+                    $l->preferred_unit ?? '',
+                    str_replace('_', ' ', $l->intent ?? ''),
+                    $l->status ?? 'new',
+                    $l->notes ?? '',
+                    $l->created_at ? $l->created_at->format('Y-m-d H:i') : '',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
      * Request validation helper
      */
     protected function validateColonyRequest(Request $request, ?int $colonyId = null): array
@@ -360,6 +452,7 @@ class BrokerColonyController extends Controller
             'total_acres' => 'nullable|numeric|min:0',
             'overview' => 'nullable|string',
             'video_tour_url' => 'nullable|string|max:255',
+            'developer_logo' => 'nullable|image|max:2048',
             'cover_image' => 'nullable|image|max:4096',
             'master_layout_image' => 'nullable|image|max:8192',
             'gallery_images.*' => 'nullable|image|max:4096',

@@ -46,6 +46,7 @@ Route::middleware(['auth', 'role:broker'])->prefix('agent')->name('agent.')->gro
         Route::get('/colonies', [\App\Http\Controllers\BrokerColonyController::class, 'index'])->name('colonies.index');
         Route::get('/colonies/create', [\App\Http\Controllers\BrokerColonyController::class, 'create'])->name('colonies.create');
         Route::post('/colonies', [\App\Http\Controllers\BrokerColonyController::class, 'store'])->name('colonies.store');
+        Route::get('/colonies/leads/export', [\App\Http\Controllers\BrokerColonyController::class, 'exportLeads'])->name('colonies.leads.export');
         Route::get('/colonies/leads', [\App\Http\Controllers\BrokerColonyController::class, 'leads'])->name('colonies.leads');
         Route::post('/colonies/leads/{enquiry}/status', [\App\Http\Controllers\BrokerColonyController::class, 'updateLeadStatus'])->name('colonies.leads.status');
         Route::get('/colonies/{colony}/edit', [\App\Http\Controllers\BrokerColonyController::class, 'edit'])->name('colonies.edit');

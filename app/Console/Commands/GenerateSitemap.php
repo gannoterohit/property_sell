@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\CmsPage;
+use App\Models\Colony;
 use App\Models\Room;
 use App\Models\Setting;
 use Illuminate\Console\Command;
@@ -46,6 +47,43 @@ class GenerateSitemap extends Command
         $sitemap .= "    <changefreq>daily</changefreq>\n";
         $sitemap .= "    <priority>0.9</priority>\n";
         $sitemap .= "  </url>\n";
+
+        if (Setting::isSellEnabled()) {
+            $sitemap .= "  <url>\n";
+            $sitemap .= '    <loc>' . htmlspecialchars($baseUrl . '/buy') . '</loc>' . "\n";
+            $sitemap .= '    <lastmod>' . date('Y-m-d') . '</lastmod>' . "\n";
+            $sitemap .= "    <changefreq>daily</changefreq>\n";
+            $sitemap .= "    <priority>0.9</priority>\n";
+            $sitemap .= "  </url>\n";
+        }
+
+        if (Setting::isRentEnabled()) {
+            $sitemap .= "  <url>\n";
+            $sitemap .= '    <loc>' . htmlspecialchars($baseUrl . '/rent') . '</loc>' . "\n";
+            $sitemap .= '    <lastmod>' . date('Y-m-d') . '</lastmod>' . "\n";
+            $sitemap .= "    <changefreq>daily</changefreq>\n";
+            $sitemap .= "    <priority>0.9</priority>\n";
+            $sitemap .= "  </url>\n";
+        }
+
+        if (Setting::isColoniesEnabled()) {
+            $sitemap .= "  <url>\n";
+            $sitemap .= '    <loc>' . htmlspecialchars($baseUrl . '/colonies') . '</loc>' . "\n";
+            $sitemap .= '    <lastmod>' . date('Y-m-d') . '</lastmod>' . "\n";
+            $sitemap .= "    <changefreq>daily</changefreq>\n";
+            $sitemap .= "    <priority>0.8</priority>\n";
+            $sitemap .= "  </url>\n";
+
+            foreach (Colony::active()->get(['slug', 'updated_at']) as $colonyItem) {
+                $lastmod = $colonyItem->updated_at ? $colonyItem->updated_at->format('Y-m-d') : date('Y-m-d');
+                $sitemap .= "  <url>\n";
+                $sitemap .= '    <loc>' . htmlspecialchars(rtrim($baseUrl, '/') . '/colony/' . ltrim($colonyItem->slug, '/')) . '</loc>' . "\n";
+                $sitemap .= '    <lastmod>' . $lastmod . '</lastmod>' . "\n";
+                $sitemap .= "    <changefreq>weekly</changefreq>\n";
+                $sitemap .= "    <priority>0.8</priority>\n";
+                $sitemap .= "  </url>\n";
+            }
+        }
 
         // Plans
         $sitemap .= "  <url>\n";

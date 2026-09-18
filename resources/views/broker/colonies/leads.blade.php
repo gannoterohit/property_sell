@@ -26,6 +26,10 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <a href="{{ route('agent.colonies.leads.export', request()->query()) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+                <i class="fas fa-file-csv text-emerald-600"></i>
+                <span>Export CSV</span>
+            </a>
             <a href="{{ route('agent.colonies.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
                 <i class="fas fa-map-location-dot text-indigo-600"></i>
                 <span>My Colonies</span>

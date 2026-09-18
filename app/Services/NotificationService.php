@@ -1136,5 +1136,66 @@ class NotificationService
             Log::error("NotificationService notifyPriceDrop error: " . $e->getMessage());
         }
     }
+
+    /**
+     * Notify Broker/Owner and Admin when a new Colony/Township lead is submitted.
+     */
+    public static function notifyColonyLeadReceived(\App\Models\Colony $colony, \App\Models\ColonyEnquiry $enquiry): void
+    {
+        try {
+            $colony->loadMissing('user');
+            $owner = $colony->user;
+
+            $intentLabel = match($enquiry->intent) {
+                'site_visit'  => 'Site Visit Request',
+                'price_quote' => 'Price Quote Request',
+                'callback'    => 'Call Request',
+                default       => 'Brochure Enquiry',
+            };
+
+            // 1. Notify Colony Owner (Broker)
+            if ($owner) {
+                try {
+                    UserNotification::send(
+                        $owner->id,
+                        'colony_lead',
+                        "New Township Lead: {$colony->name}",
+                        "{$enquiry->name} ({$enquiry->phone}) enquired for '{$colony->name}' [{$intentLabel}].",
+                        route('agent.colonies.leads', ['colony_id' => $colony->id]),
+                        'fa-user-tag'
+                    );
+                } catch (\Exception $e) {
+                    Log::warning("Colony lead broker notification failed: " . $e->getMessage());
+                }
+
+                try {
+                    FirebaseService::sendToUser(
+                        $owner,
+                        "New Township Lead! 🏡",
+                        "{$enquiry->name} ({$enquiry->phone}) enquired about {$colony->name}",
+                        ['type' => 'colony_lead', 'colony_id' => (string)$colony->id],
+                        route('agent.colonies.leads', ['colony_id' => $colony->id])
+                    );
+                } catch (\Exception $e) {
+                    // Push notification exception handled silently
+                }
+            }
+
+            // 2. Notify Admin
+            try {
+                AdminNotification::send(
+                    'colony_lead',
+                    "New Colony Lead: {$colony->name}",
+                    "{$enquiry->name} ({$enquiry->phone}) submitted {$intentLabel} for '{$colony->name}'.",
+                    route('admin.colonies.leads', ['colony_id' => $colony->id]),
+                    'fa-map-location-dot'
+                );
+            } catch (\Exception $e) {
+                Log::warning("Colony lead admin notification failed: " . $e->getMessage());
+            }
+        } catch (\Exception $e) {
+            Log::error("NotificationService notifyColonyLeadReceived error: " . $e->getMessage());
+        }
+    }
 }
 

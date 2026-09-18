@@ -279,6 +279,9 @@ class ColonyController extends Controller
         if ($colony->master_layout_image) {
             Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->master_layout_image, '/')));
         }
+        if ($colony->developer_logo) {
+            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
+        }
         if ($colony->brochure_file) {
             Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->brochure_file, '/')));
         }
