@@ -179,7 +179,9 @@
                                 </p>
                             @endforelse
                         </div>
-                    </di                    <!-- Budget Range — conditional: Rent or Sell price -->
+                    </div>
+
+                    <!-- Budget Range — conditional: Rent or Sell price -->
                     <div class="space-y-1.5 pb-3 border-b border-slate-100" id="filterBudgetSection">
                         @if($sidebarRentEnabled)
                         <!-- Rent Budget (shown when purpose=rent) -->
@@ -284,11 +286,10 @@
                             </label>
                         </div>
                     </div>
-                    @endif             </div>
-                    </div>
+                    @endif
 
                     <!-- Area Filter (sq ft) -->
-                    <div class="space-y-1.5 pb-3 border-b border-slate-100" id="filterTenantSection" {{ ($currentPurpose ?? '') === 'sell' ? 'style=display:none' : '' }}>
+                    <div class="space-y-1.5 pb-3 border-b border-slate-100" id="filterAreaSection">
                         <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
                             <i class="fas fa-ruler-combined text-teal-600 text-xs"></i> Area (sq ft)
                         </label>
@@ -307,7 +308,7 @@
                     </div>
 
                     <!-- Gender / Tenant Preference -->
-                    <div class="space-y-1.5 pb-3 border-b border-slate-100">
+                    <div class="space-y-1.5 pb-3 border-b border-slate-100" id="filterTenantSection" {{ ($currentPurpose ?? '') === 'sell' ? 'style=display:none' : '' }}>
                         <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
                             <i class="fas fa-users text-pink-500 text-xs"></i> Tenant Preference
                         </label>

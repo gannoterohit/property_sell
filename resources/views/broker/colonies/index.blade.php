@@ -152,6 +152,12 @@
                                             <i class="fas fa-shield-check text-[9px]"></i> RERA
                                         </span>
                                     @endif
+
+                                    @if($colony->user_id !== Auth::id())
+                                        <span class="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                                            <i class="fas fa-handshake text-[9px]"></i> Partner Assignment
+                                        </span>
+                                    @endif
                                 </div>
 
                                 <h3 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
@@ -201,18 +207,20 @@
                                     <span>Preview</span>
                                 </a>
 
-                                <a href="{{ route('agent.colonies.edit', $colony) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-extrabold text-indigo-700 transition">
-                                    <i class="fas fa-pen-to-square text-[11px]"></i>
-                                    <span>Edit</span>
-                                </a>
+                                @if($colony->user_id === Auth::id())
+                                    <a href="{{ route('agent.colonies.edit', $colony) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-extrabold text-indigo-700 transition">
+                                        <i class="fas fa-pen-to-square text-[11px]"></i>
+                                        <span>Edit</span>
+                                    </a>
 
-                                <form action="{{ route('agent.colonies.destroy', $colony) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this colony showcase? All configurations and media will be removed.')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Delete Colony">
-                                        <i class="fas fa-trash-can text-xs"></i>
-                                    </button>
-                                </form>
+                                    <form action="{{ route('agent.colonies.destroy', $colony) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this colony showcase? All configurations and media will be removed.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Delete Colony">
+                                            <i class="fas fa-trash-can text-xs"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
 

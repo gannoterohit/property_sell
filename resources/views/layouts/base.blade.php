@@ -128,7 +128,7 @@
 
     @stack('styles')
 </head>
-<body class="bg-gray-50 flex flex-col min-h-screen mobile-app-view {{ request()->routeIs('admin.*') ? 'admin-page' : '' }} {{ request()->routeIs('rooms.index') ? 'rooms-listing-page' : '' }}">
+<body class="bg-gray-50 flex flex-col min-h-screen mobile-app-view {{ request()->routeIs('admin.*') ? 'admin-page' : '' }} {{ request()->routeIs('rooms.index', 'rooms.buy', 'rooms.rent') ? 'rooms-listing-page' : '' }}">
     <div id="page-scroll-progress" class="page-scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
     @yield('layout-top-banner')
     @yield('layout-navigation')

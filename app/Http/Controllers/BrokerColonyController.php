@@ -25,18 +25,15 @@ class BrokerColonyController extends Controller
 
         $broker = Auth::user();
 
-        // Show colonies the broker owns OR is assigned to as a channel partner
-        $colonies = Colony::where(function ($q) use ($broker) {
-                $q->where('user_id', $broker->id)
-                  ->orWhereHas('brokers', fn ($bq) => $bq->where('user_id', $broker->id)->where('is_active', true));
-            })
+        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
+        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
+        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
+
+        // Show colonies the broker owns OR is assigned to as an active channel partner
+        $colonies = Colony::whereIn('id', $allColonyIds)
             ->withCount(['rooms', 'enquiries'])
             ->latest()
             ->paginate(10);
-
-        $assignedColonyIds = $broker->assignedColonies()->pluck('colonies.id');
-        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
-        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
 
         $stats = [
             'total'       => $allColonyIds->count(),
@@ -309,14 +306,14 @@ class BrokerColonyController extends Controller
         $broker = Auth::user();
 
         // Get IDs of colonies this broker owns OR is assigned to
-        $assignedColonyIds = $broker->assignedColonies()->pluck('colonies.id');
+        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
         $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
         $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
 
         $query = ColonyEnquiry::whereIn('colony_id', $allColonyIds)->with('colony');
 
         // If broker is a channel partner (not owner), only show leads assigned to them
-        if (!$broker->assignedColonies()->isEmpty()) {
+        if ($assignedColonyIds->isNotEmpty()) {
             $query->where(function ($q) use ($broker, $ownedColonyIds) {
                 $q->whereIn('colony_id', $ownedColonyIds)         // all leads for owned colonies
                   ->orWhere('broker_id', $broker->id);            // or leads specifically routed to this broker
@@ -386,7 +383,7 @@ class BrokerColonyController extends Controller
         $broker = Auth::user();
 
         // Export leads from all colonies this broker owns OR is assigned to
-        $assignedColonyIds = $broker->assignedColonies()->pluck('colonies.id');
+        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
         $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
         $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
 

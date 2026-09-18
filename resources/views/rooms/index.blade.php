@@ -12,8 +12,7 @@
 
 @push('styles')
 @include('partials.listings-ld')
-<link rel="preload" href="{{ asset('css/rooms.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="{{ asset('css/rooms.css') }}"></noscript>
+<link rel="stylesheet" href="{{ asset('css/rooms.css') }}">
 @endpush
 
 @section('content')
