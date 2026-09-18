@@ -1065,6 +1065,123 @@
 
         </div>
 
+        {{-- ========================================================================= --}}
+        {{-- 6. Live Units & Properties in this Colony ($societyRooms)                --}}
+        {{-- ========================================================================= --}}
+        @if(isset($societyRooms) && $societyRooms->count() > 0)
+            <div class="c-card p-6 mt-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 text-xs">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <h2 class="text-base sm:text-lg font-black text-slate-900">Available Units in {{ $colony->name }}</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 ml-9">Verified resale plots, ready villas, flats and rental houses inside this society campus.</p>
+                    </div>
+                    <a href="{{ route('rooms.index', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1 text-xs font-black text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition">
+                        <span>View All {{ $societyRooms->count() }} Properties</span>
+                        <i class="fas fa-arrow-right text-[10px]"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    @foreach($societyRooms as $sRoom)
+                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition group flex flex-col justify-between">
+                            <div>
+                                <div class="relative h-40 bg-slate-100 overflow-hidden">
+                                    <img src="{{ $sRoom->photo_url }}" alt="{{ $sRoom->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                                    <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+                                        @if($sRoom->isForSell())
+                                            <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-black text-[10px] uppercase shadow-xs">For Sale</span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-black text-[10px] uppercase shadow-xs">For Rent</span>
+                                        @endif
+                                        @if($sRoom->roomTypeOption)
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-900/80 backdrop-blur-xs text-white font-bold text-[10px]">{{ $sRoom->roomTypeOption->label }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur-xs text-white text-xs font-black shadow-md">
+                                        {{ $sRoom->isForSell() ? $sRoom->displayPrice() : '₹' . number_format($sRoom->rent) . '/mo' }}
+                                    </div>
+                                </div>
+                                <div class="p-3.5">
+                                    <h3 class="text-xs font-extrabold text-slate-900 line-clamp-1 group-hover:text-emerald-700 transition">
+                                        <a href="{{ route('rooms.show', $sRoom->slug ?: $sRoom->id) }}">{{ $sRoom->title }}</a>
+                                    </h3>
+                                    <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-1 font-semibold">
+                                        @if($sRoom->area_sqft)
+                                            <span><i class="fas fa-vector-square mr-1 text-slate-400"></i>{{ $sRoom->area_sqft }} sqft</span>
+                                        @endif
+                                        @if($sRoom->furnishingOption)
+                                            <span>• {{ $sRoom->furnishingOption->label }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-3.5 pb-3 pt-1 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-slate-400">
+                                    {{ $sRoom->listing_type === 'broker' ? 'Agent Listing' : 'Direct Owner' }}
+                                </span>
+                                <a href="{{ route('rooms.show', $sRoom->slug ?: $sRoom->id) }}" class="inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 hover:text-emerald-700">
+                                    <span>Details</span>
+                                    <i class="fas fa-arrow-right text-[9px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- ========================================================================= --}}
+        {{-- 7. Similar Townships & Colonies nearby ($similarColonies)                --}}
+        {{-- ========================================================================= --}}
+        @if(isset($similarColonies) && $similarColonies->count() > 0)
+            <div class="c-card p-6 mt-5">
+                <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900">Similar Townships in {{ $colony->city }}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Explore other gated residential campuses and plotted developments nearby.</p>
+                    </div>
+                    <a href="{{ route('colonies.index', ['city' => $colony->city]) }}" class="text-xs font-black text-emerald-700 hover:text-emerald-800">
+                        View All in {{ $colony->city }} →
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach($similarColonies as $simCol)
+                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition group flex flex-col justify-between">
+                            <div>
+                                <div class="relative h-32 bg-slate-100 overflow-hidden">
+                                    <img src="{{ $simCol->cover_image_url ?: asset('images/default-colony.jpg') }}" alt="{{ $simCol->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                                    @if($simCol->rera_approved)
+                                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-600/90 text-white font-black text-[9px] uppercase shadow-xs">
+                                            <i class="fas fa-check-circle mr-0.5"></i> RERA
+                                        </span>
+                                    @endif
+                                </div>
+                                <div class="p-3">
+                                    <h3 class="text-xs font-extrabold text-slate-900 line-clamp-1 group-hover:text-emerald-700 transition">
+                                        <a href="{{ route('colonies.show', $simCol->slug) }}">{{ $simCol->name }}</a>
+                                    </h3>
+                                    <p class="text-[10px] text-slate-500 mt-0.5 truncate">{{ $simCol->address ?: $simCol->city }}</p>
+                                    <p class="text-xs font-black text-slate-900 mt-2">{{ $simCol->formatted_price_range }}</p>
+                                </div>
+                            </div>
+                            <div class="p-3 pt-1 border-t border-slate-100">
+                                <a href="{{ route('colonies.show', $simCol->slug) }}" class="w-full py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 text-center text-[11px] font-bold transition flex items-center justify-center gap-1">
+                                    <span>Explore Naksha</span>
+                                    <i class="fas fa-arrow-right text-[9px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
     </div>
 
     <!-- ========================================================================= -->

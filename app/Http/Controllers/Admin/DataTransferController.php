@@ -175,6 +175,13 @@ class DataTransferController extends Controller
             ],
             'users' => $this->memberRows('user'),
             'owners' => $this->memberRows('owner'),
+            'brokers' => $this->memberRows('broker'),
+            'colonies' => [
+                ['id', 'name', 'slug', 'city', 'location', 'project_type', 'status', 'is_featured', 'price_starting_from', 'views_count', 'created_at'],
+                \App\Models\Colony::latest()->get()->map(fn ($colony) => [
+                    $colony->id, $colony->name, $colony->slug, $colony->city, $colony->location, $colony->project_type, $colony->status, $colony->is_featured ? 1 : 0, $colony->price_starting_from, $colony->views_count, $colony->created_at,
+                ]),
+            ],
             'staff' => $this->memberRows('admin'),
             'payments' => [
                 ['id', 'user', 'type', 'amount', 'gateway', 'transaction_id', 'reference_id', 'status', 'created_at'],
@@ -526,6 +533,8 @@ class DataTransferController extends Controller
             'rooms' => ['label' => 'Properties / Rooms', 'importable' => false],
             'users' => ['label' => 'Users', 'importable' => false],
             'owners' => ['label' => 'Owners', 'importable' => false],
+            'brokers' => ['label' => 'Brokers & Agents', 'importable' => false],
+            'colonies' => ['label' => 'Colonies & Townships', 'importable' => false],
             'staff' => ['label' => 'Admin Staff', 'importable' => false],
             'payments' => ['label' => 'Payments', 'importable' => false],
             'plans' => ['label' => 'Subscription Plans', 'importable' => false],

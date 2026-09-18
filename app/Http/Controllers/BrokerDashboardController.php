@@ -70,6 +70,9 @@ class BrokerDashboardController extends Controller
                 $query->where('purpose', $purpose);
             }
         }
+        if ($colonyId = $request->get('colony_id')) {
+            $query->where('colony_id', $colonyId);
+        }
 
         $properties = $query->latest()->paginate(20);
 

@@ -126,6 +126,19 @@
                             @endforeach
                         </select>
                     </div>
+                    @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
+                    <div>
+                        <label class="text-xs font-black text-slate-700 uppercase tracking-wider block mb-2">Gated Society / Colony</label>
+                        <select name="colony_id" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm font-semibold focus:ring-2 outline-none appearance-none" style="--tw-ring-color: rgba(var(--primary-rgb), 0.2); border-color: var(--primary);">
+                            <option value="">All Townships & Colonies</option>
+                            @foreach($colonies as $colItem)
+                                <option value="{{ $colItem->id }}" {{ request('colony_id') == $colItem->id ? 'selected' : '' }}>
+                                    {{ $colItem->name }}{{ $colItem->city ? ' (' . $colItem->city . ')' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
                     <button type="submit" class="w-full text-white py-3 rounded-xl font-bold text-sm shadow-lg active:scale-[0.98] transition-all" style="background: var(--primary);">
                         Apply Filters
                     </button>

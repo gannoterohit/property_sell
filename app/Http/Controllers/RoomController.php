@@ -392,11 +392,13 @@ class RoomController extends Controller {
         return ['Central', 'Market Area', 'Station Road', 'Civil Lines'];
     });
 
+    $colonies = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::active()->orderBy('name')->get() : collect();
+
     return view('rooms.index', compact(
         'rooms', 'popularCities', 'propertyTypes', 'propertyTypeCounts',
         'propertyCategories', 'propertyCategoryCounts', 'rentBounds', 'priceBounds',
         'tenantTypeCounts', 'furnishingCounts', 'cityContext', 'userWishlistIds',
-        'currentPurpose', 'topLocalities'
+        'currentPurpose', 'topLocalities', 'colonies'
     ));
     }
     

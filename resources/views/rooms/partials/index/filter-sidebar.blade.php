@@ -49,6 +49,24 @@
                         </select>
                     </div>
 
+                    @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
+                    <!-- Colony / Township Filter -->
+                    <div class="space-y-1.5 pb-3 border-b border-slate-100">
+                        <label class="text-xs font-black text-slate-800 uppercase tracking-wider block flex items-center gap-1.5">
+                            <i class="fas fa-map-marked-alt text-emerald-600 text-xs"></i> Gated Society / Colony
+                        </label>
+                        <select name="colony_id"
+                                class="w-full py-2 px-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-emerald-500 text-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-100 outline-none transition-all shadow-2xs">
+                            <option value="">All Townships & Colonies</option>
+                            @foreach($colonies as $colItem)
+                                <option value="{{ $colItem->id }}" {{ request('colony_id') == $colItem->id ? 'selected' : '' }}>
+                                    {{ $colItem->name }}{{ $colItem->city ? ' (' . $colItem->city . ')' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
+
                     @php
                         $sidebarRentEnabled = \App\Models\Setting::isRentEnabled();
                         $sidebarSellEnabled = \App\Models\Setting::isSellEnabled();

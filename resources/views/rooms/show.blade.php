@@ -719,6 +719,72 @@
                 {{-- BANK LOAN & TITLE CLARITY (For Sale Properties) --}}
                 @include('rooms.partials.show.loan-clarity')
 
+                {{-- GATED TOWNSHIP / COLONY SHOWCASE CARD --}}
+                @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
+                <div class="bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 rounded-3xl p-6 text-white shadow-xl border border-emerald-500/30 overflow-hidden relative">
+                    <div class="absolute top-0 right-0 -mt-8 -mr-8 w-44 h-44 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                    <div class="relative z-10">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-black tracking-wide">
+                                <i class="fas fa-map-marked-alt text-emerald-400"></i> Part of Gated Township / Society
+                            </span>
+                            @if($room->colony->rera_approved)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white/10 text-emerald-300 text-[11px] font-bold border border-white/15">
+                                    <i class="fas fa-check-circle text-emerald-400"></i> RERA: {{ $room->colony->rera_number ?: 'Approved' }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                            <div class="md:col-span-8">
+                                <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white mb-1">
+                                    {{ $room->colony->name }}
+                                </h2>
+                                <p class="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed mb-3">
+                                    {{ $room->colony->tagline ?: ($room->colony->name . ' is an approved gated community in ' . $room->colony->city . ' featuring wide roads, 24/7 security and dedicated society amenities.') }}
+                                </p>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-semibold text-slate-200 mb-4">
+                                    @if($room->colony->total_plots || $room->colony->total_acres)
+                                        <div class="p-2 rounded-xl bg-white/10 border border-white/10">
+                                            <span class="text-[10px] text-emerald-300 font-bold block uppercase">Campus Size</span>
+                                            <span>{{ $room->colony->total_acres ? $room->colony->total_acres . ' Acres' : $room->colony->total_plots . ' Plots' }}</span>
+                                        </div>
+                                    @endif
+                                    @if($room->colony->road_width_ft)
+                                        <div class="p-2 rounded-xl bg-white/10 border border-white/10">
+                                            <span class="text-[10px] text-emerald-300 font-bold block uppercase">Road Width</span>
+                                            <span>{{ $room->colony->road_width_ft }} Ft Wide</span>
+                                        </div>
+                                    @endif
+                                    <div class="p-2 rounded-xl bg-white/10 border border-white/10">
+                                        <span class="text-[10px] text-emerald-300 font-bold block uppercase">Title & Law</span>
+                                        <span>{{ $room->colony->tncp_approved ? 'T&CP Sanctioned' : 'Clear Title' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-4 flex flex-col gap-2.5">
+                                <a href="{{ route('colonies.show', $room->colony->slug) }}" class="w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs text-center transition-all shadow-lg hover:shadow-emerald-500/25 flex items-center justify-center gap-2">
+                                    <i class="fas fa-map-location-dot"></i>
+                                    <span>Explore Full Naksha & Units</span>
+                                    <i class="fas fa-arrow-right text-[10px]"></i>
+                                </a>
+
+                                @if($room->colony->whatsapp_link)
+                                    <a href="{{ $room->colony->whatsapp_link }}" target="_blank" rel="noopener" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs text-center transition border border-white/20 flex items-center justify-center gap-2">
+                                        <i class="fab fa-whatsapp text-emerald-400"></i>
+                                        <span>Chat with Colonizer</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+
                 {{-- NEARBY LANDMARKS Section --}}
                 @if($room->landmarks && count($room->landmarks) > 0)
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">

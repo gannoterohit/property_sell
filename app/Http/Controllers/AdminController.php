@@ -294,6 +294,9 @@ class AdminController extends Controller
         if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
             $query->where('purpose', $request->purpose);
         }
+        if ($request->filled('colony_id')) {
+            $query->where('colony_id', $request->colony_id);
+        }
         if ($request->filled('city')) {
             $query->where('city', $request->city);
         }

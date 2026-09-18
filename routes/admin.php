@@ -65,6 +65,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/data-tools/export/{dataset}', [DataTransferController::class, 'export'])->name('data-tools.export');
     Route::get('/data-tools/template/{dataset}', [DataTransferController::class, 'template'])->name('data-tools.template');
     Route::post('/data-tools/import/{dataset}', [DataTransferController::class, 'import'])->name('data-tools.import');
+    Route::get('/data-tools/report/{dataset}', [DataTransferController::class, 'report'])->name('data-tools.report');
     // Colonies & Townships Module
     Route::get('/colonies/leads/export', [\App\Http\Controllers\Admin\ColonyController::class, 'exportLeads'])->name('colonies.leads.export');
     Route::post('/colonies/leads/store', [\App\Http\Controllers\Admin\ColonyController::class, 'storeLead'])->name('colonies.leads.store');
