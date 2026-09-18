@@ -116,6 +116,11 @@ class ColonyController extends Controller
             ->take(12)
             ->get();
 
+        // Load active authorized brokers
+        $colony->load(['activeBrokers' => function ($q) {
+            $q->select('users.id', 'users.name', 'users.agency_name', 'users.avatar', 'users.phone', 'users.city', 'users.broker_license', 'users.is_featured_agency', 'users.broker_rating', 'users.broker_reviews_count');
+        }]);
+
         // Similar colonies nearby or in same city
         $similarColonies = Colony::active()
             ->where('id', '!=', $colony->id)
@@ -140,13 +145,20 @@ class ColonyController extends Controller
             'email' => 'nullable|email|max:150',
             'intent' => 'nullable|string|in:brochure,site_visit,callback,price_quote',
             'preferred_unit' => 'nullable|string|max:150',
+            'broker_id' => 'nullable|integer|exists:users,id',
             'message' => 'nullable|string|max:500',
         ], [
             'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
+        $selectedBroker = null;
+        if (!empty($validated['broker_id'])) {
+            $selectedBroker = \App\Models\User::find($validated['broker_id']);
+        }
+
         $enquiry = ColonyEnquiry::create([
             'colony_id' => $colony->id,
+            'broker_id' => $selectedBroker?->id,
             'user_id' => Auth::id(),
             'name' => $validated['name'],
             'phone' => $validated['phone'],
@@ -164,14 +176,17 @@ class ColonyController extends Controller
         // Notify Broker and Admin of the new lead
         \App\Services\NotificationService::notifyColonyLeadReceived($colony, $enquiry);
 
-        // Generate WhatsApp link for instant contact
+        // Generate WhatsApp link for instant contact (Broker or Colonizer)
         $whatsappMsg = "Namaste, I am interested in {$colony->name}";
         if (!empty($validated['preferred_unit'])) {
             $whatsappMsg .= " ({$validated['preferred_unit']})";
         }
         $whatsappMsg .= ". My name is {$validated['name']} ({$validated['phone']}). Please share the details/brochure.";
 
-        $targetNumber = $colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: config('app.support_phone', '919876543210'))));
+        $targetNumber = ($selectedBroker && $selectedBroker->phone)
+            ? $selectedBroker->phone
+            : ($colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: config('app.support_phone', '919876543210')))));
+
         $contactPhone = preg_replace('/[^0-9]/', '', $targetNumber);
         if (!str_starts_with($contactPhone, '91') && strlen($contactPhone) === 10) {
             $contactPhone = '91' . $contactPhone;

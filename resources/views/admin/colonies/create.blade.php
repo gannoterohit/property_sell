@@ -542,6 +542,41 @@
             </div>
         </div>
 
+        <!-- 8. Authorized Channel Partners & Multiple Brokers -->
+        <div class="form-section-card">
+            <div class="form-section-header">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm">
+                    <i class="fas fa-handshake"></i>
+                </span>
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Authorized Channel Partners & Multiple Brokers</h2>
+                    <p class="text-[11px] text-slate-500">Attach verified brokers authorized to market plots and handle enquiries for this township.</p>
+                </div>
+            </div>
+
+            @if(isset($availableBrokers) && $availableBrokers->count() > 0)
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach($availableBrokers as $ab)
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition cursor-pointer">
+                            <input type="checkbox" name="broker_ids[]" value="{{ $ab->id }}" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-extrabold text-slate-900 truncate">{{ $ab->agency_name ?: ($ab->name . ' Properties') }}</p>
+                                <p class="text-[11px] text-slate-500 font-semibold">{{ $ab->name }} • {{ $ab->city ?? 'Indore' }}</p>
+                                @if($ab->broker_license)
+                                    <p class="text-[10px] text-slate-400 mt-0.5"><i class="fas fa-id-badge mr-1"></i>{{ $ab->broker_license }}</p>
+                                @endif
+                                <div class="mt-2">
+                                    <input type="text" name="broker_designation[{{ $ab->id }}]" value="Authorized Channel Partner" placeholder="Designation" class="w-full text-[11px] font-semibold py-1 px-2 rounded-lg border border-slate-200 bg-white focus:border-indigo-500">
+                                </div>
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-xs text-slate-400 font-semibold italic">No approved brokers currently registered in the platform.</p>
+            @endif
+        </div>
+
         <!-- Submit Button -->
         <div class="flex items-center justify-end gap-3 pt-3">
             <a href="{{ route('admin.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">

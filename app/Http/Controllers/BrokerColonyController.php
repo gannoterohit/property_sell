@@ -25,16 +25,24 @@ class BrokerColonyController extends Controller
 
         $broker = Auth::user();
 
-        $colonies = Colony::where('user_id', $broker->id)
+        // Show colonies the broker owns OR is assigned to as a channel partner
+        $colonies = Colony::where(function ($q) use ($broker) {
+                $q->where('user_id', $broker->id)
+                  ->orWhereHas('brokers', fn ($bq) => $bq->where('user_id', $broker->id)->where('is_active', true));
+            })
             ->withCount(['rooms', 'enquiries'])
             ->latest()
             ->paginate(10);
 
+        $assignedColonyIds = $broker->assignedColonies()->pluck('colonies.id');
+        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
+        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
+
         $stats = [
-            'total' => Colony::where('user_id', $broker->id)->count(),
-            'active' => Colony::where('user_id', $broker->id)->where('status', 'active')->count(),
-            'total_leads' => ColonyEnquiry::whereHas('colony', fn ($q) => $q->where('user_id', $broker->id))->count(),
-            'total_views' => Colony::where('user_id', $broker->id)->sum('views_count'),
+            'total'       => $allColonyIds->count(),
+            'active'      => Colony::whereIn('id', $allColonyIds)->where('status', 'active')->count(),
+            'total_leads' => ColonyEnquiry::whereIn('colony_id', $allColonyIds)->count(),
+            'total_views' => Colony::whereIn('id', $allColonyIds)->sum('views_count'),
         ];
 
         return view('broker.colonies.index', compact('colonies', 'stats'));
@@ -300,9 +308,20 @@ class BrokerColonyController extends Controller
 
         $broker = Auth::user();
 
-        $query = ColonyEnquiry::whereHas('colony', function ($q) use ($broker) {
-            $q->where('user_id', $broker->id);
-        })->with('colony');
+        // Get IDs of colonies this broker owns OR is assigned to
+        $assignedColonyIds = $broker->assignedColonies()->pluck('colonies.id');
+        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
+        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
+
+        $query = ColonyEnquiry::whereIn('colony_id', $allColonyIds)->with('colony');
+
+        // If broker is a channel partner (not owner), only show leads assigned to them
+        if (!$broker->assignedColonies()->isEmpty()) {
+            $query->where(function ($q) use ($broker, $ownedColonyIds) {
+                $q->whereIn('colony_id', $ownedColonyIds)         // all leads for owned colonies
+                  ->orWhere('broker_id', $broker->id);            // or leads specifically routed to this broker
+            });
+        }
 
         if ($request->filled('colony_id')) {
             $query->where('colony_id', $request->colony_id);
@@ -321,8 +340,8 @@ class BrokerColonyController extends Controller
             });
         }
 
-        $leads = $query->latest()->paginate(15)->withQueryString();
-        $myColonies = Colony::where('user_id', $broker->id)->orderBy('name')->get();
+        $leads      = $query->latest()->paginate(15)->withQueryString();
+        $myColonies = Colony::whereIn('id', $allColonyIds)->orderBy('name')->get();
 
         return view('broker.colonies.leads', compact('leads', 'myColonies'));
     }
@@ -336,14 +355,18 @@ class BrokerColonyController extends Controller
             return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
+        $broker = Auth::user();
+
         // Security check: lead must belong to a colony owned by this broker
-        if ($enquiry->colony->user_id !== Auth::id()) {
-            abort(403, 'Unauthorized.');
-        }
+        // OR this broker is an assigned channel partner AND the lead is routed to them
+        $colony = $enquiry->colony;
+        $isOwner    = $colony && $colony->user_id === $broker->id;
+        $isAssigned = $enquiry->broker_id === $broker->id;
+        abort_unless($isOwner || $isAssigned, 403, 'Unauthorized.');
 
         $validated = $request->validate([
             'status' => 'required|in:new,contacted,site_visit_scheduled,converted,lost',
-            'notes' => 'nullable|string|max:500',
+            'notes'  => 'nullable|string|max:500',
         ]);
 
         $enquiry->update($validated);
@@ -361,7 +384,21 @@ class BrokerColonyController extends Controller
         }
 
         $broker = Auth::user();
-        $query = ColonyEnquiry::whereHas('colony', fn ($q) => $q->where('user_id', $broker->id))->with('colony');
+
+        // Export leads from all colonies this broker owns OR is assigned to
+        $assignedColonyIds = $broker->assignedColonies()->pluck('colonies.id');
+        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
+        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
+
+        $query = ColonyEnquiry::whereIn('colony_id', $allColonyIds)->with('colony');
+
+        // Channel partners only see their own assigned leads
+        if ($assignedColonyIds->isNotEmpty()) {
+            $query->where(function ($q) use ($broker, $ownedColonyIds) {
+                $q->whereIn('colony_id', $ownedColonyIds)
+                  ->orWhere('broker_id', $broker->id);
+            });
+        }
 
         if ($request->filled('colony_id')) {
             $query->where('colony_id', $request->colony_id);

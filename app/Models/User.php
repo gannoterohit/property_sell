@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -137,6 +138,19 @@ class User extends Authenticatable
     public function colonies() {
         return $this->hasMany(Colony::class);
     }
+    public function assignedColonies(): BelongsToMany
+    {
+        return $this->belongsToMany(Colony::class, 'colony_brokers', 'broker_id', 'colony_id')
+                    ->withPivot(['id', 'status', 'designation', 'commission_note'])
+                    ->withTimestamps();
+    }
+    public function activeAssignedColonies(): BelongsToMany
+    {
+        return $this->assignedColonies()->wherePivot('status', 'active');
+    }
+    public function isDeveloper(): bool { return $this->role === 'developer' || $this->role === 'builder'; }
+    public function isOwner(): bool { return $this->role === 'owner'; }
+    public function isAdmin(): bool { return $this->role === 'admin'; }
     public function subscriptions() {
         return $this->hasMany(Subscription::class);
     }
