@@ -25,11 +25,12 @@ class ApiBrokerController extends BaseApiController
         }
 
         $stats = [
-            'total_properties'   => Room::where('broker_id', $broker->id)->count(),
-            'active_properties'  => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending_properties' => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
-            'expired_properties' => Room::where('broker_id', $broker->id)->where('expires_at', '<', now())->count(),
-            'featured_properties'=> Room::where('broker_id', $broker->id)->where('is_featured', true)->count(),
+            'total_properties'    => Room::where('broker_id', $broker->id)->count(),
+            'active_properties'   => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending_properties'  => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
+            'rejected_properties' => Room::where('broker_id', $broker->id)->where('listing_status', 'rejected')->count(),
+            'expired_properties'  => Room::where('broker_id', $broker->id)->where('expires_at', '<', now())->count(),
+            'featured_properties' => Room::where('broker_id', $broker->id)->where('is_featured', true)->count(),
         ];
 
         $wallet = $broker->brokerWallet;
@@ -40,7 +41,7 @@ class ApiBrokerController extends BaseApiController
             })
             ->get();
 
-        $recentProperties = Room::where('broker_id', $broker->id)->latest()->limit(5)->get();
+        $recentProperties = Room::where('broker_id', $broker->id)->with('rejectionReasons')->latest()->limit(5)->get();
         $recentTransactions = BrokerTransaction::where('broker_id', $broker->id)->latest()->limit(5)->get();
         $recentPayments = BrokerPayment::where('broker_id', $broker->id)->latest()->limit(5)->get();
 
@@ -65,7 +66,7 @@ class ApiBrokerController extends BaseApiController
     public function properties(Request $request)
     {
         $broker = Auth::user();
-        $query = Room::where('broker_id', $broker->id);
+        $query = Room::where('broker_id', $broker->id)->with('rejectionReasons');
 
         if ($status = $request->get('status')) {
             $query->where('status', $status);
@@ -77,10 +78,11 @@ class ApiBrokerController extends BaseApiController
         $properties = $query->latest()->paginate(max(1, min(50, $request->integer('limit', 20))));
 
         $roomCounts = [
-            'all'     => Room::where('broker_id', $broker->id)->count(),
-            'active'  => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending' => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
-            'booked'  => Room::where('broker_id', $broker->id)->where('status', 'booked')->count(),
+            'all'      => Room::where('broker_id', $broker->id)->count(),
+            'active'   => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
+            'rejected' => Room::where('broker_id', $broker->id)->where('listing_status', 'rejected')->count(),
+            'booked'   => Room::where('broker_id', $broker->id)->where('status', 'booked')->count(),
         ];
 
         return $this->sendSuccess([

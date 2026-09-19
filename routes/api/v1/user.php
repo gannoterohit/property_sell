@@ -59,6 +59,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard',        [ApiDashboardController::class, 'index']);
     Route::get('/referral-stats',   [ApiDashboardController::class, 'referralStats']);
 
+    // Unlocking Contacts (All authenticated members)
+    Route::post('/unlock/{room}',   [ApiUnlockController::class, 'unlock'])->middleware('throttle:10,1');
+    Route::get('/unlocks',          [ApiAccountController::class, 'unlocks']);
+
+    // Wishlist (All authenticated members)
+    Route::get('/wishlist',                  [ApiWishlistController::class, 'index']);
+    Route::post('/wishlist/toggle/{roomId}', [ApiWishlistController::class, 'toggle']);
+
     // Broker / Agency Review
     Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview']);
 });
@@ -66,14 +74,6 @@ Route::middleware('auth:sanctum')->group(function () {
 // ── Renter / User Specific Features ──────────────────────────
 Route::middleware(['auth:sanctum', 'role:user'])->group(function () {
     Route::post('/rooms/set-city',  [ApiRoomController::class, 'setCity']);
-
-    // Unlocking Contacts
-    Route::post('/unlock/{room}',   [ApiUnlockController::class, 'unlock'])->middleware('throttle:10,1');
-    Route::get('/unlocks',          [ApiAccountController::class, 'unlocks']);
-
-    // Wishlist
-    Route::get('/wishlist',                  [ApiWishlistController::class, 'index']);
-    Route::post('/wishlist/toggle/{roomId}', [ApiWishlistController::class, 'toggle']);
 
     // City Alerts
     Route::get('/city-alerts',          [ApiGeneralController::class, 'getCityAlerts']);

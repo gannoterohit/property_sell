@@ -36,6 +36,18 @@ Route::middleware(['auth:sanctum', 'role:broker'])->prefix('broker')->group(func
     Route::post('/rooms/{room}/toggle-status',  [ApiRoomController::class, 'toggleStatus']);
     Route::post('/rooms/{room}/booked',          [ApiRoomController::class, 'markBooked']);
     Route::post('/rooms/{room}/available',       [ApiRoomController::class, 'markAvailable']);
-    Route::post('/rooms/{room}/feature',        [ApiRoomController::class, 'makeFeatured']);
+    Route::post('/rooms/{room}/feature',         [ApiRoomController::class, 'makeFeatured']);
+
+    // ── Colony / Township Management (Broker) ──
+    Route::get('/colonies',                          [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'index']);
+    Route::get('/colonies/options',                  [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'options']);
+    Route::post('/colonies',                         [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'store']);
+    Route::get('/colonies/leads',                    [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'leads']);
+    Route::patch('/colonies/leads/{enquiry}/status', [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'updateLeadStatus']);
+    Route::post('/colonies/leads/{enquiry}/status',  [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'updateLeadStatus']);
+    Route::get('/colonies/{colony}',                 [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'show']);
+    Route::put('/colonies/{colony}',                 [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'update']);
+    Route::post('/colonies/{colony}',                [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'update']);
+    Route::delete('/colonies/{colony}',              [\App\Http\Controllers\Api\ApiBrokerColonyController::class, 'destroy']);
     });
 });

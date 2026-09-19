@@ -87,8 +87,8 @@ class ApiSubscriptionController extends BaseApiController
             ->first();
 
         if ($activeSub) {
-            $usageType = $plan->type === 'owner' ? 'listing' : 'contact';
-            $limit = $plan->type === 'owner' ? $activeSub->plan->listing_limit : $activeSub->plan->contacts_limit;
+            $usageType = in_array($plan->type, ['owner', 'broker'], true) ? 'listing' : 'contact';
+            $limit = in_array($plan->type, ['owner', 'broker'], true) ? $activeSub->plan->listing_limit : $activeSub->plan->contacts_limit;
             $exhausted = $limit !== -1 && $activeSub->usages()->where('usage_type', $usageType)->count() >= (int) $limit;
             if ($exhausted) {
                 $activeSub->update(['status' => 'expired', 'end_date' => null]);

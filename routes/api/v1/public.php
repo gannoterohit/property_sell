@@ -34,6 +34,12 @@ Route::get('/property-categories',     [ApiPropertyCatalogController::class, 'pr
 Route::get('/agencies',                [\App\Http\Controllers\AgencyController::class, 'index']);
 Route::get('/agency/{user}',           [\App\Http\Controllers\AgencyController::class, 'show']);
 
+// ── Colonies & Townships (Public Showcase) ──
+Route::get('/colonies',                      [\App\Http\Controllers\Api\ApiColonyController::class, 'index']);
+Route::get('/colonies/{colony}',             [\App\Http\Controllers\Api\ApiColonyController::class, 'show']);
+Route::post('/colonies/{colony}/enquire',    [\App\Http\Controllers\Api\ApiColonyController::class, 'enquire'])->middleware('throttle:public_form');
+Route::get('/colonies/{colony}/brochure',   [\App\Http\Controllers\Api\ApiColonyController::class, 'downloadBrochure']);
+
 // ── Blogs ─────────────────────────────────
 Route::get('/blogs',           [ApiGeneralController::class, 'blogs']);
 Route::get('/blogs/{slug}',    [ApiGeneralController::class, 'blogShow']);

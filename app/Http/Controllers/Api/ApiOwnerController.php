@@ -20,9 +20,10 @@ class ApiOwnerController extends BaseApiController
         $user = Auth::user();
 
         $totalRooms     = Room::where('user_id', $user->id)->count();
-        $activeRooms    = Room::where('user_id', $user->id)->where('status', 'active')->count();
+        $activeRooms    = Room::where('user_id', $user->id)->where('status', 'active')->where('listing_status', 'approved')->count();
         $bookedRooms    = Room::where('user_id', $user->id)->where('status', 'booked')->count();
         $pendingRooms   = Room::where('user_id', $user->id)->where('listing_status', 'pending')->count();
+        $rejectedRooms  = Room::where('user_id', $user->id)->where('listing_status', 'rejected')->count();
         $featuredRooms  = Room::where('user_id', $user->id)->where('is_featured', true)->count();
         $totalEnquiries = Enquiry::whereIn('room_id', Room::where('user_id', $user->id)->pluck('id'))
             ->where('unlocked', true)
@@ -35,7 +36,7 @@ class ApiOwnerController extends BaseApiController
             ->with('plan')
             ->first();
 
-        $recentRooms = Room::where('user_id', $user->id)->latest()->limit(5)->get();
+        $recentRooms = Room::where('user_id', $user->id)->with('rejectionReasons')->latest()->limit(5)->get();
 
         return $this->sendSuccess([
             'stats' => [
@@ -43,6 +44,7 @@ class ApiOwnerController extends BaseApiController
                 'active_rooms'    => $activeRooms,
                 'booked_rooms'    => $bookedRooms,
                 'pending_rooms'   => $pendingRooms,
+                'rejected_rooms'  => $rejectedRooms,
                 'featured_rooms'  => $featuredRooms,
                 'total_enquiries' => $totalEnquiries,
             ],

@@ -201,7 +201,7 @@ class ApiRoomController extends BaseApiController
      */
     public function show(Request $request, $id)
     {
-        $room = Room::with('owner')
+        $room = Room::with(['owner', 'broker', 'propertyType', 'propertyCategory'])
             ->publicVisible()
             ->where(fn ($query) => $query->where('id', $id)->orWhere('slug', $id))
             ->first();
@@ -213,7 +213,7 @@ class ApiRoomController extends BaseApiController
         $viewer = $request->user('sanctum');
         $isUnlocked = false;
         if ($viewer) {
-            $isUnlocked = ($viewer->id === $room->user_id) ||
+            $isUnlocked = ($viewer->id === $room->user_id || $viewer->id === $room->broker_id) ||
                           Enquiry::where('user_id', $viewer->id)->where('room_id', $room->id)->where('unlocked', true)->exists();
         }
 
@@ -222,13 +222,15 @@ class ApiRoomController extends BaseApiController
         }
 
         $resource = new RoomResource($room);
+        $contactPerson = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
 
         return $this->sendSuccess([
             'room' => $resource,
             'is_unlocked' => $isUnlocked,
             'owner_contact' => $isUnlocked ? [
-                'phone' => $room->owner?->phone,
-                'email' => $room->owner?->email,
+                'name'  => $contactPerson?->name,
+                'phone' => $contactPerson?->phone,
+                'email' => $contactPerson?->email,
             ] : null,
         ]);
     }
@@ -497,15 +499,16 @@ class ApiRoomController extends BaseApiController
                 return $this->sendSuccess(new RoomResource($room), 'Room listed successfully using credits!');
             }
 
-            // Check Owner Subscription
+            // Check Subscription (Owner or Broker plan)
+            $planType = $isBroker ? 'broker' : 'owner';
             $activeSub = \App\Models\Subscription::where('user_id', Auth::id())
                 ->where('status', 'active')
-                ->whereHas('plan', fn ($q) => $q->where('type', 'owner')->where('is_active', true))
+                ->whereHas('plan', fn ($q) => $q->where('type', $planType)->where('is_active', true))
                 ->lockForUpdate()
                 ->with('plan')
                 ->first();
 
-            if ($activeSub && !$isBroker) {
+            if ($activeSub) {
                 $used = $activeSub->usages()->where('usage_type', 'listing')->count();
                 $limit = $activeSub->plan->listing_limit;
                 if ($limit === -1 || $used < $limit) {
@@ -698,7 +701,7 @@ class ApiRoomController extends BaseApiController
                 $q->where('user_id', $userId)
                   ->orWhere('broker_id', $userId);
             })
-            ->with('owner')
+            ->with(['owner', 'broker', 'propertyType', 'propertyCategory', 'rejectionReasons'])
             ->findOrFail($id);
 
         return $this->sendSuccess(new RoomResource($room), 'Owner room fetched successfully');

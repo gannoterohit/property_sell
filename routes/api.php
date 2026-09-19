@@ -26,8 +26,6 @@ Route::prefix('v1')->group(function () {
     // 4. BROKER Endpoints (Dashboard, Properties, Payments)
     require __DIR__ . '/api/v1/broker.php';
 
-    // 5. ADMIN Endpoints (Global Control, Analytics, User Management)
-    require __DIR__ . '/api/v1/admin.php';
 
     // 5. WEBHOOKS (External Callbacks)
     Route::post('/webhook/razorpay', [\App\Http\Controllers\RazorpayController::class, 'webhook'])

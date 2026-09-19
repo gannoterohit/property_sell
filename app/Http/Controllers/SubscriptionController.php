@@ -34,8 +34,8 @@ class SubscriptionController extends Controller
             ->first();
 
         if ($activeSubscription) {
-            $limit = $plan->type === 'owner' ? $activeSubscription->plan->listing_limit : $activeSubscription->plan->contacts_limit;
-            $usageType = $plan->type === 'owner' ? 'listing' : 'contact';
+            $limit = in_array($plan->type, ['owner', 'broker'], true) ? $activeSubscription->plan->listing_limit : $activeSubscription->plan->contacts_limit;
+            $usageType = in_array($plan->type, ['owner', 'broker'], true) ? 'listing' : 'contact';
             $used = $activeSubscription->usages()->where('usage_type', $usageType)->count();
             $exhausted = $limit !== -1 && $used >= (int) $limit;
             if ($exhausted) {

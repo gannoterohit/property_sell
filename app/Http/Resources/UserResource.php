@@ -28,6 +28,9 @@ class UserResource extends JsonResource
             'is_verified' => (bool) $this->is_verified,
             'verification_status' => $this->verification_status,
             'verified_at' => $this->verified_at,
+            'is_broker_active' => (bool) $this->is_broker_active,
+            'broker_verification_status' => $this->broker_verification_status,
+            'agency_name' => $this->agency_name,
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
         ];
