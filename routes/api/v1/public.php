@@ -63,4 +63,8 @@ Route::post('/contact',        [ApiGeneralController::class, 'contactSubmit'])->
 Route::get('/offers',          [ApiGeneralController::class, 'offers']);
 
 // ── Referral Code Validation (mobile deep links) ──
-Route::get('/referral/{code}', [ApiGeneralController::class, 'validateReferral']);
+Route::get('/referral/{code}',   [ApiGeneralController::class, 'validateReferral']);
+Route::post('/referral/track',   [ApiGeneralController::class, 'trackReferral']);
+
+// ── Analytics Events (Web & Mobile) ──────────
+Route::post('/analytics/events', [\App\Http\Controllers\AnalyticsEventController::class, 'store'])->middleware('throttle:60,1');

@@ -69,16 +69,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Broker / Agency Review
     Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview']);
-});
 
-// ── Renter / User Specific Features ──────────────────────────
-Route::middleware(['auth:sanctum', 'role:user'])->group(function () {
-    Route::post('/rooms/set-city',  [ApiRoomController::class, 'setCity']);
-
-    // City Alerts
-    Route::get('/city-alerts',          [ApiGeneralController::class, 'getCityAlerts']);
-    Route::post('/city-alerts',         [ApiGeneralController::class, 'addCityAlert']);
-    Route::delete('/city-alerts/{id}',  [ApiGeneralController::class, 'removeCityAlert']);
+    // City Selection & Alerts (Available for all authenticated roles)
+    Route::post('/rooms/set-city',        [ApiRoomController::class, 'setCity']);
+    Route::get('/city-alerts',            [ApiGeneralController::class, 'getCityAlerts']);
+    Route::post('/city-alerts',           [ApiGeneralController::class, 'addCityAlert']);
+    Route::delete('/city-alerts/{id}',    [ApiGeneralController::class, 'removeCityAlert']);
 });
 
 // Support is shared by renters, owners, and brokers.

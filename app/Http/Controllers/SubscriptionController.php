@@ -39,7 +39,7 @@ class SubscriptionController extends Controller
             $used = $activeSubscription->usages()->where('usage_type', $usageType)->count();
             $exhausted = $limit !== -1 && $used >= (int) $limit;
             if ($exhausted) {
-                $activeSubscription->update(['status' => 'expired', 'end_date' => null]);
+                $activeSubscription->update(['status' => 'expired']);
                 $activeSubscription = null;
             }
         }
@@ -95,11 +95,9 @@ class SubscriptionController extends Controller
             // 100% Free coupon scenario (finalPrice == 0)
             if ($finalPrice <= 0 && $appliedOffer) {
                 $subscription = Subscription::create([
-                    'user_id'    => $user->id,
-                    'plan_id'    => $plan->id,
-                    'start_date' => Carbon::now(),
-                    'end_date'   => null,
-                    'status'     => 'active',
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
+                    'status'  => 'active',
                 ]);
 
                 $payment = Payment::create([
@@ -138,11 +136,9 @@ class SubscriptionController extends Controller
                 
                 // Create subscription - active immediately
                 $subscription = Subscription::create([
-                    'user_id'    => $user->id,
-                    'plan_id'    => $plan->id,
-                    'start_date' => Carbon::now(),
-                    'end_date'   => null,
-                    'status'     => 'active',
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
+                    'status'  => 'active',
                 ]);
 
                 // Create payment record for wallet usage
@@ -173,11 +169,9 @@ class SubscriptionController extends Controller
             // Online payment (Razorpay)
             // Create subscription - pending
             $subscription = Subscription::create([
-                'user_id'    => Auth::id(),
-                'plan_id'    => $plan->id,
-                'start_date' => Carbon::now(),
-                'end_date'   => null,
-                'status'     => 'pending'
+                'user_id' => Auth::id(),
+                'plan_id' => $plan->id,
+                'status'  => 'pending'
             ]);
 
             // Create payment record with discounted amount

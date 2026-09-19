@@ -208,6 +208,19 @@ class ApiGeneralController extends BaseApiController
     }
 
     /**
+     * Track / validate referral code via POST payload
+     */
+    public function trackReferral(Request $request)
+    {
+        $code = (string) ($request->input('code') ?: $request->input('referral_code'));
+        if (trim($code) === '') {
+            return $this->sendError('Referral code is required.', [], 422);
+        }
+
+        return $this->validateReferral(trim($code));
+    }
+
+    /**
      * Get FAQ content
      */
     public function faq()

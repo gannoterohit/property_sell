@@ -85,8 +85,6 @@ class PaymentFulfillmentService
             }
             $subscription->update([
                 'status' => 'active',
-                'start_date' => now(),
-                    'end_date' => null,
                 'payment_id' => $payment->id,
             ]);
         }

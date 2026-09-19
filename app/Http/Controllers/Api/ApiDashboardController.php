@@ -24,16 +24,28 @@ class ApiDashboardController extends BaseApiController
 
         if ($user->role === 'owner') {
             $stats['role_stats'] = [
-                'total_rooms' => Room::where('user_id', $user->id)->count(),
-                'booked_rooms' => Room::where('user_id', $user->id)->where('status', 'booked')->count(),
-                'featured_rooms' => Room::where('user_id', $user->id)->where('is_featured', true)->count(),
-                'active_rooms' => Room::where('user_id', $user->id)->where('status', 'active')->count(),
+                'total_rooms'     => Room::where('user_id', $user->id)->count(),
+                'active_rooms'    => Room::where('user_id', $user->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
+                'pending_rooms'   => Room::where('user_id', $user->id)->where('listing_status', 'pending')->count(),
+                'rejected_rooms'  => Room::where('user_id', $user->id)->where('listing_status', 'rejected')->count(),
+                'booked_rooms'    => Room::where('user_id', $user->id)->where('status', 'booked')->count(),
+                'featured_rooms'  => Room::where('user_id', $user->id)->where('is_featured', true)->count(),
                 'total_enquiries' => Enquiry::whereIn('room_id', Room::where('user_id', $user->id)->pluck('id'))->count(),
+            ];
+        } elseif ($user->role === 'broker') {
+            $stats['role_stats'] = [
+                'total_properties'    => Room::where('broker_id', $user->id)->count(),
+                'active_properties'   => Room::where('broker_id', $user->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
+                'pending_properties'  => Room::where('broker_id', $user->id)->where('listing_status', 'pending')->count(),
+                'rejected_properties' => Room::where('broker_id', $user->id)->where('listing_status', 'rejected')->count(),
+                'featured_properties' => Room::where('broker_id', $user->id)->where('is_featured', true)->count(),
+                'total_leads'         => Enquiry::whereIn('room_id', Room::where('broker_id', $user->id)->pluck('id'))->count(),
+                'is_broker_active'    => (bool) $user->is_broker_active,
             ];
         } else {
             $stats['role_stats'] = [
                 'unlocked_contacts' => Enquiry::where('user_id', $user->id)->where('unlocked', true)->count(),
-                'wishlist_count' => Wishlist::where('user_id', $user->id)->count(),
+                'wishlist_count'    => Wishlist::where('user_id', $user->id)->count(),
             ];
         }
 

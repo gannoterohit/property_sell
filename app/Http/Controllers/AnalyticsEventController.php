@@ -42,7 +42,7 @@ class AnalyticsEventController extends Controller
         AnalyticsEvent::create([
             'event_name' => $data['event_name'],
             'user_id' => $request->user()?->id,
-            'session_id' => $request->session()->getId(),
+            'session_id' => $request->hasSession() ? $request->session()->getId() : ($request->input('session_id') ?: $request->header('X-Session-ID')),
             'room_id' => $roomId,
             'payment_id' => $data['payment_id'] ?? null,
             'city' => $data['city'] ?? $payload['city'] ?? null,

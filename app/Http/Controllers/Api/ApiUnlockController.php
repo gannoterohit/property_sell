@@ -25,7 +25,15 @@ class ApiUnlockController extends BaseApiController
             'coupon_code'    => 'nullable|string|max:30',
         ]);
 
-        $room = Room::with(['owner', 'broker'])->find($id);
+        $room = Room::with(['owner', 'broker'])
+            ->where(function ($q) use ($id) {
+                if (is_numeric($id)) {
+                    $q->where('id', $id)->orWhere('slug', $id);
+                } else {
+                    $q->where('slug', $id);
+                }
+            })
+            ->first();
 
         if (!$room) {
             return $this->sendError('Room not found');

@@ -51,9 +51,12 @@ class ApiSubscriptionController extends BaseApiController
         return $this->sendSuccess([
             'plans' => PlanResource::collection($plans),
             'active_subscription' => $activeSubscription ? [
-                'id' => $activeSubscription->id,
-                'plan_name' => $activeSubscription->plan->name,
-                'end_date' => $activeSubscription->end_date?->toDateString(),
+                'id'             => $activeSubscription->id,
+                'plan_name'      => $activeSubscription->plan->name,
+                'listing_limit'  => $activeSubscription->plan->listing_limit,
+                'contacts_limit' => $activeSubscription->plan->contacts_limit,
+                'used_listings'  => $activeSubscription->usages()->where('usage_type', 'listing')->count(),
+                'used_contacts'  => $activeSubscription->usages()->where('usage_type', 'contact')->count(),
             ] : null,
             'applicable_coupons' => $applicableCoupons->map(fn ($c) => [
                 'id' => $c->id,
@@ -91,7 +94,7 @@ class ApiSubscriptionController extends BaseApiController
             $limit = in_array($plan->type, ['owner', 'broker'], true) ? $activeSub->plan->listing_limit : $activeSub->plan->contacts_limit;
             $exhausted = $limit !== -1 && $activeSub->usages()->where('usage_type', $usageType)->count() >= (int) $limit;
             if ($exhausted) {
-                $activeSub->update(['status' => 'expired', 'end_date' => null]);
+                $activeSub->update(['status' => 'expired']);
                 $activeSub = null;
             }
         }
@@ -140,11 +143,9 @@ class ApiSubscriptionController extends BaseApiController
 
             if ($finalPrice <= 0 && $appliedOffer) {
                 $subscription = Subscription::create([
-                    'user_id'    => $user->id,
-                    'plan_id'    => $plan->id,
-                    'start_date' => now(),
-                    'end_date'   => null,
-                    'status'     => 'active',
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
+                    'status'  => 'active',
                 ]);
 
                 $payment = Payment::create([
@@ -177,11 +178,9 @@ class ApiSubscriptionController extends BaseApiController
                 $user->refresh();
 
                 $subscription = Subscription::create([
-                    'user_id'    => $user->id,
-                    'plan_id'    => $plan->id,
-                    'start_date' => now(),
-                    'end_date'   => null,
-                    'status'     => 'active',
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
+                    'status'  => 'active',
                 ]);
 
                 $payment = Payment::create([
@@ -207,11 +206,9 @@ class ApiSubscriptionController extends BaseApiController
             }
 
             $subscription = Subscription::create([
-                'user_id'    => $user->id,
-                'plan_id'    => $plan->id,
-                'start_date' => now(),
-                'end_date'   => null,
-                'status'     => 'pending',
+                'user_id' => $user->id,
+                'plan_id' => $plan->id,
+                'status'  => 'pending',
             ]);
 
             $payment = Payment::create([

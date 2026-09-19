@@ -429,11 +429,11 @@ class AdminController extends Controller
                 $reasons[] = $request->customReason;
             }
 
-            // Send email to owner
-            $owner = $room->owner;
+            // Send email to owner or broker
+            $recipient = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
             try {
-                if ($owner?->email) {
-                    Mail::to($owner->email)->send(new RoomRejectedMail($room, $owner, $reasons));
+                if ($recipient?->email) {
+                    Mail::to($recipient->email)->send(new RoomRejectedMail($room, $recipient, $reasons));
                 }
             } catch (\Exception $mailError) {
                 \Log::warning('Room rejection email failed: '.$mailError->getMessage());
