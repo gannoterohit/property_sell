@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class ApiUnlockController extends BaseApiController
 {
+    public const SAFETY_DISCLAIMER = 'Suraksha Salah: Never pay any advance token money, visit charges, or deposit before physically inspecting the property. ApnaNest provides verified host contacts for direct enquiry only.';
+
     /**
      * Unlock room contact details
      */
@@ -47,7 +49,8 @@ class ApiUnlockController extends BaseApiController
 
         if (Auth::id() === $room->user_id || Auth::id() === $room->broker_id) {
             return $this->sendSuccess([
-                'contact' => $contactInfo,
+                'contact'       => $contactInfo,
+                'safety_notice' => self::SAFETY_DISCLAIMER,
             ], 'You are the owner of this room');
         }
 
@@ -58,7 +61,8 @@ class ApiUnlockController extends BaseApiController
 
         if ($existingEnquiry) {
             return $this->sendSuccess([
-                'contact' => $contactInfo,
+                'contact'       => $contactInfo,
+                'safety_notice' => self::SAFETY_DISCLAIMER,
             ], 'Already unlocked');
         }
 
@@ -82,8 +86,9 @@ class ApiUnlockController extends BaseApiController
                 \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                 return $this->sendSuccess([
-                    'contact' => $contactInfo,
-                    'free_unlock' => true,
+                    'contact'       => $contactInfo,
+                    'free_unlock'   => true,
+                    'safety_notice' => self::SAFETY_DISCLAIMER,
                 ], 'Unlocked for free');
             }
 
@@ -111,9 +116,10 @@ class ApiUnlockController extends BaseApiController
                     \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                     return $this->sendSuccess([
-                        'contact' => $contactInfo,
-                        'subscription_used' => true,
+                        'contact'            => $contactInfo,
+                        'subscription_used'  => true,
                         'remaining_contacts' => $remaining - 1,
+                        'safety_notice'      => self::SAFETY_DISCLAIMER,
                     ], 'Unlocked via subscription');
                 }
             }
@@ -218,9 +224,10 @@ class ApiUnlockController extends BaseApiController
                     \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
 
                     return $this->sendSuccess([
-                        'contact' => $contactInfo,
-                        'new_balance' => (float) $user->wallet_balance,
+                        'contact'         => $contactInfo,
+                        'new_balance'     => (float) $user->wallet_balance,
                         'coupon_discount' => $discountAmount,
+                        'safety_notice'   => self::SAFETY_DISCLAIMER,
                     ], 'Unlocked via wallet');
                 } else {
                     DB::rollBack();
@@ -243,7 +250,8 @@ class ApiUnlockController extends BaseApiController
                 );
                 DB::commit();
                 return $this->sendSuccess([
-                    'contact' => $contactInfo,
+                    'contact'       => $contactInfo,
+                    'safety_notice' => self::SAFETY_DISCLAIMER,
                 ], 'Unlocked for free');
             }
 

@@ -55,10 +55,23 @@ class PaymentFulfillmentService
             } else {
                 $query->where('user_id', $payment->user_id);
             }
-            $updated = $query->update(['listing_fee_paid' => true, 'status' => 'active', 'listing_payment_id' => $payment->id]);
-            if ($updated !== 1) {
+            $room = $query->first();
+            if (!$room) {
                 throw new \RuntimeException('Listing room was not found or is not owned by the payer.');
             }
+
+            $updateData = [
+                'listing_fee_paid'   => true,
+                'status'             => 'active',
+                'listing_payment_id' => $payment->id,
+                'expires_at'         => null,
+            ];
+
+            if ($room->listing_status === 'approved') {
+                $updateData['listing_status'] = 'approved';
+            }
+
+            $room->update($updateData);
         } elseif ($payment->type === 'featured') {
             $updated = Room::whereKey($payment->reference_id)
                 ->where(function ($q) use ($payment) {

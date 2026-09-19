@@ -216,11 +216,14 @@ class Room extends Model
     }
 
     /**
-     * Anti-bypass: Detect direct phone numbers or contact phrases in title/description.
+     * Anti-bypass: Detect direct phone numbers, emails, or contact phrases in text.
      */
-    public function detectDirectContactInfo(): array
+    public static function detectContactInfoInText(?string $text): array
     {
-        $text = ($this->title ?? '') . ' ' . ($this->description ?? '');
+        if (empty($text)) {
+            return ['flagged' => false, 'count' => 0, 'matches' => []];
+        }
+
         $found = [];
 
         // Match standard 10-digit Indian numbers starting with 6, 7, 8, 9
@@ -230,27 +233,40 @@ class Room extends Model
             }
         }
 
-        // Match spaced numbers like 98765 43210 or 9876-543-210
-        if (preg_match_all('/\b[6-9]\d{4}[\s-]\d{5}\b/', $text, $matches)) {
+        // Match spaced/formatted numbers like 98765 43210 or 9 8 7 6 5 4 3 2 1 0 or 9876-543-210
+        if (preg_match_all('/[6-9](?:[\s\-\.]*\d){9}/', $text, $matches)) {
             foreach ($matches[0] as $m) {
                 $found[] = trim($m);
             }
         }
 
-        // Match evasion keywords like "call me at 98...", "whatsapp on 98..."
+        // Match evasion keywords like "call me at 98...", "whatsapp on 98...", "contact 98..."
         if (preg_match_all('/(?:call|whatsapp|contact|ph(?:one)?|mob(?:ile)?)\s*(?:me|on|at|no|number)?\s*[:=\-]?\s*(\d{5,12})/i', $text, $matches)) {
             foreach ($matches[0] as $m) {
                 $found[] = trim($m);
             }
         }
 
-        $found = array_unique($found);
+        // Match email addresses
+        if (preg_match_all('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $text, $matches)) {
+            foreach ($matches[0] as $m) {
+                $found[] = trim($m);
+            }
+        }
+
+        $found = array_values(array_unique($found));
 
         return [
             'flagged' => !empty($found),
-            'count' => count($found),
+            'count'   => count($found),
             'matches' => array_slice($found, 0, 3),
         ];
+    }
+
+    public function detectDirectContactInfo(): array
+    {
+        $text = ($this->title ?? '') . ' ' . ($this->description ?? '') . ' ' . ($this->address ?? '');
+        return self::detectContactInfoInText($text);
     }
 
     /**

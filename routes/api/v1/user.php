@@ -60,8 +60,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/referral-stats',   [ApiDashboardController::class, 'referralStats']);
 
     // Unlocking Contacts (All authenticated members)
-    Route::post('/unlock/{room}',   [ApiUnlockController::class, 'unlock'])->middleware('throttle:10,1');
-    Route::get('/unlocks',          [ApiAccountController::class, 'unlocks']);
+    Route::post('/unlock/{room}',        [ApiUnlockController::class, 'unlock'])->middleware('throttle:10,1');
+    Route::get('/unlocks',               [ApiAccountController::class, 'unlocks']);
+    Route::post('/rooms/{room}/report',  [ApiRoomController::class, 'report'])->middleware('throttle:10,1');
 
     // Wishlist (All authenticated members)
     Route::get('/wishlist',                  [ApiWishlistController::class, 'index']);

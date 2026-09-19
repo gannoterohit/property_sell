@@ -403,6 +403,15 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Please check your input and try again.', $validator->errors(), 422);
         }
 
+        // Anti-bypass check: prevent direct contact numbers or emails in title, description, address
+        $checkText = ($request->input('title') ?? '') . ' ' . ($request->input('description') ?? '') . ' ' . ($request->input('address') ?? '');
+        $contactCheck = Room::detectContactInfoInText($checkText);
+        if ($contactCheck['flagged']) {
+            return $this->sendError('For security and verified discovery, direct phone numbers or email addresses are not allowed in description or address. Tenants unlock verified contacts through ApnaNest.', [
+                'contact_details' => ['Please remove personal contact info from text: ' . implode(', ', $contactCheck['matches'])]
+            ], 422);
+        }
+
         $newPhotoPaths = [];
         $newVideoPath = null;
         DB::beginTransaction();
@@ -425,8 +434,7 @@ class ApiRoomController extends BaseApiController
             if ($isBroker) {
                 $data['broker_id'] = Auth::id();
                 $data['listed_by'] = 'broker';
-                $expiryDays = (int) \App\Models\BrokerSetting::get('broker_listing_expiry_days', 30);
-                $data['expires_at'] = now()->addDays($expiryDays > 0 ? $expiryDays : 30);
+                $data['expires_at'] = null; // Listings are count/package based
             } else {
                 $data['listed_by'] = 'owner';
             }
@@ -687,6 +695,15 @@ class ApiRoomController extends BaseApiController
 
         if ($validator->fails()) {
             return $this->sendError('Please check your input and try again.', $validator->errors(), 422);
+        }
+
+        // Anti-bypass check: prevent direct contact numbers or emails in title, description, address
+        $checkText = ($request->input('title') ?? '') . ' ' . ($request->input('description') ?? '') . ' ' . ($request->input('address') ?? '');
+        $contactCheck = Room::detectContactInfoInText($checkText);
+        if ($contactCheck['flagged']) {
+            return $this->sendError('For security and verified discovery, direct phone numbers or email addresses are not allowed in description or address. Tenants unlock verified contacts through ApnaNest.', [
+                'contact_details' => ['Please remove personal contact info from text: ' . implode(', ', $contactCheck['matches'])]
+            ], 422);
         }
 
         $data = $validator->validated();
@@ -1222,6 +1239,67 @@ class ApiRoomController extends BaseApiController
             ],
             'share_url' => route('rooms.show', $room),
         ]);
+    }
+
+    /**
+     * Report a room listing (Already Rented, Fake, Wrong Contact, etc.)
+     */
+    public function report(Request $request, $id)
+    {
+        $request->validate([
+            'reason'  => 'required|string|in:already_rented,wrong_contact,fake_listing,broker_posing_as_owner,inappropriate,other',
+            'details' => 'nullable|string|max:500',
+        ]);
+
+        $room = Room::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', $id)->orWhere('slug', $id);
+            } else {
+                $q->where('slug', $id);
+            }
+        })->first();
+
+        if (!$room) {
+            return $this->sendError('Room not found', [], 404);
+        }
+
+        $user = Auth::user();
+        $reasonLabels = [
+            'already_rented'         => 'Already Rented / Sold',
+            'wrong_contact'          => 'Wrong / Inactive Phone Number',
+            'fake_listing'           => 'Fake / Misleading Listing',
+            'broker_posing_as_owner' => 'Broker Posing as Direct Owner',
+            'inappropriate'          => 'Inappropriate Content or Photos',
+            'other'                  => 'Other Issue',
+        ];
+
+        $reasonText = $reasonLabels[$request->reason] ?? ucfirst(str_replace('_', ' ', $request->reason));
+        $detailsText = $request->filled('details') ? trim($request->details) : 'No additional details provided';
+
+        $noteEntry = "[" . now()->format('d M Y, h:i A') . "] Reported by {$user->name} (User #{$user->id}): {$reasonText}. Note: {$detailsText}";
+        $existingNotes = $room->moderation_note ? ($room->moderation_note . "\n" . $noteEntry) : $noteEntry;
+
+        $room->update([
+            'moderation_status' => 'reported',
+            'moderation_note'   => $existingNotes,
+        ]);
+
+        try {
+            \App\Models\AdminNotification::send(
+                'room_reported',
+                "Listing Reported: {$room->title}",
+                "User {$user->name} reported '{$room->title}' for '{$reasonText}'.",
+                route('admin.all-rooms', ['search' => $room->title]),
+                'fa-flag'
+            );
+        } catch (\Exception $e) {
+            \Log::warning('Admin notification for room report failed: ' . $e->getMessage());
+        }
+
+        return $this->sendSuccess([
+            'room_id' => $room->id,
+            'status'  => 'reported',
+        ], 'Thank you for reporting. Our moderation team will review this listing shortly.');
     }
 }
 

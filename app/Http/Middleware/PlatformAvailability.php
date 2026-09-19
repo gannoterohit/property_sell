@@ -87,8 +87,7 @@ class PlatformAvailability
                 'api/v1/webhook/razorpay',
                 'api/v1/settings',
                 'api/v1/auth/send-otp',
-                'api/v1/auth/login',
-                'api/v1/admin/auth/login'
+                'api/v1/auth/login'
             );
     }
 

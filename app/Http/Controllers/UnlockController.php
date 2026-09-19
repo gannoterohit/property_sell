@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 class UnlockController extends Controller
 {
+    public const SAFETY_DISCLAIMER = 'Suraksha Salah: Never pay any advance token money, visit charges, or deposit before physically inspecting the property. ApnaNest provides verified host contacts for direct enquiry only.';
+
     public function index()
     {
         $unlocks = Enquiry::where('user_id', Auth::id())
@@ -81,6 +83,7 @@ class UnlockController extends Controller
                 'success' => true,
                 'already_unlocked' => true,
                 'contact' => $contact,
+                'safety_notice' => self::SAFETY_DISCLAIMER,
             ]);
         }
 
@@ -110,6 +113,7 @@ class UnlockController extends Controller
                     'already_unlocked' => true,
                     'free_unlock' => true,
                     'contact' => $contact,
+                    'safety_notice' => self::SAFETY_DISCLAIMER,
                 ]);
             }
 
@@ -155,6 +159,7 @@ class UnlockController extends Controller
                         'subscription_used' => true,
                         'remaining_contacts' => $remaining - 1,
                         'contact' => $contact,
+                        'safety_notice' => self::SAFETY_DISCLAIMER,
                     ]);
                 }
             }
@@ -190,6 +195,7 @@ class UnlockController extends Controller
                     'free_credit_used' => true,
                     'remaining_credits' => $user->free_unlocks,
                     'contact' => $contact,
+                    'safety_notice' => self::SAFETY_DISCLAIMER,
                 ]);
             }
 
@@ -234,8 +240,10 @@ class UnlockController extends Controller
                         'success' => true,
                         'already_unlocked' => true,
                         'wallet_used' => true,
-                        'new_balance' => $user->wallet_balance,
                         'contact' => $contact,
+                        'new_balance' => $user->wallet_balance,
+                        'safety_notice' => self::SAFETY_DISCLAIMER,
+                        'message' => 'Contact unlocked successfully using wallet balance!'
                     ]);
                 } else {
                     DB::rollBack();
@@ -268,12 +276,12 @@ class UnlockController extends Controller
                  ]);
  
                  DB::commit();
- 
-                 return response()->json([
-                     'success' => true,
-                     'already_unlocked' => true, // Frontend handles this by showing success message
-                     'contact' => $contact,
-                 ]);
+                  return response()->json([
+                      'success'          => true,
+                      'already_unlocked' => true,
+                      'contact'          => $contact,
+                      'safety_notice'    => self::SAFETY_DISCLAIMER,
+                  ]);
             }
             
             // Create payment record
