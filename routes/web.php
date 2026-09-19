@@ -140,6 +140,11 @@ Route::post('/contact-us', [ContactController::class, 'store'])
     ->middleware('throttle:public_form')
     ->name('pages.contact.store');
 
+// Newsletter subscription
+Route::post('/newsletter/subscribe', [\App\Http\Controllers\SubscriberController::class, 'store'])
+    ->middleware('throttle:public_form')
+    ->name('newsletter.subscribe');
+
 // External callbacks and framework auth routes
 Route::post('/webhook/razorpay', [RazorpayController::class, 'webhook'])->name('razorpay.webhook');
 require __DIR__.'/auth.php';

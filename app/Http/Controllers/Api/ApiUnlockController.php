@@ -208,13 +208,15 @@ class ApiUnlockController extends BaseApiController
                         'status' => 'completed',
                     ]);
 
-                    Enquiry::create([
-                        'user_id' => $user->id,
-                        'room_id' => $room->id,
-                        'payment_id' => $payment->id,
-                        'unlocked' => true,
-                        'unlocked_at' => now(),
-                    ]);
+                    Enquiry::updateOrCreate(
+                        ['user_id' => $user->id, 'room_id' => $room->id],
+                        [
+                            'payment_id' => $payment->id,
+                            'unlocked' => true,
+                            'unlocked_at' => now(),
+                            'notes' => 'Unlocked via Wallet Balance Deduction',
+                        ]
+                    );
 
                     if ($appliedOffer) {
                         $appliedOffer->recordUsage($user->id, 'unlock', $room->id, $unlockFee, $discountAmount);
@@ -246,9 +248,15 @@ class ApiUnlockController extends BaseApiController
                 ]);
                 Enquiry::updateOrCreate(
                     ['user_id' => Auth::id(), 'room_id' => $room->id],
-                    ['payment_id' => $payment->id, 'unlocked' => true, 'unlocked_at' => now()]
+                    [
+                        'payment_id' => $payment->id,
+                        'unlocked' => true,
+                        'unlocked_at' => now(),
+                        'notes' => 'Unlocked for free',
+                    ]
                 );
                 DB::commit();
+                \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
                 return $this->sendSuccess([
                     'contact'       => $contactInfo,
                     'safety_notice' => self::SAFETY_DISCLAIMER,

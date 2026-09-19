@@ -178,13 +178,15 @@ class UnlockController extends Controller
                     'status' => 'completed'
                 ]);
                 
-                Enquiry::create([
-                    'user_id' => $user->id,
-                    'room_id' => $room->id,
-                    'payment_id' => $payment->id,
-                    'unlocked' => true,
-                    'unlocked_at' => now()
-                ]);
+                Enquiry::updateOrCreate(
+                    ['user_id' => $user->id, 'room_id' => $room->id],
+                    [
+                        'payment_id' => $payment->id,
+                        'unlocked' => true,
+                        'unlocked_at' => now(),
+                        'notes' => 'Unlocked via Free Referral Credit',
+                    ]
+                );
                 
                 DB::commit();
                 \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
@@ -266,16 +268,20 @@ class UnlockController extends Controller
                      'status' => 'completed'
                  ]);
  
-                 // Create enquiry record
-                 $enquiry = Enquiry::create([
-                     'user_id' => Auth::id(),
-                     'room_id' => $room->id,
-                     'payment_id' => $payment->id,
-                     'unlocked' => true,
-                     'unlocked_at' => now()
-                 ]);
+                 // Create or update enquiry record
+                 $enquiry = Enquiry::updateOrCreate(
+                     ['user_id' => Auth::id(), 'room_id' => $room->id],
+                     [
+                         'payment_id' => $payment->id,
+                         'unlocked' => true,
+                         'unlocked_at' => now(),
+                         'notes' => 'Unlocked for zero fee',
+                     ]
+                 );
  
                  DB::commit();
+                 \App\Services\NotificationService::notifyContactUnlocked(Auth::user(), $room);
+
                   return response()->json([
                       'success'          => true,
                       'already_unlocked' => true,
