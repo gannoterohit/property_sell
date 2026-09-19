@@ -29,7 +29,7 @@ class SitemapController extends Controller
 
         foreach (CmsPage::where('status', 'published')->orderBy('sort_order')->get() as $page) {
             $urls[] = [
-                'loc' => $publicUrl($page->slug),
+                'loc' => $publicUrl('page/' . $page->slug),
                 'lastmod' => optional($page->updated_at)->toAtomString() ?? now()->toAtomString(),
                 'changefreq' => 'monthly',
                 'priority' => '0.5',
