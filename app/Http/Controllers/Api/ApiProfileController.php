@@ -24,24 +24,40 @@ class ApiProfileController extends BaseApiController
     }
 
     /**
-     * Update profile details
+     * Update profile details.
+     * All roles: name, phone, avatar.
+     * Broker role additionally: city, agency_name, agency_address, agency_gst, broker_license.
      */
     public function update(Request $request)
     {
         $user = Auth::user();
-        
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:15',
-            'avatar' => 'nullable|image|max:2048'
-        ]);
+
+        // Base validation (all roles)
+        $rules = [
+            'name'   => 'required|string|max:255',
+            'phone'  => 'nullable|string|max:15',
+            'avatar' => 'nullable|image|max:2048',
+        ];
+
+        // Broker-specific fields (matches web BrokerDashboardController@updateProfile)
+        if ($user->role === 'broker') {
+            $rules['city']           = 'nullable|string|max:100';
+            $rules['agency_name']    = 'nullable|string|max:255';
+            $rules['agency_address'] = 'nullable|string|max:500';
+            $rules['agency_gst']     = 'nullable|string|max:50';
+            $rules['broker_license'] = 'nullable|string|max:100';
+        }
+
+        $validator = Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
             return $this->sendError('Please check your input and try again.', $validator->errors(), 422);
         }
 
-        $user->name = $request->name;
-        $user->phone = $request->phone;
+        $data = $validator->validated();
+        unset($data['avatar']);
+
+        $user->fill($data);
 
         if ($request->hasFile('avatar')) {
             if ($user->avatar) {

@@ -20,10 +20,13 @@ Route::post('/auth/forgot-password', [ApiAuthController::class, 'sendPasswordRes
 Route::post('/auth/reset-password', [ApiAuthController::class, 'resetPassword'])->middleware('throttle:strict_login');
 
 // ── Rooms (Public Browse) ─────────────────
-Route::get('/rooms',                   [ApiRoomController::class, 'index']);
-Route::get('/rooms/{room}',            [ApiRoomController::class, 'show']);
-Route::get('/rooms/{room}/similar',    [ApiRoomController::class, 'similar']);
-Route::post('/rooms/detect-city',      [ApiRoomController::class, 'detectCity']);
+Route::get('/rooms/compare',            [ApiRoomController::class, 'compare']);
+Route::get('/localities/suggest',       [\App\Http\Controllers\RoomController::class, 'suggestLocalities']);
+Route::get('/rooms',                    [ApiRoomController::class, 'index']);
+Route::get('/rooms/{room}',             [ApiRoomController::class, 'show']);
+Route::get('/rooms/{room}/brochure',    [ApiRoomController::class, 'brochure']);
+Route::get('/rooms/{room}/similar',     [ApiRoomController::class, 'similar']);
+Route::post('/rooms/detect-city',       [ApiRoomController::class, 'detectCity']);
 Route::get('/rooms-map-search',        [ApiRoomController::class, 'mapSearch']);
 Route::get('/cities',                  [ApiRoomController::class, 'getCities']);
 Route::get('/room-options',            [ApiRoomOptionController::class, 'index']);

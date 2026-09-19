@@ -283,22 +283,74 @@ class ApiRoomController extends BaseApiController
         return $this->sendError('No nearby city found with listings', [], 404);
     }
 
+
     /**
-     * List rooms owned by the authenticated user or managed as broker
+     * List rooms owned by the authenticated user or managed as broker.
+     * Role-aware: owner sees user_id rooms; broker sees broker_id rooms.
+     * Supports ?status=active|pending|rejected|booked|expired, ?purpose=rent|sell, ?colony_id=X
      */
     public function myRooms(Request $request)
     {
-        $userId = Auth::id();
-        $rooms = Room::where(function ($q) use ($userId) {
-                $q->where('user_id', $userId)
-                  ->orWhere('broker_id', $userId);
-            })
-            ->orderBy('created_at', 'desc')
-            ->paginate($request->get('limit', 10));
+        $userId   = Auth::id();
+        $isBroker = Auth::user()->role === 'broker';
+
+        // Owners see only their own rooms; brokers see only the rooms they manage
+        $query = $isBroker
+            ? Room::where('broker_id', $userId)
+            : Room::where('user_id', $userId);
+
+        $query->with(['rejectionReasons']);
+
+        // Status filter (matches web OwnerController & BrokerDashboardController filtering)
+        if ($status = $request->get('status')) {
+            if ($status === 'active') {
+                $query->where('status', 'active')->where('listing_status', 'approved');
+            } elseif ($status === 'pending') {
+                $query->where('listing_status', 'pending');
+            } elseif ($status === 'rejected') {
+                $query->where('listing_status', 'rejected');
+            } elseif ($status === 'booked') {
+                $query->where('status', 'booked');
+            } elseif ($status === 'expired') {
+                $query->where('expires_at', '<', now());
+            }
+        }
+
+        // Purpose filter (rent / sell)
+        if ($purpose = $request->get('purpose')) {
+            if (in_array($purpose, ['rent', 'sell'], true)) {
+                $query->where('purpose', $purpose);
+            }
+        }
+
+        // Colony filter (broker only — matches web broker properties page)
+        if ($isBroker && $colonyId = $request->get('colony_id')) {
+            $query->where('colony_id', $colonyId);
+        }
+
+        $rooms = $query->orderBy('created_at', 'desc')
+            ->paginate(max(1, min(50, $request->integer('limit', 10))));
+
+        // Tab counts (matches web's roomCounts array)
+        $baseQ = $isBroker
+            ? Room::where('broker_id', $userId)
+            : Room::where('user_id', $userId);
+
+        $counts = [
+            'all'      => (clone $baseQ)->count(),
+            'active'   => (clone $baseQ)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => (clone $baseQ)->where('listing_status', 'pending')->count(),
+            'rejected' => (clone $baseQ)->where('listing_status', 'rejected')->count(),
+            'booked'   => (clone $baseQ)->where('status', 'booked')->count(),
+        ];
+        if ($isBroker) {
+            $counts['expired'] = (clone $baseQ)->where('expires_at', '<', now())->count();
+        }
 
         return $this->sendPaginated(
             RoomResource::collection($rooms),
-            'Rooms fetched successfully.'
+            'Rooms fetched successfully.',
+            ['counts' => $counts]
         );
     }
 
@@ -1106,4 +1158,70 @@ class ApiRoomController extends BaseApiController
             'count'   => $markers->count(),
         ], 'Map markers fetched successfully.');
     }
+
+    /**
+     * Compare properties by ID
+     */
+    public function compare(Request $request)
+    {
+        $rawIds = $request->get('ids');
+        $ids = [];
+        if (is_array($rawIds)) {
+            $ids = array_filter(array_map('intval', $rawIds));
+        } elseif (is_string($rawIds) && trim($rawIds) !== '') {
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+        }
+
+        $ids = array_slice(array_unique($ids), 0, 4);
+
+        if (empty($ids)) {
+            return $this->sendError('Please provide property IDs to compare.', [], 422);
+        }
+
+        $rooms = Room::publicVisible()
+            ->whereIn('id', $ids)
+            ->with(['owner', 'broker', 'propertyType', 'propertyCategory'])
+            ->get()
+            ->sortBy(fn ($room) => array_search($room->id, $ids))
+            ->values();
+
+        $allAmenities = RoomOption::activeLabelsFor('amenity')->values()->all();
+        if (empty($allAmenities)) {
+            $allAmenities = ['WiFi', 'AC', 'Attached Bathroom', 'Geyser', 'RO Water', 'Parking', 'Refrigerator', 'Power Backup', 'Security/CCTV', 'Lift', 'Balcony', 'Washing Machine'];
+        }
+
+        return $this->sendSuccess([
+            'properties'     => RoomResource::collection($rooms),
+            'amenities_list' => $allAmenities,
+        ]);
+    }
+
+    /**
+     * Get property brochure data / shareable payload
+     */
+    public function brochure($id)
+    {
+        $room = Room::publicVisible()
+            ->with(['owner', 'broker', 'propertyType', 'propertyCategory'])
+            ->where(fn ($q) => $q->where('id', $id)->orWhere('slug', $id))
+            ->first();
+
+        if (!$room) {
+            return $this->sendError('Property not found.', [], 404);
+        }
+
+        $contactPerson = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+
+        return $this->sendSuccess([
+            'property' => new RoomResource($room),
+            'contact'  => [
+                'name'         => $contactPerson?->name,
+                'agency_name'  => $contactPerson?->agency_name,
+                'phone'        => $contactPerson?->phone,
+                'email'        => $contactPerson?->email,
+            ],
+            'share_url' => route('rooms.show', $room),
+        ]);
+    }
 }
+

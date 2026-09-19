@@ -26,5 +26,6 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::post('/rooms/{room}/toggle-status',  [ApiRoomController::class, 'toggleStatus']);
     Route::post('/rooms/{room}/booked',          [ApiRoomController::class, 'markBooked']);
     Route::post('/rooms/{room}/available',       [ApiRoomController::class, 'markAvailable']);
-    Route::post('/rooms/{room}/feature',        [ApiRoomController::class, 'makeFeatured']);
+    Route::post('/rooms/{room}/feature',         [ApiRoomController::class, 'makeFeatured']);
+    Route::post('/rooms/{room}/featured',        [ApiRoomController::class, 'makeFeatured']);
 });

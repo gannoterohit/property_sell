@@ -10,6 +10,7 @@ use App\Models\Enquiry;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ApiBrokerController extends BaseApiController
 {
@@ -46,12 +47,12 @@ class ApiBrokerController extends BaseApiController
         $recentPayments = BrokerPayment::where('broker_id', $broker->id)->latest()->limit(5)->get();
 
         return $this->sendSuccess([
-            'stats'              => $stats,
-            'wallet'             => $wallet,
-            'credits'            => $credits,
-            'recent_properties'  => $recentProperties,
-            'recent_transactions'=> $recentTransactions,
-            'recent_payments'    => $recentPayments,
+            'stats'               => $stats,
+            'wallet'              => $wallet,
+            'credits'             => $credits,
+            'recent_properties'   => $recentProperties,
+            'recent_transactions' => $recentTransactions,
+            'recent_payments'     => $recentPayments,
         ]);
     }
 
@@ -63,6 +64,11 @@ class ApiBrokerController extends BaseApiController
         ], 'Broker approval status fetched successfully.');
     }
 
+    /**
+     * List broker's properties.
+     * Supports: ?status=, ?listing_status=, ?purpose=rent|sell, ?colony_id=
+     * (Matches web BrokerDashboardController@properties)
+     */
     public function properties(Request $request)
     {
         $broker = Auth::user();
@@ -74,15 +80,27 @@ class ApiBrokerController extends BaseApiController
         if ($listingStatus = $request->get('listing_status')) {
             $query->where('listing_status', $listingStatus);
         }
+        // Purpose filter (rent / sell) — added to match web
+        if ($purpose = $request->get('purpose')) {
+            if (in_array($purpose, ['rent', 'sell'], true)) {
+                $query->where('purpose', $purpose);
+            }
+        }
+        // Colony filter — added to match web
+        if ($colonyId = $request->get('colony_id')) {
+            $query->where('colony_id', $colonyId);
+        }
 
         $properties = $query->latest()->paginate(max(1, min(50, $request->integer('limit', 20))));
 
+        $baseQ = Room::where('broker_id', $broker->id);
         $roomCounts = [
-            'all'      => Room::where('broker_id', $broker->id)->count(),
-            'active'   => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending'  => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
-            'rejected' => Room::where('broker_id', $broker->id)->where('listing_status', 'rejected')->count(),
-            'booked'   => Room::where('broker_id', $broker->id)->where('status', 'booked')->count(),
+            'all'      => (clone $baseQ)->count(),
+            'active'   => (clone $baseQ)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => (clone $baseQ)->where('listing_status', 'pending')->count(),
+            'rejected' => (clone $baseQ)->where('listing_status', 'rejected')->count(),
+            'booked'   => (clone $baseQ)->where('status', 'booked')->count(),
+            'expired'  => (clone $baseQ)->where('expires_at', '<', now())->count(),
         ];
 
         return $this->sendSuccess([
@@ -91,58 +109,107 @@ class ApiBrokerController extends BaseApiController
         ]);
     }
 
+    /**
+     * List broker's enquiries / leads.
+     * Supports: ?status= (unlocked filter), ?lead_status=, ?search=, ?view=pipeline
+     * Returns: status_counts breakdown (matches web BrokerDashboardController@enquiries)
+     */
     public function enquiries(Request $request)
     {
         $broker = Auth::user();
-        $query = Enquiry::whereHas('room', function ($q) use ($broker) {
-            $q->where('broker_id', $broker->id);
-        })->with(['user', 'room', 'payment']);
+        $search = trim((string) $request->get('search', ''));
+
+        $baseQueryFn = function () use ($broker, $search) {
+            $q = Enquiry::whereHas('room', function ($rq) use ($broker) {
+                $rq->where('broker_id', $broker->id)
+                   ->orWhere('user_id', $broker->id);
+            })->with(['user', 'room', 'payment']);
+
+            if ($search !== '') {
+                $q->where(function ($sq) use ($search) {
+                    $sq->whereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                           ->orWhere('phone', 'like', "%{$search}%")
+                           ->orWhere('email', 'like', "%{$search}%");
+                    })->orWhereHas('room', function ($rq) use ($search) {
+                        $rq->where('title', 'like', "%{$search}%")
+                           ->orWhere('city', 'like', "%{$search}%");
+                    });
+                });
+            }
+
+            return $q;
+        };
+
+        $query = $baseQueryFn();
 
         if ($request->filled('status')) {
             $query->where('unlocked', $request->boolean('status'));
         }
 
+        // Lead status filter — field name is 'status' on the Enquiry model (matches web)
         if ($request->filled('lead_status')) {
-            $query->where('lead_status', $request->lead_status);
-        }
-
-        if ($search = trim($request->get('search', ''))) {
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('user', function ($uq) use ($search) {
-                    $uq->where('name', 'like', "%{$search}%")
-                       ->orWhere('phone', 'like', "%{$search}%")
-                       ->orWhere('email', 'like', "%{$search}%");
-                })->orWhereHas('room', function ($rq) use ($search) {
-                    $rq->where('title', 'like', "%{$search}%")
-                       ->orWhere('city', 'like', "%{$search}%");
-                });
-            });
+            $query->where('status', $request->lead_status);
         }
 
         $enquiries = $query->latest()->paginate(max(1, min(50, $request->integer('limit', 20))));
 
-        return $this->sendSuccess($enquiries);
+        // Status counts (matches web's statusCounts)
+        $statusCounts = [
+            'all'              => $baseQueryFn()->count(),
+            'new'              => $baseQueryFn()->where('status', 'new')->count(),
+            'contacted'        => $baseQueryFn()->where('status', 'contacted')->count(),
+            'visit_scheduled'  => $baseQueryFn()->where('status', 'visit_scheduled')->count(),
+            'closed'           => $baseQueryFn()->where('status', 'closed')->count(),
+            'lost'             => $baseQueryFn()->where('status', 'lost')->count(),
+        ];
+
+        $result = [
+            'enquiries'     => $enquiries,
+            'status_counts' => $statusCounts,
+        ];
+
+        // Pipeline / kanban view (matches web BrokerDashboardController@enquiries pipeline logic)
+        if ($request->get('view') === 'pipeline') {
+            $pipelineEnquiries = $baseQueryFn()->latest()->limit(150)->get()
+                ->groupBy(function ($item) {
+                    return $item->status ?: 'new';
+                });
+            $result['pipeline'] = $pipelineEnquiries;
+        }
+
+        return $this->sendSuccess($result);
     }
 
+    /**
+     * Update enquiry / lead status.
+     * Uses 'status' field (matching web). Allowed: new, contacted, visit_scheduled, closed, lost
+     * (Web BrokerDashboardController@updateEnquiryStatus)
+     */
     public function updateEnquiryStatus(Request $request, Enquiry $enquiry)
     {
         $broker = Auth::user();
 
-        if ($enquiry->room?->broker_id !== $broker->id && $enquiry->room?->user_id !== $broker->id) {
+        // Verify ownership (matches web logic exactly)
+        $room = $enquiry->room;
+        if (!$room || ($room->broker_id !== $broker->id && $room->user_id !== $broker->id)) {
             return $this->sendError('Unauthorized', [], 403);
         }
 
         $validated = $request->validate([
-            'lead_status' => 'required|in:new,contacted,visit_scheduled,converted,lost',
-            'notes' => 'nullable|string|max:500',
+            'status' => 'required|in:new,contacted,visit_scheduled,closed,lost',
+            'notes'  => 'nullable|string|max:1000',
         ]);
 
         $enquiry->update([
-            'lead_status' => $validated['lead_status'],
-            'notes' => $validated['notes'] ?? $enquiry->notes,
+            'status' => $validated['status'],
+            'notes'  => array_key_exists('notes', $validated) ? $validated['notes'] : $enquiry->notes,
         ]);
 
-        return $this->sendSuccess($enquiry->fresh(['user', 'room']), 'Enquiry status updated successfully.');
+        return $this->sendSuccess(
+            $enquiry->fresh(['user', 'room']),
+            'Lead status updated to ' . ucfirst(str_replace('_', ' ', $enquiry->status))
+        );
     }
 
     public function duplicate(Room $room)
@@ -222,21 +289,42 @@ class ApiBrokerController extends BaseApiController
         return $this->sendSuccess($broker);
     }
 
+    /**
+     * Update broker profile.
+     * Includes: name, phone, city, agency_name, agency_address, agency_gst, broker_license, avatar
+     * (Matches web BrokerDashboardController@updateProfile)
+     */
     public function updateProfile(Request $request)
     {
         $broker = Auth::user();
 
         $data = $request->validate([
-            'name'            => 'required|string|max:255',
-            'phone'           => 'nullable|string|max:20',
-            'agency_name'     => 'nullable|string|max:255',
-            'agency_address'  => 'nullable|string|max:500',
-            'agency_gst'      => 'nullable|string|max:50',
-            'broker_license'  => 'nullable|string|max:100',
+            'name'           => 'required|string|max:255',
+            'phone'          => 'nullable|string|max:20',
+            'city'           => 'nullable|string|max:100',    // Added to match web
+            'agency_name'    => 'nullable|string|max:255',
+            'agency_address' => 'nullable|string|max:500',
+            'agency_gst'     => 'nullable|string|max:50',
+            'broker_license' => 'nullable|string|max:100',
+            'avatar'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Added to match web
         ]);
+
+        // Handle avatar upload (matches web BrokerDashboardController logic)
+        if ($request->hasFile('avatar')) {
+            if ($broker->avatar && Storage::disk('public')->exists($broker->avatar)) {
+                Storage::disk('public')->delete($broker->avatar);
+            }
+            if (class_exists(\App\Services\ImageOptimizer::class)) {
+                $data['avatar'] = \App\Services\ImageOptimizer::optimize($request->file('avatar'), 'avatar');
+            } else {
+                $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            }
+        } else {
+            unset($data['avatar']);
+        }
 
         $broker->update($data);
 
-        return $this->sendSuccess($broker, 'Profile updated successfully.');
+        return $this->sendSuccess($broker->fresh(), 'Profile updated successfully.');
     }
 }

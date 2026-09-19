@@ -10,15 +10,24 @@ Route::middleware(['auth:sanctum', 'role:broker'])->prefix('broker')->group(func
     Route::get('/dashboard',    [ApiBrokerController::class, 'dashboard']);
     Route::get('/pending',      [ApiBrokerController::class, 'pending']);
     Route::get('/plans',        [\App\Http\Controllers\Api\ApiSubscriptionController::class, 'plans']);
+    Route::get('/requirements', [\App\Http\Controllers\Api\ApiBrokerRequirementController::class, 'index']);
 
     Route::middleware('broker.active')->group(function () {
+    Route::post('/requirements',                         [\App\Http\Controllers\Api\ApiBrokerRequirementController::class, 'store']);
+    Route::patch('/requirements/{requirement}/status',    [\App\Http\Controllers\Api\ApiBrokerRequirementController::class, 'updateStatus']);
+    Route::post('/requirements/{requirement}/status',     [\App\Http\Controllers\Api\ApiBrokerRequirementController::class, 'updateStatus']);
+    Route::delete('/requirements/{requirement}',         [\App\Http\Controllers\Api\ApiBrokerRequirementController::class, 'destroy']);
+    Route::get('/requirements/{requirement}/matches',    [\App\Http\Controllers\Api\ApiBrokerRequirementController::class, 'matches']);
+
     Route::get('/properties',   [ApiBrokerController::class, 'properties']);
     Route::get('/enquiries',    [ApiBrokerController::class, 'enquiries']);
     Route::patch('/enquiries/{enquiry}/status', [ApiBrokerController::class, 'updateEnquiryStatus']);
+    Route::post('/enquiries/{enquiry}/status',  [ApiBrokerController::class, 'updateEnquiryStatus']); // POST fallback for mobile
     Route::get('/payments',     [ApiBrokerController::class, 'payments']);
     Route::get('/transactions', [ApiBrokerController::class, 'transactions']);
     Route::get('/profile',      [ApiBrokerController::class, 'profile']);
     Route::patch('/profile',    [ApiBrokerController::class, 'updateProfile']);
+    Route::post('/profile',     [ApiBrokerController::class, 'updateProfile']); // POST for multipart avatar upload
     Route::get('/rooms/drafts', [ApiRoomDraftController::class, 'index']);
     Route::get('/rooms/drafts/latest', [ApiRoomDraftController::class, 'latest']);
     Route::get('/rooms/drafts/{id}', [ApiRoomDraftController::class, 'show']);

@@ -32,7 +32,7 @@ class ApiAccountController extends BaseApiController
     {
         $unlocks = Enquiry::where('user_id', $request->user()->id)
             ->where('unlocked', true)
-            ->with(['room.owner', 'payment'])
+            ->with(['room.owner', 'room.broker', 'payment'])  // room.broker added for broker-listed rooms
             ->latest('unlocked_at')
             ->paginate($this->limit($request));
 
