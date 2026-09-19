@@ -27,6 +27,9 @@ class LandingPageController extends Controller
 
         $city = City::where('slug', $citySlug)->first();
         if (!$city) {
+            if (\App\Models\CmsPage::where('slug', $citySlug)->where('status', 'published')->exists()) {
+                return redirect()->route('pages.show', $citySlug, 301);
+            }
             return $this->index($request);
         }
 

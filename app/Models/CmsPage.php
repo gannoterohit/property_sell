@@ -44,7 +44,7 @@ class CmsPage extends Model
 
     public function getPublicUrlAttribute(): string
     {
-        return url('/' . $this->slug);
+        return route('pages.show', $this->slug);
     }
 
     public function scopePublished(Builder $query): Builder

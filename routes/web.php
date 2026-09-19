@@ -97,6 +97,12 @@ Route::get('/projects/{slug}', function ($slug) {
     }
     return redirect()->route('colonies.show', $slug, 301);
 });
+Route::get('/colonies/{slug}', function ($slug) {
+    if (!\App\Models\Setting::isColoniesEnabled()) {
+        return redirect()->route('home');
+    }
+    return redirect()->route('colonies.show', $slug, 301);
+});
 
 // Wishlist & coupon routes (accessible to all authenticated users: user, admin, owner, broker)
 Route::middleware('auth')->group(function () {

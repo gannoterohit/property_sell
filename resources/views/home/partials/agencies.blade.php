@@ -56,7 +56,7 @@
                         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
                             <div style="position: relative; width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 22px; font-weight: 900; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25); flex-shrink: 0; overflow: hidden;">
                                 @if($agency->avatar)
-                                    <img src="{{ asset('storage/' . $agency->avatar) }}" alt="{{ $agencyDisplayName }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <img src="{{ asset('storage/' . $agency->avatar) }}" alt="{{ $agencyDisplayName }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($agencyDisplayName) }}&background=6366f1&color=ffffff';">
                                 @else
                                     <span>{{ strtoupper(substr($agencyDisplayName, 0, 1)) }}</span>
                                 @endif

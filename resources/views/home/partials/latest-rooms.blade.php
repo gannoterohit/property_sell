@@ -151,7 +151,7 @@
                                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
                                     <div class="flex items-center gap-2 min-w-0">
                                         @if($room->user?->avatar)
-                                            <img src="{{ asset('storage/'.$room->user->avatar) }}" alt="{{ $room->user?->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0">
+                                            <img src="{{ asset('storage/'.$room->user->avatar) }}" alt="{{ $room->user?->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($room->user?->name ?? 'User') }}&background=e2e8f0&color=334155';">
                                         @else
                                             <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-extrabold flex items-center justify-center text-xs shrink-0 border border-slate-200">
                                                 {{ strtoupper(substr($room->user?->name ?? 'O', 0, 1)) }}
@@ -302,7 +302,7 @@
                             <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
                                 <div class="flex items-center gap-2 min-w-0">
                                     @if($room->user?->avatar)
-                                        <img src="{{ asset('storage/'.$room->user->avatar) }}" alt="{{ $room->user?->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0">
+                                        <img src="{{ asset('storage/'.$room->user->avatar) }}" alt="{{ $room->user?->name }}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($room->user?->name ?? 'User') }}&background=e2e8f0&color=334155';">
                                     @else
                                         <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-extrabold flex items-center justify-center text-xs shrink-0 border border-slate-200">
                                             {{ strtoupper(substr($room->user?->name ?? 'O', 0, 1)) }}
