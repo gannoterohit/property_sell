@@ -640,6 +640,44 @@
 
         {{-- SIDEBAR: REVIEW, INTEGRITY & ADMINISTRATIVE ACTIONS --}}
         <aside class="admin-room-aside space-y-5">
+            {{-- Reported Moderation Alert Box --}}
+            @if($room->moderation_status === 'reported')
+                <section class="rounded-2xl border-2 border-red-300 bg-red-50/90 p-5 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2 text-red-800">
+                        <i class="fas fa-flag text-base text-red-600 animate-pulse"></i>
+                        <h2 class="text-sm font-black uppercase tracking-wider">Listing Reported by Users</h2>
+                    </div>
+                    @if($room->moderation_note)
+                        <div class="p-3 rounded-xl bg-white border border-red-200 text-xs font-mono text-slate-700 max-h-40 overflow-y-auto whitespace-pre-line">
+{{ $room->moderation_note }}
+                        </div>
+                    @endif
+                    <div class="space-y-2 pt-2">
+                        <form method="POST" action="{{ route('admin.rooms.moderation-action', $room) }}">
+                            @csrf
+                            <input type="hidden" name="action" value="dismiss_report">
+                            <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs">
+                                <i class="fas fa-check-circle"></i> Dismiss Flag (Mark Safe)
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.rooms.moderation-action', $room) }}">
+                            @csrf
+                            <input type="hidden" name="action" value="suspend_listing">
+                            <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-xs">
+                                <i class="fas fa-pause-circle"></i> Suspend Listing
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.rooms.moderation-action', $room) }}">
+                            @csrf
+                            <input type="hidden" name="action" value="warn_host">
+                            <button type="submit" class="w-full py-2.5 px-3 rounded-xl border border-red-300 bg-white text-red-700 hover:bg-red-50 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                <i class="fas fa-bell"></i> Send Warning to Host
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            @endif
+
             {{-- Review Status Box --}}
             <section class="rounded-2xl border bg-white p-5 shadow-sm space-y-4">
                 <h2 class="text-sm font-extrabold text-slate-950 flex items-center justify-between">

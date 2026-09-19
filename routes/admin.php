@@ -154,7 +154,12 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/broker-plans/{brokerPlan}/toggle-active', [AdminBrokerPlanController::class, 'toggleActive'])->name('broker-plans.toggleActive');
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
     Route::get('/all-rooms', [AdminController::class, 'rooms'])->name('all-rooms');
+    Route::get('/unlocks', [AdminController::class, 'unlocks'])->name('unlocks.index');
+    Route::get('/unlocks/export', [AdminController::class, 'exportUnlocks'])->name('unlocks.export');
     Route::get('/payments-index', [AdminController::class, 'paymentsIndex'])->name('payments.index');
+    Route::get('/payments-export', [AdminController::class, 'exportPayments'])->name('payments.export');
+    Route::post('/rooms/{room}/moderation-action', [AdminController::class, 'handleRoomModeration'])->name('rooms.moderation-action');
+    Route::post('/members/{user}/wallet-adjust', [AdminController::class, 'adjustMemberWallet'])->name('members.walletAdjust');
     Route::get('/city-alerts', [AdminController::class, 'cityAlerts'])->name('city-alerts.index');
     Route::delete('/city-alerts/{alert}', [AdminController::class, 'deleteCityAlert'])->name('city-alerts.destroy');
     Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');

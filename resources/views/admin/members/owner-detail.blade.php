@@ -12,7 +12,12 @@
             <div class="mt-3 flex items-center gap-3">
                 <div class="admin-theme-bg flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-extrabold">{{ strtoupper(substr($owner->name,0,1)) }}</div>
                 <div>
-                    <h1 class="text-2xl font-extrabold text-slate-950">{{ $owner->name }}</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-extrabold text-slate-950">{{ $owner->name }}</h1>
+                        @if($owner->phone)
+                            <x-admin.whatsapp-btn :phone="$owner->phone" :name="$owner->name" context="Your property owner account on ApnaNest" size="sm" :show-text="true" />
+                        @endif
+                    </div>
                     <p class="text-sm text-slate-500">{{ $owner->email }} - {{ $owner->phone ?: 'No phone number' }}</p>
                 </div>
             </div>

@@ -40,6 +40,7 @@ class AdminController extends Controller
 
         if ($access['listings']) {
             $pendingRooms = Room::where('listing_status', 'pending')->count();
+            $reportedRooms = Room::where('moderation_status', 'reported')->count();
             $data = array_merge($data, [
                 'rooms' => Room::where('listing_fee_paid', true)->count(),
                 'activeRooms' => Room::where('status', 'active')->where('listing_fee_paid', true)->count(),
@@ -47,11 +48,16 @@ class AdminController extends Controller
                 'activeSellRooms' => Room::where('status', 'active')->where('purpose', 'sell')->count(),
                 'approvedRooms' => Room::where('listing_status', 'approved')->count(),
                 'pendingRooms' => $pendingRooms,
+                'reportedRooms' => $reportedRooms,
                 'rejectedRooms' => Room::where('listing_status', 'rejected')->count(),
                 'recentRooms' => Room::with('owner')->latest()->limit(5)->get(),
             ]);
             $actionQueues[] = ['label' => 'Pending room approvals', 'count' => $pendingRooms, 'route' => route('admin.all-rooms', ['listing_status' => 'pending']), 'icon' => 'fa-house-circle-exclamation'];
+            if ($reportedRooms > 0) {
+                $actionQueues[] = ['label' => 'Reported / Flagged listings', 'count' => $reportedRooms, 'route' => route('admin.all-rooms', ['moderation_status' => 'reported']), 'icon' => 'fa-flag text-red-500'];
+            }
             $quickLinks[] = ['label' => 'All listings', 'route' => route('admin.all-rooms'), 'icon' => 'fa-building'];
+            $quickLinks[] = ['label' => 'Contact Unlocks (Leads)', 'route' => route('admin.unlocks.index'), 'icon' => 'fa-unlock-keyhole'];
             if ($access['listings_manage']) {
                 $quickLinks[] = ['label' => 'Add room', 'route' => route('admin.rooms.create'), 'icon' => 'fa-plus'];
             }
@@ -1396,5 +1402,314 @@ class AdminController extends Controller
             ->update(['is_read' => true, 'read_at' => now()]);
 
         return back()->with('success', 'Message marked as read.');
+    }
+
+    /**
+     * Contact Unlocks & Leads CRM
+     */
+    public function unlocks(Request $request)
+    {
+        $query = \App\Models\Enquiry::with(['user', 'room.owner', 'room.broker', 'payment'])
+            ->where('unlocked', true);
+
+        if ($request->filled('search')) {
+            $term = trim($request->search);
+            $query->where(function ($q) use ($term) {
+                $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")->orWhere('phone', 'like', "%{$term}%"))
+                    ->orWhereHas('room', fn ($r) => $r->where('title', 'like', "%{$term}%")->orWhere('city', 'like', "%{$term}%"))
+                    ->orWhereHas('room.owner', fn ($o) => $o->where('name', 'like', "%{$term}%")->orWhere('phone', 'like', "%{$term}%"));
+            });
+        }
+
+        if ($request->filled('city')) {
+            $query->whereHas('room', fn ($r) => $r->where('city', $request->city));
+        }
+
+        if ($request->filled('from')) {
+            $query->whereDate('unlocked_at', '>=', $request->date('from'));
+        }
+
+        if ($request->filled('to')) {
+            $query->whereDate('unlocked_at', '<=', $request->date('to'));
+        }
+
+        if ($request->filled('method')) {
+            $unlockMethod = $request->input('method');
+            if ($unlockMethod === 'paid') {
+                $query->whereNotNull('payment_id');
+            } elseif ($unlockMethod === 'wallet') {
+                $query->where('notes', 'like', '%Wallet%');
+            } elseif ($unlockMethod === 'subscription') {
+                $query->where('notes', 'like', '%Subscription%');
+            } elseif ($unlockMethod === 'free') {
+                $query->where(fn ($q) => $q->whereNull('payment_id')->where('notes', 'like', '%free%'));
+            }
+        }
+
+        $filtered = clone $query;
+        $unlockStats = [
+            'total' => $filtered->count(),
+            'today' => (clone $query)->whereDate('unlocked_at', today())->count(),
+            'unique_users' => (clone $filtered)->distinct('user_id')->count('user_id'),
+            'unique_rooms' => (clone $filtered)->distinct('room_id')->count('room_id'),
+        ];
+
+        $unlocks = $query->latest('unlocked_at')->paginate(20)->withQueryString();
+        $cities = Room::whereNotNull('city')->distinct()->orderBy('city')->pluck('city');
+
+        return view('admin.unlocks.index', compact('unlocks', 'unlockStats', 'cities'));
+    }
+
+    /**
+     * Export Contact Unlocks to CSV
+     */
+    public function exportUnlocks(Request $request)
+    {
+        $query = \App\Models\Enquiry::with(['user', 'room.owner', 'room.broker', 'payment'])
+            ->where('unlocked', true);
+
+        if ($request->filled('search')) {
+            $term = trim($request->search);
+            $query->where(function ($q) use ($term) {
+                $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")->orWhere('phone', 'like', "%{$term}%"))
+                    ->orWhereHas('room', fn ($r) => $r->where('title', 'like', "%{$term}%")->orWhere('city', 'like', "%{$term}%"))
+                    ->orWhereHas('room.owner', fn ($o) => $o->where('name', 'like', "%{$term}%")->orWhere('phone', 'like', "%{$term}%"));
+            });
+        }
+
+        if ($request->filled('city')) {
+            $query->whereHas('room', fn ($r) => $r->where('city', $request->city));
+        }
+
+        if ($request->filled('from')) {
+            $query->whereDate('unlocked_at', '>=', $request->date('from'));
+        }
+
+        if ($request->filled('to')) {
+            $query->whereDate('unlocked_at', '<=', $request->date('to'));
+        }
+
+        if ($request->filled('method')) {
+            $unlockMethod = $request->input('method');
+            if ($unlockMethod === 'paid') {
+                $query->whereNotNull('payment_id');
+            } elseif ($unlockMethod === 'wallet') {
+                $query->where('notes', 'like', '%Wallet%');
+            } elseif ($unlockMethod === 'subscription') {
+                $query->where('notes', 'like', '%Subscription%');
+            } elseif ($unlockMethod === 'free') {
+                $query->where(fn ($q) => $q->whereNull('payment_id')->where('notes', 'like', '%free%'));
+            }
+        }
+
+        $filename = 'contact_unlocks_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Unlock ID', 'Date & Time', 'User Name', 'User Phone', 'User Email', 'Property Title', 'City', 'Host Name', 'Host Phone', 'Host Type', 'Unlock Method', 'Payment Ref']);
+
+            $query->latest('unlocked_at')->chunk(200, function ($unlocks) use ($handle) {
+                foreach ($unlocks as $u) {
+                    $host = $u->room?->listing_type === 'broker' ? ($u->room?->broker ?: $u->room?->owner) : $u->room?->owner;
+                    fputcsv($handle, [
+                        $u->id,
+                        $u->unlocked_at ? $u->unlocked_at->format('Y-m-d H:i:s') : $u->created_at->format('Y-m-d H:i:s'),
+                        $u->user?->name ?? 'N/A',
+                        $u->user?->phone ?? 'N/A',
+                        $u->user?->email ?? 'N/A',
+                        $u->room?->title ?? 'Deleted Property',
+                        $u->room?->city ?? 'N/A',
+                        $host?->name ?? 'N/A',
+                        $host?->phone ?? 'N/A',
+                        ucfirst($u->room?->listing_type ?? 'owner'),
+                        $u->notes ?? ($u->payment_id ? 'Paid Gateway' : 'Free / Quota'),
+                        $u->payment?->transaction_id ?? $u->payment?->gateway_order_id ?? 'N/A',
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
+    /**
+     * Export Payments to CSV with active filters
+     */
+    public function exportPayments(Request $request)
+    {
+        $query = Payment::with('user');
+        if ($request->filled('search')) {
+            $term = trim($request->search);
+            $query->where(fn ($q) => $q->where('transaction_id', 'like', "%{$term}%")
+                ->orWhere('gateway_order_id', 'like', "%{$term}%")->orWhere('reference_id', 'like', "%{$term}%")
+                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")));
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+        if ($request->filled('gateway')) {
+            $query->where('gateway', $request->gateway);
+        }
+        if ($request->filled('from')) {
+            $query->whereDate('created_at', '>=', $request->date('from'));
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('created_at', '<=', $request->date('to'));
+        }
+        if ($request->filled('min_amount')) {
+            $query->where('amount', '>=', (float) $request->min_amount);
+        }
+        if ($request->filled('max_amount')) {
+            $query->where('amount', '<=', (float) $request->max_amount);
+        }
+
+        $filename = 'payments_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Payment ID', 'Date & Time', 'User Name', 'User Phone', 'User Email', 'Type', 'Amount (INR)', 'Status', 'Gateway', 'Transaction ID', 'Gateway Order ID', 'Reference ID']);
+
+            $query->latest()->chunk(200, function ($payments) use ($handle) {
+                foreach ($payments as $p) {
+                    fputcsv($handle, [
+                        $p->id,
+                        $p->created_at->format('Y-m-d H:i:s'),
+                        $p->user?->name ?? 'Guest / Deleted',
+                        $p->user?->phone ?? 'N/A',
+                        $p->user?->email ?? 'N/A',
+                        ucfirst($p->type ?? 'N/A'),
+                        $p->amount,
+                        strtoupper($p->status),
+                        ucfirst($p->gateway ?? 'Razorpay'),
+                        $p->transaction_id ?? 'N/A',
+                        $p->gateway_order_id ?? 'N/A',
+                        $p->reference_id ?? 'N/A',
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ]);
+    }
+
+    /**
+     * Handle quick moderation action on a reported room
+     */
+    public function handleRoomModeration(Request $request, Room $room)
+    {
+        $request->validate([
+            'action' => 'required|in:dismiss_report,suspend_listing,warn_host',
+            'note'   => 'nullable|string|max:1000',
+        ]);
+
+        $admin = auth()->user();
+        $timestamp = now()->format('d M Y, h:i A');
+
+        if ($request->action === 'dismiss_report') {
+            $note = "[{$timestamp}] Report dismissed by Admin {$admin->name}. Listing marked normal.";
+            $room->update([
+                'moderation_status' => 'normal',
+                'moderation_note'   => trim($room->moderation_note . "\n" . $note),
+            ]);
+            return back()->with('success', 'Report flag dismissed. Listing is now marked normal.');
+        }
+
+        if ($request->action === 'suspend_listing') {
+            $note = "[{$timestamp}] Listing suspended by Admin {$admin->name}. Note: " . ($request->note ?: 'Policy violation');
+            $room->update([
+                'moderation_status' => 'suspended',
+                'status'            => 'inactive',
+                'moderation_note'   => trim($room->moderation_note . "\n" . $note),
+            ]);
+            return back()->with('success', 'Listing suspended from search and discovery.');
+        }
+
+        if ($request->action === 'warn_host') {
+            $host = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+            if ($host) {
+                try {
+                    \App\Models\UserNotification::send(
+                        $host->id,
+                        'warning',
+                        "Warning: Action Required on '{$room->title}'",
+                        $request->note ?: "Your listing has been reported for quality or contact guidelines. Please review and update details promptly.",
+                        route('dashboard'),
+                        'fa-triangle-exclamation'
+                    );
+                } catch (\Throwable $e) {}
+            }
+            return back()->with('success', "Warning notification dispatched to host {$host?->name}.");
+        }
+
+        return back();
+    }
+
+    /**
+     * Dispute resolution: 1-click adjust member wallet balance or bonus unlocks
+     */
+    public function adjustMemberWallet(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'adjustment_type' => 'required|in:credit_balance,debit_balance,grant_unlocks',
+            'amount'          => 'required|numeric|min:0.01|max:50000',
+            'reason'          => 'required|string|max:255',
+        ]);
+
+        $admin = auth()->user();
+        $amount = (float) $data['amount'];
+        $reason = $data['reason'];
+
+        DB::beginTransaction();
+        try {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($data['adjustment_type'] === 'credit_balance') {
+                $lockedUser->increment('wallet_balance', $amount);
+                $msg = "Wallet Credited: ₹" . number_format($amount, 2) . " credited to your wallet balance. Reason: {$reason}";
+                try {
+                    \App\Models\UserNotification::send($lockedUser->id, 'wallet', 'Wallet Balance Credited', $msg, route('wallet.index'), 'fa-wallet');
+                } catch (\Throwable $e) {}
+            } elseif ($data['adjustment_type'] === 'debit_balance') {
+                $amountToDebit = min($amount, (float) $lockedUser->wallet_balance);
+                $lockedUser->decrement('wallet_balance', $amountToDebit);
+                $msg = "Wallet Debited: ₹" . number_format($amountToDebit, 2) . " debited from your wallet. Reason: {$reason}";
+                try {
+                    \App\Models\UserNotification::send($lockedUser->id, 'wallet', 'Wallet Balance Adjusted', $msg, route('wallet.index'), 'fa-wallet');
+                } catch (\Throwable $e) {}
+            } elseif ($data['adjustment_type'] === 'grant_unlocks') {
+                $unlocksToAdd = (int) $amount;
+                $lockedUser->increment('free_unlocks', $unlocksToAdd);
+                $msg = "Bonus Unlocks: {$unlocksToAdd} free contact unlocks credited to your account. Reason: {$reason}";
+                try {
+                    \App\Models\UserNotification::send($lockedUser->id, 'reward', 'Free Contact Unlocks Granted', $msg, route('dashboard'), 'fa-key');
+                } catch (\Throwable $e) {}
+            }
+
+            try {
+                \App\Models\AdminActivityLog::log(
+                    'wallet_adjustment',
+                    User::class,
+                    $lockedUser->id,
+                    "Admin {$admin->name} applied {$data['adjustment_type']} (Value: {$amount}) to {$lockedUser->name}. Reason: {$reason}"
+                );
+            } catch (\Throwable $e) {}
+
+            DB::commit();
+
+            return back()->with('success', "Member wallet adjustment applied successfully!");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            return back()->with('error', 'Failed to adjust wallet balance. Please try again.');
+        }
     }
 }

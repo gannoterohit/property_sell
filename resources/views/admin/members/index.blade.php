@@ -81,7 +81,13 @@
                 <div class="flex min-w-0 items-center gap-4">
                     <span class="admin-theme-bg flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-xl font-extrabold">{{ strtoupper(substr($member->name,0,1)) }}</span>
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2"><h2 class="text-xl font-extrabold text-slate-950">{{ $member->name }}</h2><span class="admin-theme-soft rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase">{{ $member->role }}</span></div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-xl font-extrabold text-slate-950">{{ $member->name }}</h2>
+                            <span class="admin-theme-soft rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase">{{ $member->role }}</span>
+                            @if($member->phone)
+                                <x-admin.whatsapp-btn :phone="$member->phone" :name="$member->name" context="Your account on ApnaNest" size="xs" :show-text="true" />
+                            @endif
+                        </div>
                         <p class="mt-1 text-xs text-slate-500">Member #{{ $member->id }} - {{ $member->email }} - {{ $member->phone ?: 'No phone' }}</p>
                         <div class="mt-2 flex flex-wrap gap-2">
                             <span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $isDeleted || $member->is_blocked ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700' }}">{{ $isDeleted ? 'Deleted' : ($member->is_blocked ? 'Blocked' : 'Active') }}</span>
@@ -186,6 +192,35 @@
                         <p class="flex justify-between gap-3"><span>Last updated</span><strong class="text-slate-800">{{ $member->updated_at->format('d M Y') }}</strong></p>
                     </div>
                 </section>
+                <section class="rounded-2xl border bg-white p-5 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2 text-slate-900 font-extrabold text-sm">
+                        <i class="fas fa-wallet text-emerald-600"></i>
+                        <h3>Adjust Wallet / Compensation</h3>
+                    </div>
+                    <form method="POST" action="{{ route('admin.members.walletAdjust', $member) }}" class="space-y-2.5">
+                        @csrf
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Action</label>
+                            <select name="adjustment_type" class="h-9 w-full rounded-xl border-slate-200 text-xs font-semibold">
+                                <option value="credit_balance">Credit Wallet (₹)</option>
+                                <option value="grant_unlocks">Grant Bonus Unlocks</option>
+                                <option value="debit_balance">Debit Wallet (₹)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Amount / Count</label>
+                            <input type="number" step="0.01" min="0.01" name="amount" required placeholder="Amount or unlock count" class="h-9 w-full rounded-xl border-slate-200 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Reason</label>
+                            <input type="text" name="reason" required placeholder="Reason for adjustment" class="h-9 w-full rounded-xl border-slate-200 text-xs">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="fas fa-check"></i> Apply Adjustment
+                        </button>
+                    </form>
+                </section>
+
                 <section class="rounded-2xl border bg-white p-5 shadow-sm">
                     <h3 class="text-sm font-extrabold">Internal admin notes</h3>
                     <p class="mt-3 whitespace-pre-line text-xs leading-6 text-slate-500">{{ $member->admin_notes ?: 'No internal notes recorded.' }}</p>

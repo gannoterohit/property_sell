@@ -12,7 +12,12 @@
             <div class="mt-3 flex items-center gap-3">
                 <div class="admin-theme-bg flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-extrabold">{{ strtoupper(substr($user->name,0,1)) }}</div>
                 <div>
-                    <h1 class="text-2xl font-extrabold text-slate-950">{{ $user->name }}</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-extrabold text-slate-950">{{ $user->name }}</h1>
+                        @if($user->phone)
+                            <x-admin.whatsapp-btn :phone="$user->phone" :name="$user->name" context="Your account on ApnaNest" size="sm" :show-text="true" />
+                        @endif
+                    </div>
                     <p class="text-sm text-slate-500">{{ $user->email }} - {{ $user->phone ?: 'No phone number' }}</p>
                 </div>
             </div>
@@ -89,6 +94,58 @@
         </main>
 
         <aside class="space-y-4">
+            {{-- Wallet & Dispute Resolution Card --}}
+            <section class="rounded-2xl border bg-white p-5 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                            <i class="fas fa-wallet"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">Wallet &amp; Dispute Tool</h2>
+                            <p class="text-[10px] text-slate-500">Compensate or credit balance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase">Balance</span>
+                        <strong class="block text-sm font-extrabold text-emerald-700">₹{{ number_format((float)($user->wallet_balance ?? 0), 2) }}</strong>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase">Free Unlocks</span>
+                        <strong class="block text-sm font-extrabold text-blue-700">{{ $user->free_unlocks ?? 0 }} Left</strong>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('admin.members.walletAdjust', $user) }}" class="space-y-3 pt-2 border-t border-slate-100">
+                    @csrf
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Adjustment Action</label>
+                        <select name="adjustment_type" class="h-9 w-full rounded-xl border-slate-200 text-xs font-semibold">
+                            <option value="credit_balance">Credit Cash to Wallet (₹)</option>
+                            <option value="grant_unlocks">Grant Bonus Contact Unlocks (Count)</option>
+                            <option value="debit_balance">Debit Cash from Wallet (₹)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Amount / Count</label>
+                        <input type="number" step="0.01" min="0.01" name="amount" required placeholder="e.g. 49.00 or 2" class="h-9 w-full rounded-xl border-slate-200 text-xs">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Dispute / Adjustment Reason</label>
+                        <input type="text" name="reason" required placeholder="e.g. Refund for Enquiry #45 invalid number" class="h-9 w-full rounded-xl border-slate-200 text-xs">
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fas fa-arrow-right-arrow-left"></i> Apply Adjustment
+                    </button>
+                </form>
+            </section>
+
             @include('admin.members.partials.direct-message-card', ['targetUser' => $user])
 
             <form method="POST" action="{{ route('admin.members.notes',$user) }}" class="rounded-2xl border bg-white p-5 shadow-sm">
