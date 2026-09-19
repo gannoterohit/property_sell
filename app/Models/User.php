@@ -216,6 +216,11 @@ class User extends Authenticatable
         return $this->hasOne(BrokerSubscription::class, 'broker_id')->where('status', 'active')->latest();
     }
 
+    public function brokerSubscriptions()
+    {
+        return $this->hasMany(BrokerSubscription::class, 'broker_id');
+    }
+
     public function brokerListingCredits()
     {
         return $this->hasMany(BrokerListingCredit::class, 'broker_id');

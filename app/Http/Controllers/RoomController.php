@@ -730,16 +730,17 @@ class RoomController extends Controller {
                 ]);
             }
 
-            // Owner subscription check or broker payment required
+            // Subscription check (Owner or Broker active plan)
+            $planType = $isBroker ? 'broker' : 'owner';
             $activeSubscription = \App\Models\Subscription::where('user_id', Auth::id())
                 ->where('status', 'active')
-                ->whereHas('plan', fn ($query) => $query->where('type', 'owner')->where('is_active', true))
+                ->whereHas('plan', fn ($query) => $query->where('type', $planType)->where('is_active', true))
                 ->lockForUpdate()
                 ->with('plan')
                 ->first();
             
             $useSubscription = false;
-            if ($activeSubscription && $activeSubscription->plan && $activeSubscription->plan->type === 'owner') {
+            if ($activeSubscription && $activeSubscription->plan && $activeSubscription->plan->type === $planType) {
                 // Count rooms listed using subscription (listing_fee_paid = true and listing_payment_id is null)
                 $usedListings = $activeSubscription->usages()->where('usage_type', 'listing')->count();
                 

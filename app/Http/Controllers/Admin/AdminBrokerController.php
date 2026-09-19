@@ -77,7 +77,7 @@ class AdminBrokerController extends Controller
 
         $properties = $broker->brokerProperties()->latest()->paginate(10);
         $payments = $broker->brokerPayments()->latest()->paginate(10);
-        $subscriptions = $broker->brokerSubscription()->latest()->paginate(5);
+        $subscriptions = $broker->brokerSubscriptions()->with('plan')->latest()->paginate(5);
         $reviews = $broker->brokerReviews()->with('user:id,name,email,avatar')->latest()->paginate(10, ['*'], 'reviews_page');
 
         return view('admin.brokers.show', compact('broker', 'properties', 'payments', 'subscriptions', 'reviews'));

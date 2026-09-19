@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class OwnerController extends Controller
@@ -18,8 +19,13 @@ class OwnerController extends Controller
             ->count();
         $activeRooms = Room::where('user_id', Auth::id())
             ->where('status', 'active')
+            ->where('listing_status', 'approved')
+            ->count();
+        $pendingRooms = Room::where('user_id', Auth::id())
+            ->where('listing_status', 'pending')
             ->count();
         $recentRooms = Room::where('user_id', Auth::id())
+            ->with('rejectionReasons')
             ->latest()
             ->take(3)
             ->get();
@@ -31,19 +37,35 @@ class OwnerController extends Controller
             ->latest()
             ->first();
 
-        return view('owner.dashboard', compact('rooms', 'activeRooms', 'contactUnlocks', 'featuredRooms', 'recentRooms', 'activePlan'));
+        return view('owner.dashboard', compact('rooms', 'activeRooms', 'pendingRooms', 'contactUnlocks', 'featuredRooms', 'recentRooms', 'activePlan'));
     }
 
-    public function rooms()
+    public function rooms(Request $request)
     {
-        $myRooms = Room::where('user_id', Auth::id())
+        $query = Room::where('user_id', Auth::id());
+
+        if ($filter = $request->get('status')) {
+            if ($filter === 'active') {
+                $query->where('status', 'active')->where('listing_status', 'approved');
+            } elseif ($filter === 'pending') {
+                $query->where('listing_status', 'pending');
+            } elseif ($filter === 'rejected') {
+                $query->where('listing_status', 'rejected');
+            } elseif ($filter === 'booked') {
+                $query->where('status', 'booked');
+            }
+        }
+
+        $myRooms = $query->with('rejectionReasons')
             ->latest()
-            ->paginate(9);
+            ->paginate(9)
+            ->withQueryString();
 
         $roomCounts = [
             'all' => Room::where('user_id', Auth::id())->count(),
-            'active' => Room::where('user_id', Auth::id())->where('status', 'active')->count(),
-            'pending' => Room::where('user_id', Auth::id())->where('status', 'pending')->count(),
+            'active' => Room::where('user_id', Auth::id())->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending' => Room::where('user_id', Auth::id())->where('listing_status', 'pending')->count(),
+            'rejected' => Room::where('user_id', Auth::id())->where('listing_status', 'rejected')->count(),
             'booked' => Room::where('user_id', Auth::id())->where('status', 'booked')->count(),
         ];
 

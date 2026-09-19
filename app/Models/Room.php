@@ -389,6 +389,10 @@ class Room extends Model
         return $this->belongsTo(User::class,'user_id');
     }
 
+    public function broker() {
+        return $this->belongsTo(User::class, 'broker_id');
+    }
+
     public function propertyType()
     {
         return $this->belongsTo(PropertyType::class, 'property_type_id');

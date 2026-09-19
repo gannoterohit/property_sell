@@ -8,9 +8,15 @@
 
 @section('owner-content')
 <div class="owner-rooms-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            @php
+                $currentStatus = request('status', 'all');
+            @endphp
             <div class="owner-room-stats">
-                @foreach([['All properties','all'],['Active','active'],['Pending','pending'],['Rented / Sold','booked']] as $item)
-                    <div class="owner-room-stat"><p class="text-xs font-semibold text-slate-500">{{ $item[0] }}</p><p class="mt-2 text-2xl font-extrabold text-slate-950">{{ $roomCounts[$item[1]] }}</p></div>
+                @foreach([['All properties','all', ''],['Live / Active','active', 'active'],['Pending Review','pending', 'pending'],['Rejected','rejected', 'rejected'],['Rented / Sold','booked', 'booked']] as $item)
+                    <a href="{{ route('owner.rooms', $item[2] ? ['status' => $item[2]] : []) }}" class="owner-room-stat block transition hover:border-slate-300 {{ $currentStatus === $item[1] ? 'ring-2 ring-indigo-600 bg-indigo-50/40' : '' }}">
+                        <p class="text-xs font-semibold text-slate-500">{{ $item[0] }}</p>
+                        <p class="mt-2 text-2xl font-extrabold text-slate-950">{{ $roomCounts[$item[1]] ?? 0 }}</p>
+                    </a>
                 @endforeach
             </div>
             <section class="owner-listing-section">
@@ -22,14 +28,48 @@
                 <div class="owner-room-grid">
                     @foreach($myRooms as $room)
                         <article class="owner-room-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition">
-                            <div class="owner-room-media">
+                            <div class="owner-room-media relative">
                                 <div class="owner-room-placeholder"><i class="fas fa-house text-3xl"></i></div>
                                 @if($room->photo_url)
                                      <img src="{{ $room->photo_url }}" alt="{{ $room->title }}" width="400" height="300" loading="lazy" onerror="this.style.display='none'">
                                 @endif
-                                <span class="absolute right-3 top-3 z-10 rounded-full bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm {{ $room->status === 'active' ? 'text-emerald-700' : ($room->status === 'pending' ? 'text-amber-700' : 'text-slate-700') }}">{{ $room->status }}</span>
+                                @if($room->listing_status === 'pending')
+                                    <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
+                                        <i class="fa-solid fa-clock"></i> Pending Review
+                                    </span>
+                                @elseif($room->listing_status === 'rejected')
+                                    <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
+                                        <i class="fa-solid fa-circle-exclamation"></i> Rejected
+                                    </span>
+                                @elseif($room->status === 'booked')
+                                    <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
+                                        <i class="fa-solid fa-lock"></i> {{ $room->isForSell() ? 'Sold' : 'Rented' }}
+                                    </span>
+                                @else
+                                    <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
+                                        <i class="fa-solid fa-circle-check"></i> Live
+                                    </span>
+                                @endif
                             </div>
                             <div class="p-5">
+                                @if($room->listing_status === 'rejected')
+                                    <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-[11px] text-rose-900">
+                                        <div class="font-bold flex items-center gap-1 text-rose-800">
+                                            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Listing Rejected by Admin
+                                        </div>
+                                        @if($room->rejectionReasons && $room->rejectionReasons->count() > 0)
+                                            <ul class="mt-1 list-disc list-inside space-y-0.5 text-[10px] text-rose-700">
+                                                @foreach($room->rejectionReasons as $reason)
+                                                    <li>{{ $reason->reason }}</li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                        @if($room->moderation_note)
+                                            <p class="mt-1 text-[10px] text-rose-700 italic">"{{ $room->moderation_note }}"</p>
+                                        @endif
+                                        <div class="mt-1.5 text-[10px] font-semibold text-rose-800">Please click <strong>Edit</strong> below to fix the details and resubmit.</div>
+                                    </div>
+                                @endif
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0"><h2 class="truncate font-bold text-slate-950">{{ $room->title }}</h2><p class="mt-1 truncate text-xs text-slate-500"><i class="fas fa-location-dot mr-1 text-rose-400"></i>{{ $room->city }}{{ $room->state ? ', '.$room->state : '' }}</p></div>
                                     @if($room->isForSell())

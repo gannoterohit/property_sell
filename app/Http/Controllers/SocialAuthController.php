@@ -83,6 +83,7 @@ class SocialAuthController extends Controller
                 $user = User::create([
                     'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: 'User',
                     'email' => $socialUser->getEmail(),
+                    'email_verified_at' => now(),
                     'password' => Hash::make(Str::random(32)),
                     'role' => 'user',
                     'avatar' => $socialUser->getAvatar() ?: null,
@@ -91,10 +92,14 @@ class SocialAuthController extends Controller
                 ]);
                 \App\Services\NotificationService::notifyWelcome($user);
             } else {
-                $user->update([
+                $userUpdate = [
                     'provider' => $provider,
                     'provider_id' => $socialUser->getId(),
-                ]);
+                ];
+                if (!$user->email_verified_at) {
+                    $userUpdate['email_verified_at'] = now();
+                }
+                $user->update($userUpdate);
             }
 
             SocialAccount::create([
@@ -109,14 +114,11 @@ class SocialAuthController extends Controller
 
         Auth::login($user, true);
 
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
-
-        if ($user->role === 'owner') {
-            return redirect()->route('owner.dashboard');
-        }
-
-        return redirect()->intended(route('home'));
+        return match ($user->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'broker' => redirect()->route('agent.dashboard'),
+            'owner' => redirect()->route('owner.dashboard'),
+            default => redirect()->intended(route('home')),
+        };
     }
 }

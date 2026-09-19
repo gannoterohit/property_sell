@@ -1313,6 +1313,7 @@ class AdminController extends Controller
         $subscriptionRemaining = 0;
         $room->load([
             'owner',
+            'broker',
             'rejectionReasons',
             'propertyType',
             'propertyCategory',
