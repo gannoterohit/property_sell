@@ -74,12 +74,13 @@ class BrokerDashboardController extends Controller
             $query->where('colony_id', $colonyId);
         }
 
-        $properties = $query->latest()->paginate(20);
+        $properties = $query->with('rejectionReasons')->latest()->paginate(20)->withQueryString();
 
         $roomCounts = [
             'all' => Room::where('broker_id', $broker->id)->count(),
             'active' => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
             'pending' => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
+            'rejected' => Room::where('broker_id', $broker->id)->where('listing_status', 'rejected')->count(),
             'booked' => Room::where('broker_id', $broker->id)->where('status', 'booked')->count(),
         ];
 

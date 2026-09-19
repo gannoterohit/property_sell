@@ -7,7 +7,7 @@
                         <div class="rooms-card-col px-1.5 lg:px-2 mb-4 flex flex-col">
                             <div class="room-listing-card group bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full hover:-translate-y-1">
                                 <!-- Image Area -->
-                                <a href="{{ route('rooms.show', $room->id) }}" class="room-image relative block overflow-hidden bg-slate-100 aspect-[16/10]">
+                                <a href="{{ route('rooms.show', $room) }}" class="room-image relative block overflow-hidden bg-slate-100 aspect-[16/10]">
                                     @if($room->photo_url)
                                         <img src="{{ $room->photo_url }}" alt="{{ $room->title }}" width="400" height="260" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ asset('assets/images/default-room.svg') }}'">
                                     @else
@@ -108,7 +108,7 @@
 
                                     <!-- Property Title -->
                                     <h3 class="font-bold text-xs sm:text-[13px] text-slate-800 hover:text-indigo-600 line-clamp-1 mb-1 transition-colors leading-snug">
-                                        <a href="{{ route('rooms.show', $room->id) }}">{{ $room->title }}</a>
+                                        <a href="{{ route('rooms.show', $room) }}">{{ $room->title }}</a>
                                     </h3>
 
                                     <!-- Location & Distance -->
@@ -171,13 +171,13 @@
                                                     <i class="fas fa-edit text-[9px]"></i> Edit
                                                 </a>
                                             @else
-                                                <a href="{{ route('rooms.show', $room->id) }}" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-slate-900 hover:bg-indigo-600 transition-colors shadow-2xs shrink-0">
+                                                <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-slate-900 hover:bg-indigo-600 transition-colors shadow-2xs shrink-0">
                                                     <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
                                                     <i class="fas fa-arrow-right text-[9px]"></i>
                                                 </a>
                                             @endif
                                         @else
-                                            <a href="{{ route('rooms.show', $room->id) }}" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-slate-900 hover:bg-indigo-600 transition-colors shadow-2xs shrink-0">
+                                            <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-slate-900 hover:bg-indigo-600 transition-colors shadow-2xs shrink-0">
                                                 <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
                                                 <i class="fas fa-arrow-right text-[9px]"></i>
                                             </a>

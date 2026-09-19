@@ -10,17 +10,21 @@
 @php $user = Auth::user(); @endphp
 <div class="owner-dashboard-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <section class="owner-dashboard-stats" aria-label="Dashboard statistics">
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-6" aria-label="Dashboard statistics">
                 @foreach([
                     ['Total properties', $rooms ?? 0, 'fa-building', 'bg-indigo-50 text-indigo-600', route('owner.rooms')],
-                    ['Featured', $featuredRooms ?? 0, 'fa-star', 'bg-amber-50 text-amber-600', route('owner.rooms')],
+                    ['Live listings', $activeRooms ?? 0, 'fa-check-circle', 'bg-emerald-50 text-emerald-600', route('owner.rooms', ['status' => 'active'])],
+                    ['Pending review', $pendingRooms ?? 0, 'fa-clock', 'bg-amber-50 text-amber-600', route('owner.rooms', ['status' => 'pending'])],
+                    ['Featured', $featuredRooms ?? 0, 'fa-star', 'bg-purple-50 text-purple-600', route('owner.rooms')],
                     ['Wallet points', number_format($user->wallet ?? 0), 'fa-wallet', 'bg-sky-50 text-sky-600', route('wallet')],
-                    ['Active listings', $activeRooms ?? 0, 'fa-check-circle', 'bg-emerald-50 text-emerald-600', route('owner.rooms')],
                 ] as $stat)
-                    <a href="{{ $stat[4] }}" class="owner-dashboard-stat block rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
-                        <div class="flex items-start justify-between gap-3">
-                            <div><p class="text-xs font-semibold text-slate-500">{{ $stat[0] }}</p><p class="mt-2 text-2xl font-extrabold text-slate-950">{{ $stat[1] }}</p></div>
-                            <span class="flex h-10 w-10 items-center justify-center rounded-xl {{ $stat[3] }}"><i class="fas {{ $stat[2] }}"></i></span>
+                    <a href="{{ $stat[4] }}" class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500">{{ $stat[0] }}</p>
+                                <p class="mt-1.5 text-2xl font-extrabold text-slate-950">{{ $stat[1] }}</p>
+                            </div>
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl {{ $stat[3] }} text-sm"><i class="fas {{ $stat[2] }}"></i></span>
                         </div>
                     </a>
                 @endforeach
@@ -33,6 +37,9 @@
                         <a href="{{ route('owner.rooms') }}" class="text-sm font-bold text-indigo-600 hover:text-indigo-700">View all</a>
                     </div>
                     @forelse($recentRooms as $room)
+                        @php
+                            $modStatus = $room->listing_status ?? 'pending';
+                        @endphp
                         <div class="flex items-center gap-4 px-5 py-4 border-b border-slate-100 last:border-0">
                             <div class="owner-recent-image">
                                 <div class="owner-recent-placeholder"><i class="fas fa-house"></i></div>
@@ -53,8 +60,19 @@
                                         &#8377;{{ number_format($room->rent) }}<span class="text-xs font-normal text-slate-400">/month</span>
                                     @endif
                                 </p>
+                                @if($modStatus === 'rejected' && $room->rejectionReasons->isNotEmpty())
+                                    <p class="mt-1 text-[11px] text-rose-600 truncate"><i class="fas fa-circle-exclamation mr-1"></i>{{ $room->rejectionReasons->last()->reason }}</p>
+                                @endif
                             </div>
-                            <span class="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase {{ $room->status === 'active' ? 'bg-emerald-50 text-emerald-700' : ($room->status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600') }}">{{ $room->status === 'booked' ? ($room->isForSell() ? 'Sold' : 'Rented') : $room->status }}</span>
+                            @if($modStatus === 'rejected')
+                                <span class="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">Rejected</span>
+                            @elseif($modStatus === 'pending')
+                                <span class="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">Pending Review</span>
+                            @elseif($room->status === 'booked')
+                                <span class="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase bg-slate-100 text-slate-600">{{ $room->isForSell() ? 'Sold' : 'Rented' }}</span>
+                            @else
+                                <span class="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">Live</span>
+                            @endif
                         </div>
                     @empty
                         <div class="px-6 py-12 text-center"><i class="fas fa-house-circle-xmark text-3xl text-slate-300"></i><h3 class="mt-3 font-bold text-slate-900">No properties listed yet</h3><p class="mt-1 text-sm text-slate-500">Create your first property listing to get started.</p></div>

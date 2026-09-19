@@ -27,20 +27,25 @@
     </div>
 
     {{-- Stat Tiles --}}
+    @php
+        $curListingStatus = request('listing_status');
+        $curStatus = request('status');
+    @endphp
     <div class="owner-room-stats">
         @foreach([
-            [$roomCounts['all'],    'All Properties', 'fa-building',     'stat-indigo'],
-            [$roomCounts['active'], 'Active',          'fa-circle-check', 'stat-emerald'],
-            [$roomCounts['pending'],'Pending',         'fa-clock',        'stat-amber'],
-            [$roomCounts['booked'], 'Rented',          'fa-key',          'stat-rose'],
-        ] as [$count, $label, $icon, $color])
-            <div class="owner-room-stat">
+            ['all',       $roomCounts['all'],    'All Properties', 'fa-building',     'stat-indigo',  route('agent.properties'), !$curListingStatus && !$curStatus],
+            ['active',    $roomCounts['active'], 'Live / Active',  'fa-circle-check', 'stat-emerald', route('agent.properties', ['status' => 'active', 'listing_status' => 'approved']), $curStatus === 'active' && $curListingStatus === 'approved'],
+            ['pending',   $roomCounts['pending'],'Pending Review', 'fa-clock',        'stat-amber',   route('agent.properties', ['listing_status' => 'pending']), $curListingStatus === 'pending'],
+            ['rejected',  $roomCounts['rejected'],'Rejected',      'fa-circle-exclamation', 'stat-rose', route('agent.properties', ['listing_status' => 'rejected']), $curListingStatus === 'rejected'],
+            ['booked',    $roomCounts['booked'], 'Rented / Sold',  'fa-key',          'stat-purple',  route('agent.properties', ['status' => 'booked']), $curStatus === 'booked'],
+        ] as [$key, $count, $label, $icon, $color, $url, $isActive])
+            <a href="{{ $url }}" class="owner-room-stat block transition hover:border-slate-300 {{ $isActive ? 'ring-2 ring-indigo-600 bg-indigo-50/30' : '' }}">
                 <div class="owner-room-stat-row">
                     <i class="fas {{ $icon }} owner-room-stat-icon {{ $color }}"></i>
                     <span class="owner-room-stat-label">{{ $label }}</span>
                 </div>
-                <div class="owner-room-stat-value">{{ $count }}</div>
-            </div>
+                <div class="owner-room-stat-value">{{ $count ?? 0 }}</div>
+            </a>
         @endforeach
     </div>
 
@@ -59,11 +64,6 @@
         @if($properties->count())
             <div class="owner-room-grid">
                 @foreach($properties as $property)
-                    @php
-                        $st = $property->status;
-                        $badgeClass = $st === 'active' ? 'badge-active' : ($st === 'pending' ? 'badge-pending' : ($st === 'booked' ? 'badge-booked' : 'badge-default'));
-                        $label = $st === 'booked' ? ($property->isForSell() ? 'Sold' : 'Rented') : ucfirst($st);
-                    @endphp
                     <article class="owner-room-card">
                         <div class="owner-room-media">
                             <div class="owner-room-placeholder"><i class="fas fa-house"></i></div>
@@ -75,11 +75,43 @@
                                     FOR SALE
                                 </span>
                             @endif
-                            <span class="owner-room-status-badge {{ $badgeClass }}">
-                                <span class="badge-dot"></span>{{ $label }}
-                            </span>
+                            @if($property->listing_status === 'pending')
+                                <span class="owner-room-status-badge badge-pending">
+                                    <span class="badge-dot"></span>Pending Review
+                                </span>
+                            @elseif($property->listing_status === 'rejected')
+                                <span class="owner-room-status-badge" style="background:#ffe4e6; color:#9f1239; border:1px solid #fecdd3;">
+                                    <span class="badge-dot" style="background:#e11d48;"></span>Rejected
+                                </span>
+                            @elseif($property->status === 'booked')
+                                <span class="owner-room-status-badge badge-booked">
+                                    <span class="badge-dot"></span>{{ $property->isForSell() ? 'Sold' : 'Rented' }}
+                                </span>
+                            @else
+                                <span class="owner-room-status-badge badge-active">
+                                    <span class="badge-dot"></span>Live
+                                </span>
+                            @endif
                         </div>
                         <div class="owner-room-body">
+                            @if($property->listing_status === 'rejected')
+                                <div class="mb-3 rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-[11px] text-rose-900">
+                                    <div class="font-bold flex items-center gap-1 text-rose-800">
+                                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Rejected by Admin
+                                    </div>
+                                    @if($property->rejectionReasons && $property->rejectionReasons->count() > 0)
+                                        <ul class="mt-1 list-disc list-inside space-y-0.5 text-[10px] text-rose-700">
+                                            @foreach($property->rejectionReasons as $reason)
+                                                <li>{{ $reason->reason }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                    @if($property->moderation_note)
+                                        <p class="mt-1 text-[10px] text-rose-700 italic">"{{ $property->moderation_note }}"</p>
+                                    @endif
+                                    <div class="mt-1 text-[10px] font-semibold text-rose-800">Click <strong>Edit</strong> to fix details and resubmit.</div>
+                                </div>
+                            @endif
                             <div class="owner-room-meta">
                                 <div style="min-width:0">
                                     <p class="owner-room-name">{{ $property->title }}</p>

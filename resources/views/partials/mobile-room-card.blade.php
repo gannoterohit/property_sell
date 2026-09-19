@@ -77,7 +77,7 @@
         <!-- Title & Location -->
         <div class="mb-3">
             <h2 class="font-extrabold text-base text-slate-900 leading-snug line-clamp-1 mb-1">
-                <a href="{{ route('rooms.show', $room->id) }}" class="hover:text-indigo-600 transition-colors">{{ $room->title }}</a>
+                <a href="{{ route('rooms.show', $room) }}" class="hover:text-indigo-600 transition-colors">{{ $room->title }}</a>
             </h2>
             <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <div class="flex items-center min-w-0">
@@ -120,9 +120,9 @@
                 @endif
             </div>
             
-            <a href="{{ route('rooms.show', $room->id) }}" class="text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-2 min-h-[44px]" style="background: var(--primary);">
+            <a href="{{ route('rooms.show', $room) }}" class="text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-2 min-h-[44px]" style="background: var(--primary);">
                 <i class="fas fa-phone text-[10px]"></i>
-                {{ $room->isForSell() ? 'View Details' : 'Contact Owner' }}
+                {{ $room->isForSell() ? 'View Details' : ($room->listing_type === 'broker' ? 'Contact Agent' : 'Contact Owner') }}
             </a>
         </div>
     </div>

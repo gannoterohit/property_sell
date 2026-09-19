@@ -122,6 +122,8 @@
 
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard')) : route('register', ['role' => 'owner']) }}" class="nav-tab {{ request()->routeIs('owner.*') || (request()->routeIs('register') && request('role') === 'owner') ? 'nav-tab-active' : '' }}">For Owners</a>
 
+                        <a href="{{ Auth::check() ? (Auth::user()->role === 'broker' ? route('agent.dashboard') : (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard'))) : route('register.broker') }}" class="nav-tab {{ request()->routeIs('agent.*') || request()->routeIs('broker.*') || request()->routeIs('register.broker') ? 'nav-tab-active' : '' }}">For Agents</a>
+
                         <a href="{{ route('blogs.index') }}" class="nav-tab {{ request()->routeIs('blogs.*') ? 'nav-tab-active' : '' }}">Blog</a>
 
                         <a href="{{ route('pages.contact') }}" class="nav-tab {{ request()->routeIs('pages.contact') ? 'nav-tab-active' : '' }}">Contact</a>
@@ -260,6 +262,11 @@
                         <!-- Post Property Button for Logged In -->
                         @if(Auth::user()->role === 'owner')
                             <a href="{{ route('owner.rooms.create') }}"
+                               class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fas fa-plus text-xs"></i> Post Property
+                            </a>
+                        @elseif(Auth::user()->role === 'broker')
+                            <a href="{{ route('agent.properties.create') }}"
                                class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-plus text-xs"></i> Post Property
                             </a>

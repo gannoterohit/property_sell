@@ -114,6 +114,9 @@
                 <a href="{{ route('register', ['role' => 'owner']) }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('register') && request('role') === 'owner' ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-user-plus w-5 text-indigo-500"></i> For Owners
                 </a>
+                <a href="{{ Auth::check() && Auth::user()->role === 'broker' ? route('agent.dashboard') : route('register.broker') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('register.broker') || request()->routeIs('agent.*') || request()->routeIs('broker.*') ? 'bg-indigo-50 text-indigo-600' : '' }}">
+                    <i class="fas fa-user-tie w-5 text-indigo-500"></i> For Agents / Brokers
+                </a>
                 @auth
                     @if(Auth::user()->role === 'admin' || Auth::user()->role === 'owner' || Auth::user()->role === 'broker')
                         <a href="{{ match(Auth::user()->role) { 'owner' => route('owner.dashboard'), 'broker' => route('agent.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'owner.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
@@ -147,6 +150,10 @@
                     @if(Auth::user()->role === 'owner')
                         <a href="{{ route('owner.rooms.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                             <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Rent / Sell)
+                        </a>
+                    @elseif(Auth::user()->role === 'broker')
+                        <a href="{{ route('agent.properties.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
+                            <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Agent)
                         </a>
                     @endif
                     @if(\App\Models\Setting::isEnabled('referral_enabled', true))
