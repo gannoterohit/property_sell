@@ -357,6 +357,17 @@ class RazorpayController extends Controller
                     if ($payment && $payment->status === 'pending') {
                         $payment->update(['status' => 'failed']);
 
+                        // Revert coupon usage if this was a subscription payment with coupon
+                        if ($payment->type === 'subscription' && $payment->reference_id) {
+                            $usage = \App\Models\CouponUsage::where('used_in_type', 'subscription')
+                                ->where('used_in_id', $payment->reference_id)
+                                ->first();
+                            if ($usage) {
+                                \App\Models\Offer::whereKey($usage->offer_id)->decrement('uses_count');
+                                $usage->delete();
+                            }
+                        }
+
                         Log::info('Payment marked as failed via webhook', [
                             'payment_id' => $payment->id,
                             'reason' => $paymentEntity['error_description'] ?? 'Unknown',

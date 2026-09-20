@@ -69,8 +69,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/push-token', [\App\Http\Controllers\WebPushTokenController::class, 'destroy'])->name('web.push.destroy');
 });
 
-// ── Renter / User Specific Features ───────────────────────────────────────
-Route::middleware(['auth', 'role:user'])->group(function () {
+// ── Authenticated User Features (Renters, Owners, Brokers) ───────────
+Route::middleware(['auth', 'role:user,owner,broker'])->group(function () {
     Route::get('/unlocked-contacts', [UnlockController::class, 'index'])->name('unlocks.index');
     Route::post('/city-alerts', [\App\Http\Controllers\CityAlertController::class, 'store'])->name('city-alerts.store');
     Route::delete('/city-alerts/{alert}', [\App\Http\Controllers\CityAlertController::class, 'destroy'])->name('city-alerts.destroy');

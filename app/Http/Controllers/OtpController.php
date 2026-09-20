@@ -114,15 +114,33 @@ class OtpController extends Controller
                 $code = Otp::generateForPhone($smsPhone);
             }
             try {
-                SmsService::sendOtp($smsPhone, $code ?? Otp::generateForPhone($smsPhone));
-                $smsSent = true;
+                $smsSuccess = SmsService::sendOtp($smsPhone, $code ?? Otp::generateForPhone($smsPhone));
+                if ($smsSuccess) {
+                    $smsSent = true;
+                } else {
+                    Log::warning("SmsService::sendOtp returned false for {$smsPhone}");
+                    // Automatic fallback to Email OTP if SMS delivery was unsuccessful and user has an email
+                    $fallbackEmail = $email ?? ($existingUser->email ?? null);
+                    if (!$emailSent && $fallbackEmail) {
+                        try {
+                            $code = Otp::generate($fallbackEmail);
+                            Setting::setMailConfig();
+                            Mail::purge();
+                            Mail::to($fallbackEmail)->send(new OtpMail($code));
+                            $emailSent = true;
+                            Log::info("Fell back to Email OTP for {$fallbackEmail} due to SMS delivery failure.");
+                        } catch (\Exception $mailEx) {
+                            Log::error("Fallback OTP email failed for {$fallbackEmail}: " . $mailEx->getMessage());
+                        }
+                    }
+                }
             } catch (\Exception $e) {
                 Log::error("OTP SMS failed for {$smsPhone}: " . $e->getMessage());
             }
         }
 
         if (!$emailSent && !$smsSent) {
-            return response()->json(['success' => false, 'message' => 'Unable to send OTP. Please check your details and try again.'], 500);
+            return response()->json(['success' => false, 'message' => 'Unable to send OTP. Please check your mobile number / email and try again.'], 500);
         }
 
         $sentVia = array_filter(['email' => $emailSent, 'SMS' => $smsSent]);

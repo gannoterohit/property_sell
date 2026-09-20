@@ -74,9 +74,13 @@ class SocialAuthController extends Controller
             ->where('provider_id', $socialUser->getId())
             ->first();
 
-        if ($socialAccount) {
+        if ($socialAccount && $socialAccount->user) {
             $user = $socialAccount->user;
         } else {
+            if ($socialAccount && !$socialAccount->user) {
+                $socialAccount->delete();
+            }
+
             $user = User::where('email', $socialUser->getEmail())->first();
 
             if (!$user) {
@@ -110,6 +114,14 @@ class SocialAuthController extends Controller
                 'email' => $socialUser->getEmail(),
                 'avatar' => $socialUser->getAvatar(),
             ]);
+        }
+
+        if (!$user) {
+            return redirect()->route('login')->with('status', 'Unable to authenticate social user.');
+        }
+
+        if ($user->is_blocked) {
+            return redirect()->route('login')->with('status', 'Your account has been blocked. Please contact support.');
         }
 
         Auth::login($user, true);

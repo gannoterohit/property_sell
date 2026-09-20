@@ -617,7 +617,7 @@ class Room extends Model
             ->where('listing_status', 'approved')
             ->where('listing_fee_paid', true)
             ->whereHas('propertyType', fn ($type) => $type->active())
-            ->whereHas('propertyCategory', fn ($category) => $category->publicSelectable())
+            ->where(fn ($room) => $room->whereNull('property_category_id')->orWhereHas('propertyCategory', fn ($category) => $category->publicSelectable()))
             ->where(fn ($room) => $room->whereNull('room_type_option_id')->orWhereHas('roomTypeOption', fn ($option) => $option->active()))
             ->where(fn ($room) => $room->whereNull('furnishing_option_id')->orWhereHas('furnishingOption', fn ($option) => $option->active()))
             ->where(fn ($room) => $room->whereNull('tenant_option_id')->orWhereHas('tenantOption', fn ($option) => $option->active()));

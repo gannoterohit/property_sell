@@ -88,7 +88,19 @@ class Offer extends Model
 
     public function hasUserLimitLeft(int $userId): bool
     {
-        $userCount = $this->usages()->where('user_id', $userId)->count();
+        $userCount = $this->usages()
+            ->where('user_id', $userId)
+            ->where(function ($q) {
+                $q->where('used_in_type', '!=', 'subscription')
+                  ->orWhereExists(function ($subQ) {
+                      $subQ->select(\Illuminate\Support\Facades\DB::raw(1))
+                          ->from('subscriptions')
+                          ->whereColumn('subscriptions.id', 'coupon_usages.used_in_id')
+                          ->where('subscriptions.status', '!=', 'expired');
+                  });
+            })
+            ->count();
+
         return $userCount < $this->per_user_limit;
     }
 

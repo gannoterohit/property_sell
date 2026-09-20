@@ -403,7 +403,14 @@ class ApiAuthController extends BaseApiController
 
         if ($socialAccount) {
             $user = $socialAccount->user;
-        } else {
+            if (!$user) {
+                // Orphaned social account record — purge and proceed
+                $socialAccount->delete();
+                $socialAccount = null;
+            }
+        }
+
+        if (!$socialAccount) {
             $user = User::where('email', $socialUser->getEmail())->first();
 
             if (!$user) {
@@ -432,6 +439,10 @@ class ApiAuthController extends BaseApiController
                 'email' => $socialUser->getEmail(),
                 'avatar' => $socialUser->getAvatar(),
             ]);
+        }
+
+        if ($user && $user->is_blocked) {
+            return $this->sendError('Your account has been suspended. Please contact support.', [], 403);
         }
 
         $tokenResult = $user->createToken('flutter_app')->plainTextToken;

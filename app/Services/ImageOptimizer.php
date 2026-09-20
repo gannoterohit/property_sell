@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -120,136 +121,172 @@ class ImageOptimizer
 
     public static function optimize(UploadedFile $file, string $preset = 'default', string $disk = 'public'): string
     {
-        if (!self::hasImageProcessingSupport()) {
-            throw new \RuntimeException('Image processing support is unavailable.');
-        }
+        try {
+            if (!self::hasImageProcessingSupport()) {
+                throw new \RuntimeException('Image processing support is unavailable.');
+            }
 
-        $config = self::$presets[$preset] ?? self::$presets['default'];
-        $maxWidth = $config['max_width'] ?? 1920;
-        $maxHeight = $config['max_height'] ?? 1080;
-        $quality = $config['quality'] ?? 75;
-        $format = strtolower($config['format'] ?? 'webp');
-        $thumbnails = $config['thumbnails'] ?? [];
+            $config = self::$presets[$preset] ?? self::$presets['default'];
+            $maxWidth = $config['max_width'] ?? 1920;
+            $maxHeight = $config['max_height'] ?? 1080;
+            $quality = $config['quality'] ?? 75;
+            $format = strtolower($config['format'] ?? 'webp');
+            $thumbnails = $config['thumbnails'] ?? [];
 
-        $mimeType = $file->getMimeType();
+            $mimeType = $file->getMimeType();
 
-        $image = match ($mimeType) {
-            'image/jpeg', 'image/jpg' => imagecreatefromjpeg($file->getRealPath()),
-            'image/png' => imagecreatefrompng($file->getRealPath()),
-            'image/webp' => imagecreatefromwebp($file->getRealPath()),
-            'image/gif' => imagecreatefromgif($file->getRealPath()),
-            default => null,
-        };
+            $image = match ($mimeType) {
+                'image/jpeg', 'image/jpg' => imagecreatefromjpeg($file->getRealPath()),
+                'image/png' => imagecreatefrompng($file->getRealPath()),
+                'image/webp' => imagecreatefromwebp($file->getRealPath()),
+                'image/gif' => imagecreatefromgif($file->getRealPath()),
+                default => null,
+            };
 
-        if (!$image) {
-            throw new \RuntimeException('Uploaded image could not be decoded.');
-        }
+            if (!$image) {
+                throw new \RuntimeException('Uploaded image could not be decoded.');
+            }
 
-        $originalWidth = imagesx($image);
-        $originalHeight = imagesy($image);
+            $originalWidth = imagesx($image);
+            $originalHeight = imagesy($image);
 
-        if ($originalWidth <= $maxWidth && $originalHeight <= $maxHeight) {
+            if ($originalWidth <= $maxWidth && $originalHeight <= $maxHeight) {
+                if ($preset === 'room_photo') {
+                    self::applyWatermark($image, $originalWidth, $originalHeight);
+                }
+                $mainPath = self::storeAsFormat($file, $preset, $format, $quality, $image, $originalWidth, $originalHeight, $disk);
+                imagedestroy($image);
+                return $mainPath;
+            }
+
+            $ratio = min($maxWidth / $originalWidth, $maxHeight / $originalHeight, 1);
+            $newWidth = (int) round($originalWidth * $ratio);
+            $newHeight = (int) round($originalHeight * $ratio);
+
+            $resized = imagecreatetruecolor($newWidth, $newHeight);
+
+            if ($mimeType === 'image/png') {
+                imagealphablending($resized, false);
+                imagesavealpha($resized, true);
+                $transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
+                imagefill($resized, 0, 0, $transparent);
+            }
+
+            imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $originalWidth, $originalHeight);
+
             if ($preset === 'room_photo') {
-                self::applyWatermark($image, $originalWidth, $originalHeight);
+                self::applyWatermark($resized, $newWidth, $newHeight);
             }
-            $mainPath = self::storeAsFormat($file, $preset, $format, $quality, $image, $originalWidth, $originalHeight, $disk);
+
+            $mainPath = self::storeResizedImage($preset, $format, $quality, $resized, $newWidth, $newHeight, $disk);
+
             imagedestroy($image);
-            return $mainPath;
-        }
+            imagedestroy($resized);
 
-        $ratio = min($maxWidth / $originalWidth, $maxHeight / $originalHeight, 1);
-        $newWidth = (int) round($originalWidth * $ratio);
-        $newHeight = (int) round($originalHeight * $ratio);
-
-        $resized = imagecreatetruecolor($newWidth, $newHeight);
-
-        if ($mimeType === 'image/png') {
-            imagealphablending($resized, false);
-            imagesavealpha($resized, true);
-            $transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
-            imagefill($resized, 0, 0, $transparent);
-        }
-
-        imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $originalWidth, $originalHeight);
-
-        if ($preset === 'room_photo') {
-            self::applyWatermark($resized, $newWidth, $newHeight);
-        }
-
-        $mainPath = self::storeResizedImage($preset, $format, $quality, $resized, $newWidth, $newHeight, $disk);
-
-        imagedestroy($image);
-        imagedestroy($resized);
-
-        if (!empty($thumbnails)) {
-            foreach ($thumbnails as $thumbName => $thumbConfig) {
-                self::generateThumbnail($file, $preset, $thumbName, $thumbConfig, $format, $quality, $originalWidth, $originalHeight, $disk);
+            if (!empty($thumbnails)) {
+                foreach ($thumbnails as $thumbName => $thumbConfig) {
+                    self::generateThumbnail($file, $preset, $thumbName, $thumbConfig, $format, $quality, $originalWidth, $originalHeight, $disk);
+                }
             }
-        }
 
-        return $mainPath;
+            return $mainPath;
+        } catch (\Throwable $e) {
+            Log::warning('ImageOptimizer failed, falling back to raw storage: ' . $e->getMessage(), [
+                'preset' => $preset,
+                'disk' => $disk,
+                'original_name' => $file->getClientOriginalName(),
+            ]);
+
+            $folder = match ($preset) {
+                'room_photo' => 'rooms',
+                'avatar', 'testimonial_avatar' => 'avatars',
+                'blog_image' => 'blogs',
+                'city_hero', 'default_hero', 'banner' => 'banners',
+                'offer_image' => 'offers',
+                default => 'uploads',
+            };
+
+            return $file->store($folder, $disk);
+        }
     }
 
     public static function optimizeToPublicPath(UploadedFile $file, string $preset, string $publicDirectory, int $quality = 75, string $format = 'webp'): string
     {
-        if (!self::hasImageProcessingSupport()) {
-            throw new \RuntimeException('Image processing support is unavailable.');
+        try {
+            if (!self::hasImageProcessingSupport()) {
+                throw new \RuntimeException('Image processing support is unavailable.');
+            }
+
+            $mimeType = $file->getMimeType();
+
+            $image = match ($mimeType) {
+                'image/jpeg', 'image/jpg' => imagecreatefromjpeg($file->getRealPath()),
+                'image/png' => imagecreatefrompng($file->getRealPath()),
+                'image/webp' => imagecreatefromwebp($file->getRealPath()),
+                'image/gif' => imagecreatefromgif($file->getRealPath()),
+                default => null,
+            };
+
+            if (!$image) {
+                throw new \RuntimeException('Uploaded image could not be decoded.');
+            }
+
+            $originalWidth = imagesx($image);
+            $originalHeight = imagesy($image);
+
+            $maxWidth = 1920;
+            $maxHeight = 1080;
+            $ratio = min($maxWidth / $originalWidth, $maxHeight / $originalHeight, 1);
+            $newWidth = (int) round($originalWidth * $ratio);
+            $newHeight = (int) round($originalHeight * $ratio);
+
+            $resized = imagecreatetruecolor($newWidth, $newHeight);
+
+            if ($mimeType === 'image/png') {
+                imagealphablending($resized, false);
+                imagesavealpha($resized, true);
+                $transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
+                imagefill($resized, 0, 0, $transparent);
+            }
+
+            imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $originalWidth, $originalHeight);
+
+            $filename = self::generateFilename($preset, $format);
+            $destination = public_path($publicDirectory);
+
+            if (!is_dir($destination)) {
+                mkdir($destination, 0755, true);
+            }
+
+            $fullPath = $destination . '/' . $filename;
+
+            match ($format) {
+                'webp' => imagewebp($resized, $fullPath, $quality),
+                'png' => imagepng($resized, $fullPath, 8),
+                'jpg', 'jpeg' => imagejpeg($resized, $fullPath, $quality),
+                default => imagejpeg($resized, $fullPath, $quality),
+            };
+
+            imagedestroy($image);
+            imagedestroy($resized);
+
+            return $publicDirectory . '/' . $filename;
+        } catch (\Throwable $e) {
+            Log::warning('ImageOptimizer::optimizeToPublicPath failed, falling back to move: ' . $e->getMessage(), [
+                'preset' => $preset,
+                'public_directory' => $publicDirectory,
+            ]);
+
+            $destination = public_path($publicDirectory);
+            if (!is_dir($destination)) {
+                mkdir($destination, 0755, true);
+            }
+            $ext = $file->getClientOriginalExtension() ?: 'jpg';
+            $fallbackFilename = Str::slug($preset) . '-' . time() . '-' . Str::random(6) . '.' . $ext;
+            $file->move($destination, $fallbackFilename);
+
+            return $publicDirectory . '/' . $fallbackFilename;
         }
-
-        $mimeType = $file->getMimeType();
-
-        $image = match ($mimeType) {
-            'image/jpeg', 'image/jpg' => imagecreatefromjpeg($file->getRealPath()),
-            'image/png' => imagecreatefrompng($file->getRealPath()),
-            'image/webp' => imagecreatefromwebp($file->getRealPath()),
-            'image/gif' => imagecreatefromgif($file->getRealPath()),
-            default => null,
-        };
-
-        if (!$image) {
-            throw new \RuntimeException('Uploaded image could not be decoded.');
-        }
-
-        $originalWidth = imagesx($image);
-        $originalHeight = imagesy($image);
-
-        $maxWidth = 1920;
-        $maxHeight = 1080;
-        $ratio = min($maxWidth / $originalWidth, $maxHeight / $originalHeight, 1);
-        $newWidth = (int) round($originalWidth * $ratio);
-        $newHeight = (int) round($originalHeight * $ratio);
-
-        $resized = imagecreatetruecolor($newWidth, $newHeight);
-
-        if ($mimeType === 'image/png') {
-            imagealphablending($resized, false);
-            imagesavealpha($resized, true);
-            $transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
-            imagefill($resized, 0, 0, $transparent);
-        }
-
-        imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $originalWidth, $originalHeight);
-
-        $filename = self::generateFilename($preset, $format);
-        $destination = public_path($publicDirectory);
-
-        if (!is_dir($destination)) {
-            mkdir($destination, 0755, true);
-        }
-
-        $fullPath = $destination . '/' . $filename;
-
-        match ($format) {
-            'webp' => imagewebp($resized, $fullPath, $quality),
-            'png' => imagepng($resized, $fullPath, 8),
-            'jpg', 'jpeg' => imagejpeg($resized, $fullPath, $quality),
-            default => imagejpeg($resized, $fullPath, $quality),
-        };
-
-        imagedestroy($image);
-        imagedestroy($resized);
-
-        return $publicDirectory . '/' . $filename;
     }
 
     private static function storeAsFormat(UploadedFile $file, string $preset, string $format, int $quality, $image, int $width, int $height, string $disk = 'public'): string

@@ -102,6 +102,22 @@ class ApiSubscriptionController extends BaseApiController
             return $this->sendError('You already have an active ' . $plan->type . ' subscription', [], 400);
         }
 
+        // Clean up stale abandoned pending subscriptions for this user and revert any unused coupon usages
+        $stalePending = Subscription::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->where('created_at', '<', now()->subMinutes(15))
+            ->get();
+        foreach ($stalePending as $staleSub) {
+            $staleUsage = \App\Models\CouponUsage::where('used_in_type', 'subscription')
+                ->where('used_in_id', $staleSub->id)
+                ->first();
+            if ($staleUsage) {
+                \App\Models\Offer::whereKey($staleUsage->offer_id)->decrement('uses_count');
+                $staleUsage->delete();
+            }
+            $staleSub->delete();
+        }
+
         $appliedOffer = null;
         $originalPrice = (float) $plan->price;
         $discountAmount = 0.0;

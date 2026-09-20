@@ -81,17 +81,28 @@ class RoomController extends Controller {
                 $ip = $request->ip();
                 // Skip for localhost/private IPs
                 if (!in_array($ip, ['127.0.0.1', '::1']) && !str_starts_with($ip, '192.168.') && !str_starts_with($ip, '10.')) {
-                    $geoResponse = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}?fields=status,city,lat,lon");
-                    if ($geoResponse->successful()) {
-                        $geo = $geoResponse->json();
-                        if (($geo['status'] ?? '') === 'success' && !empty($geo['city'])) {
-                            $detectedCity = $geo['city'];
-                            session(['user_city' => $detectedCity, 'user_lat' => $geo['lat'], 'user_lng' => $geo['lon'], 'location_verified' => true]);
-                            $userCity = $detectedCity;
-                            $lat = $geo['lat'];
-                            $lng = $geo['lon'];
-                            $locationVerified = true;
+                    $geo = Cache::remember('geo_ip_' . md5($ip), now()->addDays(7), function () use ($ip) {
+                        try {
+                            $geoResponse = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}?fields=status,city,lat,lon");
+                            if ($geoResponse->successful()) {
+                                $data = $geoResponse->json();
+                                if (($data['status'] ?? '') === 'success' && !empty($data['city'])) {
+                                    return $data;
+                                }
+                            }
+                        } catch (\Throwable) {
+                            // ignore
                         }
+                        return null;
+                    });
+
+                    if ($geo && !empty($geo['city'])) {
+                        $detectedCity = $geo['city'];
+                        session(['user_city' => $detectedCity, 'user_lat' => $geo['lat'], 'user_lng' => $geo['lon'], 'location_verified' => true]);
+                        $userCity = $detectedCity;
+                        $lat = $geo['lat'];
+                        $lng = $geo['lon'];
+                        $locationVerified = true;
                     }
                 }
             } catch (\Exception $e) {

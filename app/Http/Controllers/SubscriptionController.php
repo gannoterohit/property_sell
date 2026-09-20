@@ -51,6 +51,22 @@ class SubscriptionController extends Controller
             ], 400);
         }
 
+        // Clean up stale abandoned pending subscriptions for this user and revert any unused coupon usages
+        $stalePending = Subscription::where('user_id', Auth::id())
+            ->where('status', 'pending')
+            ->where('created_at', '<', now()->subMinutes(15))
+            ->get();
+        foreach ($stalePending as $staleSub) {
+            $staleUsage = \App\Models\CouponUsage::where('used_in_type', 'subscription')
+                ->where('used_in_id', $staleSub->id)
+                ->first();
+            if ($staleUsage) {
+                \App\Models\Offer::whereKey($staleUsage->offer_id)->decrement('uses_count');
+                $staleUsage->delete();
+            }
+            $staleSub->update(['status' => 'expired']);
+        }
+
         // Apply coupon if provided
         $appliedOffer = null;
         $originalPrice = (float) $plan->price;
@@ -124,6 +140,7 @@ class SubscriptionController extends Controller
             // Wallet payment
             if ($paymentMethod === 'wallet') {
                 if ($user->wallet_balance < $finalPrice) {
+                    DB::rollBack();
                     return response()->json([
                         'success' => false,
                         'message' => 'Insufficient wallet balance. Payable amount: ₹' . $finalPrice . ', Balance: ₹' . $user->wallet_balance

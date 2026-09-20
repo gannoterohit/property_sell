@@ -37,7 +37,7 @@ class AdminPermission
                 if (str_contains($path, '/broker-plans')) return 'brokers.plans.manage';
                 return $write ? 'brokers.manage' : 'brokers.view';
             }
-            if (str_contains($path, '/rooms') || str_contains($path, '/room-options') || str_contains($path, '/property-types') || str_contains($path, '/property-categories') || str_contains($path, '/rejection-reasons')) return $write ? 'listings.manage' : 'listings.view';
+            if (str_contains($path, '/rooms') || str_contains($path, '/colonies') || str_contains($path, '/room-options') || str_contains($path, '/property-types') || str_contains($path, '/property-categories') || str_contains($path, '/rejection-reasons')) return $write ? 'listings.manage' : 'listings.view';
             if (str_contains($path, '/users') || str_contains($path, '/owners') || str_contains($path, '/members')) return $write ? 'people.manage' : 'people.view';
             if (str_contains($path, '/complaints') || str_contains($path, '/complaint-options') || str_contains($path, '/contact-messages') || str_contains($path, '/city-alerts') || str_contains($path, '/subscribers')) return $write ? 'support.manage' : 'support.view';
             if (str_contains($path, '/payments') || str_contains($path, '/payouts')) return $write ? 'finance.manage' : 'finance.view';
@@ -57,7 +57,7 @@ class AdminPermission
             if (str_starts_with($route, 'admin.broker-plans')) return 'brokers.plans.manage';
             return $write ? 'brokers.manage' : 'brokers.view';
         }
-        if (str_starts_with($route, 'admin.rooms') || $route === 'admin.all-rooms' || str_starts_with($route, 'admin.room-options') || str_starts_with($route, 'admin.property-types') || str_starts_with($route, 'admin.property-categories') || str_starts_with($route, 'admin.rejection-reasons')) return $write ? 'listings.manage' : 'listings.view';
+        if (str_starts_with($route, 'admin.rooms') || str_starts_with($route, 'admin.colonies') || $route === 'admin.all-rooms' || str_starts_with($route, 'admin.room-options') || str_starts_with($route, 'admin.property-types') || str_starts_with($route, 'admin.property-categories') || str_starts_with($route, 'admin.rejection-reasons')) return $write ? 'listings.manage' : 'listings.view';
         if (str_starts_with($route, 'admin.users') || str_starts_with($route, 'admin.owners') || str_starts_with($route, 'admin.members')) return $write ? 'people.manage' : 'people.view';
         if (str_starts_with($route, 'admin.complaints') || str_starts_with($route, 'admin.contact-messages') || str_starts_with($route, 'admin.city-alerts') || str_starts_with($route, 'admin.subscribers')) return $write ? 'support.manage' : 'support.view';
         if (str_starts_with($route, 'admin.payments') || str_starts_with($route, 'admin.payouts')) return $write ? 'finance.manage' : 'finance.view';

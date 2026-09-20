@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Room;
+use App\Models\User;
 use App\Models\Enquiry;
 use App\Models\Payment;
 use App\Models\Setting;
@@ -124,10 +125,11 @@ class ApiUnlockController extends BaseApiController
                 }
             }
 
-            $user = Auth::user();
+            $user = User::whereKey(Auth::id())->lockForUpdate()->first();
 
             if ($user->free_unlocks > 0) {
                 $user->decrement('free_unlocks', 1);
+                $user->refresh();
 
                 $payment = Payment::create([
                     'user_id' => $user->id,
@@ -148,7 +150,7 @@ class ApiUnlockController extends BaseApiController
                 return $this->sendSuccess([
                     'contact' => $contactInfo,
                     'free_credit_used' => true,
-                    'remaining_credits' => $user->free_unlocks,
+                    'remaining_credits' => (int) $user->free_unlocks,
                 ], 'Unlocked with free credit');
             }
 
@@ -198,6 +200,7 @@ class ApiUnlockController extends BaseApiController
             if ($request->payment_method === 'wallet') {
                 if ($user->wallet_balance >= $finalUnlockFee) {
                     $user->decrement('wallet_balance', $finalUnlockFee);
+                    $user->refresh();
 
                     $payment = Payment::create([
                         'user_id' => $user->id,

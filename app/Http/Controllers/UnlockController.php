@@ -165,9 +165,10 @@ class UnlockController extends Controller
             }
 
             // Check for Free Referral Unlocks Credit
-            $user = Auth::user();
+            $user = \App\Models\User::whereKey(Auth::id())->lockForUpdate()->first();
             if ($user && $user->free_unlocks > 0) {
                 $user->decrement('free_unlocks', 1);
+                $user->refresh();
                 
                 $payment = Payment::create([
                     'user_id' => $user->id,
@@ -207,10 +208,10 @@ class UnlockController extends Controller
             // Check if payment method is wallet
             if ($request->payment_method === 'wallet') {
                 // Check if user has enough balance in wallet
-                $user = Auth::user();
-                if ($user->wallet_balance >= $unlockFee) {
+                if ($user && $user->wallet_balance >= $unlockFee) {
                     // Deduct from wallet
                     $user->decrement('wallet_balance', $unlockFee);
+                    $user->refresh();
                     
                     // Create payment record for wallet usage
                     $payment = Payment::create([
