@@ -634,4 +634,24 @@ class Room extends Model
             ->values()
             ->all();
     }
+
+    /**
+     * Calculate distance from given coordinates using Haversine formula
+     */
+    public function scopeWithDistance($query, float|int $latitude, float|int $longitude)
+    {
+        return $query->selectRaw(
+            '*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance',
+            [$latitude, $longitude, $latitude]
+        );
+    }
+
+    /**
+     * Filter rooms within a maximum distance radius in kilometers
+     */
+    public function scopeWithinDistance($query, float|int $latitude, float|int $longitude, float|int $maxKm = 50)
+    {
+        return $this->scopeWithDistance($query, $latitude, $longitude)
+            ->having('distance', '<=', $maxKm);
+    }
 }

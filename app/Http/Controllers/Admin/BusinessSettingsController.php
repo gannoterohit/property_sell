@@ -192,9 +192,6 @@ class BusinessSettingsController extends Controller
         $activeFields = array_flip(self::TAB_FIELDS[$activeTab]);
         $data = $request->validate(array_intersect_key($rules, $activeFields));
 
-        $brokerFeeEnabled = $request->boolean('broker_listing_fee_enabled');
-        $brokerListingFee = $request->input('broker_listing_fee');
-
         foreach (array_intersect([
             'google_ads_enabled',
             'adsense_enabled',
@@ -213,11 +210,6 @@ class BusinessSettingsController extends Controller
             'promo_enabled',
         ], self::TAB_FIELDS[$activeTab]) as $booleanKey) {
             $data[$booleanKey] = $request->boolean($booleanKey) ? '1' : '0';
-        }
-
-        \App\Models\BrokerSetting::set('broker_listing_charges_enabled', $request->boolean('broker_listing_fee_enabled') ? '1' : '0');
-        if ($request->filled('broker_listing_fee')) {
-            \App\Models\BrokerSetting::set('broker_per_listing_charge', $request->input('broker_listing_fee'));
         }
 
         foreach (['mail_password', 'razorpay_secret', 'razorpay_webhook_secret', 'firebase_server_key', 'firebase_service_account_json', 'sms_api_key', 'admin_access_key'] as $secretKey) {

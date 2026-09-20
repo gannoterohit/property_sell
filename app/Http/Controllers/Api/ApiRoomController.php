@@ -145,9 +145,7 @@ class ApiRoomController extends BaseApiController
         }
 
         if ($request->filled('lat') && $request->filled('lng')) {
-            $lat = $request->lat;
-            $lng = $request->lng;
-            $query->selectRaw('*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance', [$lat, $lng, $lat])
+            $query->withDistance((float) $request->lat, (float) $request->lng)
                 ->orderBy('distance', 'asc');
         } else {
             $sortBy = $request->get('sort_by', 'newest');
@@ -269,8 +267,8 @@ class ApiRoomController extends BaseApiController
         }
 
         // Logic to find closest city from our database
-        $closestRoom = Room::selectRaw('city, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance', [$request->lat, $request->lng, $request->lat])
-            ->publicVisible()
+        $closestRoom = Room::publicVisible()
+            ->withDistance((float) $request->lat, (float) $request->lng)
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->orderBy('distance', 'asc')
@@ -412,6 +410,14 @@ class ApiRoomController extends BaseApiController
             ], 422);
         }
 
+        $purpose = $request->input('listing_purpose', 'rent');
+        if ($purpose === 'sell' && !\App\Models\Setting::isSellEnabled()) {
+            return $this->sendError('Property sale module is currently disabled by administrator.', [], 403);
+        }
+        if ($purpose === 'rent' && !\App\Models\Setting::isRentEnabled()) {
+            return $this->sendError('Property rental module is currently disabled by administrator.', [], 403);
+        }
+
         $newPhotoPaths = [];
         $newVideoPath = null;
         DB::beginTransaction();
@@ -477,155 +483,29 @@ class ApiRoomController extends BaseApiController
                 report($ex);
             }
 
-            // 3. For brokers, check remaining listing credits (API side)
-            if (Auth::user()?->role === 'broker') {
-                try {
-                    $creditRecord = \App\Models\BrokerListingCredit::where('broker_id', Auth::id())
-                        ->where('credits_remaining', '>', 0)
-                        ->where(function ($q) {
-                            $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                        })
-                        ->first();
-                    $remaining = $creditRecord ? $creditRecord->credits_remaining : 0;
-                    if ($remaining <= 1) {
-                        \App\Services\NotificationService::notifyLowListingCredits(Auth::user(), $remaining);
-                    }
-                } catch (\Throwable $ex) {
-                    report($ex);
-                }
+            // 3. Process Listing Fee, Broker Credits, Subscription, Wallet, or Razorpay
+            $chargeResult = app(\App\Services\ListingPaymentService::class)->processListingCharge(
+                Auth::user(),
+                $room,
+                $isBroker,
+                $request->payment_method
+            );
+
+            if ($request->payment_method === 'wallet' && $chargeResult['requires_payment']) {
+                DB::rollBack();
+                return $this->sendError('Insufficient wallet balance', [], 400);
             }
 
-            $listingFeeEnabled = filter_var(Setting::get('listing_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
-
-            $brokerListingChargesEnabled = \App\Models\BrokerSetting::isEnabled('broker_listing_charges_enabled', false);
-
-            if ($isBroker) {
-                if (!$brokerListingChargesEnabled) {
-                    $listingFeeEnabled = false;
-                } else {
-                    $freeQuota = (int) \App\Models\BrokerSetting::get('broker_free_listing_limit', 0);
-                    if ($freeQuota > 0) {
-                        $existingBrokerRooms = Room::where('broker_id', Auth::id())->where('id', '!=', $room->id)->count();
-                        if ($existingBrokerRooms < $freeQuota) {
-                            $listingFeeEnabled = false;
-                        }
-                    }
-                }
-            }
-
-            if (! $listingFeeEnabled) {
-                $payment = Payment::create([
-                    'user_id' => Auth::id(),
-                    'type' => $isBroker ? 'broker_listing' : 'listing',
-                    'amount' => 0,
-                    'gateway' => 'free',
-                    'reference_id' => $room->id,
-                    'status' => 'completed',
-                ]);
-                $room->update([
-                    'listing_payment_id' => $payment->id,
-                    'listing_fee_paid' => true,
-                    'status' => 'active',
-                ]);
-                DB::commit();
-
-                return $this->sendSuccess(new RoomResource($room->fresh()), 'Room submitted successfully. It will be visible after admin approval.');
-            }
-
-            $useCredits = false;
-            if ($isBroker) {
-                $credits = \App\Models\BrokerListingCredit::where('broker_id', Auth::id())
-                    ->where('credits_remaining', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                    })
-                    ->where('type', 'listing')
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($credits) {
-                    $credits->decrement('credits_remaining');
-                    $room->update([
-                        'listing_fee_paid' => true,
-                        'status' => 'active',
-                        'listing_payment_id' => null,
-                    ]);
-                    $useCredits = true;
-                }
-            }
-
-            if ($useCredits) {
-                DB::commit();
-                return $this->sendSuccess(new RoomResource($room), 'Room listed successfully using credits!');
-            }
-
-            // Check Subscription (Owner or Broker plan)
-            $planType = $isBroker ? 'broker' : 'owner';
-            $activeSub = \App\Models\Subscription::where('user_id', Auth::id())
-                ->where('status', 'active')
-                ->whereHas('plan', fn ($q) => $q->where('type', $planType)->where('is_active', true))
-                ->lockForUpdate()
-                ->with('plan')
-                ->first();
-
-            if ($activeSub) {
-                $used = $activeSub->usages()->where('usage_type', 'listing')->count();
-                $limit = $activeSub->plan->listing_limit;
-                if ($limit === -1 || $used < $limit) {
-                    $room->update(['listing_fee_paid' => true, 'status' => 'active']);
-                    SubscriptionUsage::firstOrCreate(
-                        ['subscription_id' => $activeSub->id, 'usage_type' => 'listing', 'room_id' => $room->id],
-                        ['user_id' => Auth::id(), 'used_at' => now()]
-                    );
-                    DB::commit();
-
-                    return $this->sendSuccess(new RoomResource($room), 'Room listed successfully using subscription!');
-                }
-            }
-
-            $listingFee = $isBroker
-                ? (float) \App\Models\BrokerSetting::get('broker_per_listing_charge', 199)
-                : (float) Setting::get('listing_fee', 199);
-
-            // Handle Wallet Payment
-            if ($request->payment_method === 'wallet') {
-                $user = Auth::user();
-                if ($user->wallet_balance >= $listingFee) {
-                    $user->decrement('wallet_balance', $listingFee);
-                    $payment = Payment::create([
-                        'user_id' => $user->id,
-                        'type' => $isBroker ? 'broker_listing' : 'listing',
-                        'amount' => $listingFee,
-                        'gateway' => 'wallet',
-                        'reference_id' => $room->id,
-                        'status' => 'completed',
-                    ]);
-                    $room->update([
-                        'listing_payment_id' => $payment->id,
-                        'listing_fee_paid' => true,
-                        'status' => 'active',
-                    ]);
-                    DB::commit();
-
-                    return $this->sendSuccess(new RoomResource($room), 'Room listed successfully using wallet balance!');
-                } else {
-                    DB::rollBack();
-
-                    return $this->sendError('Insufficient wallet balance', [], 400);
-                }
-            }
-
-            $payment = Payment::create([
-                'user_id' => Auth::id(), 'type' => $isBroker ? 'broker_listing' : 'listing', 'amount' => $listingFee,
-                'gateway' => 'razorpay', 'reference_id' => $room->id, 'status' => 'pending',
-            ]);
-            $room->update(['listing_payment_id' => $payment->id]);
             DB::commit();
 
+            if ($chargeResult['is_free'] || !$chargeResult['requires_payment']) {
+                return $this->sendSuccess(new RoomResource($room->fresh()), $chargeResult['message']);
+            }
+
             return $this->sendSuccess([
-                'room' => new RoomResource($room),
-                'payment_record_id' => $payment->id,
-                'amount' => $listingFee,
+                'room' => new RoomResource($room->fresh()),
+                'payment_record_id' => $chargeResult['payment']->id,
+                'amount' => $chargeResult['amount'],
                 'type' => 'listing',
             ], 'Room created. Please complete payment to activate.');
 
@@ -708,6 +588,14 @@ class ApiRoomController extends BaseApiController
 
         $data = $validator->validated();
         unset($data['photos'], $data['video']);
+
+        $purpose = $request->input('listing_purpose', $room->listing_purpose ?: 'rent');
+        if ($purpose === 'sell' && !\App\Models\Setting::isSellEnabled()) {
+            return $this->sendError('Property sale module is currently disabled by administrator.', [], 403);
+        }
+        if ($purpose === 'rent' && !\App\Models\Setting::isRentEnabled()) {
+            return $this->sendError('Property rental module is currently disabled by administrator.', [], 403);
+        }
 
         $newPhotoPaths = [];
         $oldPhotoPaths = [];
@@ -1143,12 +1031,7 @@ class ApiRoomController extends BaseApiController
         }
 
         if ($request->filled('lat') && $request->filled('lng') && $request->filled('radius')) {
-            $lat = (float) $request->lat;
-            $lng = (float) $request->lng;
-            $radius = (float) $request->radius;
-            $query->selectRaw('*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance', [$lat, $lng, $lat])
-                ->having('distance', '<=', $radius)
-                ->orderBy('distance', 'asc');
+            $query->withinDistance((float) $request->lat, (float) $request->lng, (float) $request->radius);
         } else {
             $query->orderBy('is_featured', 'desc')->orderBy('created_at', 'desc');
         }

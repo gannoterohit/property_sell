@@ -51,9 +51,7 @@ class MapSearchController extends Controller
             $query->whereBetween('latitude', [$south, $north])
                   ->whereBetween('longitude', [$west, $east]);
         } elseif ($centerLat !== null && $centerLng !== null && $radius !== null) {
-            $query->selectRaw('*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance', [$centerLat, $centerLng, $centerLat])
-                ->having('distance', '<=', $radius)
-                ->orderBy('distance', 'asc');
+            $query->withinDistance($centerLat, $centerLng, $radius);
         } else {
             $query->orderBy('is_featured', 'desc')->orderBy('created_at', 'desc');
         }

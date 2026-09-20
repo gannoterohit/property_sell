@@ -34,7 +34,7 @@ class PlatformAvailability
             'owner.rooms.create', 'owner.rooms.store', 'owner.rooms.drafts.*',
             'agent.rooms.create', 'agent.rooms.store', 'agent.rooms.drafts.*',
             '*.rooms.create', '*.rooms.store'
-        ) || ($request->is('api/v1/owner/rooms') && $request->isMethod('post')))) {
+        ) || ($request->is('api/v1/owner/rooms', 'api/v1/broker/rooms') && $request->isMethod('post')))) {
             return $this->unavailable($request, 'listings');
         }
 

@@ -15,7 +15,7 @@
     if (request()->is('portal/access-check')) return;
 
     $type = \App\Models\Setting::get('promo_modal_type', 'text_card'); // text_card, banner_image, both
-    $badge = \App\Models\Setting::get('promo_modal_badge', 'FarmStayGo Perks');
+    $badge = \App\Models\Setting::get('promo_modal_badge', 'ApnaNest Perks');
     $title = \App\Models\Setting::get('promo_modal_title', 'Sign in, save money');
     $description = \App\Models\Setting::get('promo_modal_description', 'Sign in or create a free account to unlock exclusive member discounts & free room contacts.');
     $btnText = \App\Models\Setting::get('promo_modal_btn_text', 'Sign in or register');

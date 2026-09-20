@@ -56,6 +56,9 @@ class ApiSettingsController extends BaseApiController
                 'subscriptions_enabled' => filter_var(Setting::get('payments_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'google_login_enabled' => filter_var(Setting::get('google_login_enabled', '0'), FILTER_VALIDATE_BOOLEAN),
                 'facebook_login_enabled' => filter_var(Setting::get('facebook_login_enabled', '0'), FILTER_VALIDATE_BOOLEAN),
+                'module_rent_enabled' => Setting::isRentEnabled(),
+                'module_sell_enabled' => Setting::isSellEnabled(),
+                'module_colonies_enabled' => Setting::isColoniesEnabled(),
             ],
             'broker' => [
                 'module_enabled' => \App\Models\BrokerSetting::isEnabled('broker_module_enabled', true),

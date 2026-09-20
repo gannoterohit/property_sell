@@ -118,7 +118,7 @@ class RoomController extends Controller {
 
     if ($lat && $lng && $locationVerified && !$cityContext['isFallback']) {
         // SORT BY DISTANCE
-        $query->selectRaw("*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance", [$lat, $lng, $lat])
+        $query->withDistance((float) $lat, (float) $lng)
               ->orderBy('distance', 'asc');
     }
     // No more hidden fallback to session('user_city') if not verified or requested
@@ -650,254 +650,54 @@ class RoomController extends Controller {
                 report($ex);
             }
 
-            // 3. For brokers, check remaining listing credits
-            if (Auth::user()?->role === 'broker') {
-                try {
-                    $creditRecord = \App\Models\BrokerListingCredit::where('broker_id', Auth::id())
-                        ->where('credits_remaining', '>', 0)
-                        ->where(function ($q) {
-                            $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                        })
-                        ->first();
-                    $remaining = $creditRecord ? $creditRecord->credits_remaining : 0;
-                    if ($remaining <= 1) {
-                        \App\Services\NotificationService::notifyLowListingCredits(Auth::user(), $remaining);
-                    }
-                } catch (\Throwable $ex) {
-                    report($ex);
-                }
-            }
+            // 3. Process Listing Fee, Broker Credits, Subscription, Wallet, or Razorpay
+            $chargeResult = app(\App\Services\ListingPaymentService::class)->processListingCharge(
+                Auth::user(),
+                $room,
+                $isBroker,
+                $req->input('payment_method')
+            );
 
-            // Free-launch mode: skip subscriptions, wallet and Razorpay while
-            // keeping the configured listing amount saved for future use.
-            $listingFeeEnabled = filter_var(Setting::get('listing_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
-
-            // Broker-specific listing fee and free quota logic
-            $brokerListingChargesEnabled = \App\Models\BrokerSetting::isEnabled('broker_listing_charges_enabled', false);
-
-            if ($isBroker) {
-                if (!$brokerListingChargesEnabled) {
-                    $listingFeeEnabled = false;
-                } else {
-                    $freeQuota = (int) \App\Models\BrokerSetting::get('broker_free_listing_limit', 0);
-                    if ($freeQuota > 0) {
-                        $existingBrokerRooms = Room::where('broker_id', Auth::id())->where('id', '!=', $room->id)->count();
-                        if ($existingBrokerRooms < $freeQuota) {
-                            $listingFeeEnabled = false; // Eligible under free listing quota
-                        }
-                    }
-                }
-            }
-
-            if (!$listingFeeEnabled) {
-                $payment = Payment::create([
-                    'user_id' => Auth::id(),
-                    'type' => $isBroker ? 'broker_listing' : 'listing',
-                    'amount' => 0,
-                    'gateway' => 'free',
-                    'reference_id' => $room->id,
-                    'status' => 'completed',
-                ]);
-                $room->update([
-                    'listing_payment_id' => $payment->id,
-                    'listing_fee_paid' => true,
-                    'status' => 'active',
-                ]);
-
-                DB::commit();
-
+            if ($req->input('payment_method') === 'wallet' && $chargeResult['requires_payment']) {
+                DB::rollBack();
                 return response()->json([
-                    'success' => true,
-                    'room_id' => $room->id,
-                    'free_listing' => true,
-                    'message' => 'Room submitted successfully. It will be visible after admin approval.',
-                ]);
-            }
-
-            // Check broker credits for room listing
-            $useCredits = false;
-
-            if ($isBroker) {
-                $credits = \App\Models\BrokerListingCredit::where('broker_id', Auth::id())
-                    ->where('credits_remaining', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                    })
-                    ->where('type', 'listing')
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($credits) {
-                    $credits->decrement('credits_remaining');
-                    $room->update([
-                        'listing_fee_paid' => true,
-                        'status' => 'active',
-                        'listing_payment_id' => null,
-                    ]);
-                    $useCredits = true;
-                }
-            }
-
-            if ($useCredits) {
-                DB::commit();
-
-                return response()->json([
-                    'success' => true,
-                    'room_id' => $room->id,
-                    'credits_used' => true,
-                    'message' => 'Room listed successfully!',
-                ]);
-            }
-
-            // Subscription check (Owner or Broker active plan)
-            $planType = $isBroker ? 'broker' : 'owner';
-            $activeSubscription = \App\Models\Subscription::where('user_id', Auth::id())
-                ->where('status', 'active')
-                ->whereHas('plan', fn ($query) => $query->where('type', $planType)->where('is_active', true))
-                ->lockForUpdate()
-                ->with('plan')
-                ->first();
-            
-            $useSubscription = false;
-            if ($activeSubscription && $activeSubscription->plan && $activeSubscription->plan->type === $planType) {
-                // Count rooms listed using subscription (listing_fee_paid = true and listing_payment_id is null)
-                $usedListings = $activeSubscription->usages()->where('usage_type', 'listing')->count();
-                
-                $totalListings = $activeSubscription->plan->listing_limit ?? 0;
-                
-                // Check for Unlimited Plan (-1)
-                $remainingListings = 0;
-                if ($totalListings === -1) {
-                    $remainingListings = 9999;
-                } else {
-                    $remainingListings = max(0, $totalListings - $usedListings);
-                }
-                
-                if ($remainingListings > 0) {
-                    // Use subscription - mark as paid without payment
-                    $room->update([
-                        'listing_fee_paid' => true,
-                        'status' => 'active',
-                        'listing_payment_id' => null // null means used subscription
-                    ]);
-                    SubscriptionUsage::firstOrCreate(
-                        ['subscription_id' => $activeSubscription->id, 'usage_type' => 'listing', 'room_id' => $room->id],
-                        ['user_id' => Auth::id(), 'used_at' => now()]
-                    );
-                    $useSubscription = true;
-                }
-            }
-
-            if (!$useSubscription) {
-                // Create payment record for listing fee
-                $isBroker = Auth::user()->role === 'broker';
-                if ($isBroker) {
-                    $listingFee = \App\Models\BrokerSetting::get('broker_per_listing_charge', 199);
-                } else {
-                    $listingFee = Setting::get('listing_fee', 199);
-                }
-
-                // Check if user has enough balance in wallet
-                $user = Auth::user();
-                // Check if payment method is wallet
-                if ($req->payment_method === 'wallet') {
-                    if ($user->wallet_balance >= $listingFee) {
-                        // Deduct from wallet balance
-                        $user->decrement('wallet_balance', $listingFee);
-                        
-                        // Create payment record for wallet usage
-                        $payment = Payment::create([
-                            'user_id' => $user->id,
-                            'type' => $isBroker ? 'broker_listing' : 'listing',
-                            'amount' => $listingFee,
-                            'gateway' => 'wallet',
-                            'reference_id' => $room->id,
-                            'status' => 'completed'
-                        ]);
-                        
-                        // Store payment_id in room for tracking
-                        $room->update([
-                            'listing_payment_id' => $payment->id,
-                            'listing_fee_paid' => true,
-                            'status' => 'active'
-                        ]);
-
-                        DB::commit();
-
-                        return response()->json([
-                            'success' => true,
-                            'room_id' => $room->id,
-                            'wallet_used' => true,
-                            'new_balance' => $user->wallet_balance,
-                            'message' => 'Room listed successfully using wallet balance!'
-                        ]);
-                    } else {
-                        DB::rollBack();
-                        return response()->json([
-                            'success' => false,
-                            'message' => 'Insufficient wallet balance'
-                        ], 400);
-                    }
-                }
-
-                if ($listingFee <= 0) {
-                    $payment = Payment::create([
-                        'user_id' => Auth::id(),
-                        'type' => 'listing',
-                        'amount' => 0,
-                        'gateway' => 'free',
-                        'reference_id' => $room->id,
-                        'status' => 'completed'
-                    ]);
-                    
-                    // Store payment_id in room for tracking
-                    $room->update([
-                        'listing_payment_id' => $payment->id,
-                        'listing_fee_paid' => true,
-                        'status' => 'active'
-                    ]);
-
-                    DB::commit();
-
-                    return response()->json([
-                        'success' => true,
-                        'room_id' => $room->id,
-                        'free_listing' => true,
-                        'message' => 'Room listed successfully!'
-                    ]);
-                }
-
-                $payment = Payment::create([
-                    'user_id' => Auth::id(),
-                    'type' => $isBroker ? 'broker_listing' : 'listing',
-                    'amount' => $listingFee,
-                    'gateway' => 'razorpay',
-                    'reference_id' => $room->id,
-                    'status' => 'pending'
-                ]);
-                
-                // Store payment_id in room for tracking
-                $room->update(['listing_payment_id' => $payment->id]);
-
-                DB::commit();
-
-                return response()->json([
-                    'success' => true,
-                    'room_id' => $room->id,
-                    'payment_id' => $payment->id,
-                    'amount' => $listingFee,
-                    'message' => 'Room created. Please pay listing fee to activate.'
-                ]);
+                    'success' => false,
+                    'message' => 'Insufficient wallet balance'
+                ], 400);
             }
 
             DB::commit();
 
+            if ($chargeResult['is_free']) {
+                $gateway = $chargeResult['payment']->gateway ?? '';
+                return response()->json([
+                    'success' => true,
+                    'room_id' => $room->id,
+                    'free_listing' => $gateway === 'free',
+                    'credits_used' => $gateway === 'credit',
+                    'subscription_used' => $gateway === 'subscription',
+                    'message' => $chargeResult['message'] ?? 'Room submitted successfully. It will be visible after admin approval.',
+                ]);
+            }
+
+            if (!$chargeResult['requires_payment']) {
+                return response()->json([
+                    'success' => true,
+                    'room_id' => $room->id,
+                    'wallet_used' => true,
+                    'new_balance' => Auth::user()->fresh()->wallet_balance,
+                    'message' => $chargeResult['message'] ?? 'Room listed successfully using wallet balance!'
+                ]);
+            }
+
             return response()->json([
                 'success' => true,
                 'room_id' => $room->id,
-                'subscription_used' => true,
-                'message' => 'Room listed successfully using subscription!'
+                'payment_id' => $chargeResult['payment']->id,
+                'amount' => $chargeResult['amount'],
+                'message' => 'Room created. Please pay listing fee to activate.'
             ]);
+
 
         } catch (\Exception $e) {
             DB::rollBack();

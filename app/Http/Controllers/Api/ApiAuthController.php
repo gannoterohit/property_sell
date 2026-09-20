@@ -414,6 +414,10 @@ class ApiAuthController extends BaseApiController
             $user = User::where('email', $socialUser->getEmail())->first();
 
             if (!$user) {
+                if (!Setting::isEnabled('registration_enabled', true)) {
+                    return $this->sendError('New user registrations are temporarily paused.', [], 503);
+                }
+
                 $user = User::create([
                     'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: 'User',
                     'email' => $socialUser->getEmail(),

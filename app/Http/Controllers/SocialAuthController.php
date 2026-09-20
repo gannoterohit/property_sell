@@ -46,6 +46,11 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->with('status', 'Invalid social login provider.');
         }
 
+        $enabledKey = $provider . '_login_enabled';
+        if (!filter_var(\App\Models\Setting::get($enabledKey, '0'), FILTER_VALIDATE_BOOLEAN)) {
+            return redirect()->route('login')->with('status', ucfirst($provider) . ' login is currently disabled.');
+        }
+
         $clientId = \App\Models\Setting::get($provider . '_client_id');
         $clientSecret = \App\Models\Setting::get($provider . '_client_secret');
         $redirectUrl = \App\Models\Setting::get($provider . '_redirect_url');
@@ -84,6 +89,9 @@ class SocialAuthController extends Controller
             $user = User::where('email', $socialUser->getEmail())->first();
 
             if (!$user) {
+                if (!\App\Models\Setting::isEnabled('registration_enabled', true)) {
+                    return redirect()->route('login')->with('status', 'New user registrations are temporarily paused.');
+                }
                 $user = User::create([
                     'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: 'User',
                     'email' => $socialUser->getEmail(),

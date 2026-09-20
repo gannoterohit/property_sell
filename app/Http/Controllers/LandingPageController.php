@@ -92,7 +92,7 @@ class LandingPageController extends Controller
         CityOperations::applyRoomCity($query, $cityContext);
 
         if ($lat && $lng && $locationVerified && !$request->filled('city') && !$cityContext['isFallback']) {
-            $query->selectRaw("*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance", [$lat, $lng, $lat])
+            $query->withDistance((float) $lat, (float) $lng)
                   ->orderBy('distance', 'asc');
         }
 

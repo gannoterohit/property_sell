@@ -1468,6 +1468,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const socialLoginRequested = tabName === 'social_login';
         const activeTab = validTabs.includes(tabName) ? tabName : (socialLoginRequested ? 'integrations' : 'general');
 
+        const activeTabInput = document.getElementById('active_tab_input');
+        if (activeTabInput) {
+            activeTabInput.value = activeTab;
+        }
+
         tabs.forEach((tab) => {
             const selected = tab.dataset.settingsTab === activeTab;
             tab.setAttribute('aria-selected', selected ? 'true' : 'false');
