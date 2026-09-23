@@ -7,238 +7,54 @@
     }
 
     /* ==========================================================================
-       DESKTOP FULL-PANE APP LAYOUT (Static Navbar & Search Bar, Solid Left Sidebar Pane,
-       Independent Scrollable Rooms Column, and Beautiful Enclosed Footer Card)
+       DESIGN 3 MODERN LUXURY LAYOUT
+       Natural scrolling, sleek floating filter bar, 3-column spacious cards grid,
+       and enclosed site footer
        ========================================================================== */
     @media (min-width: 1024px) {
-        html:has(body.rooms-listing-page),
         body.rooms-listing-page {
-            height: 100vh !important;
-            max-height: 100vh !important;
-            overflow: hidden !important;
+            min-height: 100vh !important;
+            overflow: visible !important;
+            overflow-x: hidden !important;
         }
 
-        body.rooms-listing-page {
-            display: flex !important;
-            flex-direction: column !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        /* Navbar stays static at top */
-        body.rooms-listing-page > nav,
-        body.rooms-listing-page .site-navbar {
-            flex-shrink: 0 !important;
-            position: relative !important;
-            top: 0 !important;
-            z-index: 50 !important;
-        }
-
-        /* Main fills exact remaining viewport height */
-        body.rooms-listing-page > main {
-            flex: 1 1 0% !important;
-            min-height: 0 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-            padding-top: 0 !important;
-        }
-
-        /* Top Search / Filter Shell sits right under Navbar and stays static */
+        /* Top Filter Bar sits right under Navbar and sticks smoothly */
         body.rooms-listing-page .rooms-search-shell {
-            flex-shrink: 0 !important;
-            background: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            padding: 0.5rem 1.5rem !important;
-            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04) !important;
+            position: sticky !important;
+            top: 68px !important;
             z-index: 40 !important;
-            position: relative !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(12px) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            padding: 0.65rem 0 !important;
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05) !important;
         }
 
-        body.rooms-listing-page .rooms-search-panel {
-            border-radius: 0.875rem !important;
-            padding: 0.5rem 1rem !important;
-            max-width: 100% !important;
-        }
-
-        /* Main viewport fills remaining space down to bottom of screen */
-        body.rooms-listing-page .rooms-main {
-            flex: 1 1 0% !important;
-            min-height: 0 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-            background: #f8fafc !important;
-            padding: 0 !important;
-        }
-
-        /* Desktop app flex container */
-        body.rooms-listing-page .rooms-desktop-app {
-            flex: 1 1 0% !important;
-            min-height: 0 !important;
-            height: 100% !important;
-            display: flex !important;
-            flex-direction: row !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow: hidden !important;
-        }
-
-        /* Left Sidebar: Solid full-height white pane (NO empty gray void) */
-        body.rooms-listing-page .rooms-desktop-sidebar {
-            width: 280px !important;
-            flex-shrink: 0 !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            background: #ffffff !important;
-            border-right: 1px solid #e2e8f0 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            overflow: hidden !important;
-            box-shadow: 2px 0 10px -3px rgba(0, 0, 0, 0.04) !important;
-            z-index: 20 !important;
-        }
-        @media (min-width: 1440px) {
-            body.rooms-listing-page .rooms-desktop-sidebar {
-                width: 290px !important;
-            }
-        }
-        @media (min-width: 1680px) {
-            body.rooms-listing-page .rooms-desktop-sidebar {
-                width: 310px !important;
-            }
-        }
-
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-panel {
-            height: 100% !important;
-            border: 0 !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
-            display: flex !important;
-            flex-direction: column !important;
-            padding: 0 !important;
-            overflow: hidden !important;
-        }
-
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-header {
-            padding: 1rem 1.25rem !important;
-            border-bottom: 1px solid #f1f5f9 !important;
-            flex-shrink: 0 !important;
-        }
-
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-scroll {
-            flex: 1 1 0% !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-            overscroll-behavior: contain !important;
-            padding: 1rem 1.15rem !important;
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 transparent;
-        }
-
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-scroll::-webkit-scrollbar {
-            width: 4px;
-        }
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-
-        body.rooms-listing-page .rooms-desktop-sidebar .rooms-filter-actions {
-            padding: 0.875rem 1.15rem !important;
-            border-top: 1px solid #e2e8f0 !important;
-            background: #ffffff !important;
-            flex-shrink: 0 !important;
-            position: relative !important;
-            margin: 0 !important;
-        }
-
-        /* Right column: ONLY THIS SCROLLS! */
-        body.rooms-listing-page .rooms-desktop-content {
-            flex: 1 1 0% !important;
-            min-width: 0 !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            overflow-y: auto !important;
-            overscroll-behavior: contain !important;
-            padding: 1.15rem 1.5rem 3rem 1.5rem !important;
-            scroll-behavior: smooth !important;
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 transparent;
-        }
-
-        /* 5-Cards per row responsive grid */
+        /* 3-Cards per row responsive grid (Design 3 Standard) */
         .rooms-card-col {
-            width: 100%;
+            width: 33.333333% !important; /* 3 spacious cards per row on desktops */
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
         }
-        @media (min-width: 600px) {
-            .rooms-card-col {
-                width: 50% !important;
-            }
-        }
-        @media (min-width: 860px) {
-            .rooms-card-col {
-                width: 33.333333% !important;
-            }
-        }
-        @media (min-width: 1080px) and (max-width: 1219px) {
-            .rooms-card-col {
-                width: 25% !important;
-            }
-        }
-        @media (min-width: 1220px) {
-            .rooms-card-col {
-                width: 20% !important; /* 5 cards per row on desktops */
-            }
-        }
 
-        body.rooms-listing-page .rooms-desktop-content::-webkit-scrollbar {
-            width: 6px;
-        }
-        body.rooms-listing-page .rooms-desktop-content::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        body.rooms-listing-page .rooms-desktop-content::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        body.rooms-listing-page .rooms-desktop-content::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+    } /* end @media (min-width: 1024px) */
 
-        /* Enclosed Dark Footer Card */
-        body.rooms-listing-page .rooms-desktop-footer-card {
-            margin-top: 3rem !important;
-            margin-bottom: 2rem !important;
-            border-radius: 1.5rem !important;
-            overflow: hidden !important;
-            background: #0f172a !important;
-            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.15) !important;
-            border: 1px solid #1e293b !important;
+    @media (min-width: 640px) and (max-width: 1023px) {
+        .rooms-card-col {
+            width: 50% !important;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
         }
+    }
 
-        body.rooms-listing-page .rooms-desktop-footer-card footer {
-            background: transparent !important;
-            padding-top: 2.5rem !important;
-            padding-bottom: 2rem !important;
-        }
-
-        body.rooms-listing-page .rooms-desktop-footer-card footer .container {
-            max-width: 100% !important;
-            padding-left: 1.5rem !important;
-            padding-right: 1.5rem !important;
-        }
-
-        /* Hide redundant outside footer on desktop */
-        body.rooms-listing-page > footer {
-            display: none !important;
+    @media (max-width: 639px) {
+        .rooms-card-col {
+            width: 100% !important;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
         }
     }
 
@@ -398,15 +214,129 @@
         .room-listing-card, .room-listing-card img { transition: none !important; }
         .room-listing-card:hover { transform: none !important; }
     }
-    /* Reference-led rooms directory card and header refinements */
+    /* Design 3 Luxury Card & Filter Enhancements */
     .rooms-results-head{padding:.25rem 0 1rem;border:0;background:transparent;box-shadow:none}
-    .rooms-results-head h2{font-size:1.65rem!important}
-    .rooms-results-head h2+span{display:block;margin-top:.25rem;color:var(--primary)}
-    .room-listing-card{border-radius:1rem!important;box-shadow:0 4px 20px -2px rgba(15,23,42,.06);border:1px solid #e2e8f0;background:#fff;transition:all .3s cubic-bezier(0.16, 1, 0.3, 1)}
-    .room-listing-card:hover{transform:translateY(-4px)!important;box-shadow:0 20px 30px -10px rgba(15,23,42,.12);border-color:#cbd5e1}
-    .room-listing-card .room-image{height:13.5rem}
-    .room-listing-card .room-card-body{padding:1.15rem}
-    .room-listing-card h3{min-height:auto;font-size:.95rem;color:#0f172a}
+    .rooms-results-head h2{font-size:1.75rem!important;font-weight:900!important}
+    .rooms-results-head h2+span{display:block;margin-top:.25rem;color:#64748b}
+
+    .room-listing-card{
+        border-radius: 1.25rem !important;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .room-listing-card:hover{
+        transform: translateY(-6px) !important;
+        box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+        border-color: #cbd5e1;
+    }
+    .room-listing-card .room-image{
+        height: 14.5rem !important;
+        position: relative;
+    }
+    .room-listing-card .room-card-body{
+        padding: 1.25rem !important;
+    }
+    .room-listing-card h3{
+        min-height: auto;
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        color: #0f172a;
+        line-height: 1.35;
+    }
+
+    /* Design 3 Badges */
+    .badge-verified-luxury {
+        background: rgba(16, 185, 129, 0.95);
+        backdrop-filter: blur(8px);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .badge-zero-brokerage {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .badge-featured-gold {
+        background: #f59e0b;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Floating Wishlist & Compare Buttons */
+    .luxury-action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #475569;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+    }
+    .luxury-action-btn:hover {
+        background: #ffffff;
+        color: #e11d48;
+        transform: scale(1.1);
+    }
+
+    /* Filter Pills on Top Bar */
+    .filter-pill-item {
+        padding: 0.4rem 0.85rem;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 9999px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+    }
+    .filter-pill-item:hover {
+        border-color: #6366f1;
+        color: #4f46e5;
+        background: #f8fafc;
+    }
+    .filter-pill-item.active {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
     .room-price-tag{display:inline-flex;align-items:baseline;gap:.2rem;border:1px solid rgba(var(--primary-rgb),.2);background:#fff;color:var(--primary);box-shadow:0 8px 18px rgba(15,23,42,.13)}
     .room-price-tag span:last-child{color:#64748b}
     .room-theme-type-badge{color:var(--primary)}
@@ -457,3 +387,53 @@
     .rooms-main > .container,
     .rooms-trust-strip > .container {max-width: 1200px !important}
 }
+
+/* ===== LUXURY POLISH: Entry Animations & Card Refinements ===== */
+
+/* Subtle fade-in + lift animation for cards */
+@keyframes cardEntry {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.room-listing-card {
+    animation: cardEntry 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Staggered card entry for natural feel */
+.rooms-card-col:nth-child(1) .room-listing-card { animation-delay: 0.02s; }
+.rooms-card-col:nth-child(2) .room-listing-card { animation-delay: 0.06s; }
+.rooms-card-col:nth-child(3) .room-listing-card { animation-delay: 0.10s; }
+.rooms-card-col:nth-child(4) .room-listing-card { animation-delay: 0.14s; }
+.rooms-card-col:nth-child(5) .room-listing-card { animation-delay: 0.18s; }
+.rooms-card-col:nth-child(6) .room-listing-card { animation-delay: 0.22s; }
+.rooms-card-col:nth-child(n+7) .room-listing-card { animation-delay: 0.26s; }
+
+/* Premium Pagination Styling */
+.pagination { display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; }
+.pagination > * { display: flex !important; }
+.pagination span, .pagination a {
+    min-width: 36px; height: 36px;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    border-radius: 10px !important; font-size: 13px !important; font-weight: 700 !important;
+    border: 1px solid #e2e8f0 !important; background: #fff !important;
+    color: #475569 !important; transition: all 0.2s ease !important;
+    text-decoration: none !important; padding: 0 8px !important;
+}
+.pagination a:hover { background: #f1f5f9 !important; border-color: #6366f1 !important; color: #4f46e5 !important; }
+.pagination .active span,
+.pagination span[aria-current="page"] {
+    background: #4f46e5 !important; border-color: #4f46e5 !important;
+    color: #ffffff !important; box-shadow: 0 4px 10px rgba(79,70,229,0.3) !important;
+}
+.pagination [aria-disabled="true"] span,
+.pagination span.disabled { opacity: 0.4 !important; cursor: not-allowed !important; }
+
+/* Active filter pill gradient */
+.filter-pill-item.active {
+    background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
+}
+
+/* Hide scrollbar utility */
+.hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }

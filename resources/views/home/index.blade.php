@@ -24,7 +24,7 @@
 @endpush
 
 @section('content')
-<main class="market-home">
+<div class="market-home">
     @include('home.partials.hero')
 
     @include('home.partials.categories')
@@ -37,7 +37,7 @@
     @include('home.partials.testimonials')
 
     @include('home.partials.editorial')
-</main>
+</div>
 @endsection
 
 @push('scripts')

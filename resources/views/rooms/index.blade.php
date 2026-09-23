@@ -18,55 +18,11 @@
 @section('content')
 @include('rooms.partials.index.search-header')
 
-<!-- ===== MAIN CONTAINER ===== -->
-<div class="rooms-main">
-    <!-- ===== DESKTOP APP LAYOUT (FIXED SIDEBAR, ONLY ROOMS SCROLL) ===== -->
-    <div class="rooms-desktop-app hidden lg:flex">
-        <!-- Solid Left Sidebar Pane (Full Height) -->
-        <aside class="rooms-desktop-sidebar">
-            @include('rooms.partials.index.filter-sidebar')
-        </aside>
-
-        <!-- Scrollable Rooms Content Pane -->
-        <div class="rooms-desktop-content" id="roomsDesktopScroll">
-            @if($cityContext['isFallback'])
-                <div class="city-fallback-banner mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <strong class="block text-sm">Launching soon in {{ $cityContext['launchingSoonCityName'] }}</strong>
-                        <span class="text-xs">We're currently active in {{ $cityContext['activeCityName'] }}. Showing verified {{ $cityContext['activeCityName'] }} properties for now.</span>
-                    </div>
-                    <a href="{{ route('rooms.index', ['city' => $cityContext['activeCityName']]) }}" class="rooms-theme-link text-xs font-black">View {{ $cityContext['activeCityName'] }}</a>
-                </div>
-            @endif
-
-            <!-- Breadcrumb -->
-            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-3.5 font-semibold">
-                <a href="{{ url('/') }}" class="rooms-breadcrumb-link transition-colors">Home</a>
-                <i class="fas fa-chevron-right text-[8px]"></i>
-                <span class="text-slate-600">Rooms in {{ $displayCity ?? 'India' }}</span>
-            </div>
-
-            @include('rooms.partials.index.results-header')
-
-            @include('rooms.partials.index.rooms-list')
-
-            <!-- Trust Strip & Recently Viewed inside right scroll pane -->
-            <div class="mt-10 space-y-6">
-                @include('rooms.partials.index.trust-strip')
-                @include('rooms.partials.recently-viewed')
-            </div>
-
-            <!-- Modern Enclosed Footer Card -->
-            <div class="rooms-desktop-footer-card mt-12 mb-8 rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
-                @include('partials.site-footer')
-            </div>
-        </div>
-    </div>
-
-    <!-- ===== MOBILE / TABLET LAYOUT ===== -->
-    <div class="lg:hidden container mx-auto px-4 sm:px-6 py-4">
+<!-- ===== MAIN CONTAINER (DESIGN 3 MODERN LUXURY GRID) ===== -->
+<div class="rooms-main min-h-screen bg-slate-50/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
         @if($cityContext['isFallback'])
-            <div class="city-fallback-banner mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="city-fallback-banner mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <strong class="block text-sm">Launching soon in {{ $cityContext['launchingSoonCityName'] }}</strong>
                     <span class="text-xs">We're currently active in {{ $cityContext['activeCityName'] }}. Showing verified {{ $cityContext['activeCityName'] }} properties for now.</span>
@@ -77,82 +33,25 @@
 
         <!-- Breadcrumb -->
         <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-4 font-semibold">
-            <a href="{{ url('/') }}" class="rooms-breadcrumb-link transition-colors">Home</a>
+            <a href="{{ url('/') }}" class="rooms-breadcrumb-link transition-colors hover:text-indigo-600">Home</a>
             <i class="fas fa-chevron-right text-[8px]"></i>
-            <span class="text-slate-600">Rooms in {{ $displayCity ?? 'India' }}</span>
+            <span class="text-slate-600 font-bold">Properties in {{ $displayCity ?? 'India' }}</span>
         </div>
 
-        <!-- Mobile Search Bar -->
-        <div class="px-4 mb-3">
-            <form action="{{ route('rooms.index') }}" method="GET" class="relative">
-                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                <input type="text" name="city" value="{{ request('city') }}" placeholder="Search locality, area or city..."
-                       class="w-full py-3 pl-10 pr-10 bg-white border border-slate-200 text-slate-800 rounded-xl text-sm font-semibold focus:ring-2 outline-none shadow-sm" style="--tw-ring-color: rgba(var(--primary-rgb), 0.2); border-color: var(--primary);">
-                @if(request('city'))
-                    <a href="{{ route('rooms.index', ['clear' => 1]) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500">
-                        <i class="fas fa-times-circle text-sm"></i>
-                    </a>
-                @endif
-            </form>
-        </div>
+        @include('rooms.partials.index.results-header')
 
-        <!-- Mobile Filter Button -->
-        <div class="px-4 mb-3">
-            <button id="mobile-filter-toggle" class="w-full flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl shadow-sm">
-                <span class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                    <i class="fas fa-sliders" style="color: var(--primary);"></i>
-                    Filters
-                </span>
-                <i class="fas fa-chevron-down text-slate-400 text-xs transition-transform"></i>
-            </button>
-        </div>
+        @include('rooms.partials.index.rooms-list')
 
-        <!-- Mobile Filter Drawer -->
-        <div id="mobile-filter-drawer" class="hidden px-4 mb-4">
-            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                <form action="{{ route('rooms.index') }}" method="GET" class="space-y-4">
-                    <div>
-                        <label class="text-xs font-black text-slate-700 uppercase tracking-wider block mb-2">Location</label>
-                        <input type="text" name="city" value="{{ request('city') }}" placeholder="Enter locality or area..."
-                               class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm font-semibold focus:ring-2 outline-none" style="--tw-ring-color: rgba(var(--primary-rgb), 0.2); border-color: var(--primary);">
-                    </div>
-                    <div>
-                        <label class="text-xs font-black text-slate-700 uppercase tracking-wider block mb-2">Property Type</label>
-                        <select name="property_type_id" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm font-semibold focus:ring-2 outline-none appearance-none" style="--tw-ring-color: rgba(var(--primary-rgb), 0.2); border-color: var(--primary);">
-                            <option value="">Any Type</option>
-                            @foreach($propertyTypes as $type)
-                                <option value="{{ $type->id }}" {{ request('property_type_id') == $type->id ? 'selected' : '' }}>{{ $type->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
-                    <div>
-                        <label class="text-xs font-black text-slate-700 uppercase tracking-wider block mb-2">Gated Society / Colony</label>
-                        <select name="colony_id" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-sm font-semibold focus:ring-2 outline-none appearance-none" style="--tw-ring-color: rgba(var(--primary-rgb), 0.2); border-color: var(--primary);">
-                            <option value="">All Townships & Colonies</option>
-                            @foreach($colonies as $colItem)
-                                <option value="{{ $colItem->id }}" {{ request('colony_id') == $colItem->id ? 'selected' : '' }}>
-                                    {{ $colItem->name }}{{ $colItem->city ? ' (' . $colItem->city . ')' : '' }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    @endif
-                    <button type="submit" class="w-full text-white py-3 rounded-xl font-bold text-sm shadow-lg active:scale-[0.98] transition-all" style="background: var(--primary);">
-                        Apply Filters
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        @include('rooms.partials.listing-mobile')
-
-        <div class="mt-6 space-y-6">
+        <!-- Trust Strip & Recently Viewed -->
+        <div class="mt-14 space-y-8">
             @include('rooms.partials.index.trust-strip')
             @include('rooms.partials.recently-viewed')
         </div>
     </div>
 </div>
+
+<!-- Full-width footer, same as landing page -->
+@include('partials.site-footer')
 
 @push('scripts')
 <script>

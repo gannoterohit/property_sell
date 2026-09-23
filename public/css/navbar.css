@@ -1,4 +1,4 @@
-@media (max-width:1023px) {
+﻿@media (max-width:1023px) {
     .mobile-app-header {
         width:100%!important;
         height:70px!important;
@@ -285,4 +285,27 @@
         padding: 0 12px !important;
         font-size: 12.5px !important;
     }
+}
+/* ==========================================================================
+   FIXED NAVBAR — Scroll hone par bhi navbar hamesha upar rehta hai
+   ========================================================================== */
+
+/* The desktop nav is now position:fixed in the Blade template.
+   These rules ensure it renders correctly. */
+#main-desktop-nav {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 999 !important;
+    background: rgba(255, 255, 255, 0.97) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Scroll-elevated shadow — added via JS */
+#main-desktop-nav.scrolled {
+    box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.12) !important;
 }

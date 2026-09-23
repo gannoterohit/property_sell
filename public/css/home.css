@@ -7,7 +7,11 @@
     background: #fff;
     color: #0b1733;
     font-family: 'Inter', sans-serif;
+    overflow: visible !important;
     overflow-x: hidden;
+    overflow-y: visible !important;
+    max-height: none !important;
+    height: auto !important;
 }
 .market-wrap {
     width: min(1440px, calc(100% - 48px));
@@ -90,7 +94,7 @@
     flex-direction: column;
     justify-content: space-between;
     overflow: visible;
-    min-height: 420px;
+    min-height: 440px;
     border-radius: 0;
     background: color-mix(in srgb, var(--primary, #1e3a8a) 80%, #000 20%);
     box-shadow: none;
@@ -157,7 +161,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
-    padding-top: 36px;
+    padding-top: clamp(18px, 2.8vw, 44px);
     width: 100%;
 }
 .market-hero-copy {

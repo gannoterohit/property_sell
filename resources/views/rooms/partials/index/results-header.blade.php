@@ -9,22 +9,11 @@
                     </span>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <!-- Sort selection -->
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-slate-400">Sort by:</span>
-                        <select onchange="const url = new URL(window.location.href); url.searchParams.set('sort_by', this.value); window.location.href = url.toString();"
-                                class="py-1.5 pl-3 pr-8 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none appearance-none cursor-pointer">
-                            <option value="newest" {{ request('sort_by') == 'newest' ? 'selected' : '' }}>Newest First</option>
-                            <option value="rent_asc" {{ request('sort_by') == 'rent_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                            <option value="rent_desc" {{ request('sort_by') == 'rent_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                        </select>
-                    </div>
-
+                <div class="flex items-center gap-2">
                     <!-- Map View Toggle -->
                     <a href="{{ route('rooms.map', request()->query()) }}"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-800 border border-indigo-200 rounded-xl text-xs font-bold transition-all shadow-sm">
-                        <i class="fas fa-map-location-dot text-indigo-600"></i>
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 rounded-xl text-xs font-bold transition-all shadow-xs">
+                        <i class="fas fa-map-location-dot text-indigo-500"></i>
                         <span>Map View</span>
                     </a>
 
@@ -39,6 +28,7 @@
                     </div>
                 </div>
             </div>
+
 
             <!-- Active Filters Pills row -->
             @php
@@ -123,28 +113,4 @@
                 </div>
             @endif
 
-            <!-- Popular Localities Quick Filter (Dynamic from active properties like Housing/Booking.com) -->
-            @php
-                $activeCityName = $cityContext['activeCityName'] ?? $displayCity ?? null;
-                $localities = \App\Services\CityOperations::getPopularLocalities($activeCityName, 8);
-            @endphp
-            @if(!empty($localities))
-                <div class="flex items-center gap-1.5 flex-wrap mb-5 overflow-x-auto pb-1 text-xs">
-                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-1 shrink-0 mr-1">
-                        <i class="fas fa-location-dot text-indigo-500"></i> Areas:
-                    </span>
-                    @foreach($localities as $loc)
-                        @php
-                            $isLocActive = request('q') === $loc;
-                            $locParams = request()->except(['page', 'q']);
-                            if (!$isLocActive) {
-                                $locParams['q'] = $loc;
-                            }
-                        @endphp
-                        <a href="{{ route('rooms.index', $locParams) }}"
-                           class="inline-flex items-center px-2.5 py-1 rounded-lg font-bold text-xs transition-all {{ $isLocActive ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:text-indigo-600' }}">
-                            {{ $loc }}
-                        </a>
-                    @endforeach
-                </div>
-            @endif
+

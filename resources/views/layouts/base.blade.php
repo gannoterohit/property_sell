@@ -101,7 +101,7 @@
     
     <!-- Critical Inline CSS (Prevents FOUC when Tailwind is deferred) - Mobile Optimized -->
     <style>
-        :root { --primary: {{ \App\Models\Setting::get('primary_color', '#4F46E5') }}; --secondary: {{ \App\Models\Setting::get('secondary_color', '#10B981') }}; }
+        :root { --primary: {{ \App\Models\Setting::get('primary_color', '#4F46E5') }}; --secondary: {{ \App\Models\Setting::get('secondary_color', '#10B981') }}; --desktop-header-height: 68px; --mobile-header-height: 70px; }
         @media (max-width: 1023px) {
             .hero-mobile { background: var(--primary); min-height: 300px; display: flex; align-items: center; justify-content: center; }
             img[loading="lazy"] { content-visibility: auto; }
@@ -111,11 +111,15 @@
         }
         .loading-overlay { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; align-items: center; justify-content: center; }
         @font-face { font-family: 'Font Awesome 6 Free'; font-display: swap; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-premium); color: var(--text-main); overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+        :root { --desktop-header-height: 68px; }
+        html { overflow-x: hidden; overflow-y: visible !important; height: auto; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-premium); color: var(--text-main); overflow-x: hidden; overflow-y: visible !important; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; min-height: 100vh; height: auto; }
         .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
-        html, body { display: flex; flex-direction: column; min-height: 100vh; overflow-x: clip; }
-        main { flex: 1; }
-        footer { margin-top: auto; }
+        main { flex: 1; overflow: visible !important; max-height: none; overflow-y: visible !important; }
+        @media (min-width: 1024px) {
+            main { padding-top: var(--desktop-header-height, 68px); }
+        }
+        footer { }
     </style>
     <link rel="stylesheet" href="{{ asset('css/base.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
@@ -135,7 +139,7 @@
     @yield('layout-loading')
 
     <!-- Main Content -->
-    <main class="pt-16 md:pt-0 {{ Route::is('pages.*', 'cms-pages.show') ? 'cms-content-main' : '' }}">
+    <main class="{{ Route::is('pages.*', 'cms-pages.show') ? 'cms-content-main' : '' }}">
         @yield('content')
     </main>
 

@@ -38,7 +38,7 @@
     
     <!-- Compact Desktop Navigation -->
     <!-- Desktop Navigation (Redesigned) -->
-    <nav class="hidden lg:block bg-white border-b border-slate-100 shadow-sm sticky top-0 z-50">
+    <nav id="main-desktop-nav" class="hidden lg:block bg-white border-b border-slate-100 shadow-sm fixed top-0 left-0 right-0 z-[999] w-full">
         <div class="desktop-navbar-inner">
             <div class="desktop-navbar-row">
                 <!-- Logo -->
