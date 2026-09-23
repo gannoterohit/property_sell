@@ -271,12 +271,52 @@ class LandingPageController extends Controller
             return $agencies;
         });
 
+        $featuredColonies = FacadesCache::remember('home.featured_colonies.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+            if (!class_exists('\App\Models\Colony')) {
+                return collect();
+            }
+            return \App\Models\Colony::query()
+                ->where('status', 'active')
+                ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
+                ->orderByDesc('is_featured')
+                ->orderByDesc('created_at')
+                ->take(8)
+                ->get();
+        });
+
+        $rentRooms = FacadesCache::remember('home.rent_rooms.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+            return Room::publicVisible()
+                ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
+                ->where(function($q) {
+                    $q->where('purpose', 'rent')->orWhere('rent', '>', 0);
+                })
+                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory'])
+                ->orderByDesc('is_featured')
+                ->orderByDesc('created_at')
+                ->take(4)
+                ->get();
+        });
+
+        $sellRooms = FacadesCache::remember('home.sell_rooms.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+            return Room::publicVisible()
+                ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
+                ->where(function($q) {
+                    $q->where('purpose', 'sell')->orWhere('price', '>', 0);
+                })
+                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory'])
+                ->orderByDesc('is_featured')
+                ->orderByDesc('created_at')
+                ->take(4)
+                ->get();
+        });
+
         return view('home.index', compact(
             'rooms', 'otherRooms', 'otherRoomGroups', 'popularCities', 'popularLocations', 'propertyTypes', 'propertyCategories', 'latestBlogs',
             'homeFeatures', 'testimonials',
             'faqs',
             'heroRoom', 'totalRooms', 'totalOwners', 'totalUsers', 'totalAreas',
-            'cityContext', 'hiwItems', 'ownerCtaItems', 'topAgencies'
+            'cityContext', 'hiwItems', 'ownerCtaItems', 'topAgencies',
+            'featuredColonies', 'rentRooms', 'sellRooms'
         ));
     }
 }

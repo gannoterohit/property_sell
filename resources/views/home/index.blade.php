@@ -28,15 +28,12 @@
     @include('home.partials.hero')
 
     @include('home.partials.categories')
+    @include('home.partials.featured-colonies')
+    @include('home.partials.dual-properties-showcase')
+    @include('home.partials.localities-guide')
     @include('home.partials.why-choose-us')
-    @include('home.partials.latest-rooms')
-    @include('home.partials.recently-viewed')
-    @include('home.partials.agencies')
-    @include('home.partials.list-property')
-    @include('home.partials.how-it-works')
     @include('home.partials.testimonials')
-
-    @include('home.partials.editorial')
+    @include('home.partials.app-download')
 </div>
 @endsection
 

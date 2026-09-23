@@ -216,10 +216,12 @@ function setHeroPurpose(purpose) {
     </div>
     <div class="market-wrap">
         @include('partials.adsense-slot', ['placement' => 'home_top'])
-        <div class="market-stats">
-            @foreach([['fa-house-circle-check',number_format($totalRooms).'+','Verified rooms'],['fa-user-check',number_format($totalOwners).'+','Verified owners'],['fa-location-dot',number_format($totalAreas).'+','Popular areas'],['fa-clock','24/7','Customer support']] as $stat)
-                <div class="market-stat"><span><i class="fas {{ $stat[0] }}"></i></span><div><strong>{{ $stat[1] }}</strong><small>{{ $stat[2] }}</small></div></div>
-            @endforeach
+        <div class="market-stats hero-trust-bar">
+            <div class="market-stat"><span><i class="fas fa-circle-check text-emerald-500"></i></span><div><strong>Verified Listings</strong><small>Authentic &amp; Updated</small></div></div>
+            <div class="market-stat"><span><i class="fas fa-handshake-slash text-indigo-500"></i></span><div><strong>No Brokerage</strong><small>On Many Listings</small></div></div>
+            <div class="market-stat"><span><i class="fas fa-users-viewfinder text-purple-500"></i></span><div><strong>Owner &amp; Broker</strong><small>Direct Contact</small></div></div>
+            <div class="market-stat"><span><i class="fas fa-phone-volume text-blue-500"></i></span><div><strong>Easy Contact</strong><small>Call / WhatsApp</small></div></div>
+            <div class="market-stat"><span><i class="fas fa-shield-heart text-amber-500"></i></span><div><strong>Trusted Platform</strong><small>Thousands of Users</small></div></div>
         </div>
         @if($cityContext['isFallback'])
             <div class="launch-banner">
