@@ -19,265 +19,15 @@ use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
+    public function __construct(
+        protected \App\Services\AdminDashboardService $dashboardService,
+        protected \App\Services\RoomManagementService $roomManagementService
+    ) {}
+
     public function dashboard()
     {
         $admin = request()->user() ?? auth()->user();
-        $allowed = fn (string $permission) => $admin?->hasAdminPermission($permission) ?? false;
-        $access = [
-            'listings' => $allowed('listings.view'), 'people' => $allowed('people.view'),
-            'support' => $allowed('support.view'), 'finance' => $allowed('finance.view'),
-            'content' => $allowed('content.view'), 'reports' => $allowed('reports.view'),
-            'settings' => $allowed('settings.manage'), 'staff' => $allowed('staff.manage'),
-            'activity' => $allowed('activity.view'),
-            'listings_manage' => $allowed('listings.manage'), 'people_manage' => $allowed('people.manage'),
-            'support_manage' => $allowed('support.manage'), 'finance_manage' => $allowed('finance.manage'),
-            'content_manage' => $allowed('content.manage'), 'reports_manage' => $allowed('reports.manage'),
-            'brokers' => $allowed('brokers.view'), 'brokers_manage' => $allowed('brokers.manage'),
-        ];
-        $data = ['access' => $access, 'revenueData' => array_fill(0, 12, 0)];
-        $actionQueues = [];
-        $quickLinks = [];
-
-        if ($access['listings']) {
-            $pendingRooms = Room::where('listing_status', 'pending')->count();
-            $reportedRooms = Room::where('moderation_status', 'reported')->count();
-            $data = array_merge($data, [
-                'rooms' => Room::where('listing_fee_paid', true)->count(),
-                'activeRooms' => Room::where('status', 'active')->where('listing_fee_paid', true)->count(),
-                'activeRentRooms' => Room::where('status', 'active')->where('purpose', 'rent')->count(),
-                'activeSellRooms' => Room::where('status', 'active')->where('purpose', 'sell')->count(),
-                'approvedRooms' => Room::where('listing_status', 'approved')->count(),
-                'pendingRooms' => $pendingRooms,
-                'reportedRooms' => $reportedRooms,
-                'rejectedRooms' => Room::where('listing_status', 'rejected')->count(),
-                'recentRooms' => Room::with('owner')->latest()->limit(5)->get(),
-            ]);
-            $actionQueues[] = ['label' => 'Pending room approvals', 'count' => $pendingRooms, 'route' => route('admin.all-rooms', ['listing_status' => 'pending']), 'icon' => 'fa-house-circle-exclamation'];
-            if ($reportedRooms > 0) {
-                $actionQueues[] = ['label' => 'Reported / Flagged listings', 'count' => $reportedRooms, 'route' => route('admin.all-rooms', ['moderation_status' => 'reported']), 'icon' => 'fa-flag text-red-500'];
-            }
-            $quickLinks[] = ['label' => 'All listings', 'route' => route('admin.all-rooms'), 'icon' => 'fa-building'];
-            $quickLinks[] = ['label' => 'Contact Unlocks (Leads)', 'route' => route('admin.unlocks.index'), 'icon' => 'fa-unlock-keyhole'];
-            if ($access['listings_manage']) {
-                $quickLinks[] = ['label' => 'Add room', 'route' => route('admin.rooms.create'), 'icon' => 'fa-plus'];
-            }
-        }
-        if ($access['people']) {
-            $data = array_merge($data, [
-                'users' => User::where('role', 'user')->count(),
-                'owners' => User::where('role', 'owner')->count(),
-                'recentUsers' => User::where('role', 'user')->latest()->limit(5)->get(),
-                'recentOwners' => User::where('role', 'owner')->withCount('rooms')->latest()->limit(5)->get(),
-            ]);
-            $actionQueues[] = ['label' => 'Pending owner KYC', 'count' => User::where('role', 'owner')->where('verification_status', 'pending')->count(), 'route' => route('admin.owners', ['verification_status' => 'pending']), 'icon' => 'fa-id-card'];
-            $quickLinks[] = ['label' => 'Users & owners', 'route' => route('admin.members.index'), 'icon' => 'fa-users'];
-            if ($access['people_manage']) {
-                $quickLinks[] = ['label' => 'Add owner', 'route' => route('admin.owners.create'), 'icon' => 'fa-user-plus'];
-            }
-        }
-        if ($access['brokers']) {
-            $pendingBrokers = User::where('role', 'broker')->where('broker_verification_status', 'pending')->count();
-            $data = array_merge($data, [
-                'brokers' => User::where('role', 'broker')->count(),
-                'pendingBrokers' => $pendingBrokers,
-                'approvedBrokers' => User::where('role', 'broker')->where('broker_verification_status', 'approved')->count(),
-                'recentBrokers' => User::where('role', 'broker')->latest()->limit(5)->get(),
-            ]);
-            $actionQueues[] = ['label' => 'Pending broker verification', 'count' => $pendingBrokers, 'route' => route('admin.brokers.index', ['verification_status' => 'pending']), 'icon' => 'fa-user-tie'];
-            $pendingReviews = \App\Models\BrokerReview::where('status', 'pending')->count();
-            if ($pendingReviews > 0) {
-                $actionQueues[] = ['label' => 'Pending broker reviews', 'count' => $pendingReviews, 'route' => route('admin.broker-reviews.index', ['status' => 'pending']), 'icon' => 'fa-star'];
-            }
-            $expiringSpotlights = User::where('role', 'broker')
-                ->where('is_featured_agency', true)
-                ->whereNotNull('featured_agency_expires_at')
-                ->whereBetween('featured_agency_expires_at', [now(), now()->addDays(7)])
-                ->get(['id', 'name', 'agency_name', 'phone', 'featured_agency_expires_at']);
-            $data['expiringSpotlights'] = $expiringSpotlights;
-            if ($expiringSpotlights->isNotEmpty()) {
-                $actionQueues[] = [
-                    'label' => 'Spotlights expiring in 7 days',
-                    'count' => $expiringSpotlights->count(),
-                    'route' => route('admin.brokers.index', ['featured' => '1']),
-                    'icon' => 'fa-crown'
-                ];
-            }
-            $quickLinks[] = ['label' => 'Brokers', 'route' => route('admin.brokers.index'), 'icon' => 'fa-user-tie'];
-            $quickLinks[] = ['label' => 'Broker Reviews', 'route' => route('admin.broker-reviews.index'), 'icon' => 'fa-star'];
-        }
-        if ($access['support']) {
-            $openComplaints = \App\Models\Complaint::whereNotIn('status', ['resolved', 'rejected', 'closed'])->count();
-            $unreadContacts = \App\Models\ContactMessage::where('is_read', false)->count();
-            $data['openComplaints'] = $openComplaints;
-            $data['unreadContacts'] = $unreadContacts;
-            $data['recentComplaints'] = \App\Models\Complaint::with('assignee:id,name')->latest()->limit(5)->get();
-            $actionQueues[] = ['label' => 'Unresolved complaints', 'count' => $openComplaints, 'route' => route('admin.complaints.index', ['status' => 'open']), 'icon' => 'fa-shield-halved'];
-            $actionQueues[] = ['label' => 'Unread contact enquiries', 'count' => $unreadContacts, 'route' => route('admin.contact-messages.index'), 'icon' => 'fa-envelope'];
-            $quickLinks[] = ['label' => 'Support tickets', 'route' => route('admin.complaints.index'), 'icon' => 'fa-headset'];
-            $quickLinks[] = ['label' => 'Contact enquiries', 'route' => route('admin.contact-messages.index'), 'icon' => 'fa-envelope'];
-        }
-        if ($access['finance']) {
-            $types = ['listing', 'featured', 'unlock', 'subscription'];
-            $completed = Payment::where('status', 'completed')->whereIn('type', $types);
-            $brokerCompleted = \App\Models\BrokerPayment::where('status', 'completed');
-
-            $totalEarnings = (clone $completed)->sum('amount') + (clone $brokerCompleted)->sum('amount');
-            $todayEarnings = (clone $completed)->whereDate('created_at', today())->sum('amount') + (clone $brokerCompleted)->whereDate('created_at', today())->sum('amount');
-            $currentMonthEarnings = (clone $completed)->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month)->sum('amount') + (clone $brokerCompleted)->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month)->sum('amount');
-            $lastMonthEarnings = (clone $completed)->whereBetween('created_at', [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()])->sum('amount') + (clone $brokerCompleted)->whereBetween('created_at', [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()])->sum('amount');
-
-            $data = array_merge($data, [
-                'totalEarnings' => $totalEarnings,
-                'todayEarnings' => $todayEarnings,
-                'currentMonthEarnings' => $currentMonthEarnings,
-                'lastMonthEarnings' => $lastMonthEarnings,
-                'recentPayments' => Payment::with('user')->latest()->limit(5)->get(),
-            ]);
-            $monthSql = DB::getDriverName() === 'sqlite' ? "CAST(strftime('%m', created_at) AS INTEGER)" : 'MONTH(created_at)';
-            $monthly = (clone $completed)->selectRaw("{$monthSql} month, SUM(amount) total")->whereYear('created_at', now()->year)->groupByRaw($monthSql)->pluck('total', 'month');
-            $brokerMonthly = (clone $brokerCompleted)->selectRaw("{$monthSql} month, SUM(amount) total")->whereYear('created_at', now()->year)->groupByRaw($monthSql)->pluck('total', 'month');
-            $data['revenueData'] = collect(range(1, 12))->map(fn ($month) => (float) (($monthly[$month] ?? 0) + ($brokerMonthly[$month] ?? 0)))->all();
-            $data['percentageChange'] = $lastMonthEarnings > 0 ? (($currentMonthEarnings - $lastMonthEarnings) / $lastMonthEarnings) * 100 : 0;
-            $actionQueues[] = ['label' => 'Failed / pending payments', 'count' => Payment::whereIn('status', ['failed', 'pending'])->count() + \App\Models\BrokerPayment::whereIn('status', ['failed', 'pending'])->count(), 'route' => route('admin.payments.index', ['status' => 'pending']), 'icon' => 'fa-credit-card'];
-            $quickLinks[] = ['label' => 'Payments', 'route' => route('admin.payments.index'), 'icon' => 'fa-credit-card'];
-            $quickLinks[] = ['label' => 'Plans', 'route' => route('admin.plans.index'), 'icon' => 'fa-tags'];
-            if ($access['finance_manage']) {
-                $quickLinks[] = ['label' => 'Payments', 'route' => route('admin.payments.index'), 'icon' => 'fa-credit-card'];
-            }
-        }
-        if ($access['content']) {
-            $data['contentStats'] = [
-                'blogs' => \App\Models\Blog::count(),
-                'offers' => \App\Models\Offer::count(),
-                'pages' => \App\Models\CmsPage::where('slug', '!=', 'how-it-works')->count(),
-                'home_features' => \App\Models\HomeFeature::count(),
-                'how_it_works' => \App\Models\HowItWorksItem::count(),
-                'testimonials' => \App\Models\Testimonial::count(),
-            ];
-            $quickLinks[] = ['label' => 'Blogs', 'route' => route('admin.blogs.index'), 'icon' => 'fa-newspaper'];
-            $quickLinks[] = ['label' => 'Offers', 'route' => route('admin.offers.index'), 'icon' => 'fa-bullhorn'];
-            $quickLinks[] = ['label' => 'Why Choose Us', 'route' => route('admin.home-features.index'), 'icon' => 'fa-circle-check'];
-            $quickLinks[] = ['label' => 'How It Works', 'route' => route('admin.how-it-works.index'), 'icon' => 'fa-route'];
-            $quickLinks[] = ['label' => 'Testimonials', 'route' => route('admin.testimonials.index'), 'icon' => 'fa-star'];
-        }
-        if ($access['reports']) {
-            $data['reportStats'] = ['searches_today' => \App\Models\SearchLog::whereDate('created_at', today())->count(), 'unlocks_today' => \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today())->count()];
-            
-            // Market Opportunity: Localities with high search volume vs low available room supply
-            $marketOpportunities = collect();
-            try {
-                $topSearchLogs = \App\Models\SearchLog::whereNotNull('city')
-                    ->where('city', '!=', '')
-                    ->select('city', DB::raw('count(*) as searches'))
-                    ->groupBy('city')
-                    ->orderByDesc('searches')
-                    ->limit(10)
-                    ->get();
-
-                if ($topSearchLogs->isNotEmpty()) {
-                    $searchCities = $topSearchLogs->pluck('city')->all();
-                    $roomsByCity = Room::whereIn('city', $searchCities)
-                        ->where('status', 'active')
-                        ->select('city', DB::raw('count(*) as total'))
-                        ->groupBy('city')
-                        ->pluck('total', 'city');
-
-                    $marketOpportunities = $topSearchLogs->map(function ($log) use ($roomsByCity) {
-                        $roomsCount = (int) ($roomsByCity[$log->city] ?? 0);
-                        return [
-                            'city' => $log->city,
-                            'searches' => $log->searches,
-                            'rooms' => $roomsCount,
-                            'ratio' => $roomsCount > 0 ? round($log->searches / $roomsCount, 1) : $log->searches,
-                            'status' => $roomsCount === 0 ? 'Zero Supply' : ($roomsCount <= 2 ? 'High Demand' : 'Healthy'),
-                        ];
-                    })
-                    ->sortByDesc('ratio')
-                    ->take(4)
-                    ->values();
-                }
-            } catch (\Throwable $e) {
-                report($e);
-            }
-            $data['marketOpportunities'] = $marketOpportunities;
-
-            $quickLinks[] = ['label' => 'Business reports', 'route' => route('admin.reports'), 'icon' => 'fa-chart-pie'];
-        }
-        if ($access['settings']) {
-            $quickLinks[] = ['label' => 'Business settings', 'route' => route('admin.settings'), 'icon' => 'fa-gear'];
-            $quickLinks[] = ['label' => 'Data maintenance', 'route' => route('admin.data-maintenance.index'), 'icon' => 'fa-database'];
-        }
-        if ($access['staff']) {
-            $quickLinks[] = ['label' => 'Staff & roles', 'route' => route('admin.staff.index'), 'icon' => 'fa-users-gear'];
-        }
-        if ($access['activity']) {
-            $quickLinks[] = ['label' => 'Activity logs', 'route' => route('admin.activity.index'), 'icon' => 'fa-clock-rotate-left'];
-        }
-
-        // Today's Operational Business Snapshot (cached for 60 seconds to avoid repeating 8 heavy queries on each page load)
-        $todaySnapshot = \Illuminate\Support\Facades\Cache::remember('admin_today_snapshot', 60, function () {
-            $todayUsers = User::where('role', 'user')->whereDate('created_at', today())->count();
-            $yesterdayUsers = User::where('role', 'user')->whereDate('created_at', today()->subDay())->count();
-
-            $todayRooms = Room::whereDate('created_at', today())->count();
-            $yesterdayRooms = Room::whereDate('created_at', today()->subDay())->count();
-
-            $todayUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today())->count();
-            $yesterdayUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereDate('unlocked_at', today()->subDay())->count();
-
-            $todayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today())->sum('amount')
-                + \App\Models\BrokerPayment::where('status', 'completed')->whereDate('created_at', today())->sum('amount');
-            $yesterdayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount')
-                + \App\Models\BrokerPayment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount');
-
-            return [
-                'users' => ['today' => $todayUsers, 'yesterday' => $yesterdayUsers, 'diff' => $todayUsers - $yesterdayUsers],
-                'rooms' => ['today' => $todayRooms, 'yesterday' => $yesterdayRooms, 'diff' => $todayRooms - $yesterdayRooms],
-                'unlocks' => ['today' => $todayUnlocks, 'yesterday' => $yesterdayUnlocks, 'diff' => $todayUnlocks - $yesterdayUnlocks],
-                'revenue' => ['today' => $todayRevenue, 'yesterday' => $yesterdayRevenue, 'diff' => $todayRevenue - $yesterdayRevenue],
-            ];
-        });
-
-        $data['todaySnapshot'] = $todaySnapshot;
-
-        // Stale SLA Alerts (Unassigned > 24h & Pending Approvals > 24h)
-        $staleComplaints = \App\Models\Complaint::whereNull('assigned_to')
-            ->whereNotIn('status', ['resolved', 'rejected', 'closed'])
-            ->where('created_at', '<', now()->subHours(24))
-            ->count();
-        $staleRooms = Room::where('listing_status', 'pending')
-            ->where('created_at', '<', now()->subHours(24))
-            ->count();
-        $overdueComplaints = \App\Models\Complaint::whereNotIn('status', ['resolved', 'rejected', 'closed'])
-            ->where('due_at', '<', now())
-            ->count();
-
-        $data['slaAlerts'] = [
-            'staleComplaints' => $staleComplaints,
-            'staleRooms' => $staleRooms,
-            'overdueComplaints' => $overdueComplaints,
-            'totalAlerts' => $staleComplaints + $staleRooms + $overdueComplaints,
-        ];
-
-        if ($staleComplaints > 0) {
-            $actionQueues[] = [
-                'label' => 'Complaints unassigned >24h',
-                'count' => $staleComplaints,
-                'route' => route('admin.complaints.index', ['assigned' => 'unassigned']),
-                'icon' => 'fa-triangle-exclamation'
-            ];
-        }
-        if ($staleRooms > 0) {
-            $actionQueues[] = [
-                'label' => 'Rooms pending approval >24h',
-                'count' => $staleRooms,
-                'route' => route('admin.all-rooms', ['listing_status' => 'pending']),
-                'icon' => 'fa-clock-rotate-left'
-            ];
-        }
-
-        $data['actionQueues'] = $actionQueues;
-        $data['quickLinks'] = $quickLinks;
+        $data = $this->dashboardService->getDashboardData($admin);
 
         return view('admin.dashboard', $data);
     }
@@ -459,18 +209,7 @@ class AdminController extends Controller
     public function deleteRoom(Room $room)
     {
         try {
-            foreach (($room->photos ?? []) as $photo) {
-                if ($photo && ! str_starts_with($photo, 'http')) {
-                    Storage::disk('public')->delete($photo);
-                }
-            }
-            if ($room->photo && ! str_starts_with($room->photo, 'http') && ! in_array($room->photo, $room->photos ?? [], true)) {
-                Storage::disk('public')->delete($room->photo);
-            }
-            if ($room->video && ! str_starts_with($room->video, 'http')) {
-                Storage::disk('public')->delete($room->video);
-            }
-            $room->delete();
+            $this->roomManagementService->deleteRoom($room);
 
             if (request()->wantsJson() || request()->ajax()) {
                 return response()->json(['success' => true]);
@@ -1039,104 +778,15 @@ class AdminController extends Controller
             'listing_fee_paid' => 'nullable|boolean',
         ]);
 
-        $selectedUser = User::find($request->owner_id);
-        $isBroker = $selectedUser?->role === 'broker' || ($request->input('listing_type') === 'broker');
-
         $data['user_id'] = $request->owner_id;
         unset($data['owner_id']);
-        $data['listing_status'] = 'approved';
-        $data['listing_fee_paid'] = true;
-        $data['is_featured'] = $request->has('is_featured');
-        $data['status'] = 'active';
-        $data['purpose'] = $data['purpose'] ?? 'rent';
 
-        if ($isBroker) {
-            $data['broker_id'] = $data['user_id'];
-            $data['listing_type'] = 'broker';
-            $data['listed_by'] = 'broker';
-            $data['broker_fee'] = $request->input('broker_fee', 0);
-        } else {
-            $data['listing_type'] = 'owner';
-            $data['listed_by'] = 'owner';
-            $data['broker_fee'] = 0;
-        }
-
-        if ($data['purpose'] === 'sell') {
-            $data['rent'] = !empty($data['rent']) ? $data['rent'] : ($data['price'] ?? 0);
-        }
-
-        // Extended feature attributes stored into features JSON column
-        $booleanFeatureKeys = [
-            'price_negotiable', 'is_bank_loan_approved', 'bank_loan_available', 'is_main_road_facing',
-            'is_corner_property', 'gated_community', 'pet_friendly',
-        ];
-        $allFeatureKeys = [
-            'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit',
-            'facing', 'bathrooms', 'balconies', 'floor_no', 'total_floors',
-            'parking_type', 'water_supply', 'possession_date', 'property_age',
-            'ownership_type', 'rera_id', 'commercial_type', 'frontage_width_ft',
-            'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
-            'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
-            'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
-            'existing_loan_status', 'min_down_payment_pct', 'max_loan_pct', 'approved_banks',
-            ...$booleanFeatureKeys,
-        ];
-
-        $features = [];
-        foreach ($allFeatureKeys as $key) {
-            if ($request->has($key)) {
-                $features[$key] = in_array($key, $booleanFeatureKeys, true)
-                    ? $request->boolean($key)
-                    : $request->input($key);
-            }
-        }
-        $data['features'] = $features;
-
-        // Convert empty latitude/longitude strings to null
-        if (isset($data['latitude']) && $data['latitude'] === '') {
-            $data['latitude'] = null;
-        }
-        if (isset($data['longitude']) && $data['longitude'] === '') {
-            $data['longitude'] = null;
-        }
-
-        $newPhotoPaths = [];
-        $newVideoPath = null;
-        DB::beginTransaction();
         try {
-        if ($request->hasFile('photos')) {
-            $photos = [];
-            foreach ($request->file('photos') as $photo) {
-                $path = \App\Services\ImageOptimizer::optimize($photo, 'room_photo');
-                $photos[] = $path;
-                $newPhotoPaths[] = $path;
-            }
-            $data['photos'] = $photos;
-            $data['photo'] = $photos[0];
-        }
+            $this->roomManagementService->createRoom(auth()->user(), $data, $request, true);
 
-        // Handle video upload
-        if ($request->hasFile('video')) {
-            $newVideoPath = $request->file('video')->store('rooms/videos', 'public');
-            $data['video'] = $newVideoPath;
-        }
-
-        $data = $this->mapRoomOptionData($data);
-
-        Room::create($data);
-        DB::commit();
-
-        return redirect()->route('admin.all-rooms')->with('success', 'Room created successfully by Admin!');
+            return redirect()->route('admin.all-rooms')->with('success', 'Room created successfully by Admin!');
         } catch (\Throwable $e) {
-            DB::rollBack();
-            foreach ($newPhotoPaths as $newPhotoPath) {
-                Storage::disk('public')->delete($newPhotoPath);
-            }
-            if ($newVideoPath) {
-                Storage::disk('public')->delete($newVideoPath);
-            }
             report($e);
-
             return back()->withInput()->with('error', 'The room could not be created. Please try again.');
         }
     }
@@ -1193,121 +843,15 @@ class AdminController extends Controller
             'status' => 'nullable|in:active,booked',
         ]);
 
-        $selectedUser = User::find($request->owner_id);
-        $isBroker = $selectedUser?->role === 'broker' || ($request->input('listing_type') === 'broker');
-
         $data['user_id'] = $request->owner_id;
         unset($data['owner_id']);
 
-        if ($isBroker) {
-            $data['broker_id'] = $data['user_id'];
-            $data['listing_type'] = 'broker';
-            $data['listed_by'] = 'broker';
-            $data['broker_fee'] = $request->input('broker_fee', $room->broker_fee ?? 0);
-        } else {
-            $data['listing_type'] = 'owner';
-            $data['listed_by'] = 'owner';
-            $data['broker_fee'] = 0;
-        }
-
-        $data['is_featured'] = $request->has('is_featured');
-        $data['listing_fee_paid'] = $request->has('listing_fee_paid');
-        $data['listing_status'] = $request->listing_status ?? $room->listing_status;
-        $data['status'] = $request->status ?? $room->status;
-        $resolvedPurpose = $data['purpose'] ?? $room->purpose ?? 'rent';
-        if ($resolvedPurpose === 'sell') {
-            $data['rent'] = !empty($data['rent']) ? $data['rent'] : ($data['price'] ?? $room->rent ?? 0);
-        }
-
-        // Extended feature attributes stored into features JSON column
-        $booleanFeatureKeys = [
-            'price_negotiable', 'is_bank_loan_approved', 'bank_loan_available', 'is_main_road_facing',
-            'is_corner_property', 'gated_community', 'pet_friendly',
-        ];
-        $allFeatureKeys = [
-            'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit',
-            'facing', 'bathrooms', 'balconies', 'floor_no', 'total_floors',
-            'parking_type', 'water_supply', 'possession_date', 'property_age',
-            'ownership_type', 'rera_id', 'commercial_type', 'frontage_width_ft',
-            'washroom_type', 'power_backup', 'suitable_for', 'maintenance_charges',
-            'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
-            'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
-            'existing_loan_status', 'min_down_payment_pct', 'max_loan_pct', 'approved_banks',
-            ...$booleanFeatureKeys,
-        ];
-
-        $features = is_array($room->features) ? $room->features : [];
-        foreach ($allFeatureKeys as $key) {
-            if ($request->has($key)) {
-                $features[$key] = in_array($key, $booleanFeatureKeys, true)
-                    ? $request->boolean($key)
-                    : $request->input($key);
-            }
-        }
-        $data['features'] = $features;
-
-        // Convert empty latitude/longitude strings to null
-        if (isset($data['latitude']) && $data['latitude'] === '') {
-            $data['latitude'] = null;
-        }
-        if (isset($data['longitude']) && $data['longitude'] === '') {
-            $data['longitude'] = null;
-        }
-
-        $oldPhotosToDelete = [];
-        $newPhotoPaths = [];
-        $oldVideoToDelete = null;
-        $newVideoPath = null;
-        DB::beginTransaction();
         try {
-        if ($request->hasFile('photos')) {
-            // Store the replacement first. Old media is removed only after the DB update succeeds.
-            $oldPhotosToDelete = is_array($room->photos) ? $room->photos : (json_decode($room->photos ?: '[]', true) ?: []);
-            if ($room->photo && ! in_array($room->photo, $oldPhotosToDelete, true)) {
-                $oldPhotosToDelete[] = $room->photo;
-            }
-            $photos = [];
-            foreach ($request->file('photos') as $photo) {
-                $path = \App\Services\ImageOptimizer::optimize($photo, 'room_photo');
-                $photos[] = $path;
-                $newPhotoPaths[] = $path;
-            }
-            $data['photos'] = $photos;
-            $data['photo'] = $photos[0];
-        }
+            $this->roomManagementService->updateRoom($room, $data, $request, true);
 
-        // Handle video upload
-        if ($request->hasFile('video')) {
-            $oldVideoToDelete = $room->video;
-            $newVideoPath = $request->file('video')->store('rooms/videos', 'public');
-            $data['video'] = $newVideoPath;
-        }
-
-        $data = $this->mapRoomOptionData($data);
-
-        $room->update($data);
-        DB::commit();
-
-        foreach ($oldPhotosToDelete as $oldPhoto) {
-            if ($oldPhoto && ! str_starts_with($oldPhoto, 'http') && ! in_array($oldPhoto, $data['photos'] ?? [], true)) {
-                Storage::disk('public')->delete($oldPhoto);
-            }
-        }
-        if ($oldVideoToDelete) {
-            Storage::disk('public')->delete($oldVideoToDelete);
-        }
-
-        return redirect()->route('admin.rooms.edit', $room->fresh())->with('success', 'Room details and media updated successfully.');
+            return redirect()->route('admin.rooms.edit', $room->fresh())->with('success', 'Room details and media updated successfully.');
         } catch (\Throwable $e) {
-            DB::rollBack();
-            foreach ($newPhotoPaths as $newPhotoPath) {
-                Storage::disk('public')->delete($newPhotoPath);
-            }
-            if ($newVideoPath) {
-                Storage::disk('public')->delete($newVideoPath);
-            }
             report($e);
-
             return back()->withInput()->with('error', 'The room could not be updated. Please try again.');
         }
     }

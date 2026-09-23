@@ -16,6 +16,10 @@ class ApiWalletController extends BaseApiController
      */
     public function index(Request $request)
     {
+        if (!\App\Models\Setting::isEnabled('wallet_enabled', true)) {
+            return $this->sendError('Wallet system is currently inactive.', [], 403);
+        }
+
         $user = Auth::user();
         $transactions = \App\Models\Payment::where('user_id', $user->id)
             ->latest()
@@ -33,6 +37,10 @@ class ApiWalletController extends BaseApiController
      */
     public function convertPoints(Request $request)
     {
+        if (!\App\Models\Setting::isEnabled('wallet_enabled', true)) {
+            return $this->sendError('Wallet system is currently inactive.', [], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'points' => 'required|integer|min:100' // Lowered from 1000 for better user experience
         ]);

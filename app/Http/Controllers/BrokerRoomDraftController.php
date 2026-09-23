@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\RoomDraft;
+use App\Services\RoomDraftService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class BrokerRoomDraftController extends Controller
 {
+    public function __construct(
+        protected RoomDraftService $draftService
+    ) {}
+
     public function index()
     {
         $drafts = RoomDraft::where('user_id', Auth::id())
@@ -23,19 +26,7 @@ class BrokerRoomDraftController extends Controller
 
     public function save(Request $request)
     {
-        $userId = Auth::id();
-        $draftId = $request->input('draft_id');
-
-        $validator = Validator::make($request->all(), [
-            'draft_id'  => ['nullable', 'integer'],
-            'step'      => ['required', 'integer', 'min:1', 'max:6'],
-            'data'      => ['required', 'array'],
-            'title'     => ['nullable', 'string', 'max:255'],
-            'photos'    => ['nullable', 'array', 'max:5'],
-            'photos.*'  => ['string', 'not_regex:/\.\./', 'regex:/^room_photo\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/'],
-            'video_path' => ['nullable', 'string', 'not_regex:/\.\./', 'regex:/^rooms\/videos\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/'],
-            'video_url' => ['nullable', 'url', 'max:255'],
-        ]);
+        $validator = Validator::make($request->all(), RoomDraftService::validationRules());
 
         if ($validator->fails()) {
             return response()->json([
@@ -45,60 +36,13 @@ class BrokerRoomDraftController extends Controller
             ], 422);
         }
 
-        $payload = $request->input('data');
-
-        $draft = null;
-        if ($draftId) {
-            $draft = RoomDraft::where('id', $draftId)
-                ->where('user_id', $userId)
-                ->first();
-
-            if (!$draft) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Draft not found',
-                ], 404);
-            }
-        }
-
-        DB::beginTransaction();
         try {
-            if (!$draft) {
-                $draft = RoomDraft::create([
-                    'user_id'      => $userId,
-                    'title'        => $request->input('title') ?: ($payload['title'] ?? null),
-                    'step'         => $request->input('step'),
-                    'data'         => $payload,
-                    'photos'       => $request->input('photos', []),
-                    'video_path'   => $request->input('video_path'),
-                    'video_url'    => $request->input('video_url'),
-                    'is_published' => false,
-                    'last_saved_at'=> now(),
-                    'expires_at'   => now()->addDays(30),
-                ]);
-            } else {
-                $existingPhotos = $draft->photos ?? [];
-                $newPhotos = $request->input('photos', $existingPhotos);
-                $mergedPhotos = is_array($newPhotos) ? array_values(array_unique(array_merge($existingPhotos, $newPhotos))) : $existingPhotos;
-
-                $draft->fill([
-                    'title'       => $request->input('title') ?: ($payload['title'] ?? $draft->title),
-                    'step'        => max((int) $draft->step, (int) $request->input('step')),
-                    'data'        => array_merge($draft->data ?? [], $payload),
-                    'photos'      => $mergedPhotos,
-                    'video_path'  => $request->input('video_path', $draft->video_path),
-                    'video_url'   => $request->input('video_url', $draft->video_url),
-                ])->save();
-
-                $draft->touchSaved();
-            }
-
-            DB::commit();
+            $draft = $this->draftService->saveDraft(Auth::id(), $request->all());
 
             return response()->json([
-                'success'   => true,
-                'message'   => 'Draft saved successfully',
-                'draft'     => [
+                'success' => true,
+                'message' => 'Draft saved successfully',
+                'draft'   => [
                     'id'            => $draft->id,
                     'title'         => $draft->displayTitle(),
                     'step'          => $draft->step,
@@ -108,8 +52,12 @@ class BrokerRoomDraftController extends Controller
                     'photos_count'  => count($draft->photos ?? []),
                 ],
             ]);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 404);
         } catch (\Throwable $e) {
-            DB::rollBack();
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to save draft: ' . $e->getMessage(),
@@ -119,9 +67,11 @@ class BrokerRoomDraftController extends Controller
 
     public function load($id)
     {
-        $draft = RoomDraft::where('user_id', Auth::id())
-            ->where('id', $id)
-            ->firstOrFail();
+        $draft = $this->draftService->findUserDraft(Auth::id(), (int) $id);
+
+        if (!$draft) {
+            abort(404);
+        }
 
         if ($draft->isExpired()) {
             return response()->json([
@@ -133,37 +83,28 @@ class BrokerRoomDraftController extends Controller
         return response()->json([
             'success' => true,
             'draft'   => [
-                'id'           => $draft->id,
-                'title'        => $draft->displayTitle(),
-                'step'         => $draft->step,
-                'step_name'    => RoomDraft::STEP_NAMES[$draft->step] ?? '',
-                'data'         => $draft->data,
-                'photos'       => $draft->photos ?? [],
-                'video_path'   => $draft->video_path,
-                'video_url'    => $draft->video_url,
-                'last_saved_at'=> $draft->last_saved_at?->toIso8601String(),
+                'id'            => $draft->id,
+                'title'         => $draft->displayTitle(),
+                'step'          => $draft->step,
+                'step_name'     => RoomDraft::STEP_NAMES[$draft->step] ?? '',
+                'data'          => $draft->data,
+                'photos'        => $draft->photos ?? [],
+                'video_path'    => $draft->video_path,
+                'video_url'     => $draft->video_url,
+                'last_saved_at' => $draft->last_saved_at?->toIso8601String(),
             ],
         ]);
     }
 
     public function destroy($id)
     {
-        $draft = RoomDraft::where('user_id', Auth::id())
-            ->where('id', $id)
-            ->firstOrFail();
+        $draft = $this->draftService->findUserDraft(Auth::id(), (int) $id);
 
-        if (!empty($draft->photos)) {
-            foreach ($draft->photos as $photo) {
-                if (Storage::disk('public')->exists($photo)) {
-                    Storage::disk('public')->delete($photo);
-                }
-            }
-        }
-        if ($draft->video_path && Storage::disk('public')->exists($draft->video_path)) {
-            Storage::disk('public')->delete($draft->video_path);
+        if (!$draft) {
+            abort(404);
         }
 
-        $draft->delete();
+        $this->draftService->deleteDraft($draft);
 
         return response()->json([
             'success' => true,
@@ -196,3 +137,4 @@ class BrokerRoomDraftController extends Controller
         ]);
     }
 }
+

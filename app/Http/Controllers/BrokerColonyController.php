@@ -14,6 +14,10 @@ use Illuminate\Support\Str;
 
 class BrokerColonyController extends Controller
 {
+    public function __construct(
+        protected \App\Services\ColonyMediaService $colonyMediaService
+    ) {}
+
     /**
      * List all colonies managed by this broker
      */
@@ -72,43 +76,8 @@ class BrokerColonyController extends Controller
 
         $validated = $this->validateColonyRequest($request);
 
-        // Upload Cover Image
-        if ($request->hasFile('cover_image')) {
-            $validated['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
-        }
-
-        // Upload Master Layout Image (Naksha)
-        if ($request->hasFile('master_layout_image')) {
-            $validated['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
-        }
-
-        // Upload Developer Logo
-        if ($request->hasFile('developer_logo')) {
-            $validated['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
-        }
-
-        // Upload Brochure PDF
-        if ($request->hasFile('brochure_file')) {
-            $validated['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
-        }
-
-        // Upload Gallery Images
-        if ($request->hasFile('gallery_images')) {
-            $gallery = [];
-            foreach ($request->file('gallery_images') as $file) {
-                $gallery[] = $file->store('colonies/gallery', 'public');
-            }
-            $validated['gallery_images'] = $gallery;
-        }
-
-        // Upload Floor Plan Images
-        if ($request->hasFile('floor_plan_images')) {
-            $floorPlans = [];
-            foreach ($request->file('floor_plan_images') as $file) {
-                $floorPlans[] = $file->store('colonies/floorplans', 'public');
-            }
-            $validated['floor_plan_images'] = $floorPlans;
-        }
+        // Upload Colony Media using ColonyMediaService
+        $validated = $this->colonyMediaService->handleMediaUploads($request, $validated);
 
         // Process Unit Configurations
         $validated['unit_configurations'] = $this->processUnitConfigurations($request);
@@ -164,75 +133,8 @@ class BrokerColonyController extends Controller
 
         $validated = $this->validateColonyRequest($request, $colony->id);
 
-        // Upload Cover Image
-        if ($request->hasFile('cover_image')) {
-            if ($colony->cover_image) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->cover_image, '/')));
-            }
-            $validated['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
-        }
-
-        // Upload Master Layout Image (Naksha)
-        if ($request->hasFile('master_layout_image')) {
-            if ($colony->master_layout_image) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->master_layout_image, '/')));
-            }
-            $validated['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
-        }
-
-        // Upload Developer Logo
-        if ($request->hasFile('developer_logo')) {
-            if ($colony->developer_logo) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
-            }
-            $validated['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
-        }
-
-        // Upload Brochure PDF
-        if ($request->hasFile('brochure_file')) {
-            if ($colony->brochure_file) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->brochure_file, '/')));
-            }
-            $validated['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
-        }
-
-        // Gallery Images management
-        $existingGallery = is_array($colony->gallery_images) ? $colony->gallery_images : [];
-        if ($request->filled('remove_gallery_images')) {
-            $toRemove = (array) $request->input('remove_gallery_images');
-            $existingGallery = array_values(array_filter($existingGallery, function ($img) use ($toRemove) {
-                if (in_array($img, $toRemove, true)) {
-                    Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-                    return false;
-                }
-                return true;
-            }));
-        }
-        if ($request->hasFile('gallery_images')) {
-            foreach ($request->file('gallery_images') as $file) {
-                $existingGallery[] = $file->store('colonies/gallery', 'public');
-            }
-        }
-        $validated['gallery_images'] = $existingGallery;
-
-        // Floor Plan Images management
-        $existingFloorPlans = is_array($colony->floor_plan_images) ? $colony->floor_plan_images : [];
-        if ($request->filled('remove_floor_plan_images')) {
-            $toRemovePlans = (array) $request->input('remove_floor_plan_images');
-            $existingFloorPlans = array_values(array_filter($existingFloorPlans, function ($img) use ($toRemovePlans) {
-                if (in_array($img, $toRemovePlans, true)) {
-                    Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-                    return false;
-                }
-                return true;
-            }));
-        }
-        if ($request->hasFile('floor_plan_images')) {
-            foreach ($request->file('floor_plan_images') as $file) {
-                $existingFloorPlans[] = $file->store('colonies/floorplans', 'public');
-            }
-        }
-        $validated['floor_plan_images'] = $existingFloorPlans;
+        // Update Colony Media using ColonyMediaService
+        $validated = $this->colonyMediaService->handleMediaUploads($request, $validated, $colony);
 
         // Process Unit Configurations
         $validated['unit_configurations'] = $this->processUnitConfigurations($request);
@@ -245,14 +147,15 @@ class BrokerColonyController extends Controller
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
+        $validated['status'] = $request->input('status', $colony->status);
 
         $colony->update($validated);
 
-        return redirect()->route('agent.colonies.edit', $colony)->with('success', "Colony '{$colony->name}' updated successfully.");
+        return redirect()->route('agent.colonies.edit', $colony)->with('success', 'Colony updated successfully!');
     }
 
     /**
-     * Delete broker's colony
+     * Delete a colony
      */
     public function destroy(Colony $colony)
     {
@@ -266,28 +169,8 @@ class BrokerColonyController extends Controller
 
         $name = $colony->name;
 
-        if ($colony->cover_image) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->cover_image, '/')));
-        }
-        if ($colony->master_layout_image) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->master_layout_image, '/')));
-        }
-        if ($colony->developer_logo) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
-        }
-        if ($colony->brochure_file) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->brochure_file, '/')));
-        }
-        if (is_array($colony->gallery_images)) {
-            foreach ($colony->gallery_images as $img) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-            }
-        }
-        if (is_array($colony->floor_plan_images)) {
-            foreach ($colony->floor_plan_images as $img) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-            }
-        }
+        // Delete associated files
+        $this->colonyMediaService->deleteColonyMedia($colony);
 
         $colony->delete();
 

@@ -85,6 +85,7 @@ class PlatformAvailability
             || $request->is(
                 'webhook/razorpay',
                 'api/v1/webhook/razorpay',
+                'api/v1/payments/verify',
                 'api/v1/settings',
                 'api/v1/auth/send-otp',
                 'api/v1/auth/login'

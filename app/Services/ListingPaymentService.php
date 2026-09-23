@@ -59,173 +59,175 @@ class ListingPaymentService
             }
         }
 
-        // 4. Free Listing Mode
-        if (!$listingFeeEnabled) {
+        return DB::transaction(function () use ($user, $room, $isBroker, $paymentMethod, $listingFeeEnabled): array {
+            // 4. Free Listing Mode
+            if (!$listingFeeEnabled) {
+                $payment = Payment::create([
+                    'user_id'      => $user->id,
+                    'type'         => $isBroker ? 'broker_listing' : 'listing',
+                    'amount'       => 0,
+                    'gateway'      => 'free',
+                    'reference_id' => $room->id,
+                    'status'       => 'completed',
+                ]);
+
+                $room->update([
+                    'listing_payment_id' => $payment->id,
+                    'listing_fee_paid'   => true,
+                    'status'             => 'active',
+                ]);
+
+                return [
+                    'is_free'          => true,
+                    'requires_payment' => false,
+                    'payment'          => $payment,
+                    'amount'           => 0,
+                    'message'          => 'Room submitted successfully. It will be visible after admin approval.',
+                ];
+            }
+
+            // 5. Check Broker Listing Credits
+            if ($isBroker) {
+                $credits = BrokerListingCredit::where('broker_id', $user->id)
+                    ->where('credits_remaining', '>', 0)
+                    ->where(function ($q) {
+                        $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                    })
+                    ->where('type', 'listing')
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($credits) {
+                    $credits->decrement('credits_remaining', 1);
+
+                    $payment = Payment::create([
+                        'user_id'      => $user->id,
+                        'type'         => 'broker_listing',
+                        'amount'       => 0,
+                        'gateway'      => 'credit',
+                        'reference_id' => $room->id,
+                        'status'       => 'completed',
+                    ]);
+
+                    $room->update([
+                        'listing_payment_id' => $payment->id,
+                        'listing_fee_paid'   => true,
+                        'status'             => 'active',
+                    ]);
+
+                    return [
+                        'is_free'          => true,
+                        'requires_payment' => false,
+                        'payment'          => $payment,
+                        'amount'           => 0,
+                        'message'          => 'Room submitted using 1 listing credit from your active package.',
+                    ];
+                }
+            }
+
+            // 6. Check Active Subscription (Owner or Broker)
+            $subQuery = Subscription::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->whereHas('plan', fn ($q) => $q->where('type', $isBroker ? 'broker' : 'owner')->where('is_active', true))
+                ->lockForUpdate()
+                ->with('plan');
+
+            $activeSubscription = $subQuery->first();
+
+            if ($activeSubscription && $activeSubscription->plan) {
+                $usedListings = $activeSubscription->usages()->where('usage_type', 'listing')->count();
+                $totalListings = $activeSubscription->plan->listing_limit ?? 0;
+                $remaining = ($totalListings === -1) ? 9999 : max(0, $totalListings - $usedListings);
+
+                if ($remaining > 0 || $totalListings === -1) {
+                    SubscriptionUsage::create([
+                        'subscription_id' => $activeSubscription->id,
+                        'usage_type'      => 'listing',
+                        'reference_id'    => $room->id,
+                        'description'     => 'Listed room #' . $room->id,
+                    ]);
+
+                    $payment = Payment::create([
+                        'user_id'      => $user->id,
+                        'type'         => $isBroker ? 'broker_listing' : 'listing',
+                        'amount'       => 0,
+                        'gateway'      => 'subscription',
+                        'reference_id' => $room->id,
+                        'status'       => 'completed',
+                    ]);
+
+                    $room->update([
+                        'listing_payment_id' => $payment->id,
+                        'listing_fee_paid'   => true,
+                        'status'             => 'active',
+                    ]);
+
+                    return [
+                        'is_free'          => true,
+                        'requires_payment' => false,
+                        'payment'          => $payment,
+                        'amount'           => 0,
+                        'message'          => 'Room submitted using your subscription quota.',
+                    ];
+                }
+            }
+
+            // 7. Calculate Configured Fee
+            $listingFee = $isBroker
+                ? (float) BrokerSetting::get('broker_per_listing_charge', 199)
+                : (float) Setting::get('listing_fee', 199);
+
+            // 8. Handle Wallet Payment
+            if ($paymentMethod === 'wallet') {
+                $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
+
+                if ($lockedUser && $lockedUser->wallet_balance >= $listingFee) {
+                    $lockedUser->decrement('wallet_balance', $listingFee);
+                    $lockedUser->refresh();
+
+                    $payment = Payment::create([
+                        'user_id'      => $lockedUser->id,
+                        'type'         => $isBroker ? 'broker_listing' : 'listing',
+                        'amount'       => $listingFee,
+                        'gateway'      => 'wallet',
+                        'reference_id' => $room->id,
+                        'status'       => 'completed',
+                    ]);
+
+                    $room->update([
+                        'listing_payment_id' => $payment->id,
+                        'listing_fee_paid'   => true,
+                        'status'             => 'active',
+                    ]);
+
+                    return [
+                        'is_free'          => false,
+                        'requires_payment' => false,
+                        'payment'          => $payment,
+                        'amount'           => $listingFee,
+                        'message'          => 'Listing fee paid successfully using wallet balance.',
+                    ];
+                }
+            }
+
+            // 9. Online Payment Required (Pending Razorpay Order Record)
             $payment = Payment::create([
                 'user_id'      => $user->id,
                 'type'         => $isBroker ? 'broker_listing' : 'listing',
-                'amount'       => 0,
-                'gateway'      => 'free',
+                'amount'       => $listingFee,
+                'gateway'      => 'razorpay',
                 'reference_id' => $room->id,
-                'status'       => 'completed',
-            ]);
-
-            $room->update([
-                'listing_payment_id' => $payment->id,
-                'listing_fee_paid'   => true,
-                'status'             => 'active',
+                'status'       => 'pending',
             ]);
 
             return [
-                'is_free'          => true,
-                'requires_payment' => false,
+                'is_free'          => false,
+                'requires_payment' => true,
                 'payment'          => $payment,
-                'amount'           => 0,
-                'message'          => 'Room submitted successfully. It will be visible after admin approval.',
+                'amount'           => $listingFee,
+                'message'          => 'Please complete payment to submit your listing.',
             ];
-        }
-
-        // 5. Check Broker Listing Credits
-        if ($isBroker) {
-            $credits = BrokerListingCredit::where('broker_id', $user->id)
-                ->where('credits_remaining', '>', 0)
-                ->where(function ($q) {
-                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                })
-                ->where('type', 'listing')
-                ->lockForUpdate()
-                ->first();
-
-            if ($credits) {
-                $credits->decrement('credits_remaining', 1);
-
-                $payment = Payment::create([
-                    'user_id'      => $user->id,
-                    'type'         => 'broker_listing',
-                    'amount'       => 0,
-                    'gateway'      => 'credit',
-                    'reference_id' => $room->id,
-                    'status'       => 'completed',
-                ]);
-
-                $room->update([
-                    'listing_payment_id' => $payment->id,
-                    'listing_fee_paid'   => true,
-                    'status'             => 'active',
-                ]);
-
-                return [
-                    'is_free'          => true,
-                    'requires_payment' => false,
-                    'payment'          => $payment,
-                    'amount'           => 0,
-                    'message'          => 'Room submitted using 1 listing credit from your active package.',
-                ];
-            }
-        }
-
-        // 6. Check Active Subscription (Owner or Broker)
-        $subQuery = Subscription::where('user_id', $user->id)
-            ->where('status', 'active')
-            ->whereHas('plan', fn ($q) => $q->where('type', $isBroker ? 'broker' : 'owner')->where('is_active', true))
-            ->lockForUpdate()
-            ->with('plan');
-
-        $activeSubscription = $subQuery->first();
-
-        if ($activeSubscription && $activeSubscription->plan) {
-            $usedListings = $activeSubscription->usages()->where('usage_type', 'listing')->count();
-            $totalListings = $activeSubscription->plan->listing_limit ?? 0;
-            $remaining = ($totalListings === -1) ? 9999 : max(0, $totalListings - $usedListings);
-
-            if ($remaining > 0 || $totalListings === -1) {
-                SubscriptionUsage::create([
-                    'subscription_id' => $activeSubscription->id,
-                    'usage_type'      => 'listing',
-                    'reference_id'    => $room->id,
-                    'description'     => 'Listed room #' . $room->id,
-                ]);
-
-                $payment = Payment::create([
-                    'user_id'      => $user->id,
-                    'type'         => $isBroker ? 'broker_listing' : 'listing',
-                    'amount'       => 0,
-                    'gateway'      => 'subscription',
-                    'reference_id' => $room->id,
-                    'status'       => 'completed',
-                ]);
-
-                $room->update([
-                    'listing_payment_id' => $payment->id,
-                    'listing_fee_paid'   => true,
-                    'status'             => 'active',
-                ]);
-
-                return [
-                    'is_free'          => true,
-                    'requires_payment' => false,
-                    'payment'          => $payment,
-                    'amount'           => 0,
-                    'message'          => 'Room submitted using your subscription quota.',
-                ];
-            }
-        }
-
-        // 7. Calculate Configured Fee
-        $listingFee = $isBroker
-            ? (float) BrokerSetting::get('broker_per_listing_charge', 199)
-            : (float) Setting::get('listing_fee', 199);
-
-        // 8. Handle Wallet Payment
-        if ($paymentMethod === 'wallet') {
-            $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
-
-            if ($lockedUser && $lockedUser->wallet_balance >= $listingFee) {
-                $lockedUser->decrement('wallet_balance', $listingFee);
-                $lockedUser->refresh();
-
-                $payment = Payment::create([
-                    'user_id'      => $lockedUser->id,
-                    'type'         => $isBroker ? 'broker_listing' : 'listing',
-                    'amount'       => $listingFee,
-                    'gateway'      => 'wallet',
-                    'reference_id' => $room->id,
-                    'status'       => 'completed',
-                ]);
-
-                $room->update([
-                    'listing_payment_id' => $payment->id,
-                    'listing_fee_paid'   => true,
-                    'status'             => 'active',
-                ]);
-
-                return [
-                    'is_free'          => false,
-                    'requires_payment' => false,
-                    'payment'          => $payment,
-                    'amount'           => $listingFee,
-                    'message'          => 'Listing fee paid successfully using wallet balance.',
-                ];
-            }
-        }
-
-        // 9. Online Payment Required (Pending Razorpay Order Record)
-        $payment = Payment::create([
-            'user_id'      => $user->id,
-            'type'         => $isBroker ? 'broker_listing' : 'listing',
-            'amount'       => $listingFee,
-            'gateway'      => 'razorpay',
-            'reference_id' => $room->id,
-            'status'       => 'pending',
-        ]);
-
-        return [
-            'is_free'          => false,
-            'requires_payment' => true,
-            'payment'          => $payment,
-            'amount'           => $listingFee,
-            'message'          => 'Please complete payment to submit your listing.',
-        ];
+        });
     }
 
     /**
@@ -246,20 +248,23 @@ class ListingPaymentService
             return true;
         }
 
-        $credit = BrokerListingCredit::where('broker_id', $broker->id)
-            ->where('credits_remaining', '>', 0)
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->where('type', 'listing')
-            ->first();
+        return DB::transaction(function () use ($broker) {
+            $credit = BrokerListingCredit::where('broker_id', $broker->id)
+                ->where('credits_remaining', '>', 0)
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
+                ->where('type', 'listing')
+                ->lockForUpdate()
+                ->first();
 
-        if ($credit) {
-            $credit->decrement('credits_remaining', 1);
-            return true;
-        }
+            if ($credit) {
+                $credit->decrement('credits_remaining', 1);
+                return true;
+            }
 
-        return false;
+            return false;
+        });
     }
 }
 

@@ -10,6 +10,8 @@ use App\Models\RoomOption;
 use App\Models\Setting;
 use App\Models\SubscriptionUsage;
 use App\Services\CityOperations;
+use App\Services\RoomQueryService;
+use App\Services\RoomManagementService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +21,11 @@ use Illuminate\Validation\Rule;
 
 class ApiRoomController extends BaseApiController
 {
+    public function __construct(
+        protected RoomQueryService $roomQueryService,
+        protected RoomManagementService $roomManagementService
+    ) {}
+
     /**
      * List rooms with filters (Public)
      */
@@ -51,98 +58,8 @@ class ApiRoomController extends BaseApiController
             $query->where('purpose', $request->purpose);
         }
 
-        if ($request->filled('min_rent')) {
-            $query->where('rent', '>=', $request->min_rent);
-        }
+        $this->roomQueryService->applyFilters($query, $request);
 
-        if ($request->filled('max_rent')) {
-            $query->where('rent', '<=', $request->max_rent);
-        }
-
-        // Sell price range filters
-        if ($request->filled('min_price')) {
-            $query->where('price', '>=', $request->min_price);
-        }
-
-        if ($request->filled('max_price')) {
-            $query->where('price', '<=', $request->max_price);
-        }
-
-        // Possession status filter (sell only)
-        if ($request->filled('possession_status') && in_array($request->possession_status, ['ready_to_move', 'under_construction'], true)) {
-            $query->where('possession_status', $request->possession_status);
-        }
-
-        $roomTypeFilter = $request->input('room_type_option_id', $request->input('room_type'));
-        $furnishingFilter = $request->input('furnishing_option_id', $request->input('furnishing_type'));
-        $tenantFilter = $request->input('tenant_option_id', $request->input('tenant_type'));
-
-        if ($roomTypeFilter !== null && $roomTypeFilter !== '') {
-            $this->applyOptionFilter($query, 'room_type', $roomTypeFilter);
-        }
-
-        if ($request->filled('property_type_id')) {
-            $query->whereIn('property_type_id', (array) $request->property_type_id);
-        }
-
-        if ($request->filled('property_category_id')) {
-            $query->whereIn('property_category_id', (array) $request->property_category_id);
-        }
-
-        if ($request->filled('min_area_sqft')) {
-            $query->where('area_sqft', '>=', $request->min_area_sqft);
-        }
-
-        if ($request->filled('max_area_sqft')) {
-            $query->where('area_sqft', '<=', $request->max_area_sqft);
-        }
-
-        if ($furnishingFilter !== null && $furnishingFilter !== '') {
-            $this->applyOptionFilter($query, 'furnishing_type', $furnishingFilter);
-        }
-
-        if ($tenantFilter !== null && $tenantFilter !== '') {
-            $this->applyOptionFilter($query, 'tenant_type', $tenantFilter);
-        }
-
-        if ($request->filled('listing_type')) {
-            $query->where('listing_type', $request->listing_type);
-        }
-
-        if ($request->filled('amenities')) {
-            $amenities = $request->amenities;
-            if (is_array($amenities)) {
-                foreach ($amenities as $amenity) {
-                    $query->whereJsonContains('amenities', $amenity);
-                }
-            } else {
-                $query->whereJsonContains('amenities', $amenities);
-            }
-        }
-
-        if ($request->filled('available_now') && $request->available_now == '1') {
-            $query->where('availability_from', '<=', now()->toDateString());
-        } elseif ($request->filled('availability_from')) {
-            $query->where('availability_from', '<=', $request->availability_from);
-        }
-
-        if ($request->filled('area')) {
-            $area = trim($request->area);
-            if ($area !== '') {
-                $query->where(function ($q) use ($area) {
-                    $q->where('address', 'like', '%' . $area . '%');
-                });
-            }
-        }
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%$search%")
-                    ->orWhere('description', 'like', "%$search%")
-                    ->orWhere('address', 'like', "%$search%");
-            });
-        }
 
         if ($request->filled('lat') && $request->filled('lng')) {
             $query->withDistance((float) $request->lat, (float) $request->lng)
@@ -170,10 +87,9 @@ class ApiRoomController extends BaseApiController
                     'search_term' => $request->search ?? $request->city ?? 'Filter Applied',
                     'filters' => [
                         'min_rent' => $request->min_rent,
-                        'max_rent' => $request->max_rent,
-                        'room_type_option_id' => $roomTypeFilter,
-                        'furnishing_option_id' => $furnishingFilter,
-                        'tenant_option_id' => $tenantFilter,
+                        'room_type_option_id' => $request->input('room_type_option_id', $request->input('room_type')),
+                        'furnishing_option_id' => $request->input('furnishing_option_id', $request->input('furnishing_type')),
+                        'tenant_option_id' => $request->input('tenant_option_id', $request->input('tenant_type')),
                         'property_type_id' => $request->property_type_id,
                         'property_category_id' => $request->property_category_id,
                         'min_area_sqft' => $request->min_area_sqft,
@@ -418,85 +334,23 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Property rental module is currently disabled by administrator.', [], 403);
         }
 
-        $newPhotoPaths = [];
-        $newVideoPath = null;
-        DB::beginTransaction();
         try {
             $data = $validator->validated();
             unset($data['photos'], $data['video'], $data['payment_method']);
-            $data['user_id'] = Auth::id();
 
-            if (isset($data['latitude']) && $data['latitude'] === '') {
-                $data['latitude'] = null;
-            }
-            if (isset($data['longitude']) && $data['longitude'] === '') {
-                $data['longitude'] = null;
-            }
-            $data['status'] = 'active';
-            $data['listing_status'] = 'pending';
-            $data['listing_fee_paid'] = false;
-
-            $isBroker = Auth::user()->role === 'broker';
-            if ($isBroker) {
-                $data['broker_id'] = Auth::id();
-                $data['listed_by'] = 'broker';
-                $data['expires_at'] = null; // Listings are count/package based
-            } else {
-                $data['listed_by'] = 'owner';
-            }
-            $data['listing_type'] = $isBroker ? 'broker' : 'owner';
-
-            if ($request->hasFile('photos')) {
-                $photos = [];
-                foreach ($request->file('photos') as $photo) {
-                    $path = \App\Services\ImageOptimizer::optimize($photo, 'room_photo');
-                    $photos[] = $path;
-                    $newPhotoPaths[] = $path;
-                }
-                $data['photos'] = $photos;
-                $data['photo'] = $photos[0];
-            }
-
-            if ($request->hasFile('video')) {
-                $newVideoPath = $request->file('video')->store('rooms/videos', 'public');
-                $data['video'] = $newVideoPath;
-            }
-
-            $data = $this->mapRoomOptionData($data);
-
-            $room = Room::create($data);
-            \Illuminate\Support\Facades\Cache::forget('public_cities_list');
-
-            // 1. Notify Admin with bell notification + email alert (API side)
-            try {
-                \App\Services\NotificationService::notifyAdminNewPropertySubmitted($room);
-            } catch (\Throwable $notifEx) {
-                report($notifEx);
-            }
-
-            // 2. Notify Host (Owner / Broker) of property submission
-            try {
-                if (Auth::check()) {
-                    \App\Services\NotificationService::notifyPropertySubmitted(Auth::user(), $room);
-                }
-            } catch (\Throwable $ex) {
-                report($ex);
-            }
-
-            // 3. Process Listing Fee, Broker Credits, Subscription, Wallet, or Razorpay
-            $chargeResult = app(\App\Services\ListingPaymentService::class)->processListingCharge(
+            $result = $this->roomManagementService->createRoomWithPayment(
                 Auth::user(),
-                $room,
-                $isBroker,
+                $data,
+                $request,
                 $request->payment_method
             );
 
-            if ($request->payment_method === 'wallet' && $chargeResult['requires_payment']) {
-                DB::rollBack();
+            if (!empty($result['insufficient_wallet'])) {
                 return $this->sendError('Insufficient wallet balance', [], 400);
             }
 
-            DB::commit();
+            $room = $result['room'];
+            $chargeResult = $result['chargeResult'];
 
             if ($chargeResult['is_free'] || !$chargeResult['requires_payment']) {
                 return $this->sendSuccess(new RoomResource($room->fresh()), $chargeResult['message']);
@@ -510,15 +364,6 @@ class ApiRoomController extends BaseApiController
             ], 'Room created. Please complete payment to activate.');
 
         } catch (\Exception $e) {
-            DB::rollBack();
-
-            foreach ($newPhotoPaths as $newPhotoPath) {
-                Storage::disk('public')->delete($newPhotoPath);
-            }
-            if ($newVideoPath) {
-                Storage::disk('public')->delete($newVideoPath);
-            }
-
             return $this->sendError($this->safeErrorMessage($e, 'Unable to save room. Please try again.'), [], 500);
         }
     }
@@ -589,7 +434,7 @@ class ApiRoomController extends BaseApiController
         $data = $validator->validated();
         unset($data['photos'], $data['video']);
 
-        $purpose = $request->input('listing_purpose', $room->listing_purpose ?: 'rent');
+        $purpose = $request->input('purpose', $request->input('listing_purpose', $room->purpose ?? ($room->listing_purpose ?: 'rent')));
         if ($purpose === 'sell' && !\App\Models\Setting::isSellEnabled()) {
             return $this->sendError('Property sale module is currently disabled by administrator.', [], 403);
         }
@@ -597,56 +442,10 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Property rental module is currently disabled by administrator.', [], 403);
         }
 
-        $newPhotoPaths = [];
-        $oldPhotoPaths = [];
-        $newVideoPath = null;
-        $oldVideoPath = null;
-
-        DB::beginTransaction();
         try {
-            if ($request->hasFile('photos')) {
-                $photos = [];
-                foreach ($request->file('photos') as $photo) {
-                    $path = \App\Services\ImageOptimizer::optimize($photo, 'room_photo');
-                    $photos[] = $path;
-                    $newPhotoPaths[] = $path;
-                }
-                $oldPhotoPaths = collect($room->photos ?: [])->filter(fn ($path) => is_string($path) && ! preg_match('/^https?:\/\//i', $path))->values()->all();
-                $data['photos'] = $photos;
-                $data['photo'] = $photos[0];
-            }
-
-            if ($request->hasFile('video')) {
-                $oldVideoPath = $room->video;
-                $newVideoPath = $request->file('video')->store('rooms/videos', 'public');
-                $data['video'] = $newVideoPath;
-            }
-
-            $data = $this->mapRoomOptionData($data);
-            $data['listing_type'] = Auth::user()->role === 'broker' ? 'broker' : 'owner';
-            $data['listing_status'] = 'pending';
-            $room->update($data);
-            DB::commit();
-
-            foreach ($oldPhotoPaths as $oldPhotoPath) {
-                Storage::disk('public')->delete($oldPhotoPath);
-            }
-            if ($oldVideoPath) {
-                Storage::disk('public')->delete($oldVideoPath);
-            }
-
-            \Illuminate\Support\Facades\Cache::forget('public_cities_list');
-
-            return $this->sendSuccess(new RoomResource($room->fresh()), 'Room updated successfully and submitted for approval');
+            $updatedRoom = $this->roomManagementService->updateRoom($room, $data, $request, false);
+            return $this->sendSuccess(new RoomResource($updatedRoom->fresh()), 'Room updated successfully and submitted for approval');
         } catch (\Throwable $e) {
-            DB::rollBack();
-            foreach ($newPhotoPaths as $newPhotoPath) {
-                Storage::disk('public')->delete($newPhotoPath);
-            }
-            if ($newVideoPath) {
-                Storage::disk('public')->delete($newVideoPath);
-            }
-
             return $this->sendError($this->safeErrorMessage($e, 'Unable to update room. Please try again.'), [], 500);
         }
     }
@@ -711,9 +510,12 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
-        $room->delete();
-
-        return $this->sendSuccess([], 'Room deleted successfully');
+        try {
+            $this->roomManagementService->deleteRoom($room);
+            return $this->sendSuccess([], 'Room deleted successfully');
+        } catch (\Throwable $e) {
+            return $this->sendError($this->safeErrorMessage($e, 'Unable to delete room.'), [], 500);
+        }
     }
 
     /**

@@ -10,6 +10,8 @@ use App\Models\PropertyType;
 use App\Models\Setting;
 use App\Models\SubscriptionUsage;
 use App\Services\CityOperations;
+use App\Services\RoomQueryService;
+use App\Services\RoomManagementService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,11 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
 
 class RoomController extends Controller {
+    public function __construct(
+        protected RoomQueryService $roomQueryService,
+        protected RoomManagementService $roomManagementService
+    ) {}
+
     public function index(Request $request)
     {
         $request->validate([
@@ -140,127 +147,25 @@ class RoomController extends Controller {
         }
     }
 
-    // Rent range filter (for rent listings)
-    if ($request->filled('min_rent')) {
-        $query->where('rent', '>=', $request->min_rent);
-    }
+    $this->roomQueryService->applyFilters($query, $request);
 
-    if ($request->filled('max_rent')) {
-        $query->where('rent', '<=', $request->max_rent);
-    }
-
-    // Price range filter (for sell listings)
-    if ($request->filled('min_price')) {
-        $query->where('price', '>=', $request->min_price);
-    }
-
-    if ($request->filled('max_price')) {
-        $query->where('price', '<=', $request->max_price);
-    }
-
-    // Possession status filter (sell only)
-    if ($request->filled('possession_status') && in_array($request->possession_status, ['ready_to_move', 'under_construction'], true)) {
-        $query->where('possession_status', $request->possession_status);
-    }
-
-    if ($request->filled('q')) {
-        $search = trim($request->input('q'));
-        $query->where(function ($searchQuery) use ($search) {
-            $searchQuery->where('title', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%")
-                ->orWhere('city', 'like', "%{$search}%")
-                ->orWhere('address', 'like', "%{$search}%")
-                ->orWhere('landmarks', 'like', "%{$search}%");
-        });
-    }
-
-    // Advanced Filters
-    if ($request->filled('furnishing_type')) {
-        $this->applyOptionFilter($query, 'furnishing_type', $request->furnishing_type);
-    }
-
-    if ($request->filled('tenant_type')) {
-        $this->applyOptionFilter($query, 'tenant_type', $request->tenant_type);
-    }
-
-    if ($request->filled('property_type_id')) {
-        $query->whereIn('property_type_id', (array) $request->property_type_id);
-    }
-
-    if ($request->filled('property_category_id')) {
-        $query->whereIn('property_category_id', (array) $request->property_category_id);
-    }
-
-    if ($request->filled('min_area_sqft')) {
-        $query->where('area_sqft', '>=', $request->min_area_sqft);
-    }
-
-    if ($request->filled('max_area_sqft')) {
-        $query->where('area_sqft', '<=', $request->max_area_sqft);
-    }
-
-    if ($request->filled('listing_type')) {
-        $query->where('listing_type', $request->listing_type);
-    }
-
-    if (\App\Models\Setting::isColoniesEnabled() && $request->filled('colony_id')) {
-        $query->where('colony_id', $request->colony_id);
-    }
-
-    if ($request->filled('area')) {
-        $area = trim($request->area);
-        if ($area !== '') {
-            $query->where(function ($q) use ($area) {
-                $q->where('address', 'like', '%' . $area . '%')
-                  ->orWhere('landmarks', 'like', '%' . $area . '%');
-            });
-        }
-    }
-
-    if ($request->filled('room_type')) {
-        $this->applyOptionFilter($query, 'room_type', $request->room_type);
-    }
-
-    if ($request->filled('amenities')) {
-        $amenities = $request->amenities;
-        if (is_array($amenities)) {
-            foreach ($amenities as $amenity) {
-                $query->whereJsonContains('amenities', $amenity);
-            }
-        } else {
-            $query->whereJsonContains('amenities', $amenities);
-        }
-    }
-
-    if ($request->filled('available_now') && $request->available_now == '1') {
-        $query->where('availability_from', '<=', now()->toDateString());
-    } elseif ($request->filled('availability_from')) {
-        $query->where('availability_from', '<=', $request->availability_from);
-    }
-    
     // Sorting logic
+    $hasDistance = ($lat && $lng && $locationVerified && !$cityContext['isFallback']);
     $sortBy = $request->get('sort_by', 'newest');
-    $query->orderBy('is_featured', 'desc');
+    $this->roomQueryService->applySorting($query, $sortBy, $hasDistance);
 
-    if ($lat && $lng && $locationVerified && !$cityContext['isFallback']) {
-        $query->orderBy('distance', 'asc');
-    }
-
-    if ($sortBy === 'rent_asc') {
-        $query->orderBy('rent', 'asc');
-    } elseif ($sortBy === 'rent_desc') {
-        $query->orderBy('rent', 'desc');
-    } elseif ($sortBy === 'price_asc') {
-        $query->orderByRaw('COALESCE(NULLIF(price, 0), rent) ASC');
-    } elseif ($sortBy === 'price_desc') {
-        $query->orderByRaw('COALESCE(NULLIF(price, 0), rent) DESC');
-    } else {
-        $query->orderBy('created_at', 'desc');
-    }
     
     $userWishlistIds = Auth::check() ? Auth::user()->wishlists()->pluck('room_id')->toArray() : [];
 
-    $rooms = $query->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
+    $rooms = $query->with([
+                        'user:id,name,avatar',
+                        'broker:id,name,phone,avatar,agency_name,broker_license,broker_rating',
+                        'propertyType',
+                        'propertyCategory',
+                        'roomTypeOption',
+                        'furnishingOption',
+                        'tenantOption',
+                    ])
                    ->paginate(20)
                    ->withQueryString();
 
@@ -575,98 +480,23 @@ class RoomController extends Controller {
     public function store(Request $req) {
         $data = $this->validateAndPrepareRoomPayload($req);
 
-        $newPhotoPaths = [];
-        $newVideoPath = null;
-        DB::beginTransaction();
         try {
-            $data['user_id'] = Auth::id();
-
-            // Set broker_id and listed_by based on role
-            $isBroker = Auth::user()->role === 'broker';
-            if ($isBroker) {
-                $data['broker_id'] = Auth::id();
-                $data['listed_by'] = 'broker';
-                $data['listing_type'] = 'broker';
-                $data['expires_at'] = null; // Listings are count/package based
-            } else {
-                $data['listed_by'] = 'owner';
-                $data['listing_type'] = 'owner';
-            }
-
-            $data['status'] = 'pending';
-            $data['listing_fee_paid'] = false;
-            
-            // Handle multiple photos with Compression
-            if ($req->hasFile('photos')) {
-                $photos = [];
-                foreach ($req->file('photos') as $photo) {
-                    $path = \App\Services\ImageOptimizer::optimize($photo, 'room_photo');
-                    $photos[] = $path;
-                    $newPhotoPaths[] = $path;
-                }
-                $data['photos'] = $photos;
-                $data['photo'] = $photos[0]; // First photo as main photo
-            }
-
-            // Handle video upload
-            if ($req->hasFile('video')) {
-                $newVideoPath = $req->file('video')->store('rooms/videos', 'public');
-                $data['video'] = $newVideoPath;
-            }
-
-            $data = $this->mapRoomOptionData($data);
-
-            $room = Room::create($data);
-            \Illuminate\Support\Facades\Cache::forget('public_cities_list');
-            \Illuminate\Support\Facades\Cache::forget('popular_cities_web');
-
-            // Clean up the source draft (if any) — published so don't keep it
-            if ($req->filled('draft_id')) {
-                try {
-                    $draft = \App\Models\RoomDraft::where('id', $req->input('draft_id'))
-                        ->where('user_id', Auth::id())
-                        ->first();
-                    if ($draft) {
-                        $draft->update(['is_published' => true]);
-                    }
-                } catch (\Throwable $e) {
-                    report($e);
-                }
-            }
-
-            // 1. Notify Admin with bell notification + email alert
-            try {
-                \App\Services\NotificationService::notifyAdminNewPropertySubmitted($room);
-            } catch (\Throwable $e) {
-                report($e);
-            }
-
-            // 2. Notify Host (Owner / Broker) of property submission
-            try {
-                if (Auth::check()) {
-                    \App\Services\NotificationService::notifyPropertySubmitted(Auth::user(), $room);
-                }
-            } catch (\Throwable $ex) {
-                report($ex);
-            }
-
-            // 3. Process Listing Fee, Broker Credits, Subscription, Wallet, or Razorpay
-            $chargeResult = app(\App\Services\ListingPaymentService::class)->processListingCharge(
+            $result = $this->roomManagementService->createRoomWithPayment(
                 Auth::user(),
-                $room,
-                $isBroker,
+                $data,
+                $req,
                 $req->input('payment_method')
             );
 
-            if ($req->input('payment_method') === 'wallet' && $chargeResult['requires_payment']) {
-                DB::rollBack();
+            if (!empty($result['insufficient_wallet'])) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Insufficient wallet balance'
                 ], 400);
             }
 
-            DB::commit();
+            $room = $result['room'];
+            $chargeResult = $result['chargeResult'];
 
             if ($chargeResult['is_free']) {
                 $gateway = $chargeResult['payment']->gateway ?? '';
@@ -697,19 +527,11 @@ class RoomController extends Controller {
                 'amount' => $chargeResult['amount'],
                 'message' => 'Room created. Please pay listing fee to activate.'
             ]);
-
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            foreach ($newPhotoPaths as $newPhotoPath) {
-                Storage::disk('public')->delete($newPhotoPath);
-            }
-            if ($newVideoPath) {
-                Storage::disk('public')->delete($newVideoPath);
-            }
+        } catch (\Throwable $e) {
+            report($e);
             return response()->json([
                 'success' => false,
-                'message' => $e instanceof \RuntimeException
+                'message' => $e instanceof \RuntimeException || $e instanceof \Illuminate\Validation\ValidationException
                     ? $e->getMessage()
                     : 'The room could not be created. Please try again.'
             ], 500);
@@ -1055,57 +877,8 @@ class RoomController extends Controller {
 
         $data = $this->validateAndPrepareRoomPayload($req, $room);
 
-        $newPhotoPaths = [];
-        $oldPhotoPaths = [];
-        DB::beginTransaction();
         try {
-            // Handle multiple photos with Compression
-            if ($req->hasFile('photos')) {
-                $photos = [];
-                foreach ($req->file('photos') as $photo) {
-                    $path = \App\Services\ImageOptimizer::optimize($photo, 'room_photo');
-                    $photos[] = $path;
-                    $newPhotoPaths[] = $path;
-                }
-                $oldPhotoPaths = collect($room->photos ?: [])
-                    ->filter(fn ($path) => is_string($path) && !preg_match('/^https?:\/\//i', $path))
-                    ->values()->all();
-                $data['photos'] = $photos;
-                $data['photo'] = $photos[0]; // First photo as main photo
-            }
-
-            // Handle video upload
-            if ($req->hasFile('video')) {
-                // Delete old video
-                if ($room->video) {
-                    Storage::disk('public')->delete($room->video);
-                }
-                $data['video'] = $req->file('video')->store('rooms/videos', 'public');
-            }
-
-            $data = $this->mapRoomOptionData($data);
-
-            if ($user->role === 'broker') {
-                $data['broker_id'] = $user->id;
-                $data['listed_by'] = 'broker';
-                $data['listing_type'] = 'broker';
-            } else {
-                $data['listed_by'] = 'owner';
-                $data['listing_type'] = 'owner';
-            }
-
-            // Any owner/broker edit requires moderation again before public display.
-            $data['listing_status'] = 'pending';
-
-            $room->update($data);
-            \Illuminate\Support\Facades\Cache::forget('public_cities_list');
-            \Illuminate\Support\Facades\Cache::forget('popular_cities_web');
-
-            DB::commit();
-
-            foreach ($oldPhotoPaths as $oldPhotoPath) {
-                Storage::disk('public')->delete($oldPhotoPath);
-            }
+            $this->roomManagementService->updateRoom($room, $data, $req, false);
 
             $redirectUrl = $user->role === 'broker' ? route('agent.properties') : route('owner.rooms');
 
@@ -1114,16 +887,11 @@ class RoomController extends Controller {
                 'message' => 'Property updated successfully',
                 'redirect_url' => $redirectUrl,
             ]);
-
         } catch (\Throwable $e) {
-            DB::rollBack();
-            foreach ($newPhotoPaths as $newPhotoPath) {
-                Storage::disk('public')->delete($newPhotoPath);
-            }
             report($e);
             return response()->json([
                 'success' => false,
-                'message' => $e instanceof \RuntimeException
+                'message' => $e instanceof \RuntimeException || $e instanceof \Illuminate\Validation\ValidationException
                     ? $e->getMessage()
                     : 'The room could not be updated. Please try again.'
             ], 500);
@@ -1136,31 +904,14 @@ class RoomController extends Controller {
             abort(403, 'Unauthorized');
         }
 
-        DB::beginTransaction();
         try {
-            // Delete photos
-            if ($room->photos) {
-                foreach ($room->photos as $photo) {
-                    Storage::disk('public')->delete($photo);
-                }
-            }
-            
-            // Delete video
-            if ($room->video) {
-                Storage::disk('public')->delete($room->video);
-            }
-
-            $room->delete();
-
-            DB::commit();
+            $this->roomManagementService->deleteRoom($room);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Room deleted successfully'
             ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
+        } catch (\Throwable $e) {
             report($e);
             return response()->json([
                 'success' => false,

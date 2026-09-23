@@ -16,39 +16,20 @@ use App\Services\PaymentFulfillmentService;
 
 class RazorpayController extends Controller
 {
-    protected $api;
-    public function __construct()
-    {
-        try {
-            $key = trim(Setting::get('razorpay_key', ''));
-            $secret = trim(Setting::get('razorpay_secret', ''));
-            
-            if (!empty($key) && !empty($secret)) {
-                $this->api = new Api($key, $secret);
-            }
-        } catch (\Exception $e) {
-            Log::error('Razorpay initialization failed: ' . $e->getMessage());
-        }
-    }
+    public function __construct(
+        protected \App\Services\RazorpayService $razorpayService
+    ) {}
 
     // Create order on Razorpay then return order info to frontend
     public function createOrder(Request $request)
     {
         $request->validate(['payment_id' => 'required|integer|exists:payments,id']);
         try {
-            $key = trim(Setting::get('razorpay_key', ''));
-            $secret = trim(Setting::get('razorpay_secret', ''));
-            
-            if (empty($key) || empty($secret)) {
+            if (!$this->razorpayService->isConfigured()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Razorpay keys not configured. Please add them in Business Settings.'
                 ], 400);
-            }
-
-            // Initialize API if not already initialized
-            if (!$this->api) {
-                $this->api = new Api($key, $secret);
             }
 
             $payment = Payment::whereKey($request->payment_id)
@@ -57,34 +38,16 @@ class RazorpayController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $amount = (int) $payment->amount;
-            
-            if ($amount <= 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid amount'
-                ], 400);
-            }
-            
-            $amount_paise = $amount * 100;
-
-            $order = $this->api->order->create([
-                'receipt' => 'payment_' . $payment->id,
-                'amount' => $amount_paise,
-                'currency' => 'INR',
-                'payment_capture' => 1
-            ]);
-
-            $payment->update(['gateway_order_id' => $order->id]);
+            $orderData = $this->razorpayService->createOrder($payment);
 
             return response()->json([
-                'success' => true,
-                'order_id' => $order->id,
-                'amount' => $amount,
-                'currency' => 'INR',
-                'key' => $key
+                'success'  => true,
+                'order_id' => $orderData['order_id'],
+                'amount'   => $orderData['amount'],
+                'currency' => $orderData['currency'],
+                'key'      => $orderData['key'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Razorpay order creation failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
@@ -104,17 +67,10 @@ class RazorpayController extends Controller
             'razorpay_signature' => 'required|string',
             'payment_id' => 'required|integer|exists:payments,id',
         ]);
-        $key = trim(Setting::get('razorpay_key', ''));
-        $secret = trim(Setting::get('razorpay_secret', ''));
-        
-        // Ensure API is initialized
-        if (!$this->api) {
-            if (!empty($key) && !empty($secret)) {
-                $this->api = new Api($key, $secret);
-            } else {
-                 Log::error('Razorpay keys missing during verification');
-                 return response()->json(['status'=>'fail','message'=>'Configuration Error'], 500);
-            }
+
+        if (!$this->razorpayService->isConfigured()) {
+            Log::error('Razorpay keys missing during verification');
+            return response()->json(['status'=>'fail','message'=>'Configuration Error'], 500);
         }
 
         $payload = $request->all();
@@ -130,26 +86,10 @@ class RazorpayController extends Controller
         $paymentType = $payment->type;
         $referenceId = $payment->reference_id;
 
-        if ($payment->gateway_order_id !== $orderId) {
-            return response()->json(['status' => 'fail', 'message' => 'Payment order mismatch'], 400);
-        }
-
-        // Verify signature before any session or DB changes
+        // Verify signature and order details
         try {
-            $attributes = [
-                'razorpay_order_id' => $orderId,
-                'razorpay_payment_id' => $paymentId,
-                'razorpay_signature' => $signature
-            ];
-
-            $this->api->utility->verifyPaymentSignature($attributes);
-            $gatewayPayment = $this->api->payment->fetch($paymentId);
-            if (($gatewayPayment['order_id'] ?? null) !== $payment->gateway_order_id
-                || (int) ($gatewayPayment['amount'] ?? 0) !== (int) round($payment->amount * 100)
-                || ($gatewayPayment['currency'] ?? null) !== 'INR') {
-                throw new \RuntimeException('Gateway payment details do not match the order');
-            }
-        } catch (\Exception $e) {
+            $this->razorpayService->verifyPaymentDetails($payment, $orderId, $paymentId, $signature);
+        } catch (\Throwable $e) {
             Log::error("Razorpay signature verification failed: " . $e->getMessage());
             $message = config('app.debug')
                 ? 'Signature verification failed: ' . $e->getMessage()

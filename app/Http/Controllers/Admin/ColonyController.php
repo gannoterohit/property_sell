@@ -15,48 +15,41 @@ use Illuminate\Support\Str;
 
 class ColonyController extends Controller
 {
+    public function __construct(
+        protected \App\Services\ColonyMediaService $colonyMediaService
+    ) {}
+
     /**
-     * Display a listing of colonies / townships
+     * Display a listing of all colonies
      */
     public function index(Request $request)
     {
-        $query = Colony::query()
-            ->with(['user'])
-            ->withCount(['rooms', 'enquiries']);
+        $query = Colony::with(['city', 'user'])->withCount(['rooms', 'enquiries']);
 
-        // Filter: Search
-        if ($request->filled('search')) {
-            $term = trim($request->search);
-            $query->where(function ($q) use ($term) {
-                $q->where('name', 'like', "%{$term}%")
-                  ->orWhere('developer_name', 'like', "%{$term}%")
-                  ->orWhere('city', 'like', "%{$term}%")
-                  ->orWhere('address', 'like', "%{$term}%");
-            });
+        if ($request->filled('city_id')) {
+            $query->where('city_id', $request->city_id);
         }
 
-        // Filter: Status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Filter: Project Type
-        if ($request->filled('project_type')) {
-            $query->where('project_type', $request->project_type);
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('developer_name', 'like', "%{$s}%")
+                  ->orWhere('address', 'like', "%{$s}%");
+            });
         }
 
-        // Filter: City
-        if ($request->filled('city')) {
-            $query->where('city', $request->city);
-        }
-
-        $colonies = $query->latest()->paginate(15)->withQueryString();
+        $colonies = $query->latest()->paginate(15);
         $cities = City::where('is_active', true)->orderBy('name')->get();
 
         $stats = [
-            'total' => Colony::count(),
-            'active' => Colony::where('status', 'active')->count(),
-            'featured' => Colony::where('is_featured', true)->count(),
+            'total'       => Colony::count(),
+            'active'      => Colony::where('status', 'active')->count(),
+            'total_units' => Colony::sum('total_units'),
             'total_leads' => ColonyEnquiry::count(),
         ];
 
@@ -86,43 +79,8 @@ class ColonyController extends Controller
     {
         $validated = $this->validateColonyRequest($request);
 
-        // Upload Cover Image
-        if ($request->hasFile('cover_image')) {
-            $validated['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
-        }
-
-        // Upload Master Layout Image (Naksha)
-        if ($request->hasFile('master_layout_image')) {
-            $validated['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
-        }
-
-        // Upload Developer Logo
-        if ($request->hasFile('developer_logo')) {
-            $validated['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
-        }
-
-        // Upload Brochure PDF
-        if ($request->hasFile('brochure_file')) {
-            $validated['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
-        }
-
-        // Upload Gallery Images
-        if ($request->hasFile('gallery_images')) {
-            $galleryPaths = [];
-            foreach ($request->file('gallery_images') as $file) {
-                $galleryPaths[] = $file->store('colonies/gallery', 'public');
-            }
-            $validated['gallery_images'] = $galleryPaths;
-        }
-
-        // Upload Floor Plan Images
-        if ($request->hasFile('floor_plan_images')) {
-            $floorPlanPaths = [];
-            foreach ($request->file('floor_plan_images') as $file) {
-                $floorPlanPaths[] = $file->store('colonies/floorplans', 'public');
-            }
-            $validated['floor_plan_images'] = $floorPlanPaths;
-        }
+        // Upload Colony Media using ColonyMediaService
+        $validated = $this->colonyMediaService->handleMediaUploads($request, $validated);
 
         // Process Unit Configurations from dynamic table
         $validated['unit_configurations'] = $this->processUnitConfigurations($request);
@@ -193,75 +151,8 @@ class ColonyController extends Controller
     {
         $validated = $this->validateColonyRequest($request, $colony->id);
 
-        // Upload Cover Image
-        if ($request->hasFile('cover_image')) {
-            if ($colony->cover_image) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->cover_image, '/')));
-            }
-            $validated['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
-        }
-
-        // Upload Master Layout Image (Naksha)
-        if ($request->hasFile('master_layout_image')) {
-            if ($colony->master_layout_image) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->master_layout_image, '/')));
-            }
-            $validated['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
-        }
-
-        // Upload Developer Logo
-        if ($request->hasFile('developer_logo')) {
-            if ($colony->developer_logo) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
-            }
-            $validated['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
-        }
-
-        // Upload Brochure PDF
-        if ($request->hasFile('brochure_file')) {
-            if ($colony->brochure_file) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->brochure_file, '/')));
-            }
-            $validated['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
-        }
-
-        // Upload New Gallery Images (append to existing)
-        $existingGallery = is_array($colony->gallery_images) ? $colony->gallery_images : [];
-        if ($request->filled('remove_gallery_images')) {
-            $toRemove = (array) $request->input('remove_gallery_images');
-            $existingGallery = array_values(array_filter($existingGallery, function ($img) use ($toRemove) {
-                if (in_array($img, $toRemove, true)) {
-                    Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-                    return false;
-                }
-                return true;
-            }));
-        }
-        if ($request->hasFile('gallery_images')) {
-            foreach ($request->file('gallery_images') as $file) {
-                $existingGallery[] = $file->store('colonies/gallery', 'public');
-            }
-        }
-        $validated['gallery_images'] = $existingGallery;
-
-        // Upload New Floor Plan Images
-        $existingFloorPlans = is_array($colony->floor_plan_images) ? $colony->floor_plan_images : [];
-        if ($request->filled('remove_floor_plan_images')) {
-            $toRemovePlans = (array) $request->input('remove_floor_plan_images');
-            $existingFloorPlans = array_values(array_filter($existingFloorPlans, function ($img) use ($toRemovePlans) {
-                if (in_array($img, $toRemovePlans, true)) {
-                    Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-                    return false;
-                }
-                return true;
-            }));
-        }
-        if ($request->hasFile('floor_plan_images')) {
-            foreach ($request->file('floor_plan_images') as $file) {
-                $existingFloorPlans[] = $file->store('colonies/floorplans', 'public');
-            }
-        }
-        $validated['floor_plan_images'] = $existingFloorPlans;
+        // Update Colony Media using ColonyMediaService
+        $validated = $this->colonyMediaService->handleMediaUploads($request, $validated, $colony);
 
         // Process Unit Configurations
         $validated['unit_configurations'] = $this->processUnitConfigurations($request);
@@ -303,28 +194,7 @@ class ColonyController extends Controller
         $name = $colony->name;
 
         // Delete all associated files
-        if ($colony->cover_image) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->cover_image, '/')));
-        }
-        if ($colony->master_layout_image) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->master_layout_image, '/')));
-        }
-        if ($colony->developer_logo) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->developer_logo, '/')));
-        }
-        if ($colony->brochure_file) {
-            Storage::disk('public')->delete(str_replace('storage/', '', ltrim($colony->brochure_file, '/')));
-        }
-        if (is_array($colony->gallery_images)) {
-            foreach ($colony->gallery_images as $img) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-            }
-        }
-        if (is_array($colony->floor_plan_images)) {
-            foreach ($colony->floor_plan_images as $img) {
-                Storage::disk('public')->delete(str_replace('storage/', '', ltrim($img, '/')));
-            }
-        }
+        $this->colonyMediaService->deleteColonyMedia($colony);
 
         $colony->delete();
 

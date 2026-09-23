@@ -43,7 +43,7 @@ class LandingPageController extends Controller
     {
         $query = Room::query()
             ->publicVisible()
-            ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory']);
+            ->with(['user:id,name,avatar', 'broker:id,name,phone,avatar,agency_name,broker_license,broker_rating', 'propertyType', 'propertyCategory']);
 
         $userCity = session('user_city');
         $locationVerified = session('location_verified', false);
@@ -104,7 +104,7 @@ class LandingPageController extends Controller
         $otherRooms = FacadesCache::remember('home.other_rooms.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
             return Room::publicVisible()
                 ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
-                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory'])
+                ->with(['user:id,name,avatar', 'broker:id,name,phone,avatar,agency_name,broker_license,broker_rating', 'propertyType', 'propertyCategory'])
                 ->orderBy('is_featured', 'desc')
                 ->orderBy('created_at', 'desc')
                 ->take(32)

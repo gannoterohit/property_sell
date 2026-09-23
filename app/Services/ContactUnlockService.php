@@ -183,9 +183,11 @@ class ContactUnlockService
             }
 
             // 7. Free referral credits check (pessimistic lock)
-            $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
+            // Use firstOrFail so a race/concurrent delete of the user surfaces a
+            // clean exception instead of a cryptic null-dereference 500 error.
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedUser && $lockedUser->free_unlocks > 0) {
+            if ($lockedUser->free_unlocks > 0) {
                 $lockedUser->decrement('free_unlocks', 1);
                 $lockedUser->refresh();
 
@@ -277,7 +279,9 @@ class ContactUnlockService
 
             // 10. Wallet balance deduction
             if ($paymentMethod === 'wallet') {
-                if ($lockedUser->wallet_balance >= $finalUnlockFee) {
+                // $lockedUser is guaranteed non-null here (fetched via firstOrFail in Step 7);
+                // this guard is defensive-only in case of future code restructuring.
+                if ($lockedUser && $lockedUser->wallet_balance >= $finalUnlockFee) {
                     $lockedUser->decrement('wallet_balance', $finalUnlockFee);
                     $lockedUser->refresh();
 

@@ -24,6 +24,10 @@ use Laravel\Socialite\Facades\Socialite;
 
 class ApiAuthController extends BaseApiController
 {
+    public function __construct(
+        protected \App\Services\OtpAuthService $otpAuthService
+    ) {}
+
     public function sendPasswordResetLink(Request $request)
     {
         $data = $request->validate(['email' => ['required', 'email']]);
@@ -63,22 +67,11 @@ class ApiAuthController extends BaseApiController
         return $this->sendSuccess([], __($status));
     }
 
-    private function otpMode(): string
-    {
-        return Setting::get('otp_delivery', 'email');
-    }
-
     /**
      * Send OTP — works for all 3 modes (email / phone / both)
-     * Flutter sends: email OR phone — system detects and sends OTP accordingly
-     * "both" mode: if email given → email OTP + SMS to registered phone
-     *              if phone given → SMS OTP + email to registered email
      */
     public function sendOtp(Request $request)
     {
-        $mode = $this->otpMode();
-
-        // Accept either email or phone (or both) — flexible for all modes
         $validator = Validator::make($request->all(), [
             'email' => 'nullable|email',
             'phone' => 'nullable|string|min:10|max:15',
@@ -89,85 +82,39 @@ class ApiAuthController extends BaseApiController
         }
 
         // Resolve identifier from input
-        $email = $request->filled('email') ? $request->email : null;
-        $phone = $request->filled('phone') ? preg_replace('/[^0-9+]/', '', $request->phone) : null;
+        $email = $request->filled('email') ? strtolower((string) $request->email) : null;
+        $phone = $request->filled('phone') ? preg_replace('/[^0-9+]/', '', (string) $request->phone) : null;
 
         if (!$email && !$phone) {
             return $this->sendError('Please provide your email or mobile number.', [], 422);
         }
 
         // Lookup user
-        $existingUser = null;
-        if ($email) {
-            $existingUser = User::where('email', $email)->first();
-        } elseif ($phone) {
-            $existingUser = User::where('phone', $phone)
-                ->orWhere('phone', '91' . $phone)
-                ->orWhere('phone', '+91' . $phone)
-                ->first();
+        $existingUser = $this->otpAuthService->findUser($email, $phone);
+
+        if (!$existingUser && $request->input('context') === 'register' && !Setting::isEnabled('registration_enabled', true)) {
+            return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
         }
 
         if ($existingUser && $existingUser->is_blocked) {
             return $this->sendError('Your account has been blocked.', [], 403);
         }
 
-        $emailSent = false;
-        $smsSent   = false;
-        $code      = null;
+        $result = $this->otpAuthService->sendOtp($email, $phone, $existingUser);
 
-        // ── EMAIL OTP ──────────────────────────────────────────────
-        $sendEmail = $email && ($mode === 'email' || $mode === 'both');
-        // "both" mode + phone given → also send to user's registered email
-        $sendEmailViaPhone = $phone && $mode === 'both' && $existingUser && $existingUser->email;
-
-        if ($sendEmail || $sendEmailViaPhone) {
-            $targetEmail = $email ?? $existingUser->email;
-            $code = Otp::generate($targetEmail);
-            Setting::setMailConfig();
-            try {
-                Mail::to($targetEmail)->send(new OtpMail($code));
-                $emailSent = true;
-            } catch (\Exception $e) {
-                Log::error("API OTP email failed for {$targetEmail}: " . $e->getMessage());
-                if ($mode === 'email') {
-                    return $this->sendError('Failed to send OTP email. Please try again.', [], 500);
-                }
-            }
-        }
-
-        // ── SMS OTP ────────────────────────────────────────────────
-        $sendSms = $mode === 'phone' || $mode === 'both';
-        // Resolve SMS target phone
-        $smsPhone = $phone;
-        if (!$smsPhone && $existingUser && $existingUser->phone) {
-            $smsPhone = $existingUser->phone; // email given but user has phone
-        }
-
-        if ($sendSms && $smsPhone) {
-            // Reuse same $code if email OTP already generated, else generate for phone
-            if (!$emailSent || !$code) {
-                $code = Otp::generateForPhone($smsPhone);
-            }
-            $smsSent = SmsService::sendOtp($smsPhone, $code);
-            if (!$smsSent && $mode === 'phone') {
-                return $this->sendError('Failed to send OTP SMS. Please try again.', [], 500);
-            }
-        }
-
-        if (!$emailSent && !$smsSent) {
+        if (!$result['email_sent'] && !$result['sms_sent']) {
             return $this->sendError('Unable to send OTP. Please check your details and try again.', [], 500);
         }
 
         return $this->sendSuccess([
-            'mode'       => $mode,
-            'email_sent' => $emailSent,
-            'sms_sent'   => $smsSent,
+            'mode'       => $result['mode'],
+            'email_sent' => $result['email_sent'],
+            'sms_sent'   => $result['sms_sent'],
         ], 'OTP sent successfully.');
     }
 
     /**
      * Login using OTP — all 3 modes: email, phone, or both
-     * Flutter sends: { email: "...", otp: "..." } OR { phone: "...", otp: "..." }
      */
     public function login(Request $request)
     {
@@ -186,30 +133,17 @@ class ApiAuthController extends BaseApiController
             return $this->sendError('Please provide email or phone number.', [], 422);
         }
 
-        $email = $request->filled('email') ? $request->email : null;
-        $phone = $request->filled('phone') ? preg_replace('/[^0-9+]/', '', $request->phone) : null;
+        $email = $request->filled('email') ? strtolower((string) $request->email) : null;
+        $phone = $request->filled('phone') ? preg_replace('/[^0-9+]/', '', (string) $request->phone) : null;
 
-        // Verify OTP using the right identifier
-        if ($email) {
-            $verified = Otp::verify($email, $request->otp);
-        } else {
-            $verified = Otp::verifyByIdentifier($phone, $request->otp);
-        }
+        $verified = $this->otpAuthService->verifyOtp($email, $phone, $request->otp);
 
         if (!$verified) {
             return $this->sendError('Invalid or expired OTP.', [], 401);
         }
 
         // Find user
-        $user = null;
-        if ($email) {
-            $user = User::where('email', $email)->first();
-        } elseif ($phone) {
-            $user = User::where('phone', $phone)
-                ->orWhere('phone', '91' . $phone)
-                ->orWhere('phone', '+91' . $phone)
-                ->first();
-        }
+        $user = $this->otpAuthService->findUser($email, $phone);
 
         // Auto-register if user not found
         if (!$user) {
@@ -245,39 +179,39 @@ class ApiAuthController extends BaseApiController
 
     /**
      * Register a new user with OTP
-     * Flutter sends: { name, email OR phone, otp, role?, referral_code?, fcm_token? }
      */
     public function register(Request $request)
     {
+        if (!Setting::isEnabled('registration_enabled', true)) {
+            return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
+        }
+
         $validator = Validator::make($request->all(), [
-            'name'          => 'required|string|max:255',
-            'email'         => 'nullable|email|unique:users,email',
-            'phone'         => 'nullable|string',
-            'role'          => 'nullable|in:user,owner,broker',
-            'otp'           => 'required|string|min:6|max:6',
+            'name'            => 'required|string|max:255',
+            'email'           => 'nullable|email|unique:users,email',
+            'phone'           => 'nullable|string',
+            'role'            => 'nullable|in:user,owner,broker',
+            'otp'             => 'required|string|min:6|max:6',
             'agency_name'     => 'nullable|string|max:255',
             'agency_address'  => 'nullable|string|max:500',
             'broker_license'  => 'nullable|string|max:100',
             'agency_gst'      => 'nullable|string|max:50',
-            'referral_code' => 'nullable|string',
-            'fcm_token'     => 'nullable|string',
+            'referral_code'   => 'nullable|string',
+            'fcm_token'       => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
             return $this->sendError('Please check your input and try again.', $validator->errors(), 422);
         }
 
-        $email = $request->filled('email') ? $request->email : null;
-        $phone = $request->filled('phone') ? preg_replace('/[^0-9+]/', '', $request->phone) : null;
+        $email = $request->filled('email') ? strtolower((string) $request->email) : null;
+        $phone = $request->filled('phone') ? preg_replace('/[^0-9+]/', '', (string) $request->phone) : null;
 
-        // Verify OTP
-        if ($email) {
-            $verified = Otp::verify($email, $request->otp);
-        } elseif ($phone) {
-            $verified = Otp::verifyByIdentifier($phone, $request->otp);
-        } else {
+        if (!$email && !$phone) {
             return $this->sendError('Please provide email or phone number.', [], 422);
         }
+
+        $verified = $this->otpAuthService->verifyOtp($email, $phone, $request->otp);
 
         if (!$verified) {
             return $this->sendError('Invalid or expired OTP.', [], 401);

@@ -15,49 +15,28 @@ use Illuminate\Support\Facades\Log;
 
 class OtpController extends Controller
 {
-    /**
-     * Resolve OTP delivery mode from admin settings.
-     */
-    private function otpMode(): string
-    {
-        return Setting::get('otp_delivery', 'email');
-    }
+    public function __construct(
+        protected \App\Services\OtpAuthService $otpAuthService
+    ) {}
 
     /**
      * Send OTP to the provided email (and/or phone based on admin setting)
      */
     public function sendOtp(Request $request)
     {
-        $mode = $this->otpMode();
+        $rawIdentifier = trim((string) ($request->input('identifier') ?? $request->input('email') ?? ''));
+        $parsed = $this->otpAuthService->parseIdentifier($rawIdentifier);
 
-        // Normalise: web sends 'identifier' (email or phone) OR 'email'
-        $rawIdentifier = trim($request->input('identifier') ?? $request->input('email') ?? '');
-
-        if (empty($rawIdentifier)) {
-            return response()->json(['success' => false, 'message' => 'Please enter your email or mobile number.'], 422);
-        }
-
-        $isEmail = filter_var($rawIdentifier, FILTER_VALIDATE_EMAIL) !== false;
-        $isPhone = !$isEmail && preg_match('/^[0-9+\-\s]{10,15}$/', preg_replace('/\s/', '', $rawIdentifier));
-
-        if (!$isEmail && !$isPhone) {
+        if (!$parsed['is_valid']) {
             return response()->json(['success' => false, 'message' => 'Enter a valid email address or 10-digit mobile number.'], 422);
         }
 
-        $email = $isEmail ? strtolower(trim($rawIdentifier)) : null;
-        $phone = $isPhone ? preg_replace('/[^0-9+]/', '', $rawIdentifier) : null;
+        $email = $parsed['email'];
+        $phone = $parsed['phone'];
         $context = $request->input('context') ?? $request->input('mode') ?? 'login';
 
-        // ── Lookup user ────────────────────────────────────────────────
-        $existingUser = null;
-        if ($email) {
-            $existingUser = User::where('email', $email)->first();
-        } elseif ($phone) {
-            $existingUser = User::where('phone', $phone)
-                ->orWhere('phone', '91' . $phone)
-                ->orWhere('phone', '+91' . $phone)
-                ->first();
-        }
+        // Lookup user
+        $existingUser = $this->otpAuthService->findUser($email, $phone);
 
         // If user is trying to register but account already exists
         if ($context === 'register' && $existingUser) {
@@ -67,6 +46,12 @@ class OtpController extends Controller
                 'message' => 'This account is already registered. Please login instead.'
             ], 422);
         }
+        if ($context === 'register' && !\App\Models\Setting::isEnabled('registration_enabled', true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'New registrations are temporarily paused by administrator.'
+            ], 403);
+        }
 
         if ($existingUser && $existingUser->is_blocked) {
             return response()->json(['success' => false, 'message' => 'Your account has been blocked.'], 403);
@@ -75,78 +60,16 @@ class OtpController extends Controller
             return response()->json(['success' => false, 'message' => 'Admin accounts must use the admin login page.'], 403);
         }
 
-        $emailSent = false;
-        $smsSent   = false;
+        $result = $this->otpAuthService->sendOtp($email, $phone, $existingUser);
 
-        // ── EMAIL OTP ──────────────────────────────────────────────────
-        $sendEmail = $email && ($mode === 'email' || $mode === 'both');
-        // If phone entered but mode is both → also send to user's email
-        $sendEmailViaPhone = $phone && $mode === 'both' && $existingUser && $existingUser->email;
-
-        if ($sendEmail || $sendEmailViaPhone) {
-            $targetEmail = $email ?? ($existingUser->email ?? null);
-            if ($targetEmail) {
-                $code = Otp::generate($targetEmail);
-                Setting::setMailConfig();
-                \Illuminate\Support\Facades\Mail::purge();
-                try {
-                    Mail::to($targetEmail)->send(new OtpMail($code));
-                    $emailSent = true;
-                } catch (\Exception $e) {
-                    Log::error("OTP email failed for {$targetEmail}: " . $e->getMessage());
-                    if ($mode === 'email') {
-                        return response()->json(['success' => false, 'message' => 'Unable to send OTP email. Please try again.'], 500);
-                    }
-                }
-            }
-        }
-
-        // ── SMS OTP ────────────────────────────────────────────────────
-        $sendSms = ($mode === 'phone' || $mode === 'both');
-        $smsPhone = $phone;
-        if (!$smsPhone && $existingUser && $existingUser->phone) {
-            $smsPhone = $existingUser->phone;
-        }
-
-        if ($sendSms && $smsPhone) {
-            // Use same OTP code that was generated for email (if email sent), otherwise generate new one keyed by phone
-            if (!$emailSent) {
-                $code = Otp::generateForPhone($smsPhone);
-            }
-            try {
-                $smsSuccess = SmsService::sendOtp($smsPhone, $code ?? Otp::generateForPhone($smsPhone));
-                if ($smsSuccess) {
-                    $smsSent = true;
-                } else {
-                    Log::warning("SmsService::sendOtp returned false for {$smsPhone}");
-                    // Automatic fallback to Email OTP if SMS delivery was unsuccessful and user has an email
-                    $fallbackEmail = $email ?? ($existingUser->email ?? null);
-                    if (!$emailSent && $fallbackEmail) {
-                        try {
-                            $code = Otp::generate($fallbackEmail);
-                            Setting::setMailConfig();
-                            Mail::purge();
-                            Mail::to($fallbackEmail)->send(new OtpMail($code));
-                            $emailSent = true;
-                            Log::info("Fell back to Email OTP for {$fallbackEmail} due to SMS delivery failure.");
-                        } catch (\Exception $mailEx) {
-                            Log::error("Fallback OTP email failed for {$fallbackEmail}: " . $mailEx->getMessage());
-                        }
-                    }
-                }
-            } catch (\Exception $e) {
-                Log::error("OTP SMS failed for {$smsPhone}: " . $e->getMessage());
-            }
-        }
-
-        if (!$emailSent && !$smsSent) {
+        if (!$result['email_sent'] && !$result['sms_sent']) {
             return response()->json(['success' => false, 'message' => 'Unable to send OTP. Please check your mobile number / email and try again.'], 500);
         }
 
-        $sentVia = array_filter(['email' => $emailSent, 'SMS' => $smsSent]);
+        $sentVia = array_filter(['email' => $result['email_sent'], 'SMS' => $result['sms_sent']]);
         $message = 'OTP sent via ' . implode(' and ', array_keys($sentVia));
 
-        return response()->json(['success' => true, 'message' => $message, 'mode' => $mode]);
+        return response()->json(['success' => true, 'message' => $message, 'mode' => $result['mode']]);
     }
 
     /**
@@ -166,32 +89,19 @@ class OtpController extends Controller
         }
 
         // Resolve identifier
-        $rawId   = $request->input('identifier') ?? $request->input('email') ?? $request->input('phone');
-        $isEmail = filter_var($rawId, FILTER_VALIDATE_EMAIL) !== false;
-        $email   = $isEmail ? $rawId : null;
-        $phone   = !$isEmail ? preg_replace('/[^0-9+]/', '', (string) $rawId) : null;
+        $rawId = $request->input('identifier') ?? $request->input('email') ?? $request->input('phone');
+        $parsed = $this->otpAuthService->parseIdentifier($rawId);
+        $email = $parsed['email'];
+        $phone = $parsed['phone'];
 
-        // Verify OTP
-        if ($email) {
-            $verified = Otp::verify($email, $request->otp);
-        } else {
-            $verified = Otp::verifyByIdentifier($phone, $request->otp);
-        }
+        $verified = $this->otpAuthService->verifyOtp($email, $phone, $request->otp);
 
         if (!$verified) {
             return response()->json(['success' => false, 'message' => 'Invalid or expired OTP'], 401);
         }
 
         // Find user
-        $user = null;
-        if ($email) {
-            $user = User::where('email', $email)->first();
-        } elseif ($phone) {
-            $user = User::where('phone', $phone)
-                ->orWhere('phone', '91' . $phone)
-                ->orWhere('phone', '+91' . $phone)
-                ->first();
-        }
+        $user = $this->otpAuthService->findUser($email, $phone);
 
         if ($user && $user->role === 'admin') {
             return response()->json(['success' => false, 'message' => 'Admin and staff accounts must use the admin login page.'], 403);
@@ -208,10 +118,10 @@ class OtpController extends Controller
         auth()->login($user);
 
         $redirect = match ($user->role) {
-            'admin' => route('admin.dashboard'),
+            'admin'  => route('admin.dashboard'),
             'broker' => route('agent.dashboard'),
-            'owner' => route('owner.dashboard'),
-            default => route('home'),
+            'owner'  => route('owner.dashboard'),
+            default  => route('home'),
         };
 
         return response()->json(['success' => true, 'message' => 'Login successful', 'redirect' => $redirect]);
