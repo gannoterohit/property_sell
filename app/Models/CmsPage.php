@@ -17,6 +17,7 @@ class CmsPage extends Model
         'status',
         'sort_order',
         'template',
+        'category',
         'is_system',
     ];
 

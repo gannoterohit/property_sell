@@ -23,14 +23,16 @@
         }
 
         try {
-            $allCmsPages = \App\Models\CmsPage::published()->orderBy('title')->get();
+            $legalCmsPages = \App\Models\CmsPage::published()->where('category', 'legal')->orderBy('sort_order')->orderBy('title')->get();
+            $guidesCmsPages = \App\Models\CmsPage::published()->where('category', 'guides')->orderBy('sort_order')->orderBy('title')->get();
         } catch (\Throwable $e) {
-            $allCmsPages = collect();
+            $legalCmsPages = collect();
+            $guidesCmsPages = collect();
         }
 
         $footerData = compact(
             'websiteName', 'footerLogo', 'contactPhone', 'contactEmail',
-            'businessHours', 'playStoreUrl', 'appStoreUrl', 'social', 'allCmsPages'
+            'businessHours', 'playStoreUrl', 'appStoreUrl', 'social', 'legalCmsPages', 'guidesCmsPages'
         );
     }
     extract($footerData);
@@ -38,7 +40,7 @@
 
 <footer class="bg-slate-900 text-slate-400 pt-12 pb-6">
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8 mb-10">
 
             <!-- Brand -->
             <div class="space-y-4">
@@ -90,12 +92,11 @@
                 </ul>
             </div>
 
-            <!-- Information (CMS Pages) -->
-            @if($allCmsPages->count() > 0)
+            <!-- Legal & Policies -->
             <div>
-                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Information</h3>
+                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Legal &amp; Policies</h3>
                 <ul class="space-y-2.5 text-sm">
-                    @forelse($allCmsPages as $cmsPage)
+                    @forelse($legalCmsPages as $cmsPage)
                         <li>
                             <a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/'.$cmsPage->slug) ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
                                 {{ $cmsPage->title }}
@@ -106,7 +107,22 @@
                     @endforelse
                 </ul>
             </div>
-            @endif
+
+            <!-- Guides & Support -->
+            <div>
+                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Guides &amp; Support</h3>
+                <ul class="space-y-2.5 text-sm">
+                    @forelse($guidesCmsPages as $cmsPage)
+                        <li>
+                            <a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/'.$cmsPage->slug) ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
+                                {{ $cmsPage->title }}
+                            </a>
+                        </li>
+                    @empty
+                        <li class="text-slate-500 text-xs">No pages available</li>
+                    @endforelse
+                </ul>
+            </div>
 
             <!-- Contact -->
             <div>

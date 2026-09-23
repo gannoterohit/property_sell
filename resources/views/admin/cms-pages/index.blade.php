@@ -40,7 +40,7 @@
         <div class="overflow-x-auto">
             <table class="min-w-[1040px] w-full text-left">
                 <thead class="bg-slate-50 text-[10px] font-extrabold uppercase tracking-wide text-slate-400">
-                    <tr><th class="p-4">Page</th><th class="p-4">Template</th><th class="p-4">Status</th><th class="p-4 text-center">Publish</th><th class="p-4">Updated</th><th class="p-4 text-right">Actions</th></tr>
+                    <tr><th class="p-4">Page</th><th class="p-4">Category</th><th class="p-4">Template</th><th class="p-4">Status</th><th class="p-4 text-center">Publish</th><th class="p-4">Updated</th><th class="p-4 text-right">Actions</th></tr>
                 </thead>
                 <tbody class="divide-y">
                     @forelse($pages as $page)
@@ -48,6 +48,11 @@
                             <td class="p-4">
                                 <p class="text-sm font-extrabold text-slate-900">{{ $page->title }}</p>
                                 <p class="text-xs text-slate-400">/{{ $page->slug }}</p>
+                            </td>
+                            <td class="p-4">
+                                <span class="rounded-lg {{ $page->category === 'legal' ? 'bg-purple-50 text-purple-700' : 'bg-blue-50 text-blue-700' }} px-2.5 py-1 text-[10px] font-bold">
+                                    {{ $page->category === 'legal' ? 'Legal & Policies' : 'Guides & Support' }}
+                                </span>
                             </td>
                             <td class="p-4"><span class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600">{{ ucfirst($page->template) }}</span></td>
                             <td class="p-4">

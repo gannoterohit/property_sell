@@ -28,7 +28,7 @@ class CmsPageController extends Controller
 
     public function create()
     {
-        $page = new CmsPage(['status' => 'draft', 'template' => 'default', 'is_system' => false]);
+        $page = new CmsPage(['status' => 'draft', 'template' => 'default', 'category' => 'legal', 'is_system' => false]);
         return view('admin.cms-pages.form', compact('page'));
     }
 
@@ -105,6 +105,7 @@ class CmsPageController extends Controller
             'status' => ['required', 'in:draft,published'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'template' => ['required', 'in:default,faq,contact'],
+            'category' => ['required', 'in:legal,guides'],
         ]);
 
         if ($data['template'] === 'faq') {

@@ -52,6 +52,7 @@
                 <h2 class="text-sm font-extrabold">Publishing</h2>
                 <div class="mt-4 space-y-4">
                     <div><label class="text-xs font-bold">Status</label><select name="status" class="mt-2 h-11 w-full rounded-xl border-slate-200 text-sm"><option value="published" @selected(old('status',$page->status)==='published')>Published</option><option value="draft" @selected(old('status',$page->status)==='draft')>Draft</option></select></div>
+                    <div><label class="text-xs font-bold">Footer Category</label><select name="category" class="mt-2 h-11 w-full rounded-xl border-slate-200 text-sm"><option value="legal" @selected(old('category', $page->category ?? 'legal')==='legal')>Legal & Policies</option><option value="guides" @selected(old('category', $page->category ?? 'legal')==='guides')>Guides & Support</option></select></div>
                     <div><label class="text-xs font-bold">Template</label><select name="template" class="mt-2 h-11 w-full rounded-xl border-slate-200 text-sm"><option value="default" @selected($currentTemplate==='default')>Default</option><option value="contact" @selected($currentTemplate==='contact')>Contact</option></select><p class="mt-1 text-[10px] text-slate-400">Changing template reloads after save.</p></div>
                     <div><label class="text-xs font-bold">Sort order</label><input type="number" name="sort_order" min="0" value="{{ old('sort_order',$page->sort_order ?? 0) }}" class="mt-2 h-11 w-full rounded-xl border-slate-200 text-sm"></div>
                 </div>
