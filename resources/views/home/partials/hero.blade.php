@@ -5,20 +5,34 @@
                 <div class="market-hero-slide {{ $idx === 0 ? 'is-active' : '' }}" style="background-image:url('{{ $img }}')"></div>
             @endforeach
         </div>
+        
         <div class="market-hero-container">
             <div class="market-hero-top">
                 <div class="market-hero-copy">
-                    <span class="market-eyebrow"><i class="fas fa-shield-halved"></i>100% Verified Properties · Direct Owners &amp; Trusted Agents</span>
-                    <h1>Find your perfect property <span>@if($displayCity)in {{ $displayCity }}@else near you @endif</span></h1>
+                    <span class="market-eyebrow">
+                        <i class="fas fa-shield-halved text-emerald-400"></i> 100% Verified Properties · Direct Owners &amp; Top Agents
+                    </span>
+                    <h1>
+                        Find Your Perfect Property 
+                        <span class="hero-city-gradient">@if($displayCity)in {{ $displayCity }}@else Near You @endif</span>
+                    </h1>
                     <p>{{ $heroDescription }}</p>
+
                     <div class="market-benefits">
-                        <span><i class="fas fa-shield-halved"></i>Verified Listings</span>
-                        <span><i class="fas fa-house-chimney-user"></i>Direct Owners &amp; Agents</span>
-                        <span><i class="fas fa-unlock-keyhole"></i>Instant Unlock</span>
+                        <span><i class="fas fa-circle-check text-emerald-400"></i> Verified Listings</span>
+                        <span><i class="fas fa-house-chimney-user text-indigo-400"></i> Direct Owner &amp; Agent</span>
+                        <span><i class="fas fa-bolt text-amber-400"></i> Instant Connect</span>
+                        <span><i class="fas fa-handshake-slash text-sky-400"></i> Zero Brokerage Options</span>
                     </div>
                 </div>
-                <div class="market-city-card"><small><i class="fas fa-location-arrow"></i> Currently available in</small><strong>{{ $displayCity ?: 'Your city' }}</strong><span>More cities coming soon!</span></div>
+
+                <div class="market-city-card">
+                    <small><i class="fas fa-location-arrow"></i> Active Location</small>
+                    <strong>{{ $displayCity ?: 'Your City' }}</strong>
+                    <span>Verified Properties Ready</span>
+                </div>
             </div>
+
             <div class="market-search-wrap">
                 @php
                     $heroRentEnabled = \App\Models\Setting::isRentEnabled();
@@ -28,21 +42,25 @@
                 @endphp
 
                 @if(($heroRentEnabled && $heroSellEnabled) || $heroColoniesEnabled)
-                <!-- Purpose Switcher Tabs (Rent vs Buy vs Townships) -->
-                <div class="hero-purpose-tabs" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+                <!-- Ultra-Premium Purpose Switcher Tabs -->
+                <div class="hero-purpose-tabs">
                     @if($heroRentEnabled)
-                    <button type="button" id="heroTabRent" onclick="setHeroPurpose('rent')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:{{ $defaultPurpose === 'rent' ? '#2563eb' : 'rgba(255,255,255,0.9)' }};color:{{ $defaultPurpose === 'rent' ? '#fff' : '#475569' }};display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;{{ $defaultPurpose === 'rent' ? 'box-shadow:0 2px 10px rgba(37,99,235,0.35);' : '' }}">
-                        <i class="fas fa-key text-xs"></i> Rent
+                    <button type="button" id="heroTabRent" onclick="setHeroPurpose('rent')" class="hero-purpose-btn {{ $defaultPurpose === 'rent' ? 'is-active-rent' : '' }}">
+                        <i class="fas fa-key text-xs"></i> Rent Properties
                     </button>
                     @endif
+                    
                     @if($heroSellEnabled)
-                    <button type="button" id="heroTabSell" onclick="setHeroPurpose('sell')" class="hero-purpose-btn" style="padding:9px 20px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:none;background:{{ $defaultPurpose === 'sell' ? '#7c3aed' : 'rgba(255,255,255,0.9)' }};color:{{ $defaultPurpose === 'sell' ? '#fff' : '#475569' }};display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;{{ $defaultPurpose === 'sell' ? 'box-shadow:0 2px 10px rgba(124,58,237,0.35);' : '' }}">
-                        <i class="fas fa-tag text-xs" style="{{ $defaultPurpose === 'sell' ? 'color:#fff;' : 'color:#7c3aed;' }}"></i> Buy / Sale <span style="background:{{ $defaultPurpose === 'sell' ? 'rgba(255,255,255,0.25)' : '#f3e8ff' }};color:{{ $defaultPurpose === 'sell' ? '#fff' : '#7c3aed' }};font-size:9px;padding:2px 7px;border-radius:999px;font-weight:900;margin-left:3px;">NEW</span>
+                    <button type="button" id="heroTabSell" onclick="setHeroPurpose('sell')" class="hero-purpose-btn {{ $defaultPurpose === 'sell' ? 'is-active-sell' : '' }}">
+                        <i class="fas fa-tag text-xs"></i> Buy / Sale Properties
+                        <span class="hero-tab-badge">BUY</span>
                     </button>
                     @endif
+
                     @if($heroColoniesEnabled)
-                    <a href="{{ route('colonies.index') }}" class="hero-purpose-btn" style="padding:9px 18px;border-radius:12px;font-size:13px;font-weight:800;text-decoration:none;background:rgba(255,255,255,0.9);color:#059669;display:inline-flex;align-items:center;gap:7px;transition:all 0.2s;border:1px solid #d1fae5;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
-                        <i class="fas fa-map-location-dot text-xs text-emerald-600"></i> Townships &amp; Plots <span style="background:#d1fae5;color:#065f46;font-size:9px;padding:2px 7px;border-radius:999px;font-weight:900;">EXPLORE</span>
+                    <a href="{{ route('colonies.index') }}" class="hero-purpose-btn hero-purpose-colony">
+                        <i class="fas fa-map-location-dot text-xs text-emerald-400"></i> Townships &amp; Plots
+                        <span class="hero-tab-badge-emerald">EXPLORE</span>
                     </a>
                     @endif
                 </div>
@@ -51,54 +69,77 @@
                 <form action="{{ route('rooms.index') }}" method="GET" class="market-search" id="heroSearchForm">
                     <input type="hidden" name="purpose" id="heroPurposeInput" value="{{ $defaultPurpose }}">
                     <div class="market-search-grid">
-                          <div class="market-field market-field-location" style="position:relative;">
-                              <i class="market-field-icon fas fa-location-dot"></i>
-                              <label for="city">Location</label>
-                              <input id="city" name="city" value="{{ $displayCity }}" placeholder="City or locality" autocomplete="off">
-                              <div id="heroLocalityDropdown" class="locality-suggestions-box" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.15);border:1px solid #e2e8f0;margin-top:6px;max-height:240px;overflow-y:auto;text-align:left;"></div>
-                          </div>
-                         <div class="market-field"><i class="market-field-icon fas fa-house"></i><label for="property_type_id">Property Type</label><select id="property_type_id" name="property_type_id"><option value="">Any type</option>@foreach($propertyTypes as $type)<option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>@endforeach</select></div>
-                         
-                         {{-- Budget field: Rent vs Sell --}}
-                         <div class="market-field" id="heroBudgetRent" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
-                             <i class="market-field-icon fas fa-indian-rupee-sign"></i>
-                             <label for="max_rent">Monthly Budget</label>
-                             <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max rent (e.g. 15000)" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
-                         </div>
-                         @if($heroSellEnabled)
-                         <div class="market-field" id="heroBudgetSell" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
-                             <i class="market-field-icon fas fa-tag" style="color:#7c3aed;"></i>
-                             <label for="max_price">Total Budget (₹)</label>
-                             <input id="max_price" type="number" min="0" name="max_price" placeholder="Max price (e.g. 5000000)" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
-                         </div>
-                         @endif
+                        
+                        <!-- Location Field -->
+                        <div class="market-field market-field-location" style="position:relative;">
+                            <label for="city"><i class="fas fa-location-dot text-indigo-400 mr-1"></i> Location / Locality</label>
+                            <input id="city" name="city" value="{{ $displayCity }}" placeholder="Enter city or locality..." autocomplete="off">
+                            <div id="heroLocalityDropdown" class="locality-suggestions-box"></div>
+                        </div>
 
-                         {{-- 4th field: Tenant (Rent) / Possession (Sell) --}}
-                         <div class="market-field" id="heroFieldTenant" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
-                             <i class="market-field-icon fas fa-user"></i>
-                             <label for="tenant_type">Preferred For</label>
-                             <select id="tenant_type" name="tenant_type[]" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
-                                 <option value="">Anyone</option>
-                                 @foreach(\App\Models\RoomOption::optionsFor('tenant_type') as $option)
-                                     <option value="{{ $option->id }}">{{ $option->label }}</option>
-                                 @endforeach
-                             </select>
-                         </div>
-                         @if($heroSellEnabled)
-                         <div class="market-field" id="heroFieldPossession" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
-                             <i class="market-field-icon fas fa-clock" style="color:#7c3aed;"></i>
-                             <label for="hero_possession_status">Possession</label>
-                             <select id="hero_possession_status" name="possession_status" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
-                                 <option value="">Any status</option>
-                                 <option value="ready_to_move">Ready to Move</option>
-                                 <option value="under_construction">Under Construction</option>
-                             </select>
-                         </div>
-                         @endif
+                        <!-- Property Type Field -->
+                        <div class="market-field">
+                            <label for="property_type_id"><i class="fas fa-building text-sky-400 mr-1"></i> Property Type</label>
+                            <select id="property_type_id" name="property_type_id">
+                                <option value="">All Property Types</option>
+                                @foreach($propertyTypes as $type)
+                                    <option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        
+                        <!-- Budget Field (Rent vs Sell) -->
+                        <div class="market-field" id="heroBudgetRent" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
+                            <label for="max_rent"><i class="fas fa-indian-rupee-sign text-emerald-400 mr-1"></i> Max Rent / Mo</label>
+                            <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max budget (₹)" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
+                        </div>
 
-                        <button type="submit" id="heroSearchBtn"><i class="fas fa-magnifying-glass"></i><span id="heroSearchBtnText">{{ $text('home_search_button','Search Properties') }}</span></button>
+                        @if($heroSellEnabled)
+                        <div class="market-field" id="heroBudgetSell" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
+                            <label for="max_price"><i class="fas fa-indian-rupee-sign text-purple-400 mr-1"></i> Total Budget (₹)</label>
+                            <input id="max_price" type="number" min="0" name="max_price" placeholder="Max price (e.g. 5000000)" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
+                        </div>
+                        @endif
+
+                        <!-- Tenant Type (Rent) / Possession (Sell) -->
+                        <div class="market-field" id="heroFieldTenant" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
+                            <label for="tenant_type"><i class="fas fa-users text-amber-400 mr-1"></i> Preferred For</label>
+                            <select id="tenant_type" name="tenant_type[]" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
+                                <option value="">Family, Bachelorette or Anyone</option>
+                                @foreach(\App\Models\RoomOption::optionsFor('tenant_type') as $option)
+                                    <option value="{{ $option->id }}">{{ $option->label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        @if($heroSellEnabled)
+                        <div class="market-field" id="heroFieldPossession" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
+                            <label for="hero_possession_status"><i class="fas fa-clock text-amber-400 mr-1"></i> Possession</label>
+                            <select id="hero_possession_status" name="possession_status" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
+                                <option value="">Any possession status</option>
+                                <option value="ready_to_move">Ready to Move</option>
+                                <option value="under_construction">Under Construction</option>
+                            </select>
+                        </div>
+                        @endif
+
+                        <button type="submit" id="heroSearchBtn" class="hero-search-submit-btn">
+                            <i class="fas fa-magnifying-glass"></i>
+                            <span id="heroSearchBtnText">{{ $text('home_search_button','Search Properties') }}</span>
+                        </button>
                     </div>
                 </form>
+
+                <!-- Quick Filter Tag Chips -->
+                <div class="hero-quick-chips">
+                    <span class="quick-chip-label">Popular Searches:</span>
+                    <a href="{{ route('rooms.index', ['search' => '2 BHK']) }}" class="hero-chip"><i class="fas fa-fire text-amber-400"></i> 2 BHK Flats</a>
+                    <a href="{{ route('rooms.index', ['purpose' => 'rent', 'is_featured' => 1]) }}" class="hero-chip"><i class="fas fa-shield-check text-emerald-400"></i> Verified Owners</a>
+                    <a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="hero-chip"><i class="fas fa-house-chimney text-purple-400"></i> House For Sale</a>
+                    <a href="{{ route('colonies.index') }}" class="hero-chip"><i class="fas fa-map text-emerald-400"></i> Townships &amp; Plots</a>
+                    <a href="{{ route('rooms.index', ['search' => 'PG']) }}" class="hero-chip"><i class="fas fa-bed text-sky-400"></i> Furnished PG</a>
+                </div>
+
             </div>
 <script>
 function setHeroPurpose(purpose) {
@@ -106,46 +147,44 @@ function setHeroPurpose(purpose) {
     document.getElementById('heroPurposeInput').value = purpose;
     const btnRent = document.getElementById('heroTabRent');
     const btnSell = document.getElementById('heroTabSell');
+    
     if (btnRent && btnSell) {
         if (isSell) {
-            btnSell.style.background = '#7c3aed';
-            btnSell.style.color = '#fff';
-            btnSell.style.boxShadow = '0 2px 10px rgba(124,58,237,0.35)';
-            btnRent.style.background = 'rgba(255,255,255,0.9)';
-            btnRent.style.color = '#475569';
-            btnRent.style.boxShadow = 'none';
+            btnSell.classList.add('is-active-sell');
+            btnRent.classList.remove('is-active-rent');
         } else {
-            btnRent.style.background = '#2563eb';
-            btnRent.style.color = '#fff';
-            btnRent.style.boxShadow = '0 2px 10px rgba(37,99,235,0.35)';
-            btnSell.style.background = 'rgba(255,255,255,0.9)';
-            btnSell.style.color = '#475569';
-            btnSell.style.boxShadow = 'none';
+            btnRent.classList.add('is-active-rent');
+            btnSell.classList.remove('is-active-sell');
         }
     }
+    
     const rentBudget = document.getElementById('heroBudgetRent');
     const sellBudget = document.getElementById('heroBudgetSell');
     const rentInput = document.getElementById('max_rent');
     const sellInput = document.getElementById('max_price');
+    
     if (rentBudget && sellBudget) {
         rentBudget.style.display = isSell ? 'none' : 'flex';
         sellBudget.style.display = isSell ? 'flex' : 'none';
         rentInput.disabled = isSell;
         sellInput.disabled = !isSell;
     }
+    
     const tenantField = document.getElementById('heroFieldTenant');
     const possessionField = document.getElementById('heroFieldPossession');
     const tenantInput = document.getElementById('tenant_type');
     const possessionInput = document.getElementById('hero_possession_status');
+    
     if (tenantField && possessionField) {
         tenantField.style.display = isSell ? 'none' : 'flex';
         possessionField.style.display = isSell ? 'flex' : 'none';
         tenantInput.disabled = isSell;
         possessionInput.disabled = !isSell;
     }
+    
     const btnText = document.getElementById('heroSearchBtnText');
     if (btnText) {
-        btnText.textContent = isSell ? 'Search for Sale' : 'Search Properties';
+        btnText.textContent = isSell ? 'Search Properties For Sale' : 'Search Rental Properties';
     }
 }
 
@@ -177,15 +216,13 @@ function setHeroPurpose(purpose) {
                     }
 
                     dropdown.innerHTML = data.map(item => `
-                        <div class="locality-item" style="padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9;font-size:12px;"
-                             onmouseover="this.style.background='#f8fafc'"
-                             onmouseout="this.style.background='#fff'"
+                        <div class="locality-item"
                              onclick="selectHeroLocality('${item.name.replace(/'/g, "\\'")}')">
-                            <span style="font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px;">
-                                <i class="fas fa-location-dot" style="color:#6366f1;font-size:11px;"></i>
-                                ${item.name} <span style="font-size:10px;color:#94a3b8;font-weight:500;">(${item.city})</span>
+                            <span class="locality-item-name">
+                                <i class="fas fa-location-dot"></i>
+                                ${item.name} <small>(${item.city})</small>
                             </span>
-                            <span style="font-size:10px;font-weight:800;color:#059669;background:#ecfdf5;padding:2px 8px;border-radius:6px;">
+                            <span class="locality-item-count">
                                 ${item.count} ${item.count === 1 ? 'Property' : 'Properties'}
                             </span>
                         </div>
@@ -214,20 +251,57 @@ function setHeroPurpose(purpose) {
 </script>
         </div>
     </div>
+
+    <!-- Trust Stats Bar -->
     <div class="market-wrap">
         @include('partials.adsense-slot', ['placement' => 'home_top'])
         <div class="market-stats hero-trust-bar">
-            <div class="market-stat"><span><i class="fas fa-circle-check text-emerald-500"></i></span><div><strong>Verified Listings</strong><small>Authentic &amp; Updated</small></div></div>
-            <div class="market-stat"><span><i class="fas fa-handshake-slash text-indigo-500"></i></span><div><strong>No Brokerage</strong><small>On Many Listings</small></div></div>
-            <div class="market-stat"><span><i class="fas fa-users-viewfinder text-purple-500"></i></span><div><strong>Owner &amp; Broker</strong><small>Direct Contact</small></div></div>
-            <div class="market-stat"><span><i class="fas fa-phone-volume text-blue-500"></i></span><div><strong>Easy Contact</strong><small>Call / WhatsApp</small></div></div>
-            <div class="market-stat"><span><i class="fas fa-shield-heart text-amber-500"></i></span><div><strong>Trusted Platform</strong><small>Thousands of Users</small></div></div>
+            <div class="market-stat">
+                <span class="stat-icon-wrap bg-emerald-500/10 text-emerald-600"><i class="fas fa-circle-check"></i></span>
+                <div>
+                    <strong>100% Verified Listings</strong>
+                    <small>Owner &amp; Property Audited</small>
+                </div>
+            </div>
+            <div class="market-stat">
+                <span class="stat-icon-wrap bg-indigo-500/10 text-indigo-600"><i class="fas fa-handshake-slash"></i></span>
+                <div>
+                    <strong>Zero Brokerage Options</strong>
+                    <small>Direct Owner Contact</small>
+                </div>
+            </div>
+            <div class="market-stat">
+                <span class="stat-icon-wrap bg-purple-500/10 text-purple-600"><i class="fas fa-building-circle-check"></i></span>
+                <div>
+                    <strong>RERA Approved Colonies</strong>
+                    <small>Townships &amp; Plots</small>
+                </div>
+            </div>
+            <div class="market-stat">
+                <span class="stat-icon-wrap bg-blue-500/10 text-blue-600"><i class="fas fa-bolt"></i></span>
+                <div>
+                    <strong>Instant Unlock &amp; Call</strong>
+                    <small>Direct WhatsApp / Call</small>
+                </div>
+            </div>
+            <div class="market-stat">
+                <span class="stat-icon-wrap bg-amber-500/10 text-amber-600"><i class="fas fa-shield-heart"></i></span>
+                <div>
+                    <strong>Trusted by Thousands</strong>
+                    <small>Genuine Buyers &amp; Renters</small>
+                </div>
+            </div>
         </div>
+
         @if($cityContext['isFallback'])
             <div class="launch-banner">
-                <div><strong>Launching soon in {{ $cityContext['launchingSoonCityName'] }}</strong><span>We're currently active in {{ $cityContext['activeCityName'] }}. Showing verified {{ $cityContext['activeCityName'] }} properties for now.</span></div>
-                <a href="{{ route('rooms.index', ['city' => $cityContext['activeCityName']]) }}">View {{ $cityContext['activeCityName'] }}</a>
+                <div>
+                    <strong>Launching soon in {{ $cityContext['launchingSoonCityName'] }}</strong>
+                    <span>We're currently active in {{ $cityContext['activeCityName'] }}. Showing verified {{ $cityContext['activeCityName'] }} properties for now.</span>
+                </div>
+                <a href="{{ route('rooms.index', ['city' => $cityContext['activeCityName']]) }}">View {{ $cityContext['activeCityName'] }} Properties</a>
             </div>
         @endif
     </div>
 </section>
+

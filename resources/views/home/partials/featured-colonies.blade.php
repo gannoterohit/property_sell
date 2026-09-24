@@ -1,15 +1,15 @@
 @if(isset($featuredColonies) && $featuredColonies->count() > 0)
-<section class="market-section py-8 bg-emerald-950/5 border-y border-emerald-900/10">
+<section class="market-section py-10 bg-emerald-50/40 border-y border-emerald-100">
     <div class="market-wrap">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
             <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wider border border-emerald-200">
                     <i class="fas fa-crown text-emerald-600"></i> Featured Colonies
                 </span>
-                <h2 class="text-2xl font-black text-slate-900 mt-2">Top Colonies &amp; Townships @if($displayCity)in {{ $displayCity }}@endif</h2>
-                <p class="text-sm text-slate-600 mt-1">Modern living, better infrastructure, and great investment opportunities.</p>
+                <h2 class="text-2xl lg:text-3xl font-black text-slate-900 mt-2">Top Colonies &amp; Townships @if($displayCity)in {{ $displayCity }}@endif</h2>
+                <p class="text-sm text-slate-600 mt-1 font-medium">Modern living, better infrastructure, and great investment opportunities.</p>
             </div>
-            <a href="{{ route('colonies.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition shadow-sm self-start lg:self-auto">
+            <a href="{{ route('colonies.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition shadow-md shadow-emerald-600/20 self-start lg:self-auto">
                 View All Colonies <i class="fas fa-arrow-right text-xs"></i>
             </a>
         </div>
