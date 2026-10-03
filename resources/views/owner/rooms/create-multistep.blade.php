@@ -30,7 +30,7 @@
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Post Your Property</h1>
             <p class="text-sm text-slate-500 mt-1" id="formSubtitle">List your residential, commercial, or plot property in 6 simple steps.</p>
         </div>
-        <a href="{{ $draftsIndex ?? route('owner.rooms.drafts') }}" class="hidden sm:inline-flex items-center gap-2 text-sm font-bold text-indigo-600 hover:text-indigo-700">
+        <a href="{{ $draftsIndex ?? route('owner.rooms.drafts') }}" class="hidden sm:inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-800">
             <i class="fas fa-folder-open"></i> My Drafts
         </a>
     </div>
@@ -47,8 +47,8 @@
             </div>
         </div>
         <div class="flex gap-2 shrink-0">
-            <button type="button" id="resumeDraftBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">Resume</button>
-            <button type="button" id="discardDraftBtn" class="px-3 py-1.5 rounded-lg bg-white text-amber-900 border border-amber-200 text-xs font-bold hover:bg-amber-50">Discard</button>
+            <button type="button" id="resumeDraftBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 cursor-pointer">Resume</button>
+            <button type="button" id="discardDraftBtn" class="px-3 py-1.5 rounded-lg bg-white text-amber-900 border border-amber-200 text-xs font-bold hover:bg-amber-50 cursor-pointer">Discard</button>
         </div>
     </div>
 
@@ -81,7 +81,7 @@
     {{-- Auto-save indicator --}}
     <div class="flex items-center justify-between mb-3 text-xs">
         <div class="flex items-center gap-2 text-slate-500">
-            <span id="saveSpinner" class="hidden"><i class="fas fa-circle-notch fa-spin text-indigo-500"></i></span>
+            <span id="saveSpinner" class="hidden"><i class="fas fa-circle-notch fa-spin text-emerald-600"></i></span>
             <span id="saveStatus">All changes saved</span>
         </div>
         <div class="text-slate-400 font-bold">
@@ -114,16 +114,16 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Listing Purpose *</label>
                     <div class="grid grid-cols-2 gap-3 sm:gap-4">
-                        <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition select-none" data-purpose="rent">
+                        <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 cursor-pointer transition select-none" data-purpose="rent">
                             <input type="radio" name="purpose" value="rent" checked class="purpose-radio sr-only">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
                                 <i class="fas fa-key text-base"></i>
                             </div>
                             <div class="min-w-0">
                                 <span class="block font-black text-slate-900 text-sm">Rent Out</span>
                                 <span class="block text-[11px] text-slate-500 font-medium truncate">Earn recurring monthly rent</span>
                             </div>
-                            <div class="absolute top-3 right-3 text-indigo-600 purpose-check">
+                            <div class="absolute top-3 right-3 text-emerald-600 purpose-check">
                                 <i class="fas fa-circle-check text-lg"></i>
                             </div>
                         </label>
@@ -153,14 +153,14 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Title *</label>
                     <input type="text" name="title" id="titleInput" maxlength="120" placeholder="e.g. Luxurious 2BHK Semi-Furnished Apartment in Indiranagar"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-medium">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-medium">
                 </div>
 
                 {{-- Property Type & Category --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Type *</label>
-                        <select name="property_type_id" id="propertyTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                        <select name="property_type_id" id="propertyTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                             <option value="">-- Select Property Type --</option>
                             @foreach($propertyTypes as $pt)
                                 <option value="{{ $pt->id }}" data-slug="{{ $pt->slug }}">{{ $pt->name }}</option>
@@ -170,7 +170,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Sub-Category / Format</label>
-                        <select name="property_category_id" id="propertyCategorySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                        <select name="property_category_id" id="propertyCategorySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                             <option value="">-- Select Category --</option>
                         </select>
                     </div>
@@ -179,7 +179,7 @@
                 {{-- Room / Space Subtype (Standard / 1BHK / etc - Hidden for Plot & Commercial) --}}
                 <div id="roomTypeContainer">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide" id="roomTypeLabel">Room Configuration / Unit Type *</label>
-                    <select name="room_type" id="roomTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                    <select name="room_type" id="roomTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         @if(isset($roomTypeOptions) && $roomTypeOptions->isNotEmpty())
                             @foreach($roomTypeOptions as $opt)
                                 <option value="{{ $opt->id }}" {{ $opt->key === '2bhk' ? 'selected' : '' }}>{{ $opt->label }}</option>
@@ -200,7 +200,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Description *</label>
                     <textarea name="description" id="descriptionInput" rows="4" maxlength="2000" placeholder="Provide details like ventilation, road connectivity, water availability, nearby hotspots..."
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm"></textarea>
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm"></textarea>
                     <p class="text-[10px] text-slate-400 mt-1 text-right"><span id="descCount">0</span>/2000</p>
                 </div>
             </div>
@@ -215,7 +215,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Complete Address *</label>
                     <input type="text" name="address" id="location_address" placeholder="Flat/Shop no., Building name, Street, Landmark"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm">
                 </div>
                 @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
                 <div>
@@ -223,7 +223,7 @@
                         <span>Gated Society / Township / Colony (Optional)</span>
                         <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fas fa-map-marked-alt mr-1"></i>Society Grouping</span>
                     </label>
-                    <select name="colony_id" id="colonySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                    <select name="colony_id" id="colonySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         <option value="">-- None / Standalone Building --</option>
                         @foreach($colonies as $col)
                             <option value="{{ $col->id }}" {{ old('colony_id') == $col->id ? 'selected' : '' }}>
@@ -239,24 +239,24 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">City *</label>
                         <input type="text" name="city" id="cityInput" placeholder="e.g. Pune, Delhi"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">State</label>
                         <input type="text" name="state" id="stateInput" placeholder="e.g. Maharashtra"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pincode *</label>
                         <input type="text" name="pincode" pattern="[0-9]{6}" placeholder="6-digit pincode"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Popular Landmark / Locality</label>
                     <input type="text" name="landmark" placeholder="e.g. Near Metro Station Gate 2, Behind Phoenix Mall"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm">
                 </div>
 
                 {{-- Interactive Map Location Picker --}}
@@ -264,13 +264,13 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <label class="block text-xs font-bold text-slate-800 uppercase tracking-wide">
-                                <i class="fas fa-map-location-dot text-indigo-600 mr-1"></i> Pin Exact Location on Map
+                                <i class="fas fa-map-location-dot text-emerald-600 mr-1"></i> Pin Exact Location on Map
                             </label>
                             <p class="text-[11px] text-slate-500">Search address, click on map or drag the marker to set GPS coordinates</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" id="ownerLocateMeBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
-                                <i class="fas fa-crosshairs text-indigo-600"></i> My Location
+                                <i class="fas fa-crosshairs text-emerald-600"></i> My Location
                             </button>
                             <span id="ownerMapPinBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hidden">
                                 <i class="fas fa-check-circle mr-1"></i> Pin Set
@@ -284,7 +284,7 @@
                             <input type="text" id="ownerMapSearchInput" placeholder="Search area, locality, colony, landmark or city on map..." class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium">
                             <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
                         </div>
-                        <button type="button" id="ownerMapSearchBtn" class="px-4 h-10 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="ownerMapSearchBtn" class="px-4 h-10 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-emerald-600 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
                             Search Pin
                         </button>
                     </div>
@@ -320,22 +320,22 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bathrooms</label>
                             <input type="number" name="bathrooms" min="0" max="20" placeholder="e.g. 2"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Balconies</label>
                             <input type="number" name="balconies" min="0" max="10" placeholder="e.g. 1"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Floor No</label>
                             <input type="number" name="floor_no" min="-2" max="150" placeholder="e.g. 4"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Total Floors</label>
                             <input type="number" name="total_floors" min="0" max="150" placeholder="e.g. 12"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                     </div>
 
@@ -343,24 +343,24 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Carpet Area (sq ft) *</label>
                             <input type="number" name="carpet_area" min="0" placeholder="e.g. 850"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Super Built-up Area</label>
                             <input type="number" name="super_builtup_area" min="0" placeholder="e.g. 1100"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Built-up Area (sq ft)</label>
                             <input type="number" name="area_sqft" min="0" placeholder="e.g. 950"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Facing / Vastu</label>
-                            <select name="facing" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            <select name="facing" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                                 <option value="">Select Facing</option>
                                 <option value="East">East</option>
                                 <option value="North">North</option>
@@ -374,7 +374,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Parking Type</label>
-                            <select name="parking_type" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            <select name="parking_type" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                                 <option value="">Select Parking</option>
                                 <option value="Covered Car + Bike">Covered Car + Bike</option>
                                 <option value="Open Car Parking">Open Car Parking</option>
@@ -384,7 +384,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Water Supply</label>
-                            <select name="water_supply" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            <select name="water_supply" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                                 <option value="">Select Water Supply</option>
                                 <option value="24 Hours Corporation">24 Hours Corporation</option>
                                 <option value="Borewell Supply">Borewell Supply</option>
@@ -403,7 +403,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Commercial Format</label>
-                            <select name="commercial_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="commercial_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="Retail Shop">Retail Shop</option>
                                 <option value="Showroom">Showroom</option>
                                 <option value="Office Space">Corporate Office Space</option>
@@ -414,11 +414,11 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Road Frontage (Feet)</label>
                             <input type="number" name="frontage_width_ft" min="0" placeholder="e.g. 25"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Washroom Facility</label>
-                            <select name="washroom_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="washroom_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="Private Washroom">Private Washroom Attached</option>
                                 <option value="Shared Washroom">Shared Complex Washroom</option>
                                 <option value="No Washroom">No Washroom</option>
@@ -429,21 +429,21 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Main Road Facing?</label>
-                            <select name="is_main_road_facing" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="is_main_road_facing" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="1">Yes (Prime Visibility)</option>
                                 <option value="0">No (Inside Lane/Complex)</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Corner Property?</label>
-                            <select name="is_corner_property" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="is_corner_property" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="0">No</option>
                                 <option value="1">Yes (2 Sides Open)</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Power Backup</label>
-                            <select name="power_backup" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="power_backup" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="Full DG Backup">100% Full DG Backup</option>
                                 <option value="Partial Backup">Partial Backup</option>
                                 <option value="Inverter Backup">Inverter Backup</option>
@@ -457,7 +457,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                             @foreach(['Retail Shop', 'Doctor Clinic', 'IT Office', 'Restaurant / Cafe', 'Gym & Fitness', 'Coaching Center', 'Salon / Spa', 'Storage Godown'] as $biz)
                                 <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-amber-100/40">
-                                    <input type="checkbox" name="suitable_for[]" value="{{ $biz }}" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                    <input type="checkbox" name="suitable_for[]" value="{{ $biz }}" class="rounded text-emerald-600 focus:ring-emerald-500">
                                     <span class="font-medium text-slate-700">{{ $biz }}</span>
                                 </label>
                             @endforeach
@@ -475,11 +475,11 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Plot Area</label>
                             <input type="number" name="plot_area" min="0" placeholder="e.g. 1500"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Measurement Unit</label>
-                            <select name="plot_area_unit" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="plot_area_unit" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="sqft">Square Feet (Sq.Ft)</option>
                                 <option value="sqyd">Square Yards (Sq.Yards)</option>
                                 <option value="gaj">Gaj</option>
@@ -487,7 +487,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Boundary Wall</label>
-                            <select name="gated_community" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="gated_community" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="1">Yes (Boundary Built)</option>
                                 <option value="0">No Boundary</option>
                             </select>
@@ -499,7 +499,7 @@
                 <div id="rentAvailableDateGroup">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Available From Date *</label>
                     <input type="date" name="available_from" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     <p class="text-[11px] text-slate-400 mt-1">Date from which the property is ready for tenant move-in.</p>
                 </div>
 
@@ -603,8 +603,8 @@
                     <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Amenities & Features</label>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         @foreach($amenities as $amenity)
-                            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer transition text-xs font-semibold text-slate-700">
-                                <input type="checkbox" name="amenities[]" value="{{ $amenity }}" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 shrink-0">
+                            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/40 cursor-pointer transition text-xs font-semibold text-slate-700">
+                                <input type="checkbox" name="amenities[]" value="{{ $amenity }}" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 shrink-0">
                                 <span>{{ $amenity }}</span>
                             </label>
                         @endforeach
@@ -614,7 +614,7 @@
                 {{-- Furnishing status: applies to residential flats/villas (both rent & sell) --}}
                 <div id="furnishingContainer">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Furnishing Status *</label>
-                    <select name="furnishing_type" id="furnishingSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                    <select name="furnishing_type" id="furnishingSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         @if(isset($furnishingOptions) && $furnishingOptions->isNotEmpty())
                             @foreach($furnishingOptions as $opt)
                                 <option value="{{ $opt->id }}" {{ in_array($opt->key, ['semi-furnished', 'semi_furnished']) ? 'selected' : '' }}>{{ $opt->label }}</option>
@@ -628,15 +628,15 @@
                 </div>
 
                 {{-- Tenant guidelines (Applies ONLY to Rent; hidden when Purpose = Sell) --}}
-                <div id="rentalPreferencesGroup" class="space-y-4 p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100">
-                    <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide flex items-center gap-1.5">
-                        <i class="fas fa-users text-indigo-600"></i> Tenant & Occupancy Guidelines (For Rent Only)
+                <div id="rentalPreferencesGroup" class="space-y-4 p-4 rounded-2xl bg-emerald-50/30 border border-emerald-100">
+                    <div class="text-xs font-bold text-emerald-900 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fas fa-users text-emerald-600"></i> Tenant & Occupancy Guidelines (For Rent Only)
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Preferred Occupants / Tenants</label>
-                            <select name="tenant_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            <select name="tenant_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                                 @if(isset($tenantOptions) && $tenantOptions->isNotEmpty())
                                     @foreach($tenantOptions as $opt)
                                         <option value="{{ $opt->id }}" {{ $opt->key === 'any' ? 'selected' : '' }}>{{ $opt->label }}</option>
@@ -653,14 +653,14 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Food Preference</label>
-                            <select name="food_preference" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            <select name="food_preference" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                                 <option value="No Preference">No Food Restriction (All Allowed)</option>
                                 <option value="Vegetarian Only">Pure Vegetarian Only</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pet Friendly?</label>
-                            <select name="pet_friendly" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                            <select name="pet_friendly" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                                 <option value="1">Yes (Pets Allowed)</option>
                                 <option value="0" selected>No Pets Allowed</option>
                             </select>
@@ -678,33 +678,33 @@
             <div class="space-y-5">
                 {{-- RENT PRICING SECTION --}}
                 <div id="rentPricingGroup" class="space-y-4">
-                    <div class="text-xs font-bold text-indigo-900 uppercase tracking-wide flex items-center gap-1.5">
-                        <i class="fas fa-indian-rupee-sign text-indigo-600"></i> Monthly Rental Terms
+                    <div class="text-xs font-bold text-emerald-900 uppercase tracking-wide flex items-center gap-1.5">
+                        <i class="fas fa-indian-rupee-sign text-emerald-600"></i> Monthly Rental Terms
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Monthly Rent (₹) *</label>
                             <input type="number" name="rent" id="rentInput" min="0" placeholder="e.g. 18000"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-black text-indigo-700">
-                            <p id="rentFormattedBadge" class="text-xs font-bold text-indigo-600 mt-1 hidden"></p>
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-black text-emerald-700">
+                            <p id="rentFormattedBadge" class="text-xs font-bold text-emerald-600 mt-1 hidden"></p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Security Deposit (₹)</label>
                             <input type="number" name="deposit" min="0" placeholder="e.g. 36000"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Maintenance (₹/mo)</label>
                             <input type="number" name="maintenance_charges" min="0" placeholder="e.g. 1500"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Maintenance Status</label>
-                            <select name="maintenance_type" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                            <select name="maintenance_type" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                                 <option value="extra">Extra (Not in Rent)</option>
                                 <option value="included">Included in Monthly Rent</option>
                             </select>
@@ -712,12 +712,12 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Lock-in Period (Months)</label>
                             <input type="number" name="lockin_period_months" min="0" placeholder="e.g. 6"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Notice Period (Days)</label>
                             <input type="number" name="notice_period_days" min="0" placeholder="e.g. 30"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 transition text-sm font-semibold">
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
                         </div>
                     </div>
                 </div>
@@ -728,7 +728,7 @@
                         <i class="fas fa-hand-holding-dollar"></i> Expected Sale Pricing
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Expected Sale Price (₹) *</label>
                             <input type="number" name="price" id="priceInput" min="0" placeholder="e.g. 4500000"
@@ -750,66 +750,17 @@
                             <p id="tokenFormattedBadge" class="text-xs font-bold text-emerald-700 mt-1 hidden"></p>
                         </div>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Status *</label>
-                            <select name="possession_status" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="ready_to_move">Ready to Move</option>
-                                <option value="under_construction">Under Construction</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Possession Date / Target</label>
-                            <input type="text" name="possession_date" placeholder="e.g. Immediate / Dec 2026"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Age</label>
-                            <select name="property_age" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Brand New">Brand New / Under Construction</option>
-                                <option value="0-1 Year">0 to 1 Year Old</option>
-                                <option value="1-5 Years">1 to 5 Years Old</option>
-                                <option value="5-10 Years">5 to 10 Years Old</option>
-                                <option value="10+ Years">10+ Years Old</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Ownership Title</label>
-                            <select name="ownership_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Freehold">Freehold Title</option>
-                                <option value="Leasehold">Leasehold</option>
-                                <option value="Co-operative Society">Co-operative Society</option>
-                                <option value="Power of Attorney">Power of Attorney (POA)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">RERA Registered ID (optional)</label>
-                            <input type="text" name="rera_id" placeholder="e.g. P52100012345"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bank Loan Approved?</label>
-                            <select name="is_bank_loan_approved" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="1">Yes (Loan Available from Leading Banks)</option>
-                                <option value="0">No / Pending Approval</option>
-                            </select>
-                        </div>
-                    </div>
                 </div>
 
                 {{-- Direct Owner Guarantee Badge --}}
-                <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between gap-3">
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
                             <i class="fas fa-handshake"></i>
                         </div>
                         <div>
                             <p class="font-black text-slate-900 text-sm">Direct Owner Listing</p>
-                            <p class="text-xs text-slate-500 font-medium">100% Zero Brokerage for Tenants & Buyers • Connect directly without middlemen</p>
+                            <p class="text-xs text-slate-600 font-medium">100% Zero Brokerage for Tenants & Buyers • Connect directly without middlemen</p>
                         </div>
                     </div>
                     <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-full uppercase tracking-wider shrink-0">0% Brokerage</span>
@@ -819,9 +770,9 @@
                 {{-- Photos Upload --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Photos * (At least 1 photo)</label>
-                    <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer" id="photoDropZone">
+                    <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50 hover:bg-slate-100 hover:border-emerald-400 transition cursor-pointer" id="photoDropZone">
                         <input type="file" name="photos[]" id="photoInput" accept="image/*" multiple class="hidden">
-                        <div class="w-12 h-12 mx-auto rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
                             <i class="fas fa-cloud-arrow-up text-xl"></i>
                         </div>
                         <p class="text-sm font-bold text-slate-800">Click to browse or drag photos here</p>
@@ -834,7 +785,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">YouTube / Walkthrough Video URL (optional)</label>
                     <input type="url" name="video_url" placeholder="https://www.youtube.com/watch?v=..."
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm">
                 </div>
             </div>
         </div>
@@ -846,7 +797,7 @@
 
             <div id="reviewSummary" class="space-y-4">
                 <div class="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 text-center">
-                    <i class="fas fa-info-circle text-indigo-500 mr-1"></i> Summary will render dynamically.
+                    <i class="fas fa-info-circle text-emerald-600 mr-1"></i> Summary will render dynamically.
                 </div>
             </div>
 
@@ -860,19 +811,19 @@
 
         {{-- ========== NAVIGATION ========== --}}
         <div class="flex items-center justify-between mt-8 pt-5 border-t border-slate-200">
-            <button type="button" id="prevBtn" class="hidden px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition inline-flex items-center gap-2">
+            <button type="button" id="prevBtn" class="hidden px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition inline-flex items-center gap-2 cursor-pointer">
                 <i class="fas fa-arrow-left text-xs"></i> Back
             </button>
 
-            <button type="button" id="saveDraftBtn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition inline-flex items-center gap-2">
+            <button type="button" id="saveDraftBtn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition inline-flex items-center gap-2 cursor-pointer">
                 <i class="fas fa-save text-xs"></i> Save Draft
             </button>
 
             <div class="flex gap-2">
-                <button type="button" id="nextBtn" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition inline-flex items-center gap-2 shadow-md">
+                <button type="button" id="nextBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md shadow-emerald-200 cursor-pointer">
                     Next <i class="fas fa-arrow-right text-xs"></i>
                 </button>
-                <button type="submit" id="publishBtn" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md">
+                <button type="submit" id="publishBtn" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md shadow-emerald-200 cursor-pointer">
                     <i class="fas fa-rocket text-xs"></i> Publish Property
                 </button>
             </div>
@@ -883,9 +834,9 @@
 <style>
 .step-pane { animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.step-circle.active { background: #6366f1; color: #fff; border-color: #6366f1; }
-.step-circle.completed { background: #10b981; color: #fff; border-color: #10b981; }
-.step-label.active { color: #4f46e5; }
+.step-circle.active { background: #10b981; color: #fff; border-color: #10b981; }
+.step-circle.completed { background: #059669; color: #fff; border-color: #059669; }
+.step-label.active { color: #047857; }
 .step-label.completed { color: #059669; }
 .step-connector.completed { background: #10b981; }
 </style>
@@ -926,15 +877,29 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             const checkIcon = card.querySelector('.purpose-check');
 
             if (r && r.value === purpose) {
-                card.classList.add('border-indigo-600', 'bg-indigo-50/40');
-                card.classList.remove('border-slate-200', 'bg-white');
-                iconWrap.classList.add('bg-indigo-600', 'text-white');
-                iconWrap.classList.remove('bg-slate-100', 'text-slate-600');
-                if (checkIcon) checkIcon.classList.remove('hidden');
+                if (purpose === 'sell') {
+                    card.classList.add('border-violet-600', 'bg-violet-50/40');
+                    card.classList.remove('border-slate-200', 'bg-white', 'border-emerald-600', 'bg-emerald-50/40');
+                    iconWrap.classList.add('bg-violet-600', 'text-white');
+                    iconWrap.classList.remove('bg-slate-100', 'text-slate-600', 'bg-emerald-600');
+                    if (checkIcon) {
+                        checkIcon.classList.remove('hidden', 'text-emerald-600');
+                        checkIcon.classList.add('text-violet-600');
+                    }
+                } else {
+                    card.classList.add('border-emerald-600', 'bg-emerald-50/40');
+                    card.classList.remove('border-slate-200', 'bg-white', 'border-violet-600', 'bg-violet-50/40');
+                    iconWrap.classList.add('bg-emerald-600', 'text-white');
+                    iconWrap.classList.remove('bg-slate-100', 'text-slate-600', 'bg-violet-600');
+                    if (checkIcon) {
+                        checkIcon.classList.remove('hidden', 'text-violet-600');
+                        checkIcon.classList.add('text-emerald-600');
+                    }
+                }
             } else {
-                card.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+                card.classList.remove('border-emerald-600', 'bg-emerald-50/40', 'border-violet-600', 'bg-violet-50/40');
                 card.classList.add('border-slate-200', 'bg-white');
-                iconWrap.classList.remove('bg-indigo-600', 'text-white');
+                iconWrap.classList.remove('bg-emerald-600', 'bg-violet-600', 'text-white');
                 iconWrap.classList.add('bg-slate-100', 'text-slate-600');
                 if (checkIcon) checkIcon.classList.add('hidden');
             }
@@ -1310,7 +1275,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         const data = collectStepData(TOTAL_STEPS);
         const isSell = (data.purpose === 'sell');
         const rows = [
-            ['Listing Purpose', isSell ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs">FOR SALE</span>' : '<span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs">FOR RENT</span>'],
+            ['Listing Purpose', isSell ? '<span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-black text-xs">FOR SALE</span>' : '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs">FOR RENT</span>'],
             ['Property Title', data.title],
             ['City & Locality', (data.city || '') + (data.landmark ? ' (Near ' + data.landmark + ')' : '')],
         ];
@@ -1526,11 +1491,11 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     const photoPreview = $('photoPreview');
 
     photoDrop.addEventListener('click', () => photoInput.click());
-    photoDrop.addEventListener('dragover', (e) => { e.preventDefault(); photoDrop.classList.add('border-indigo-500'); });
-    photoDrop.addEventListener('dragleave', () => photoDrop.classList.remove('border-indigo-500'));
+    photoDrop.addEventListener('dragover', (e) => { e.preventDefault(); photoDrop.classList.add('border-emerald-500'); });
+    photoDrop.addEventListener('dragleave', () => photoDrop.classList.remove('border-emerald-500'));
     photoDrop.addEventListener('drop', (e) => {
         e.preventDefault();
-        photoDrop.classList.remove('border-indigo-500');
+        photoDrop.classList.remove('border-emerald-500');
         photoInput.files = e.dataTransfer.files;
         handlePhotoPreview();
     });
@@ -1543,7 +1508,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             reader.onload = (e) => {
                 const div = document.createElement('div');
                 div.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm';
-                div.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">${i === 0 ? '<span class="absolute top-1 left-1 bg-indigo-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow">COVER</span>' : ''}`;
+                div.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">${i === 0 ? '<span class="absolute top-1 left-1 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow">COVER</span>' : ''}`;
                 photoPreview.appendChild(div);
             };
             reader.readAsDataURL(file);
