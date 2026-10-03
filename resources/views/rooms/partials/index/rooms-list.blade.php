@@ -78,7 +78,7 @@
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-1.5 py-0.5 rounded-md shrink-0">
-                                                <i class="fas fa-shield-check text-emerald-500 text-[8px]"></i> Owner (0%)
+                                                <i class="fas fa-shield-halved text-emerald-500 text-[8px]"></i> Owner (0%)
                                             </span>
                                         @endif
                                     </div>

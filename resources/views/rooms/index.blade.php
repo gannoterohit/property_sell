@@ -50,9 +50,6 @@
     </div>
 </div>
 
-<!-- Full-width footer, same as landing page -->
-@include('partials.site-footer')
-
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {

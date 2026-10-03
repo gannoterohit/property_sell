@@ -1,7 +1,3 @@
-    @media (max-width: 1023px) {
-        .navbar, footer { display: none !important; }
-        body { padding-bottom: 70px; background-color: #f8fafc; }
-    }
     .custom-shadow {
         box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
     }
@@ -429,11 +425,165 @@
 
 /* Active filter pill gradient */
 .filter-pill-item.active {
-    background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+    background: linear-gradient(135deg, #059669, #10b981) !important;
     border-color: transparent !important;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35) !important;
+    color: #ffffff !important;
+}
+.filter-pill-item:hover {
+    border-color: #10b981 !important;
+    color: #059669 !important;
+    background: #f0fdf4 !important;
 }
 
 /* Hide scrollbar utility */
 .hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ==========================================================================
+   PREMIUM ROOMS LISTING POLISH — Brand Consistency + Micro-Interactions
+   ========================================================================== */
+
+/* ── Page Background: Subtle warm grid pattern ───────────────────────────── */
+.rooms-main {
+    background:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(16, 185, 129, 0.04) 0%, transparent 60%),
+        #f8fafc !important;
+}
+
+/* ── Card: Emerald glow for rent, Purple glow for sell ───────────────────── */
+.room-listing-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 22px 40px -10px rgba(15, 23, 42, 0.12),
+                0 4px 10px -4px rgba(15, 23, 42, 0.05) !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* Rent card emerald hover */
+.rooms-card-col:has(.room-listing-card:hover) {
+    z-index: 5;
+}
+
+/* ── Card image: taller on larger screens ────────────────────────────────── */
+@media (min-width: 1280px) {
+    .room-listing-card .room-image {
+        height: 15rem !important;
+    }
+}
+
+/* ── Specs grid inside card: emerald accent ──────────────────────────────── */
+.room-listing-card .grid.grid-cols-3 {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9) !important;
+    border: 1px solid #e8edf4 !important;
+    border-radius: 10px !important;
+}
+
+/* ── Card "Details" / "Deal" CTA button: emerald hover ───────────────────── */
+.room-listing-card a[href*="rooms"]:last-of-type:hover,
+.room-card-body a.inline-flex:not([class*="edit"]):hover {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border-color: #059669 !important;
+}
+
+/* ── Results header: cleaner, bigger count ───────────────────────────────── */
+.rooms-results-head {
+    padding: 0.5rem 0 1.25rem !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* ── Pagination: Emerald brand ───────────────────────────────────────────── */
+.pagination span[aria-current="page"],
+.pagination .active span {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35) !important;
+}
+.pagination a:hover {
+    background: #f0fdf4 !important;
+    border-color: #10b981 !important;
+    color: #059669 !important;
+}
+
+/* ── Trust strip: refined ────────────────────────────────────────────────── */
+.rooms-trust-strip {
+    border-radius: 0 !important;
+    margin-top: 2rem !important;
+}
+
+/* ── Filter sidebar header accent line ───────────────────────────────────── */
+.rooms-filter-panel {
+    border-top: 3px solid #10b981 !important;
+}
+
+/* ── Search bar submit button: emerald ───────────────────────────────────── */
+.rooms-search-panel button[type="submit"],
+.rooms-filter-panel button[type="submit"] {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+    color: #fff !important;
+    border: 0 !important;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+    transition: all 0.2s ease !important;
+}
+.rooms-search-panel button[type="submit"]:hover,
+.rooms-filter-panel button[type="submit"]:hover {
+    background: linear-gradient(135deg, #047857, #059669) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.4) !important;
+}
+
+/* ── Focus ring: emerald ─────────────────────────────────────────────────── */
+.rooms-filter-panel input:focus,
+.rooms-filter-panel select:focus,
+.rooms-search-panel input:focus,
+.rooms-search-panel select:focus {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+    outline: none !important;
+}
+.rooms-filter-panel input[type="checkbox"],
+.rooms-filter-panel input[type="radio"] {
+    accent-color: #059669 !important;
+}
+
+/* ── Breadcrumb hover: emerald ───────────────────────────────────────────── */
+.rooms-breadcrumb-link:hover,
+.rooms-theme-link {
+    color: #059669 !important;
+}
+
+/* ── Empty state: polish ─────────────────────────────────────────────────── */
+.room-theme-primary-soft {
+    background: rgba(16, 185, 129, 0.1) !important;
+    color: #059669 !important;
+}
+.room-theme-primary-button {
+    background: linear-gradient(135deg, #059669, #10b981) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+}
+.room-theme-primary-button:hover {
+    background: linear-gradient(135deg, #047857, #059669) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* ── Mobile: hide sticky filter bar ─────────────────────────────────────── */
+@media (max-width: 1023px) {
+    .navbar, footer { display: none !important; }
+    body { padding-bottom: 70px; background-color: #f8fafc; }
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .room-listing-card,
+    .room-listing-card img {
+        transition: none !important;
+        animation: none !important;
+    }
+    .room-listing-card:hover {
+        transform: none !important;
+    }
+}
