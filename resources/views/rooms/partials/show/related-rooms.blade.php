@@ -11,7 +11,7 @@
     <div class="related-room-container">
         <div class="related-room-head flex flex-wrap items-end justify-between gap-3 mb-6">
             <div>
-                <span class="related-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <span class="related-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
                     <i class="fas fa-bullseye text-xs"></i> Budget Recommendations
                 </span>
                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2">
@@ -25,7 +25,7 @@
                     Hand-picked verified {{ $isSell ? 'sale options' : 'rentals' }} in {{ $room->city }} matching your budget range (±25%).
                 </p>
             </div>
-            <a href="{{ route('rooms.index', ['city' => $room->city, 'purpose' => $room->purpose ?? 'rent']) }}" class="related-view-all inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 transition">
+            <a href="{{ route('rooms.index', ['city' => $room->city, 'purpose' => $room->purpose ?? 'rent']) }}" class="related-view-all inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition">
                 <span>View all in {{ $room->city }}</span>
                 <i class="fas fa-arrow-right text-[10px]"></i>
             </a>
@@ -37,7 +37,7 @@
                 $relPrice = $relatedRoom->isForSell() ? (float)($relatedRoom->price ?? 0) : (float)($relatedRoom->rent ?? 0);
                 $diff = $relPrice - $currentPrice;
             @endphp
-            <div class="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full hover:-translate-y-1">
+            <div class="group bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-300 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full hover:-translate-y-1">
                 {{-- Image & Badges --}}
                 <a href="{{ route('rooms.show', $relatedRoom->slug ?: $relatedRoom->id) }}" class="relative block overflow-hidden bg-slate-100 aspect-[16/10]">
                     <img src="{{ $relatedRoom->photo_url }}"
@@ -108,7 +108,7 @@
                 <div class="p-3.5 flex flex-col flex-1 justify-between">
                     <div>
                         <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                            <span class="font-extrabold text-indigo-600 uppercase tracking-wider">
+                            <span class="font-extrabold text-emerald-700 uppercase tracking-wider">
                                 {{ $relatedRoom->roomTypeLabel() !== 'N/A' ? $relatedRoom->roomTypeLabel() : ($relatedRoom->propertyType?->name ?? 'Room') }}
                             </span>
                             <span class="text-[11px] text-slate-500 flex items-center gap-1">
@@ -117,7 +117,7 @@
                             </span>
                         </div>
 
-                        <h3 class="font-bold text-slate-900 text-xs leading-snug line-clamp-1 group-hover:text-indigo-600 transition" title="{{ $relatedRoom->title }}">
+                        <h3 class="font-bold text-slate-900 text-xs leading-snug line-clamp-1 group-hover:text-emerald-700 transition" title="{{ $relatedRoom->title }}">
                             <a href="{{ route('rooms.show', $relatedRoom->slug ?: $relatedRoom->id) }}">
                                 {{ $relatedRoom->title }}
                             </a>
@@ -138,7 +138,7 @@
                             {{ $relatedRoom->address ? \Illuminate\Support\Str::limit($relatedRoom->address, 20) : $relatedRoom->city }}
                         </span>
                         <a href="{{ route('rooms.show', $relatedRoom->slug ?: $relatedRoom->id) }}"
-                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white text-xs font-bold transition">
+                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-bold transition">
                             <span>View</span>
                             <i class="fas fa-arrow-right text-[10px]"></i>
                         </a>

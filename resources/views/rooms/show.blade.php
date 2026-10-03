@@ -87,7 +87,7 @@
                 {{-- TOP ACTIONS BAR --}}
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-2 bg-white rounded-2xl p-3 border border-slate-200 shadow-xs">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">
                             <i class="fas fa-building text-[10px]"></i> {{ $room->roomTypeLabel() }}
                         </span>
                         {{-- Purpose badge --}}
@@ -157,7 +157,7 @@
                                 data-compare-url="{{ route('rooms.show', $room->slug ?: $room->id) }}"
                                 onclick="handleCompareClick(this, event)"
                                 data-detail-compare-btn="{{ $room->id }}"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-200 text-xs font-bold text-slate-700 hover:text-indigo-600 transition shadow-2xs cursor-pointer"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 text-xs font-bold text-slate-700 hover:text-emerald-700 transition shadow-2xs cursor-pointer"
                                 aria-label="Compare {{ $room->title }}"
                                 title="Compare this property">
                             <i class="fas fa-code-compare text-sm text-slate-400"></i>
@@ -200,10 +200,10 @@
                         {{-- Printable / PDF Brochure Button --}}
                         <a href="{{ route('rooms.brochure', $room->slug ?: $room->id) }}"
                            target="_blank"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition shadow-2xs"
+                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-emerald-700 text-xs font-bold transition shadow-2xs"
                            aria-label="Download or print property factsheet brochure for {{ $room->title }}"
                            title="Download / Print PDF Brochure">
-                            <i class="fas fa-file-pdf text-indigo-600 text-sm"></i>
+                            <i class="fas fa-file-pdf text-rose-500 text-sm"></i>
                             <span>Brochure</span>
                         </a>
 
@@ -230,7 +230,7 @@
                                   class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                   loading="eager"
                                   decoding="async"
-                                  onerror="this.onerror=null; this.src='https://placehold.co/800x400?text=No+Image';">
+                                  onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
                              
                             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                              
@@ -268,13 +268,13 @@
                         @if(count($room->photo_urls) > 1)
                         <div class="flex gap-3 p-3 bg-slate-50 overflow-x-auto hide-scrollbar">
                             @foreach($room->photo_urls as $index => $photoUrl)
-                                <div class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden cursor-pointer hover:ring-2 ring-indigo-500 transition-all shadow-sm border border-white"
+                                <div class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden cursor-pointer hover:ring-2 ring-emerald-500 transition-all shadow-sm border border-white"
                                      onclick="openLightbox({{ $index }})">
                                     <img src="{{ $photoUrl }}"
                                          alt="Gallery {{ $index + 1 }}"
                                          class="w-full h-full object-cover"
                                          loading="lazy"
-                                         onerror="this.src='https://placehold.co/100?text=No+Image';">
+                                         onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
                                 </div>
                             @endforeach
                         </div>
@@ -687,7 +687,7 @@
                     @if($room->description)
                         <div class="mb-5">
                             <h2 class="text-base font-extrabold text-slate-900 mb-2 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
                                     <i class="fas fa-align-left"></i>
                                 </span>
                                 Property Description
@@ -789,7 +789,7 @@
                 @if($room->landmarks && count($room->landmarks) > 0)
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                     <h2 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
                             <i class="fas fa-location-dot"></i>
                         </span>
                         Nearby Landmarks & Connectivity
@@ -797,7 +797,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         @foreach($room->landmarks as $landmark)
                         <div class="bg-slate-50 hover:bg-slate-100/80 text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-3 border border-slate-200/70 transition-colors">
-                             <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-2xs text-indigo-600 shrink-0">
+                             <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-2xs text-emerald-600 shrink-0">
                                 <i class="fas fa-map-pin text-xs"></i>
                              </div>
                              <span class="truncate">{{ $landmark }}</span>
@@ -1065,12 +1065,12 @@
                                             <i class="fas fa-unlock"></i> Unlock Contact Free
                                         </button>
                                     @elseif(auth()->user()->free_unlocks > 0)
-                                        <div class="bg-indigo-50 border border-indigo-100 p-2.5 rounded-xl mb-3 text-xs text-indigo-800 flex items-center gap-2">
-                                            <i class="fas fa-gift text-indigo-600"></i>
+                                        <div class="bg-emerald-50 border border-emerald-100 p-2.5 rounded-xl mb-3 text-xs text-emerald-800 flex items-center gap-2">
+                                            <i class="fas fa-gift text-emerald-600"></i>
                                             <span>You have <strong>{{ auth()->user()->free_unlocks }}</strong> free unlock credit{{ auth()->user()->free_unlocks > 1 ? 's' : '' }}!</span>
                                         </div>
                                         <button onclick="unlockContact({{ $room->id }})"
-                                                class="w-full text-white font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700">
+                                                class="w-full text-white font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 cursor-pointer">
                                             <i class="fas fa-unlock"></i> Unlock with Free Credit
                                         </button>
                                     @else
@@ -1079,16 +1079,16 @@
                                             <span class="font-black text-slate-900 text-sm">₹{{ \App\Models\Setting::get('unlock_fee', 49) }}</span>
                                         </div>
                                         <button onclick="unlockContact({{ $room->id }})"
-                                                class="w-full text-white font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700">
+                                                class="w-full text-white font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 cursor-pointer">
                                             <i class="fas fa-unlock"></i> Unlock Contact Now
                                         </button>
                                     @endif
-                                    <a href="{{ route('plans') }}" class="block mt-2.5 text-center text-xs text-indigo-600 font-semibold hover:underline">
+                                    <a href="{{ route('plans') }}" class="block mt-2.5 text-center text-xs text-emerald-700 font-semibold hover:underline">
                                         <i class="fas fa-crown mr-1"></i>View Multi-Contact Passes & Plans
                                     </a>
                                 @else
                                     <a href="{{ route('login') }}"
-                                       class="block w-full text-white text-center font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm bg-indigo-600 hover:bg-indigo-700">
+                                       class="block w-full text-white text-center font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm bg-emerald-600 hover:bg-emerald-700">
                                         <i class="fas fa-arrow-right-to-bracket mr-2"></i>Login to Unlock Contact
                                     </a>
                                 @endauth
@@ -1117,7 +1117,7 @@
                         @if($room->address || ($room->latitude && $room->longitude))
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                             <h2 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
                                     <i class="fas fa-map-location-dot"></i>
                                 </span>
                                 Property Location
@@ -1133,14 +1133,14 @@
                                     @if($room->latitude && $room->longitude && !$room->hide_exact_address)
                                         <a href="https://www.google.com/maps?q={{ $room->latitude }},{{ $room->longitude }}"
                                            target="_blank"
-                                           class="text-slate-800 font-semibold flex items-center gap-2 hover:text-indigo-600 transition group text-sm">
-                                            <i class="fas fa-location-dot text-indigo-500"></i>
+                                           class="text-slate-800 font-semibold flex items-center gap-2 hover:text-emerald-700 transition group text-sm">
+                                            <i class="fas fa-location-dot text-emerald-600"></i>
                                             <span class="group-hover:underline">{{ $displayAddr }}@if($room->feature('pincode')) - {{ $room->feature('pincode') }}@endif</span>
-                                            <i class="fas fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-indigo-600"></i>
+                                            <i class="fas fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-emerald-700"></i>
                                         </a>
                                     @else
                                         <p class="text-sm font-semibold text-slate-800 flex items-center gap-2">
-                                            <i class="fas fa-location-dot text-indigo-500"></i>
+                                            <i class="fas fa-location-dot text-emerald-600"></i>
                                             <span>{{ $displayAddr }}@if($room->feature('pincode') && !$room->hide_exact_address) - {{ $room->feature('pincode') }}@endif</span>
                                         </p>
                                     @endif
@@ -1166,23 +1166,23 @@
                         </div>
                         @endif
                     @else
-                        <div class="bg-indigo-900 rounded-2xl overflow-hidden shadow-2xl relative min-h-[260px] flex items-center justify-center group border border-indigo-800">
+                        <div class="bg-gradient-to-br from-slate-900 to-emerald-950 rounded-2xl overflow-hidden shadow-2xl relative min-h-[260px] flex items-center justify-center group border border-slate-800">
                             <div class="absolute inset-0 z-0">
-                                <div id="lockedMap" class="w-full h-full opacity-40 blur-md grayscale scale-110"></div>
-                                <div class="absolute inset-0 bg-gradient-to-br from-indigo-950/80 to-purple-950/80"></div>
+                                <div id="lockedMap" class="w-full h-full opacity-35 blur-md grayscale scale-110"></div>
+                                <div class="absolute inset-0 bg-gradient-to-br from-slate-950/85 to-emerald-950/85"></div>
                             </div>
 
                             <div class="relative z-10 p-6 text-center">
                                 <div class="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl ring-4 ring-white/5 group-hover:scale-110 transition-all duration-500">
-                                    <i class="fas fa-lock text-3xl text-white"></i>
+                                    <i class="fas fa-lock text-3xl text-emerald-400"></i>
                                 </div>
                                 <h3 class="font-black text-xl text-white mb-2 uppercase tracking-tight">Location Locked</h3>
-                                <p class="text-indigo-200 text-xs mb-6 max-w-xs mx-auto leading-relaxed">
+                                <p class="text-slate-300 text-xs mb-6 max-w-xs mx-auto leading-relaxed">
                                     Unlock to see house number, street name, and precise navigation.
                                 </p>
 
                                 <button onclick="unlockContact({{ $room->id }})"
-                                        class="bg-indigo-600 text-white font-black py-3 px-6 rounded-xl hover:bg-indigo-700 active:scale-95 transition-all flex items-center justify-center gap-2 mx-auto uppercase text-xs tracking-widest shadow-xl ring-2 ring-indigo-400/50">
+                                        class="bg-emerald-600 text-white font-black py-3 px-6 rounded-xl hover:bg-emerald-700 active:scale-95 transition-all flex items-center justify-center gap-2 mx-auto uppercase text-xs tracking-widest shadow-xl ring-2 ring-emerald-400/50 cursor-pointer">
                                     <i class="fas fa-unlock-alt"></i> Unlock Address
                                 </button>
                             </div>
@@ -1250,14 +1250,14 @@
 
             {{-- Call Directly --}}
             <a href="tel:{{ $localPhoneDigits }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md shadow-indigo-200 transition active:scale-95">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black shadow-md transition active:scale-95">
                 <i class="fas fa-phone-alt text-[11px]"></i>
                 <span>Call Now</span>
             </a>
         @else
             {{-- Share / WhatsApp Preview --}}
             <button type="button" onclick="openShareModal()"
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-lg transition active:scale-95"
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-lg transition active:scale-95 cursor-pointer"
                     title="Share property on WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i>
             </button>
@@ -1271,7 +1271,7 @@
 
             {{-- Unlock Contact Button --}}
             <button type="button" onclick="unlockContact({{ $room->id }})"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-black shadow-md shadow-indigo-200 transition active:scale-95">
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-200 transition active:scale-95 cursor-pointer">
                 <i class="fas fa-unlock text-[11px]"></i>
                 <span>Unlock Contact</span>
             </button>
