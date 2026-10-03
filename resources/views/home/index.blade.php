@@ -28,8 +28,9 @@
     @include('home.partials.hero')
 
     @include('home.partials.categories')
-    @include('home.partials.featured-colonies')
     @include('home.partials.dual-properties-showcase')
+    @include('home.partials.featured-colonies')
+    @include('home.partials.owner-cta-banner')
     @include('home.partials.localities-guide')
     @include('home.partials.why-choose-us')
     @include('home.partials.testimonials')
@@ -250,5 +251,21 @@ document.addEventListener('DOMContentLoaded', function () {
     slider.addEventListener('pointerleave', stopDrag);
     updateDots();
 });
+</script>
+<script>
+// Smooth image reveal: add .loaded class once images are ready
+(function () {
+    const cardImgs = document.querySelectorAll(
+        '.modern-property-card img, .cat-feature-card img, .colony-feature-card img'
+    );
+    cardImgs.forEach(img => {
+        if (img.complete && img.naturalWidth > 0) {
+            img.classList.add('loaded');
+        } else {
+            img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+            img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+        }
+    });
+})();
 </script>
 @endpush

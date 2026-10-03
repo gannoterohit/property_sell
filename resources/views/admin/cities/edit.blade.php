@@ -201,11 +201,12 @@
 
                         <div class="mt-2.5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 text-[11px] text-slate-600 space-y-1">
                             <div class="flex items-center gap-1.5 font-extrabold text-indigo-900">
-                                <i class="fas fa-images text-indigo-500"></i> Best Exact Fit: 2400 × 525 px (1920 × 420 px)
+                                <i class="fas fa-images text-indigo-500"></i> Recommended Size: 1920 × 600 px (16:5 Ultrawide)
                             </div>
                             <p class="text-[10.5px] text-slate-500">
-                                • Current 420px height ke hisab se <strong>2400 × 525 px</strong> upar-niche se bina kate 100% full fit dikhegi.<br>
-                                • Formats: <strong>WebP, JPG, PNG</strong> (Max 4MB per image).
+                                • Homepage hero banner ke liye <strong>1920 × 600 px</strong> desktop aur mobile sabhi par perfectly fit aayegi.<br>
+                                • Main building/focus center 60% area mein rakhein taaki mobile par crop na ho.<br>
+                                • Formats: <strong>WebP (Best), JPG, PNG</strong> (150 KB - 400 KB recommended).
                             </p>
                         </div>
                     </div>

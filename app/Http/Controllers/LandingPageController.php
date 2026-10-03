@@ -188,20 +188,63 @@ class LandingPageController extends Controller
                 ->first();
         });
 
-        // DB-based stats for hero section
-        // Popular locations with listing counts
-        $popularLocations = FacadesCache::remember('home.popular_locations', 3600, function () {
-            return Room::publicVisible()
-                ->select('city', \DB::raw('count(*) as total'))
-                ->groupBy('city')
-                ->orderByDesc('total')
-                ->limit(12)
-                ->get()
-                ->map(fn($item) => (object)[
-                    'name' => $item->city,
-                    'total' => $item->total,
-                    'slug' => \Illuminate\Support\Str::slug($item->city),
-                ]);
+        // Popular locations & localities with listing counts (Dynamic from DB)
+        $popularLocations = FacadesCache::remember('home.popular_localities.' . md5($cityContext['activeCityName'] ?? 'all'), 1800, function () use ($cityContext) {
+            $city = $cityContext['activeCityName'] ?? null;
+            $rooms = Room::publicVisible()
+                ->when($city, fn($q) => $q->where('city', 'like', '%' . $city . '%'))
+                ->whereNotNull('landmarks')
+                ->select('id', 'city', 'landmarks')
+                ->get();
+
+            $localityCounts = [];
+            foreach ($rooms as $room) {
+                $landmarks = is_array($room->landmarks) ? $room->landmarks : [];
+                foreach ($landmarks as $landmark) {
+                    $name = trim((string) $landmark);
+                    if ($name === '' || mb_strlen($name) < 3) continue;
+                    $localityCounts[$name] = ($localityCounts[$name] ?? 0) + 1;
+                }
+            }
+
+            // Also include colonies
+            $coloniesQuery = \App\Models\Colony::where('status', 'active');
+            if ($city) {
+                $coloniesQuery->where('city', 'like', '%' . $city . '%');
+            }
+            $colonies = $coloniesQuery->select('name')->get();
+            foreach ($colonies as $col) {
+                $cName = trim((string) $col->name);
+                if (!isset($localityCounts[$cName])) {
+                    $localityCounts[$cName] = 1;
+                }
+            }
+
+            arsort($localityCounts);
+
+            // If no landmarks found, fallback to distinct cities from database
+            if (empty($localityCounts)) {
+                $distinctLocations = Room::publicVisible()
+                    ->select('city', \DB::raw('count(*) as total'))
+                    ->groupBy('city')
+                    ->orderByDesc('total')
+                    ->limit(10)
+                    ->get();
+                foreach ($distinctLocations as $loc) {
+                    if ($loc->city) {
+                        $localityCounts[$loc->city] = $loc->total;
+                    }
+                }
+            }
+
+            return collect($localityCounts)->take(10)->map(function ($count, $name) {
+                return (object)[
+                    'name' => $name,
+                    'total' => $count,
+                    'type' => 'Verified Hub',
+                    'slug' => \Illuminate\Support\Str::slug($name),
+                ];
+            })->values();
         });
 
         $hiwItems = FacadesCache::remember('home.hiw_items', 3600, function () {

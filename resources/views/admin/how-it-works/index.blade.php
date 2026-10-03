@@ -84,7 +84,7 @@
                 <div class="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900">
                     <p class="font-bold"><i class="fas fa-image mr-1"></i>Recommended image specs for the hero slideshow</p>
                     <ul class="mt-1 list-disc pl-5 leading-5">
-                        <li><b>Size:</b> 1920×720 px or wider (16:6 / 8:3 landscape ratio). Full-width hero looks best at this size.</li>
+                        <li><b>Size:</b> 1920×600 px (16:5 landscape ratio). Full-width hero looks best at this size.</li>
                         <li><b>Max file size:</b> 4 MB per image (server enforces this).</li>
                         <li><b>Formats:</b> JPEG, PNG, JPG, or WebP.</li>
                         <li><b>Quantity:</b> Upload up to 6 images; they auto-rotate every 4.5 seconds.</li>

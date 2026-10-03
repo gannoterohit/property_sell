@@ -341,7 +341,7 @@
                                              <i class="fas fa-upload mr-2"></i> Upload Owner CTA Image
                                              <input type="file" name="owner_cta_image" class="hidden">
                                          </label>
-                                         <p class="mt-2 text-xs text-gray-500">Shown in the "For Property Owners" section. Recommended: 600x400px. Max: 2MB.</p>
+                                         <p class="mt-2 text-xs text-gray-500">Shown in the "For Property Owners" banner. Recommended: 800×500 px (16:10 Ratio). Formats: WebP (Best), JPG. Max: 2MB.</p>
                                      </div>
                                  </div>
                              </div>
@@ -360,7 +360,7 @@
                                              <i class="fas fa-upload mr-2"></i> Upload Default Hero Image
                                              <input type="file" name="default_hero_image" class="hidden" accept="image/jpeg,image/png,image/webp">
                                          </label>
-                                         <p class="mt-2 text-xs text-gray-500">Shown on the homepage when no city-specific hero image is available. Recommended: 1920x800px. Max: 3MB.</p>
+                                         <p class="mt-2 text-xs text-gray-500">Shown on the homepage when no city-specific hero image is available. Recommended: 1920×600 px (16:5 Ultrawide). Formats: WebP, JPG. Max: 4MB.</p>
                                      </div>
                                  </div>
                              </div>

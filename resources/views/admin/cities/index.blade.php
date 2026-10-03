@@ -123,7 +123,7 @@
                                 <div class="min-w-[150px] space-y-1">
                                     @if(!empty($cityHeroImages))
                                         <div class="relative group inline-block">
-                                            <img src="{{ \App\Models\City::resolveImageUrl($cityHeroImages[0]) }}" alt="{{ $city->name }} hero image" width="1920" height="800" class="h-11 w-24 rounded-lg border border-slate-200 object-cover shadow-sm">
+                                            <img src="{{ \App\Models\City::resolveImageUrl($cityHeroImages[0]) }}" alt="{{ $city->name }} hero image" width="1920" height="600" class="h-11 w-24 rounded-lg border border-slate-200 object-cover shadow-sm">
                                             @if(count($cityHeroImages) > 1)
                                                 <span class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center rounded-full bg-indigo-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white shadow">
                                                     {{ count($cityHeroImages) }}
