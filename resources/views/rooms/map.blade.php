@@ -111,15 +111,15 @@
             <p class="ms-empty-text">Try changing the filters or zooming out to see more results.</p>
         </div>
 
-        {{-- Floating info card --}}
+        {{-- Floating info hint --}}
         <div class="ms-floating-card">
             <div class="ms-floating-card-row">
                 <div class="ms-floating-dot"></div>
                 <span>Drag the map to explore</span>
             </div>
             <div class="ms-floating-card-row">
-                <i class="fas fa-mouse-pointer text-indigo-500"></i>
-                <span>Click a marker for details</span>
+                <i class="fas fa-mouse-pointer text-emerald-500"></i>
+                <span>Click any price badge for details</span>
             </div>
         </div>
     </div>
@@ -451,54 +451,172 @@ html, body { height: 100%; margin: 0; }
     50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.05); }
 }
 
-/* ============== CUSTOM MARKER ============== */
-.custom-marker { background: transparent; border: 0; }
-.ms-marker-pin {
-    width: 36px;
-    height: 36px;
-    border-radius: 50% 50% 50% 0;
-    background: linear-gradient(135deg, var(--primary, #6366f1) 0%, var(--secondary, #8b5cf6) 100%);
-    transform: rotate(-45deg);
-    display: flex;
+/* ============== MODERN PRICE PILL MARKER ============== */
+.custom-price-marker { background: transparent; border: 0; }
+.ms-price-pill {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 9999px;
+    border: 1.5px solid #059669;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15), 0 0 0 2px rgba(255, 255, 255, 0.9);
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(var(--primary-rgb, 99, 102, 241), 0.45), 0 0 0 3px rgba(255, 255, 255, 0.9);
-    border: 2px solid #ffffff;
-    position: relative;
-    transition: transform 0.2s;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center center;
 }
-.ms-marker-pin:hover { transform: rotate(-45deg) scale(1.15); }
-.ms-marker-pin i {
-    transform: rotate(45deg);
+.ms-price-pill i {
+    font-size: 9px;
+    color: #059669;
+}
+.ms-price-pill:hover,
+.ms-price-pill.is-active {
+    background: #059669;
     color: #ffffff;
-    font-size: 13px;
+    border-color: #059669;
+    transform: scale(1.15);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.45);
+    z-index: 1000 !important;
+}
+.ms-price-pill:hover i,
+.ms-price-pill.is-active i {
+    color: #ffffff;
+}
+/* Sell variant (Purple) */
+.ms-price-pill.sell {
+    border-color: #7c3aed;
+}
+.ms-price-pill.sell i {
+    color: #7c3aed;
+}
+.ms-price-pill.sell:hover,
+.ms-price-pill.sell.is-active {
+    background: #7c3aed;
+    color: #ffffff;
+    border-color: #7c3aed;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.45);
+}
+.ms-price-pill.sell:hover i,
+.ms-price-pill.sell.is-active i {
+    color: #ffffff;
 }
 
-/* ============== POPUP ============== */
+/* ============== CLEAN ON-MARKER LEAFLET POPUP ============== */
 .leaflet-popup-content-wrapper {
-    border-radius: 14px;
+    background: #ffffff;
+    border-radius: 18px;
     padding: 0;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 .leaflet-popup-content {
-    margin: 0;
-    min-width: 240px;
-    max-width: 280px;
+    margin: 0 !important;
+    width: 260px !important;
+    line-height: 1.4;
 }
-.ms-popup { font-family: inherit; }
+.leaflet-popup-tip {
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+}
+.leaflet-container a.leaflet-popup-close-button {
+    top: 8px !important;
+    right: 8px !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    background: rgba(15, 23, 42, 0.7) !important;
+    color: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 14px !important;
+    padding: 0 !important;
+    line-height: 24px !important;
+    z-index: 20 !important;
+    transition: background 0.15s;
+    border: none !important;
+}
+.leaflet-container a.leaflet-popup-close-button:hover {
+    background: rgba(15, 23, 42, 0.95) !important;
+    color: #ffffff !important;
+}
+
+.ms-popup-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    font-family: inherit;
+}
+.ms-popup-media {
+    position: relative;
+    width: 100%;
+    height: 140px;
+    background: #f1f5f9;
+    overflow: hidden;
+}
 .ms-popup-img {
     width: 100%;
-    height: 130px;
+    height: 140px;
     object-fit: cover;
-    background: linear-gradient(135deg, rgba(var(--primary-rgb, 99, 102, 241), 0.1) 0%, rgba(var(--secondary-rgb, 139, 92, 246), 0.1) 100%);
     display: block;
+    transition: transform 0.5s ease;
 }
-.ms-popup-body { padding: 12px 14px 14px; }
-.ms-popup-title {
-    font-size: 0.9375rem;
+.ms-popup-card:hover .ms-popup-img {
+    transform: scale(1.06);
+}
+.ms-popup-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, transparent 40%, rgba(0,0,0,0.4) 100%);
+    pointer-events: none;
+}
+.ms-popup-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 9px;
     font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    z-index: 5;
+}
+.ms-popup-tag.rent { background: #059669; }
+.ms-popup-tag.sell { background: #7c3aed; }
+
+.ms-popup-content {
+    padding: 12px 14px 14px;
+}
+.ms-popup-price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 3px;
+}
+.ms-popup-amount {
+    font-size: 1.15rem;
+    font-weight: 900;
     color: #0f172a;
+    letter-spacing: -0.5px;
+    line-height: 1;
+}
+.ms-popup-unit {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+}
+.ms-popup-heading {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #1e293b;
     margin: 0 0 4px;
     line-height: 1.3;
     display: -webkit-box;
@@ -506,42 +624,46 @@ html, body { height: 100%; margin: 0; }
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-.ms-popup-loc {
+.ms-popup-address {
     font-size: 0.75rem;
     color: #64748b;
-    margin: 0 0 8px;
+    margin: 0 0 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     display: flex;
     align-items: center;
     gap: 4px;
 }
-.ms-popup-loc i { color: var(--primary, #6366f1); }
-.ms-popup-meta {
+.ms-popup-address i {
+    color: #ef4444;
+    font-size: 10px;
+    flex-shrink: 0;
+}
+.ms-popup-action {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding-top: 8px;
     border-top: 1px solid #f1f5f9;
-    margin-top: 8px;
 }
-.ms-popup-price {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--primary, #6366f1);
-}
-}
-.ms-popup-price small { font-size: 0.6875rem; color: #94a3b8; font-weight: 500; }
-.ms-popup-link {
-    background: var(--primary, #6366f1);
-    color: #ffffff;
-    padding: 6px 12px;
+.ms-popup-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
     border-radius: 8px;
     font-size: 0.75rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background 0.15s;
+    font-weight: 800;
+    color: #ffffff;
+    transition: all 0.2s;
 }
-.ms-popup-link:hover { filter: brightness(0.9); color: #ffffff; }
-.leaflet-popup-tip { box-shadow: none; }
+.ms-popup-btn.rent { background: #059669; }
+.ms-popup-btn.sell { background: #7c3aed; }
+.ms-popup-card:hover .ms-popup-btn {
+    filter: brightness(1.1);
+    transform: translateX(1px);
+}
 
 /* ============== RESPONSIVE ============== */
 @media (max-width: 768px) {
@@ -597,47 +719,111 @@ html, body { height: 100%; margin: 0; }
         });
     }
 
+    function formatShortPrice(m) {
+        const isSell = Boolean(m.is_for_sell || m.purpose === 'sell');
+        const val = isSell ? Number(m.price || 0) : Number(m.rent || 0);
+        if (!val || isNaN(val)) return isSell ? 'Sale' : 'Rent';
+        if (val >= 10000000) {
+            return '₹' + (val / 10000000).toFixed(1).replace(/\.0$/, '') + 'Cr';
+        }
+        if (val >= 100000) {
+            return '₹' + (val / 100000).toFixed(1).replace(/\.0$/, '') + 'L';
+        }
+        if (val >= 1000) {
+            return '₹' + (val / 1000).toFixed(val % 1000 === 0 ? 0 : 1) + 'k';
+        }
+        return '₹' + val;
+    }
+
+    function formatFullPrice(m) {
+        const isSell = Boolean(m.is_for_sell || m.purpose === 'sell');
+        if (isSell) {
+            const val = Number(m.price || 0);
+            return {
+                price: val ? '₹' + val.toLocaleString('en-IN') : 'Price on Call',
+                unit: ''
+            };
+        } else {
+            const val = Number(m.rent || 0);
+            return {
+                price: val ? '₹' + val.toLocaleString('en-IN') : 'Rent on Call',
+                unit: ' / month'
+            };
+        }
+    }
+
     function buildPopupHtml(m) {
-        const title = escapeHtml(m.title || 'Untitled');
+        const title = escapeHtml(m.title || 'Untitled Property');
         const city = escapeHtml(m.city || '');
         const area = escapeHtml(m.area || '');
-        const loc = [area, city].filter(Boolean).join(', ');
+        const loc = [area, city].filter(Boolean).join(', ') || 'Indore';
         const isSell = Boolean(m.is_for_sell || m.purpose === 'sell');
-        const price = m.display_price || (m.rent ? '₹' + Number(m.rent).toLocaleString('en-IN') : '—');
-        const priceSuffix = isSell ? '' : ' <small>/mo</small>';
+        const priceObj = formatFullPrice(m);
         const badge = isSell
-            ? `<span style="display:inline-block;padding:2px 8px;border-radius:6px;background:#7c3aed;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:0.5px;margin-bottom:6px;">FOR SALE</span>`
-            : '';
-        const img = m.thumb ? `<img class="ms-popup-img" src="${escapeHtml(m.thumb)}" alt="${title}" onerror="this.style.display='none'">` : '';
-        const url = m.url || '#';
+            ? `<span class="ms-popup-tag sell">For Sale</span>`
+            : `<span class="ms-popup-tag rent">Rent</span>`;
+        const img = m.thumb
+            ? `<img class="ms-popup-img" src="${escapeHtml(m.thumb)}" alt="${title}" onerror="this.onerror=null;this.src='{{ asset('assets/images/default-room.svg') }}'">`
+            : `<img class="ms-popup-img" src="{{ asset('assets/images/default-room.svg') }}" alt="${title}">`;
+        const url = escapeHtml(m.url || '#');
+
         return `
-            <div class="ms-popup">
-                ${img}
-                <div class="ms-popup-body">
+            <a href="${url}" class="ms-popup-card">
+                <div class="ms-popup-media">
+                    ${img}
+                    <div class="ms-popup-overlay"></div>
                     ${badge}
-                    <h4 class="ms-popup-title">${title}</h4>
-                    ${loc ? `<p class="ms-popup-loc"><i class="fas fa-map-marker-alt"></i> ${loc}</p>` : ''}
-                    <div class="ms-popup-meta">
-                        <div class="ms-popup-price" style="${isSell ? 'color:#7c3aed;' : ''}">${price}${priceSuffix}</div>
-                        <a class="ms-popup-link" href="${escapeHtml(url)}" style="${isSell ? 'background:#7c3aed;' : ''}">View <i class="fas fa-arrow-right text-[9px]"></i></a>
+                </div>
+                <div class="ms-popup-content">
+                    <div class="ms-popup-price-wrap">
+                        <span class="ms-popup-amount">${priceObj.price}</span>
+                        <span class="ms-popup-unit">${priceObj.unit}</span>
+                    </div>
+                    <h4 class="ms-popup-heading">${title}</h4>
+                    <p class="ms-popup-address"><i class="fas fa-location-dot"></i> <span>${loc}</span></p>
+                    <div class="ms-popup-action">
+                        <span class="ms-popup-btn ${isSell ? 'sell' : 'rent'}">View Details <i class="fas fa-arrow-right"></i></span>
                     </div>
                 </div>
-            </div>`;
+            </a>
+        `;
     }
 
     function renderMarkers(markers) {
         if (!markersLayer) return;
         markersLayer.clearLayers();
+
         markers.forEach(m => {
             if (!m.lat || !m.lng) return;
+            const isSell = Boolean(m.is_for_sell || m.purpose === 'sell');
+            const shortPrice = formatShortPrice(m);
+            const iconHtml = `<div class="ms-price-pill ${isSell ? 'sell' : 'rent'}"><i class="fas ${isSell ? 'fa-tag' : 'fa-home'}"></i><span>${shortPrice}</span></div>`;
             const icon = L.divIcon({
-                className: 'custom-marker',
-                html: '<div class="ms-marker-pin"><i class="fas fa-home"></i></div>',
-                iconSize: [36, 36],
-                iconAnchor: [18, 36],
-                popupAnchor: [0, -36],
+                className: 'custom-price-marker',
+                html: iconHtml,
+                iconSize: [null, null],
+                iconAnchor: [35, 14],
+                popupAnchor: [0, -16],
             });
-            const marker = L.marker([m.lat, m.lng], { icon }).bindPopup(buildPopupHtml(m), { maxWidth: 280 });
+            const marker = L.marker([m.lat, m.lng], { icon });
+
+            marker.bindPopup(buildPopupHtml(m), {
+                maxWidth: 280,
+                minWidth: 260,
+                autoPan: true,
+                autoPanPadding: [25, 25],
+                className: 'ms-clean-popup'
+            });
+
+            marker.on('popupopen', (e) => {
+                const pill = e.target.getElement() ? e.target.getElement().querySelector('.ms-price-pill') : null;
+                if (pill) pill.classList.add('is-active');
+            });
+            marker.on('popupclose', (e) => {
+                const pill = e.target.getElement() ? e.target.getElement().querySelector('.ms-price-pill') : null;
+                if (pill) pill.classList.remove('is-active');
+            });
+
             markersLayer.addLayer(marker);
         });
         setRoomCount(markers.length);
