@@ -1,28 +1,37 @@
             <!-- Header bar inside list -->
             <div class="rooms-results-head flex items-center justify-between mb-5 flex-wrap gap-3">
                 <div>
-                    <h2 class="text-2xl font-black text-slate-900 font-heading">
-                        All Properties in {{ $cityContext['activeCityName'] ?? $displayCity ?? 'India' }}
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
+                        Properties
+                        @if($cityContext['activeCityName'] ?? $displayCity ?? false)
+                            in <span class="text-emerald-600">{{ $cityContext['activeCityName'] ?? $displayCity }}</span>
+                        @endif
                     </h2>
-                    <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">
-                        {{ $rooms->total() }}+ Properties Found
-                    </span>
+                    <div class="flex items-center gap-2 mt-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold">
+                            <i class="fas fa-check-circle text-[10px]"></i>
+                            {{ number_format($rooms->total()) }} Verified Listings
+                        </span>
+                        @if($rooms->total() > 0)
+                            <span class="text-[11px] text-slate-400 font-medium">Page {{ $rooms->currentPage() }} of {{ $rooms->lastPage() }}</span>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="flex items-center gap-2">
                     <!-- Map View Toggle -->
                     <a href="{{ route('rooms.map', request()->query()) }}"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 rounded-xl text-xs font-bold transition-all shadow-xs">
-                        <i class="fas fa-map-location-dot text-indigo-500"></i>
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold transition-all shadow-xs">
+                        <i class="fas fa-map-location-dot text-emerald-500"></i>
                         <span>Map View</span>
                     </a>
 
                     <!-- Layout Grid/List selectors -->
                     <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-                        <button class="rooms-theme-link w-7 h-7 bg-white rounded-lg flex items-center justify-center text-xs shadow-sm" title="Grid view">
+                        <button class="rooms-grid-btn-active w-7 h-7 bg-white rounded-lg flex items-center justify-center text-xs shadow-sm text-emerald-600" title="Grid view" id="gridViewBtn">
                             <i class="fas fa-grip-vertical"></i>
                         </button>
-                        <button class="w-7 h-7 text-slate-400 hover:text-slate-600 rounded-lg flex items-center justify-center text-xs transition-colors" title="List view">
+                        <button class="w-7 h-7 text-slate-400 hover:text-slate-600 rounded-lg flex items-center justify-center text-xs transition-colors" title="List view" id="listViewBtn">
                             <i class="fas fa-list-ul"></i>
                         </button>
                     </div>
@@ -80,8 +89,10 @@
                 }
             @endphp
             @if(!empty($activeFilters))
-                <div class="flex items-center gap-2 flex-wrap mb-6 bg-slate-50 border border-slate-200/60 rounded-2xl p-3">
-                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Active Filters:</span>
+                <div class="flex items-center gap-2 flex-wrap mb-5 bg-emerald-50/60 border border-emerald-200/60 rounded-2xl p-3">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 uppercase tracking-wider">
+                        <i class="fas fa-filter text-[9px]"></i> Active:
+                    </span>
                     @foreach($activeFilters as $key => $filter)
                         @php
                             if (is_array($filter['param'])) {
@@ -101,16 +112,14 @@
                             unset($newParams['clear']);
                         @endphp
                         <a href="{{ route('rooms.index', $newParams) }}"
-                           class="inline-flex items-center gap-1 bg-white border border-slate-200/80 hover:border-red-300 text-slate-600 hover:text-red-500 text-[10px] font-bold px-2.5 py-0.5 rounded-full transition-all">
+                           class="inline-flex items-center gap-1.5 bg-white border border-emerald-200 hover:border-red-300 text-emerald-700 hover:text-red-500 text-[10px] font-bold px-2.5 py-1 rounded-full transition-all shadow-xs hover:shadow-sm">
                             <span>{{ $filter['label'] }}</span>
                             <i class="fas fa-times text-[8px]"></i>
                         </a>
                     @endforeach
                     <a href="{{ route('rooms.index', ['clear' => 1]) }}"
-                       class="text-[10px] font-black text-red-500 hover:text-red-700 transition-colors uppercase tracking-wider ml-1">
-                        Clear All
+                       class="inline-flex items-center gap-1 text-[10px] font-black text-red-500 hover:text-red-700 transition-colors uppercase tracking-wider ml-auto">
+                        <i class="fas fa-rotate-left text-[9px]"></i> Clear All
                     </a>
                 </div>
             @endif
-
-
