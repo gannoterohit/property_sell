@@ -53,28 +53,16 @@ class ApiRoomController extends BaseApiController
             $query->where('city', 'like', '%'.$request->city.'%');
         }
 
-        // Purpose filter
-        if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
-            $query->where('purpose', $request->purpose);
-        }
+        // Purpose filter with Admin Setting enforcement
+        $this->roomQueryService->applyPurposeFilter($query, $request->input('purpose'));
 
         $this->roomQueryService->applyFilters($query, $request);
-
 
         if ($request->filled('lat') && $request->filled('lng')) {
             $query->withDistance((float) $request->lat, (float) $request->lng)
                 ->orderBy('distance', 'asc');
         } else {
-            $sortBy = $request->get('sort_by', 'newest');
-            $query->orderBy('is_featured', 'desc');
-
-            if ($sortBy === 'rent_asc') {
-                $query->orderBy(\Illuminate\Support\Facades\DB::raw('COALESCE(price, rent)'), 'asc');
-            } elseif ($sortBy === 'rent_desc') {
-                $query->orderBy(\Illuminate\Support\Facades\DB::raw('COALESCE(price, rent)'), 'desc');
-            } else {
-                $query->orderBy('created_at', 'desc');
-            }
+            $this->roomQueryService->applySorting($query, $request->get('sort_by', 'newest'));
         }
 
         $rooms = $query->paginate(max(1, min(50, $request->integer('limit', 10))));

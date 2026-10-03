@@ -56,6 +56,32 @@ class RoomQueryService
     }
 
     /**
+     * Apply module-aware purpose filter (rent vs sell) with Admin Settings enforcement.
+     */
+    public function applyPurposeFilter(Builder $query, ?string $requestedPurpose = null): string
+    {
+        $rentEnabled = Setting::isRentEnabled();
+        $sellEnabled = Setting::isSellEnabled();
+
+        if (!$sellEnabled && $rentEnabled) {
+            $query->where('purpose', 'rent');
+            return 'rent';
+        }
+
+        if (!$rentEnabled && $sellEnabled) {
+            $query->where('purpose', 'sell');
+            return 'sell';
+        }
+
+        $purpose = in_array($requestedPurpose, ['rent', 'sell'], true) ? $requestedPurpose : 'rent';
+        if ($requestedPurpose && in_array($requestedPurpose, ['rent', 'sell'], true)) {
+            $query->where('purpose', $requestedPurpose);
+        }
+
+        return $purpose;
+    }
+
+    /**
      * Apply common search and attribute filters to a Room query builder.
      */
     public function applyFilters(Builder $query, Request $request): Builder

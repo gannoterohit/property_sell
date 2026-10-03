@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Services\RoomQueryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class MapSearchController extends Controller
 {
+    public function __construct(
+        protected RoomQueryService $roomQueryService
+    ) {}
+
     public function index(Request $request)
     {
         $query = Room::query()
@@ -19,27 +24,12 @@ class MapSearchController extends Controller
         if ($request->filled('city')) {
             $query->where('city', 'like', '%' . $request->city . '%');
         }
-        if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
-            $query->where('purpose', $request->purpose);
-        }
-        if ($request->filled('min_rent')) {
-            $query->where('rent', '>=', $request->min_rent);
-        }
-        if ($request->filled('max_rent')) {
-            $query->where('rent', '<=', $request->max_rent);
-        }
-        if ($request->filled('min_price')) {
-            $query->where('price', '>=', $request->min_price);
-        }
-        if ($request->filled('max_price')) {
-            $query->where('price', '<=', $request->max_price);
-        }
-        if ($request->filled('property_type_id')) {
-            $query->whereIn('property_type_id', (array) $request->property_type_id);
-        }
-        if ($request->filled('room_type')) {
-            $query->where('room_type', $request->room_type);
-        }
+
+        // Apply module-aware purpose filter (rent vs sell) with Admin Settings enforcement
+        $this->roomQueryService->applyPurposeFilter($query, $request->input('purpose'));
+
+        // Apply centralized query filters
+        $this->roomQueryService->applyFilters($query, $request);
 
         $bounds = $this->parseBounds($request);
         $centerLat = $request->filled('lat') ? (float) $request->lat : null;

@@ -131,21 +131,7 @@ class RoomController extends Controller {
     // No more hidden fallback to session('user_city') if not verified or requested
 
     // Purpose filter (rent vs sell) with Module ON/OFF enforcement
-    $rentEnabled = \App\Models\Setting::isRentEnabled();
-    $sellEnabled = \App\Models\Setting::isSellEnabled();
-
-    if (!$sellEnabled && $rentEnabled) {
-        $currentPurpose = 'rent';
-        $query->where('purpose', 'rent');
-    } elseif (!$rentEnabled && $sellEnabled) {
-        $currentPurpose = 'sell';
-        $query->where('purpose', 'sell');
-    } else {
-        $currentPurpose = $request->input('purpose', 'rent');
-        if ($request->filled('purpose') && in_array($request->purpose, ['rent', 'sell'], true)) {
-            $query->where('purpose', $request->purpose);
-        }
-    }
+    $currentPurpose = $this->roomQueryService->applyPurposeFilter($query, $request->input('purpose'));
 
     $this->roomQueryService->applyFilters($query, $request);
 
