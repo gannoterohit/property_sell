@@ -7,10 +7,17 @@
     $placement = $placement ?? 'top_nav';
     if ($placement !== 'top_nav') return;
 
-    $bannerOffer = \App\Models\Offer::publiclyVisible()
-        ->where('is_active', true)
-        ->latest()
-        ->first();
+    $bannerOffer = null;
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('offers')) {
+            $bannerOffer = \App\Models\Offer::publiclyVisible()
+                ->where('is_active', true)
+                ->latest()
+                ->first();
+        }
+    } catch (\Throwable $e) {
+        $bannerOffer = null;
+    }
 
     if (!$bannerOffer) return;
 @endphp

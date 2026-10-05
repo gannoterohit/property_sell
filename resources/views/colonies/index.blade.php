@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', (request('city') ? 'Gated Townships & Colonies in ' . request('city') : 'Colonies, Townships & Gated Societies') . ' | ' . \App\Models\Setting::get('website_name', 'ApnaNest'))
+@section('title', (request('city') ? 'Gated Townships & Colonies in ' . request('city') : 'Colonies, Townships & Gated Societies') . ' | ' . \App\Models\Setting::get('website_name', config('app.name', 'Property Marketplace')))
 @section('description', 'Explore RERA approved colonies, open residential plots with master layout maps (naksha), ready duplex villas, and premium gated townships.')
 
 @push('styles')
@@ -470,7 +470,8 @@
                                         $colonizerPhone = $c->developer_whatsapp ?: ($c->developer_phone ?: '');
                                         $cleanPhone = preg_replace('/\D+/', '', $colonizerPhone);
                                         if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
-                                        $waMsg = "Hello, I saw your township '{$c->name}' on " . config('app.name', 'ApnaNest') . ". Please share the master layout (naksha), available plot sizes and price list. " . route('colonies.show', $c->slug);
+                                        $waSiteName = \App\Models\Setting::get('website_name', config('app.name', 'Property Marketplace'));
+                                        $waMsg = "Hello, I saw your township '{$c->name}' on {$waSiteName}. Please share the master layout (naksha), available plot sizes and price list. " . route('colonies.show', $c->slug);
                                         $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('colonies.show', $c->slug);
                                     @endphp
                                     <a href="{{ $waUrl }}" target="_blank" rel="noopener"
@@ -558,7 +559,7 @@
 
             @php
                 $siteVisitCity = request('city') ?: (session('user_city') ?: ($availableCities->first() ?? 'Your City'));
-                $siteBrandName = \App\Models\Setting::get('website_name', config('app.name', 'ApnaNest'));
+                $siteBrandName = \App\Models\Setting::get('website_name', config('app.name', 'Property Marketplace'));
                 $sysPhone = $supportPhone ?? \App\Models\Setting::get('contact_phone', '9826011223');
                 $sysWa = $supportWhatsapp ?? \App\Models\Setting::get('whatsapp_number', $sysPhone);
                 $cleanSysWa = preg_replace('/\D+/', '', $sysWa);

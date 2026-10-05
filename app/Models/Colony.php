@@ -164,6 +164,11 @@ class Colony extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function cityRelation(): BelongsTo
+    {
+        return $this->belongsTo(City::class, 'city_id');
+    }
+
     public function rooms(): HasMany
     {
         return $this->hasMany(Room::class, 'colony_id');

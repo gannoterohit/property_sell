@@ -22,7 +22,7 @@
 
             <!-- 2. Zero Brokerage -->
             <div class="why-card">
-                <div class="why-icon-box bg-indigo-50 text-indigo-600 border border-indigo-200">
+                <div class="why-icon-box bg-teal-50 text-teal-600 border border-teal-200">
                     <i class="fas fa-handshake-slash"></i>
                 </div>
                 <h3 class="why-title">Zero Brokerage</h3>

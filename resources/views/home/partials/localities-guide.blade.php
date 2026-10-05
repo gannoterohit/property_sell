@@ -29,7 +29,7 @@
                             <span>Near Top Colleges &amp; Work Hubs</span>
                         </div>
                         <div class="loc-feature-item">
-                            <i class="fas fa-shield-halved text-indigo-500"></i>
+                            <i class="fas fa-shield-halved text-emerald-600"></i>
                             <span>Safe &amp; Verified Neighborhoods</span>
                         </div>
                     </div>

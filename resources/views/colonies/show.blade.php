@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $colony->meta_title ?: ($colony->name . ', ' . $colony->city . ' - Plots, Houses & Master Layout | ' . \App\Models\Setting::get('website_name', 'ApnaNest')))
+@section('title', $colony->meta_title ?: ($colony->name . ', ' . $colony->city . ' - Plots, Houses & Master Layout | ' . \App\Models\Setting::get('website_name', config('app.name', 'Property Marketplace'))))
 @section('description', $colony->meta_description ?: ($colony->name . ' in ' . $colony->city . '. ' . ($colony->tagline ?: 'Explore plots, sample houses, master layout naksha, pricing, and amenities.')))
 @section('og_title', $colony->name . ' - ' . ($colony->tagline ?: 'Gated Township & Plots in ' . $colony->city))
 @section('og_description', $colony->tagline ?: ($colony->name . ' offers plots & villas starting from ' . $colony->formatted_price_range . '. View layout naksha, brochure & details.'))
@@ -197,8 +197,13 @@
     }
 
     // Dynamic Coordinates and Google Maps direction URL
-    $lat = $colony->latitude ?: 22.762884;
-    $lng = $colony->longitude ?: 75.807753;
+    $lat = $colony->latitude;
+    $lng = $colony->longitude;
+    if (!$lat || !$lng) {
+        $cityModel = $colony->cityRelation;
+        $lat = $cityModel?->latitude ?: 22.7196;
+        $lng = $cityModel?->longitude ?: 75.8577;
+    }
     $dirUrl = "https://www.google.com/maps/dir/?api=1&destination={$lat},{$lng}";
 
     // Dynamic Gallery Images Resolution
@@ -392,7 +397,13 @@
                 <div class="min-w-0">
                     <span class="text-[10px] uppercase font-bold text-slate-400 block leading-tight">Project Area</span>
                     <strong class="text-xs sm:text-sm font-extrabold text-slate-900 block mt-0.5 truncate">
-                        {{ $colony->total_area ?: ($colony->total_acres ? $colony->total_acres . ' Acres' : 'Campus Layout') }}
+                        @if($colony->total_acres)
+                            {{ $colony->total_acres }} Acres
+                        @elseif($colony->total_area)
+                            {{ is_numeric($colony->total_area) ? $colony->total_area . ' Acres' : $colony->total_area }}
+                        @else
+                            Campus Layout
+                        @endif
                     </strong>
                 </div>
             </div>
@@ -656,21 +667,50 @@
                     <!-- Legend & Facility Tags -->
                     <div class="mt-4 pt-3 border-t border-slate-100">
                         <div class="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-700">
-                            <div class="flex items-center gap-2">
-                                <span class="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0"></span>
-                                <span>Residential Plot</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0"></span>
-                                <span>Villa / House</span>
-                            </div>
+                            @if($colony->project_type === 'plotted_development' || empty($colony->project_type))
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                                    <span>Residential Plots</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0"></span>
+                                    <span>Corner / Prime Plots</span>
+                                </div>
+                            @elseif($colony->project_type === 'built_houses')
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0"></span>
+                                    <span>Villas & Duplex</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                                    <span>Row Houses</span>
+                                </div>
+                            @elseif($colony->project_type === 'multistorey_apartments')
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                                    <span>Apartment Towers</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0"></span>
+                                    <span>High-Rise Units</span>
+                                </div>
+                            @else
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                                    <span>Residential Plots</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0"></span>
+                                    <span>Villas & Flats</span>
+                                </div>
+                            @endif
                             <div class="flex items-center gap-2">
                                 <span class="h-2.5 w-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                                <span>Commercial</span>
+                                <span>Commercial Zone</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                                <span>Amenities & Park</span>
+                                <span>Green Parks & Campus</span>
                             </div>
                         </div>
 
@@ -841,34 +881,57 @@
                         <div id="colonyMap" class="w-full h-full" style="z-index: 1;"></div>
                     </div>
 
-                    <!-- Nearby Distances List based on Colony City & Landmark -->
-                    <div class="space-y-1 text-[11px] font-semibold text-slate-600">
-                        <div class="flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fas fa-plane text-slate-400 text-[10px]"></i> {{ $colony->city }} Airport</span>
-                            <strong class="text-slate-900 font-extrabold">15 mins</strong>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fas fa-train text-slate-400 text-[10px]"></i> Railway Station</span>
-                            <strong class="text-slate-900 font-extrabold">20 mins</strong>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fas fa-school text-slate-400 text-[10px]"></i> Top Schools</span>
-                            <strong class="text-slate-900 font-extrabold">3 km</strong>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="flex items-center gap-1.5"><i class="fas fa-hospital text-slate-400 text-[10px]"></i> Hospital</span>
-                            <strong class="text-slate-900 font-extrabold">5 km</strong>
-                        </div>
-                        @if($colony->landmark)
-                            <div class="flex items-center justify-between">
-                                <span class="flex items-center gap-1.5"><i class="fas fa-map-pin text-rose-500 text-[10px]"></i> Landmark</span>
-                                <strong class="text-slate-900 font-extrabold truncate max-w-[130px]" title="{{ $colony->landmark }}">{{ $colony->landmark }}</strong>
-                            </div>
+                    <!-- Nearby Distances List based on Colony Data -->
+                    <div class="space-y-1.5 text-[11px] font-semibold text-slate-600">
+                        @php
+                            $nearbyItems = is_array($colony->nearby_places) ? $colony->nearby_places : [];
+                        @endphp
+                        @if(!empty($nearbyItems))
+                            @foreach(array_slice($nearbyItems, 0, 5) as $np)
+                                @php
+                                    $cat = strtolower($np['category'] ?? '');
+                                    $npIcon = match(true) {
+                                        str_contains($cat, 'school') || str_contains($cat, 'college') => 'fa-graduation-cap text-indigo-500',
+                                        str_contains($cat, 'hospital') => 'fa-hospital text-rose-500',
+                                        str_contains($cat, 'metro') => 'fa-train-subway text-blue-500',
+                                        str_contains($cat, 'railway') || str_contains($cat, 'station') => 'fa-train text-purple-500',
+                                        str_contains($cat, 'airport') => 'fa-plane-departure text-sky-500',
+                                        str_contains($cat, 'highway') || str_contains($cat, 'road') => 'fa-road text-amber-500',
+                                        str_contains($cat, 'mall') || str_contains($cat, 'market') => 'fa-bag-shopping text-emerald-500',
+                                        default => 'fa-location-dot text-slate-400',
+                                    };
+                                @endphp
+                                <div class="flex items-center justify-between">
+                                    <span class="flex items-center gap-1.5 truncate max-w-[140px]" title="{{ $np['name'] ?? '' }}">
+                                        <i class="fas {{ $npIcon }} text-[10px] shrink-0"></i>
+                                        <span class="truncate">{{ $np['name'] ?? ($np['category'] ?? 'Landmark') }}</span>
+                                    </span>
+                                    <strong class="text-slate-900 font-extrabold shrink-0">{{ $np['distance'] ?? 'Nearby' }}</strong>
+                                </div>
+                            @endforeach
                         @else
+                            @if($colony->landmark)
+                                <div class="flex items-center justify-between">
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-map-pin text-rose-500 text-[10px]"></i> Key Landmark</span>
+                                    <strong class="text-slate-900 font-extrabold truncate max-w-[130px]" title="{{ $colony->landmark }}">{{ $colony->landmark }}</strong>
+                                </div>
+                            @endif
                             <div class="flex items-center justify-between">
-                                <span class="flex items-center gap-1.5"><i class="fas fa-road text-slate-400 text-[10px]"></i> Main Road</span>
+                                <span class="flex items-center gap-1.5"><i class="fas fa-road text-amber-500 text-[10px]"></i> Location Road</span>
                                 <strong class="text-slate-900 font-extrabold truncate max-w-[130px]">{{ $colony->address ?: $colony->city }}</strong>
                             </div>
+                            @if($colony->sub_locality || $colony->locality)
+                                <div class="flex items-center justify-between">
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-map-location-dot text-indigo-500 text-[10px]"></i> Area / Locality</span>
+                                    <strong class="text-slate-900 font-extrabold truncate max-w-[130px]">{{ $colony->sub_locality ?: $colony->locality }}</strong>
+                                </div>
+                            @endif
+                            @if($colony->pincode)
+                                <div class="flex items-center justify-between">
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-signs-post text-slate-400 text-[10px]"></i> PIN Code</span>
+                                    <strong class="text-slate-900 font-extrabold">{{ $colony->pincode }}</strong>
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </div>
@@ -1091,7 +1154,8 @@
                             $bAgency = $broker->agency_name ?: ($broker->name . ' Real Estate');
                             $bPhone = preg_replace('/\D+/', '', (string)($broker->phone ?? ''));
                             $bWaPhone = strlen($bPhone) === 10 ? '91' . $bPhone : $bPhone;
-                            $bWaMsg = "Namaste {$broker->name} ji, I saw {$colony->name} on ApnaNest. Please share plot inventory & price details: " . route('colonies.show', $colony->slug);
+                            $siteBrand = \App\Models\Setting::get('website_name', config('app.name', 'Property Marketplace'));
+                            $bWaMsg = "Namaste {$broker->name} ji, I saw {$colony->name} on {$siteBrand}. Please share plot inventory & price details: " . route('colonies.show', $colony->slug);
                             $bWaUrl = "https://wa.me/{$bWaPhone}?text=" . rawurlencode($bWaMsg);
                         @endphp
                         <div class="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-lg transition flex flex-col justify-between group">

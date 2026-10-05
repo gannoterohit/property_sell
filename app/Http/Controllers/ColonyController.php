@@ -173,7 +173,7 @@ class ColonyController extends Controller
             'name' => 'required|string|max:100',
             'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
             'email' => 'nullable|email|max:150',
-            'intent' => 'nullable|string|in:brochure,site_visit,callback,price_quote',
+            'intent' => 'nullable|string|max:50',
             'preferred_unit' => 'nullable|string|max:150',
             'broker_id' => 'nullable|integer|exists:users,id',
             'message' => 'nullable|string|max:500',
@@ -241,20 +241,17 @@ class ColonyController extends Controller
      */
     public function downloadBrochure(Colony $colony)
     {
-        if (!$colony->brochure_file) {
-            return redirect()->route('colonies.show', $colony->slug)->with('error', 'Brochure is not available for this colony.');
-        }
-
-        $filePath = str_replace('storage/', '', ltrim($colony->brochure_file, '/'));
-
-        if (Storage::disk('public')->exists($filePath)) {
-            return response()->download(Storage::disk('public')->path($filePath), $colony->slug . '-brochure.pdf');
+        if ($colony->brochure_file) {
+            $filePath = str_replace('storage/', '', ltrim($colony->brochure_file, '/'));
+            if (Storage::disk('public')->exists($filePath)) {
+                return response()->download(Storage::disk('public')->path($filePath), $colony->slug . '-brochure.pdf');
+            }
         }
 
         if ($colony->brochure_url) {
             return redirect()->away($colony->brochure_url);
         }
 
-        return redirect()->route('colonies.show', $colony->slug)->with('error', 'Brochure file could not be found.');
+        return redirect()->route('colonies.show', $colony->slug)->with('error', 'Brochure is not currently available for this colony.');
     }
 }

@@ -32,7 +32,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($rentRooms as $room)
                     @php
-                        $roomImg = $room->cover_image ?: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80';
+                        $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
                     @endphp
                     <div class="modern-property-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                         <!-- Card Image Box -->
@@ -59,8 +59,7 @@
                             @endif
 
                             <div class="absolute bottom-3 left-3 bg-slate-900/90 backdrop-blur text-white px-3 py-1 rounded-xl shadow">
-                                <span class="text-base font-black">₹{{ number_format($room->rent ?: 8500) }}</span>
-                                <span class="text-[10px] text-slate-300 font-normal">/mo</span>
+                                <span class="text-base font-black">{{ $room->displayPrice() }}</span>
                             </div>
                         </div>
 
@@ -117,7 +116,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($sellRooms as $room)
                     @php
-                        $roomImg = $room->cover_image ?: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80';
+                        $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
                     @endphp
                     <div class="modern-property-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                         <!-- Card Image Box -->
@@ -143,13 +142,7 @@
 
                             <div class="absolute bottom-3 left-3 bg-slate-900/90 backdrop-blur text-white px-3 py-1 rounded-xl shadow">
                                 <span class="text-base font-black">
-                                    @if(($room->price ?: 4500000) >= 10000000)
-                                        ₹{{ round(($room->price ?: 4500000) / 10000000, 2) }} Cr
-                                    @elseif(($room->price ?: 4500000) >= 100000)
-                                        ₹{{ round(($room->price ?: 4500000) / 100000, 2) }} Lakh
-                                    @else
-                                        ₹{{ number_format($room->price ?: $room->rent) }}
-                                    @endif
+                                    {{ $room->displayPrice() }}
                                 </span>
                             </div>
                         </div>
