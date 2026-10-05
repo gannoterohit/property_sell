@@ -1,11 +1,11 @@
             <!-- Rooms list -->
             <div id="rooms-list-container">
                 @if($rooms->count() > 0)
-                <!-- Desktop Columns Grid (Flexbox wrapper for 5-column desktop layout) -->
+                <!-- Desktop Columns Grid (Flexbox wrapper for 3-column desktop layout) -->
                 <div class="hidden md:flex flex-wrap -mx-1.5 lg:-mx-2">
                     @foreach($rooms as $room)
                         <div class="rooms-card-col px-2 lg:px-2.5 mb-5 flex flex-col">
-                            <div class="room-listing-card group bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-300 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full hover:-translate-y-1.5">
+                            <div class="room-listing-card group bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-400 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full hover:-translate-y-1.5">
                                 <!-- Image Area -->
                                 <a href="{{ route('rooms.show', $room) }}" class="room-image relative block overflow-hidden bg-slate-100 aspect-[16/10]">
                                     @if($room->photo_url)
@@ -18,33 +18,33 @@
                                     @endif
 
                                     <!-- Subtle Bottom Image Gradient Overlay -->
-                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent pointer-events-none opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
 
                                     <!-- Top-Left Badges: Purpose & Featured -->
-                                    <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10 flex-wrap">
+                                    <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10 flex-wrap">
                                         @if($room->isForSell())
-                                            <span class="inline-flex items-center gap-1 bg-violet-600/95 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg shadow-sm">
+                                            <span class="inline-flex items-center gap-1 bg-violet-600/95 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
                                                 <i class="fas fa-tag text-[8px]"></i> Sale
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 bg-emerald-600/95 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg shadow-sm">
+                                            <span class="inline-flex items-center gap-1 bg-emerald-600/95 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
                                                 <i class="fas fa-key text-[8px]"></i> Rent
                                             </span>
                                         @endif
                                         @if($room->is_featured)
-                                            <span class="inline-flex items-center gap-1 bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg shadow-sm">
+                                            <span class="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
                                                 <i class="fas fa-star text-[8px]"></i> Featured
                                             </span>
                                         @endif
                                         @if($room->video || $room->video_url)
-                                            <span class="inline-flex items-center gap-1 bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg shadow-sm" title="Video tour available">
-                                                <i class="fas fa-video text-[8px]"></i> Video Tour
+                                            <span class="inline-flex items-center gap-1 bg-rose-600/95 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-full shadow-sm" title="Video tour available">
+                                                <i class="fas fa-video text-[8px]"></i> Tour
                                             </span>
                                         @endif
                                     </div>
 
                                     <!-- Quick Actions (Top Right) -->
-                                    <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
                                         <button type="button" 
                                                 data-compare-id="{{ $room->id }}"
                                                 data-compare-title="{{ $room->title }}"
@@ -53,7 +53,7 @@
                                                 data-compare-url="{{ route('rooms.show', $room->slug ?: $room->id) }}"
                                                 onclick="handleCompareClick(this, event)"
                                                 title="Compare this property"
-                                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-600 hover:text-emerald-600 shadow-md backdrop-blur-md flex items-center justify-center text-xs transition-all hover:scale-110 active:scale-95 border border-white/60 cursor-pointer">
+                                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-600 hover:text-indigo-600 shadow-md backdrop-blur-md flex items-center justify-center text-xs transition-all hover:scale-110 active:scale-95 border border-white/60 cursor-pointer">
                                             <i class="fas fa-code-compare"></i>
                                         </button>
                                         <button type="button" 
@@ -64,23 +64,30 @@
                                             <i class="{{ (Auth::check() && in_array($room->id, $userWishlistIds)) ? 'fas text-rose-500' : 'far' }} fa-heart"></i>
                                         </button>
                                     </div>
+
+                                    <!-- Photo Count Badge (Bottom Right on Image) -->
+                                    @if(!empty($room->photos) && is_array($room->photos) && count($room->photos) > 1)
+                                        <span class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                                            <i class="fas fa-camera text-[9px]"></i> {{ count($room->photos) }}
+                                        </span>
+                                    @endif
                                 </a>
 
                                 <!-- Card content -->
                                 <div class="room-card-body p-4 sm:p-4.5 flex flex-col flex-grow">
                                     <!-- Meta Tag Row: Property Type & Lister Type -->
                                     <div class="flex items-center justify-between gap-1.5 mb-2">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 truncate max-w-[58%]">
-                                            <i class="fas fa-building text-[9px] text-slate-400 shrink-0"></i>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-indigo-50/80 text-indigo-700 truncate max-w-[62%]">
+                                            <i class="fas fa-building text-[9px] text-indigo-400 shrink-0"></i>
                                             <span class="truncate">{{ $room->roomTypeLabel() ?: ($room->propertyCategory?->name ?: ($room->propertyType?->name ?? 'Property')) }}</span>
                                         </span>
 
                                         @if($room->listing_type === 'broker')
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-lg shrink-0">
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-full shrink-0">
                                                 <i class="fas fa-certificate text-indigo-500 text-[8px]"></i> Agent
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-lg shrink-0">
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
                                                 <i class="fas fa-shield-halved text-emerald-500 text-[8px]"></i> Direct Owner
                                             </span>
                                         @endif
@@ -90,7 +97,7 @@
                                     <div class="flex items-baseline justify-between gap-1.5 mb-1.5">
                                         @if($room->isForSell())
                                             <div class="flex items-baseline gap-1.5 min-w-0">
-                                                <span class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">{{ $room->displayPrice() }}</span>
+                                                <span class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">{{ $room->displayPrice() }}</span>
                                                 @if($room->ratePerSqft())
                                                     <span class="text-[11px] font-semibold text-slate-400 truncate">₹{{ number_format($room->ratePerSqft()) }}/sqft</span>
                                                 @endif
@@ -100,11 +107,13 @@
                                             @endif
                                         @else
                                             <div class="flex items-baseline gap-1 min-w-0">
-                                                <span class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-none">₹{{ number_format($room->rent) }}</span>
+                                                <span class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">₹{{ number_format($room->rent) }}</span>
                                                 <span class="text-xs font-semibold text-slate-400">/mo</span>
                                             </div>
                                             @if($room->deposit)
-                                                <span class="shrink-0 text-[10px] font-semibold text-slate-500 bg-slate-100/90 px-2 py-0.5 rounded-md truncate">Dep: ₹{{ number_format($room->deposit) }}</span>
+                                                <span class="shrink-0 text-[10px] font-semibold text-slate-500 bg-slate-100/90 px-2 py-0.5 rounded-md truncate" title="Security Deposit">Dep: ₹{{ number_format($room->deposit) }}</span>
+                                            @elseif($room->feature('price_negotiable'))
+                                                <span class="shrink-0 text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">Neg</span>
                                             @endif
                                         @endif
                                     </div>
@@ -117,7 +126,7 @@
                                     <!-- Location & Distance -->
                                     <div class="flex items-center text-slate-500 text-xs mb-3 min-w-0">
                                         <i class="fas fa-location-dot text-rose-500 mr-1.5 text-[11px] shrink-0"></i>
-                                        <span class="truncate text-[11px] sm:text-xs">{{ $room->landmarks[0] ?? ($room->address ?? $room->city) }}, {{ $room->city }}</span>
+                                        <span class="truncate text-[11px] sm:text-xs font-medium">{{ $room->landmarks[0] ?? ($room->address ?? $room->city) }}, {{ $room->city }}</span>
                                         <div class="distance-tag hidden ml-auto shrink-0 flex items-center gap-1 text-[9px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}">
                                             <i class="fas fa-person-walking text-slate-400"></i>
                                             <span class="distance-km">0</span> km
@@ -140,7 +149,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- Card Footer: Lister Info & Action Button -->
+                                    <!-- Card Footer: Lister Info & Action Button (WhatsApp + Details) -->
                                     <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
                                         <div class="flex items-center gap-2 min-w-0">
                                             @if($room->user?->avatar)
@@ -164,27 +173,55 @@
                                             </div>
                                         </div>
 
-                                        @auth
-                                            @php
-                                                $isMyRoom = Auth::id() === $room->user_id || (Auth::user()->role === 'broker' && Auth::id() === $room->broker_id);
-                                                $editRoute = Auth::user()->role === 'broker' ? route('agent.rooms.edit', $room) : (Auth::user()->role === 'owner' ? route('owner.rooms.edit', $room) : null);
-                                            @endphp
-                                            @if($isMyRoom && $editRoute)
-                                                <a href="{{ $editRoute }}" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors shrink-0">
-                                                    <i class="fas fa-edit text-[9px]"></i> Edit
-                                                </a>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            @auth
+                                                @php
+                                                    $isMyRoom = Auth::id() === $room->user_id || (Auth::user()->role === 'broker' && Auth::id() === $room->broker_id);
+                                                    $editRoute = Auth::user()->role === 'broker' ? route('agent.rooms.edit', $room) : (Auth::user()->role === 'owner' ? route('owner.rooms.edit', $room) : null);
+                                                @endphp
+                                                @if($isMyRoom && $editRoute)
+                                                    <a href="{{ $editRoute }}" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors shrink-0">
+                                                        <i class="fas fa-edit text-[9px]"></i> Edit
+                                                    </a>
+                                                @else
+                                                    @php
+                                                        $ownerPhone = $room->user?->phone ?? '';
+                                                        $cleanPhone = preg_replace('/\D+/', '', $ownerPhone);
+                                                        if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
+                                                        $waMsg = "Hello, I saw your listing '{$room->title}' on " . config('app.name', 'RoomStay') . ". Is it available? " . route('rooms.show', $room);
+                                                        $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('rooms.show', $room);
+                                                    @endphp
+                                                    <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                                                       onclick="event.stopPropagation();"
+                                                       title="Chat on WhatsApp"
+                                                       class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xs shadow-2xs hover:shadow-xs transition-all hover:scale-105">
+                                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                                    </a>
+                                                    <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-slate-900 hover:bg-emerald-600 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
+                                                        <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
+                                                        <i class="fas fa-arrow-right text-[9px] transition-transform group-hover/btn:translate-x-0.5"></i>
+                                                    </a>
+                                                @endif
                                             @else
-                                                <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
+                                                @php
+                                                    $ownerPhone = $room->user?->phone ?? '';
+                                                    $cleanPhone = preg_replace('/\D+/', '', $ownerPhone);
+                                                    if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
+                                                    $waMsg = "Hello, I saw your listing '{$room->title}' on " . config('app.name', 'RoomStay') . ". Is it available? " . route('rooms.show', $room);
+                                                    $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('rooms.show', $room);
+                                                @endphp
+                                                <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                                                   onclick="event.stopPropagation();"
+                                                   title="Chat on WhatsApp"
+                                                   class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xs shadow-2xs hover:shadow-xs transition-all hover:scale-105">
+                                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                                </a>
+                                                <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-slate-900 hover:bg-emerald-600 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
                                                     <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
                                                     <i class="fas fa-arrow-right text-[9px] transition-transform group-hover/btn:translate-x-0.5"></i>
                                                 </a>
-                                            @endif
-                                        @else
-                                            <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
-                                                <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
-                                                <i class="fas fa-arrow-right text-[9px] transition-transform group-hover/btn:translate-x-0.5"></i>
-                                            </a>
-                                        @endauth
+                                            @endauth
+                                        </div>
                                     </div>
                                 </div>
                             </div>

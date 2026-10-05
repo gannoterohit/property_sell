@@ -16,16 +16,16 @@
                 <input type="hidden" name="purpose" value="{{ $hdrPurpose }}">
             @endif
 
-            <div class="flex items-center justify-between gap-3 flex-wrap xl:flex-nowrap">
-                <!-- Group 1: Location & Purpose -->
+            <div class="flex items-center justify-between gap-3 w-full">
+                <!-- Group 1: Location & Purpose (Rent/Buy) -->
                 <div class="flex items-center gap-2 shrink-0">
                     <!-- Location Selector Pill -->
                     <div class="relative">
-                        <div class="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 hover:bg-white hover:border-indigo-400 transition-all shadow-2xs cursor-pointer"
+                        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-white hover:border-emerald-500 transition-all shadow-2xs cursor-pointer"
                              onclick="document.getElementById('desktopCityInputContainer').classList.toggle('hidden'); document.getElementById('hero-city-input').focus();">
                             <i class="fas fa-location-dot text-rose-500 text-xs"></i>
                             <span class="text-xs font-black text-slate-800 tracking-tight">{{ $displayCity ?? 'Select City' }}</span>
-                            <i class="fas fa-chevron-down text-[10px] text-slate-400 ml-1"></i>
+                            <i class="fas fa-chevron-down text-[10px] text-slate-400 ml-0.5"></i>
                         </div>
 
                         <!-- Dropdown Input for Localities & Cities -->
@@ -36,7 +36,7 @@
                                        value="{{ $displayCity }}"
                                        placeholder="Search locality or city..."
                                        autocomplete="off"
-                                       class="w-full py-2 pl-8 pr-7 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-xs font-bold focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                                       class="w-full py-2 pl-8 pr-7 bg-slate-50 border border-slate-200 text-slate-800 rounded-xl text-xs font-bold focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none">
                                 @if(request('city') || session('user_city'))
                                     <a href="{{ route('rooms.index', ['clear' => 1]) }}" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500">
                                         <i class="fas fa-times-circle text-xs"></i>
@@ -45,14 +45,14 @@
                             </div>
                             <div class="flex items-center justify-between px-1 mb-2">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase">Popular Cities</span>
-                                <button type="button" onclick="detectLocation(true)" class="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+                                <button type="button" onclick="detectLocation(true)" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
                                     <i class="fas fa-crosshairs text-[9px]"></i> Near Me
                                 </button>
                             </div>
                             <div class="grid grid-cols-2 gap-1 max-h-36 overflow-y-auto">
                                 @foreach($popularCities as $pCity)
                                     <a href="{{ route('rooms.index', array_merge(request()->except(['city', 'page']), ['city' => $pCity->name])) }}"
-                                       class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors truncate">
+                                       class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors truncate">
                                         {{ $pCity->name }}
                                     </a>
                                 @endforeach
@@ -69,24 +69,23 @@
                         <!-- Purpose Segmented Control -->
                         <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80">
                             <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'rent'])) }}"
-                               class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ !$isSell ? 'bg-white text-indigo-600 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
+                               class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ !$isSell ? 'bg-white text-emerald-700 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
                                 Rent
                             </a>
                             <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'sell'])) }}"
-                               class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ $isSell ? 'bg-white text-purple-600 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
+                                class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ $isSell ? 'bg-white text-purple-600 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
                                 Buy
                             </a>
                         </div>
                     @endif
                 </div>
 
-                <!-- Group 2: BHK Quick Pills (Design 3 Signature) -->
+                <!-- Group 2: BHK Quick Pills (Scrollable horizontally in single line) -->
                 @php
                     $bhkOptions = \App\Models\RoomOption::optionsFor('room_type');
                     $activeRoomType = (array) request('room_type', []);
                 @endphp
-                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar shrink-0">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1 hidden 2xl:inline">BHK:</span>
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 flex-1 min-w-0 px-2">
                     <a href="{{ route('rooms.index', request()->except(['room_type', 'page'])) }}"
                        class="filter-pill-item {{ empty($activeRoomType) ? 'active' : '' }}">
                         All BHK
@@ -108,183 +107,185 @@
                     @endforeach
                 </div>
 
-                <!-- Group 3: Price Range Popover -->
-                <div class="relative shrink-0">
-                    <button type="button" 
-                            onclick="document.getElementById('desktopBudgetPopover').classList.toggle('hidden');"
-                            class="filter-pill-item {{ (request('min_rent') || request('max_rent') || request('min_price') || request('max_price')) ? 'active' : '' }}">
-                        <i class="fas fa-indian-rupee-sign text-[10px]"></i>
-                        <span>
-                            @if($isSell && (request('min_price') || request('max_price')))
-                                ₹{{ request('min_price') ? round(request('min_price')/100000) . 'L' : '0' }} - ₹{{ request('max_price') ? round(request('max_price')/100000) . 'L' : 'Max' }}
-                            @elseif(!$isSell && (request('min_rent') || request('max_rent')))
-                                ₹{{ request('min_rent') ? number_format(request('min_rent')) : '0' }} - ₹{{ request('max_rent') ? number_format(request('max_rent')) : 'Max' }}
-                            @else
-                                Price Range
-                            @endif
-                        </span>
-                        <i class="fas fa-chevron-down text-[9px] opacity-70"></i>
-                    </button>
-
-                    <!-- Budget Dropdown Popover -->
-                    <div id="desktopBudgetPopover" class="hidden absolute top-full left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-50">
-                        <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
-                            <span class="text-xs font-black text-slate-800 uppercase tracking-wider">
-                                {{ $isSell ? 'Property Price Range' : 'Monthly Rent Range' }}
+                <!-- Group 3: Right Action Controls -->
+                <div class="flex items-center gap-2 shrink-0 ml-auto">
+                    <!-- Price Range Popover -->
+                    <div class="relative shrink-0">
+                        <button type="button" 
+                                onclick="document.getElementById('desktopBudgetPopover').classList.toggle('hidden');"
+                                class="filter-pill-item {{ (request('min_rent') || request('max_rent') || request('min_price') || request('max_price')) ? 'active' : '' }}">
+                            <i class="fas fa-indian-rupee-sign text-[10px]"></i>
+                            <span>
+                                @if($isSell && (request('min_price') || request('max_price')))
+                                    ₹{{ request('min_price') ? round(request('min_price')/100000) . 'L' : '0' }} - ₹{{ request('max_price') ? round(request('max_price')/100000) . 'L' : 'Max' }}
+                                @elseif(!$isSell && (request('min_rent') || request('max_rent')))
+                                    ₹{{ request('min_rent') ? number_format(request('min_rent')) : '0' }} - ₹{{ request('max_rent') ? number_format(request('max_rent')) : 'Max' }}
+                                @else
+                                    Price Range
+                                @endif
                             </span>
-                            <button type="button" onclick="document.getElementById('desktopBudgetPopover').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
+                            <i class="fas fa-chevron-down text-[9px] opacity-70"></i>
+                        </button>
 
-                        @if(!$isSell)
-                            <!-- Rent Presets -->
-                            <div class="space-y-1.5 mb-3">
-                                @php
-                                    $rentPresets = [
-                                        ['label' => 'Under ₹10,000', 'min' => 0, 'max' => 10000],
-                                        ['label' => '₹10,000 - ₹20,000', 'min' => 10000, 'max' => 20000],
-                                        ['label' => '₹20,000 - ₹35,000', 'min' => 20000, 'max' => 35000],
-                                        ['label' => '₹35,000 - ₹50,000', 'min' => 35000, 'max' => 50000],
-                                        ['label' => 'Above ₹50,000', 'min' => 50000, 'max' => ''],
-                                    ];
-                                @endphp
-                                @foreach($rentPresets as $rp)
-                                    <a href="{{ route('rooms.index', array_merge(request()->except(['min_rent', 'max_rent', 'page']), array_filter(['min_rent' => $rp['min'], 'max_rent' => $rp['max']]))) }}"
-                                       class="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
-                                        {{ $rp['label'] }}
-                                    </a>
-                                @endforeach
+                        <!-- Budget Dropdown Popover -->
+                        <div id="desktopBudgetPopover" class="hidden absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-50">
+                            <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
+                                <span class="text-xs font-black text-slate-800 uppercase tracking-wider">
+                                    {{ $isSell ? 'Property Price Range' : 'Monthly Rent Range' }}
+                                </span>
+                                <button type="button" onclick="document.getElementById('desktopBudgetPopover').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs">
+                                    <i class="fas fa-times"></i>
+                                </button>
                             </div>
-                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                                <div>
-                                    <span class="text-[10px] font-bold text-slate-400 block mb-1">Min (₹)</span>
-                                    <input type="number" name="min_rent" value="{{ request('min_rent') }}" placeholder="0" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
-                                </div>
-                                <div>
-                                    <span class="text-[10px] font-bold text-slate-400 block mb-1">Max (₹)</span>
-                                    <input type="number" name="max_rent" value="{{ request('max_rent') }}" placeholder="Max" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
-                                </div>
-                            </div>
-                        @else
-                            <!-- Sell Presets -->
-                            <div class="space-y-1.5 mb-3">
-                                @php
-                                    $sellPresets = [
-                                        ['label' => 'Under ₹25 Lakh', 'min' => 0, 'max' => 2500000],
-                                        ['label' => '₹25 Lakh - ₹50 Lakh', 'min' => 2500000, 'max' => 5000000],
-                                        ['label' => '₹50 Lakh - ₹1 Crore', 'min' => 5000000, 'max' => 10000000],
-                                        ['label' => 'Above ₹1 Crore', 'min' => 10000000, 'max' => ''],
-                                    ];
-                                @endphp
-                                @foreach($sellPresets as $sp)
-                                    <a href="{{ route('rooms.index', array_merge(request()->except(['min_price', 'max_price', 'page']), array_filter(['min_price' => $sp['min'], 'max_price' => $sp['max']]))) }}"
-                                       class="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-600 transition-colors">
-                                        {{ $sp['label'] }}
-                                    </a>
-                                @endforeach
-                            </div>
-                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                                <div>
-                                    <span class="text-[10px] font-bold text-slate-400 block mb-1">Min (₹)</span>
-                                    <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="0" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
-                                </div>
-                                <div>
-                                    <span class="text-[10px] font-bold text-slate-400 block mb-1">Max (₹)</span>
-                                    <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
-                                </div>
-                            </div>
-                        @endif
 
-                        <div class="mt-3 pt-2 flex items-center justify-between">
-                            <a href="{{ route('rooms.index', request()->except(['min_rent', 'max_rent', 'min_price', 'max_price', 'page'])) }}" class="text-[11px] font-bold text-slate-400 hover:text-red-500">Reset</a>
-                            <button type="submit" class="px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-extrabold shadow-sm hover:bg-indigo-700">Apply</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Group 4: Property Type Selector -->
-                <div class="relative shrink-0">
-                    <button type="button" 
-                            onclick="document.getElementById('desktopTypePopover').classList.toggle('hidden');"
-                            class="filter-pill-item {{ request('property_type_id') ? 'active' : '' }}">
-                        <i class="fas fa-building text-[10px]"></i>
-                        <span>
-                            @if(request('property_type_id') && is_numeric(request('property_type_id')))
-                                {{ \App\Models\PropertyType::find(request('property_type_id'))?->name ?? 'Property Type' }}
+                            @if(!$isSell)
+                                <!-- Rent Presets -->
+                                <div class="space-y-1.5 mb-3">
+                                    @php
+                                        $rentPresets = [
+                                            ['label' => 'Under ₹10,000', 'min' => 0, 'max' => 10000],
+                                            ['label' => '₹10,000 - ₹20,000', 'min' => 10000, 'max' => 20000],
+                                            ['label' => '₹20,000 - ₹35,000', 'min' => 20000, 'max' => 35000],
+                                            ['label' => '₹35,000 - ₹50,000', 'min' => 35000, 'max' => 50000],
+                                            ['label' => 'Above ₹50,000', 'min' => 50000, 'max' => ''],
+                                        ];
+                                    @endphp
+                                    @foreach($rentPresets as $rp)
+                                        <a href="{{ route('rooms.index', array_merge(request()->except(['min_rent', 'max_rent', 'page']), array_filter(['min_rent' => $rp['min'], 'max_rent' => $rp['max']]))) }}"
+                                           class="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
+                                            {{ $rp['label'] }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-400 block mb-1">Min (₹)</span>
+                                        <input type="number" name="min_rent" value="{{ request('min_rent') }}" placeholder="0" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-400 block mb-1">Max (₹)</span>
+                                        <input type="number" name="max_rent" value="{{ request('max_rent') }}" placeholder="Max" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+                                    </div>
+                                </div>
                             @else
-                                Property Type
+                                <!-- Sell Presets -->
+                                <div class="space-y-1.5 mb-3">
+                                    @php
+                                        $sellPresets = [
+                                            ['label' => 'Under ₹25 Lakh', 'min' => 0, 'max' => 2500000],
+                                            ['label' => '₹25 Lakh - ₹50 Lakh', 'min' => 2500000, 'max' => 5000000],
+                                            ['label' => '₹50 Lakh - ₹1 Crore', 'min' => 5000000, 'max' => 10000000],
+                                            ['label' => 'Above ₹1 Crore', 'min' => 10000000, 'max' => ''],
+                                        ];
+                                    @endphp
+                                    @foreach($sellPresets as $sp)
+                                        <a href="{{ route('rooms.index', array_merge(request()->except(['min_price', 'max_price', 'page']), array_filter(['min_price' => $sp['min'], 'max_price' => $sp['max']]))) }}"
+                                           class="block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-600 transition-colors">
+                                            {{ $sp['label'] }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-400 block mb-1">Min (₹)</span>
+                                        <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="0" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-400 block mb-1">Max (₹)</span>
+                                        <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max" class="w-full py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+                                    </div>
+                                </div>
                             @endif
-                        </span>
-                        <i class="fas fa-chevron-down text-[9px] opacity-70"></i>
-                    </button>
 
-                    <!-- Property Type Popover -->
-                    <div id="desktopTypePopover" class="hidden absolute top-full left-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50">
-                        <div class="space-y-1">
-                            <a href="{{ route('rooms.index', request()->except(['property_type_id', 'page'])) }}"
-                               class="block px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('property_type_id') ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                All Types
-                            </a>
-                            @foreach($propertyTypes as $type)
-                                @php $isTypeActive = request('property_type_id') == $type->id; @endphp
-                                <a href="{{ route('rooms.index', array_merge(request()->except(['property_type_id', 'page']), ['property_type_id' => $type->id])) }}"
-                                   class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold {{ $isTypeActive ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                    <span>{{ $type->name }}</span>
-                                    @if(isset($propertyTypeCounts[$type->id]))
-                                        <span class="text-[10px] text-slate-400 font-bold bg-slate-100 px-1.5 py-0.5 rounded">{{ $propertyTypeCounts[$type->id] }}</span>
-                                    @endif
-                                </a>
-                            @endforeach
+                            <div class="mt-3 pt-2 flex items-center justify-between">
+                                <a href="{{ route('rooms.index', request()->except(['min_rent', 'max_rent', 'min_price', 'max_price', 'page'])) }}" class="text-[11px] font-bold text-slate-400 hover:text-red-500">Reset</a>
+                                <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-extrabold shadow-sm hover:bg-emerald-700">Apply</button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Group 5: Verified Only Toggle (Design 3 Signature) -->
-                @php
-                    $isVerifiedActive = request('listing_type') === 'owner';
-                @endphp
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 transition-all shrink-0">
-                    <span class="text-xs font-bold text-slate-700">Direct Owner</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" onchange="const url = new URL(window.location.href); if(this.checked){ url.searchParams.set('listing_type', 'owner'); } else { url.searchParams.delete('listing_type'); } window.location.href = url.toString();"
-                               {{ $isVerifiedActive ? 'checked' : '' }} class="sr-only peer">
-                        <div class="w-8 h-4.5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
-                    </label>
-                </div>
+                    <!-- Property Type Selector -->
+                    <div class="relative shrink-0">
+                        <button type="button" 
+                                onclick="document.getElementById('desktopTypePopover').classList.toggle('hidden');"
+                                class="filter-pill-item {{ request('property_type_id') ? 'active' : '' }}">
+                            <i class="fas fa-building text-[10px]"></i>
+                            <span>
+                                @if(request('property_type_id') && is_numeric(request('property_type_id')))
+                                    {{ \App\Models\PropertyType::find(request('property_type_id'))?->name ?? 'Type' }}
+                                @else
+                                    Type
+                                @endif
+                            </span>
+                            <i class="fas fa-chevron-down text-[9px] opacity-70"></i>
+                        </button>
 
-                <!-- Group 6: Sort By Dropdown -->
-                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                    <span class="text-xs font-bold text-slate-400 hidden xl:inline">Sort:</span>
-                    <select onchange="const url = new URL(window.location.href); url.searchParams.set('sort_by', this.value); window.location.href = url.toString();"
-                            class="py-1.5 pl-3 pr-8 bg-white border border-slate-200 text-slate-700 rounded-full text-xs font-bold focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none appearance-none cursor-pointer hover:border-slate-300 transition-colors shadow-2xs">
-                        <option value="newest" {{ request('sort_by') == 'newest' ? 'selected' : '' }}>Newest First</option>
-                        <option value="rent_asc" {{ request('sort_by') == 'rent_asc' ? 'selected' : '' }}>Price: Low to High</option>
-                        <option value="rent_desc" {{ request('sort_by') == 'rent_desc' ? 'selected' : '' }}>Price: High to Low</option>
-                    </select>
-                </div>
+                        <!-- Property Type Popover -->
+                        <div id="desktopTypePopover" class="hidden absolute top-full right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50">
+                            <div class="space-y-1">
+                                <a href="{{ route('rooms.index', request()->except(['property_type_id', 'page'])) }}"
+                                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold {{ !request('property_type_id') ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                    All Types
+                                </a>
+                                @foreach($propertyTypes as $type)
+                                    @php $isTypeActive = request('property_type_id') == $type->id; @endphp
+                                    <a href="{{ route('rooms.index', array_merge(request()->except(['property_type_id', 'page']), ['property_type_id' => $type->id])) }}"
+                                       class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold {{ $isTypeActive ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
+                                        <span>{{ $type->name }}</span>
+                                        @if(isset($propertyTypeCounts[$type->id]))
+                                            <span class="text-[10px] text-slate-400 font-bold bg-slate-100 px-1.5 py-0.5 rounded">{{ $propertyTypeCounts[$type->id] }}</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
 
-                <!-- Group 7: More Filters Button -->
-                @php
-                    $appliedFiltersCount = count(array_filter([
-                        request('property_category_id'),
-                        request('colony_id'),
-                        request('tenant_type'),
-                        request('furnishing_type'),
-                        request('amenities'),
-                        request('possession_status'),
-                        request('min_area_sqft'),
-                    ]));
-                @endphp
-                <button type="button" 
-                        onclick="document.getElementById('moreFiltersModal').classList.remove('hidden');"
-                        class="filter-pill-item {{ $appliedFiltersCount > 0 ? 'active' : '' }} shrink-0">
-                    <i class="fas fa-sliders text-xs"></i>
-                    <span>More Filters</span>
-                    @if($appliedFiltersCount > 0)
-                        <span class="w-4 h-4 rounded-full bg-indigo-200 text-indigo-900 text-[10px] font-extrabold flex items-center justify-center">{{ $appliedFiltersCount }}</span>
-                    @endif
-                </button>
+                    <!-- Direct Owner Toggle -->
+                    @php
+                        $isVerifiedActive = request('listing_type') === 'owner';
+                    @endphp
+                    <div class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 transition-all shrink-0">
+                        <span class="text-xs font-bold text-slate-700">Direct Owner</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" onchange="const url = new URL(window.location.href); if(this.checked){ url.searchParams.set('listing_type', 'owner'); } else { url.searchParams.delete('listing_type'); } window.location.href = url.toString();"
+                                   {{ $isVerifiedActive ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-7 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+
+                    <!-- Sort By Dropdown -->
+                    <div class="flex items-center shrink-0">
+                        <select onchange="const url = new URL(window.location.href); url.searchParams.set('sort_by', this.value); window.location.href = url.toString();"
+                                class="py-1.5 pl-3 pr-7 bg-white border border-slate-200 text-slate-700 rounded-full text-xs font-bold focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none appearance-none cursor-pointer hover:border-slate-300 transition-colors shadow-2xs">
+                            <option value="newest" {{ request('sort_by') == 'newest' ? 'selected' : '' }}>Newest</option>
+                            <option value="rent_asc" {{ request('sort_by') == 'rent_asc' ? 'selected' : '' }}>Price: Low</option>
+                            <option value="rent_desc" {{ request('sort_by') == 'rent_desc' ? 'selected' : '' }}>Price: High</option>
+                        </select>
+                    </div>
+
+                    <!-- More Filters Button -->
+                    @php
+                        $appliedFiltersCount = count(array_filter([
+                            request('property_category_id'),
+                            request('colony_id'),
+                            request('tenant_type'),
+                            request('furnishing_type'),
+                            request('amenities'),
+                            request('possession_status'),
+                            request('min_area_sqft'),
+                        ]));
+                    @endphp
+                    <button type="button" 
+                            onclick="document.getElementById('moreFiltersModal').classList.remove('hidden');"
+                            class="filter-pill-item {{ $appliedFiltersCount > 0 ? 'active' : '' }} shrink-0">
+                        <i class="fas fa-sliders text-xs"></i>
+                        <span>Filters</span>
+                        @if($appliedFiltersCount > 0)
+                            <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center justify-center">{{ $appliedFiltersCount }}</span>
+                        @endif
+                    </button>
+                </div>
             </div>
         </form>
 

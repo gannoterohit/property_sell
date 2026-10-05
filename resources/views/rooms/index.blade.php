@@ -33,7 +33,7 @@
 
         <!-- Breadcrumb -->
         <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-4 font-semibold">
-            <a href="{{ url('/') }}" class="rooms-breadcrumb-link transition-colors hover:text-indigo-600">Home</a>
+            <a href="{{ url('/') }}" class="rooms-breadcrumb-link transition-colors hover:text-emerald-600">Home</a>
             <i class="fas fa-chevron-right text-[8px]"></i>
             <span class="text-slate-600 font-bold">Properties in {{ $displayCity ?? 'India' }}</span>
         </div>

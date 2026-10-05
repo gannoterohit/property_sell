@@ -3,7 +3,7 @@
     <div class="container mx-auto px-4 max-w-7xl">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
                     <i class="fas fa-clock-rotate-left text-xs"></i> Browsing History
                 </span>
                 <h2 class="mt-1.5 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Recently Viewed Properties</h2>
@@ -77,7 +77,7 @@ function renderRecentlyViewed(excludeId = null) {
             const roomType = r.room_type ? r.room_type.replace(/"/g, '&quot;') : '';
 
             return `
-            <a href="${url}" class="group block rounded-2xl border border-slate-200/90 bg-white overflow-hidden hover:shadow-xl hover:border-indigo-300 transition-all duration-300">
+            <a href="${url}" class="group block rounded-2xl border border-slate-200/90 bg-white overflow-hidden hover:shadow-xl hover:border-emerald-300 transition-all duration-300">
                 <div class="relative h-44 w-full overflow-hidden bg-slate-100">
                     <img src="${imgUrl}" 
                          alt="${title}" 
@@ -91,9 +91,9 @@ function renderRecentlyViewed(excludeId = null) {
                     ${roomType ? `<span class="absolute top-2.5 right-2.5 rounded-md bg-white/95 backdrop-blur-xs px-2 py-0.5 text-[10px] font-extrabold text-slate-800 shadow-2xs">${roomType}</span>` : ''}
                 </div>
                 <div class="p-3.5">
-                    <h3 class="font-bold text-xs text-slate-900 line-clamp-1 group-hover:text-indigo-600 transition" title="${title}">${title}</h3>
+                    <h3 class="font-bold text-xs text-slate-900 line-clamp-1 group-hover:text-emerald-600 transition" title="${title}">${title}</h3>
                     <p class="mt-1 text-[11px] text-slate-500 flex items-center gap-1 truncate">
-                        <i class="fas fa-location-dot text-indigo-500 text-[10px]"></i> ${city}
+                        <i class="fas fa-location-dot text-rose-500 text-[10px]"></i> ${city}
                     </p>
                 </div>
             </a>
