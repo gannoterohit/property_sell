@@ -19,6 +19,12 @@ export default {
                 'primary': '#6366f1',
                 'secondary': '#8b5cf6',
                 'accent': '#ec4899',
+                slate: {
+                    950: '#020617',
+                },
+                emerald: {
+                    950: '#022c22',
+                },
             },
             animation: {
                 'float': 'float 3s ease-in-out infinite',

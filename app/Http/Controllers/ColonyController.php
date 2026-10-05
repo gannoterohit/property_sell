@@ -78,7 +78,37 @@ class ColonyController extends Controller
         // Featured colonies for spotlight carousel if available
         $featuredColonies = Colony::active()->featured()->take(6)->get();
 
-        return view('colonies.index', compact('colonies', 'availableCities', 'featuredColonies'));
+        // Dynamically compute popular localities from active colonies
+        $selectedCity = $request->get('city', session('user_city'));
+        $popularLocalities = Colony::active()
+            ->when($selectedCity, fn($q) => $q->where('city', $selectedCity))
+            ->whereNotNull('locality')
+            ->where('locality', '!=', '')
+            ->distinct()
+            ->pluck('locality')
+            ->filter()
+            ->values();
+
+        // If localities in DB are sparse, supplement with prominent landmarks from active colonies
+        if ($popularLocalities->count() < 5) {
+            $colonyLandmarks = Colony::active()
+                ->when($selectedCity, fn($q) => $q->where('city', $selectedCity))
+                ->whereNotNull('landmark')
+                ->where('landmark', '!=', '')
+                ->distinct()
+                ->pluck('landmark')
+                ->map(fn($lm) => trim(explode('&', explode(',', $lm)[0])[0]))
+                ->filter()
+                ->values();
+
+            $popularLocalities = $popularLocalities->concat($colonyLandmarks)->unique()->take(6)->values();
+        }
+
+        // System contact info for site visits
+        $supportPhone = Setting::get('contact_phone', config('app.support_phone', '9826011223'));
+        $supportWhatsapp = Setting::get('whatsapp_number', $supportPhone);
+
+        return view('colonies.index', compact('colonies', 'availableCities', 'featuredColonies', 'popularLocalities', 'supportPhone', 'supportWhatsapp'));
     }
 
     /**

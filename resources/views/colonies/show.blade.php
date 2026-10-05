@@ -267,7 +267,7 @@
             <!-- Left: Project Gate / Video Preview Card -->
             <div class="c-card overflow-hidden relative group min-h-[260px] flex items-center justify-center bg-slate-900">
                 <img src="{{ $colony->cover_image_url }}" alt="{{ $colony->name }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500 filter brightness-90">
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/35 to-transparent"></div>
 
                 @if($hasVideo)
                     <!-- Circular Play Button -->
@@ -275,7 +275,7 @@
                         <div class="h-14 w-14 rounded-full bg-white/95 text-emerald-600 flex items-center justify-center text-xl shadow-2xl pulse-ring-btn pl-1">
                             <i class="fas fa-play"></i>
                         </div>
-                        <span class="text-white text-xs font-black tracking-wide bg-slate-950/70 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                        <span class="text-white text-xs font-black tracking-wide bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
                             Watch Project Video
                         </span>
                     </button>
@@ -285,7 +285,7 @@
                         <div class="h-14 w-14 rounded-full bg-white/95 text-indigo-600 flex items-center justify-center text-xl shadow-2xl pulse-ring-btn">
                             <i class="fas fa-images"></i>
                         </div>
-                        <span class="text-white text-xs font-black tracking-wide bg-slate-950/70 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                        <span class="text-white text-xs font-black tracking-wide bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
                             View Photos & Layout
                         </span>
                     </button>
@@ -633,7 +633,7 @@
                             </div>
 
                             <!-- Hover Prompt -->
-                            <div class="absolute inset-0 bg-slate-950/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white font-extrabold text-xs">
+                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white font-extrabold text-xs">
                                 <span class="bg-slate-900/85 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20 flex items-center gap-1.5">
                                     <i class="fas fa-magnifying-glass-plus"></i> Click to Zoom Fullscreen
                                 </span>
@@ -1307,7 +1307,7 @@
 <!-- MODAL: Fullscreen Master Layout (Naksha Zoom) -->
 <!-- ========================================================================= -->
 @if($colony->master_layout_url)
-<div id="masterLayoutModal" class="fixed inset-0 z-[2500] hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-2 sm:p-4">
+<div id="masterLayoutModal" class="fixed inset-0 z-[2500] hidden items-center justify-center bg-slate-900/90 backdrop-blur-md p-2 sm:p-4">
     <div class="relative w-full h-full max-w-6xl max-h-[92vh] flex flex-col bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
         <div class="p-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between text-white shrink-0">
             <div>
@@ -1324,7 +1324,7 @@
             </div>
         </div>
 
-        <div class="flex-1 overflow-auto p-2 sm:p-4 flex items-center justify-center bg-slate-950/50">
+        <div class="flex-1 overflow-auto p-2 sm:p-4 flex items-center justify-center bg-slate-900/50">
             <img id="modalNakshaImg" src="{{ $colony->master_layout_url }}" alt="Master Layout" class="max-w-full max-h-full object-contain cursor-grab">
         </div>
     </div>
@@ -1334,7 +1334,7 @@
 <!-- ========================================================================= -->
 <!-- MODAL: Video Walkthrough -->
 <!-- ========================================================================= -->
-<div id="videoModal" class="fixed inset-0 z-[2600] hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-3 sm:p-6" onclick="closeVideoModal()">
+<div id="videoModal" class="fixed inset-0 z-[2600] hidden items-center justify-center bg-slate-900/90 backdrop-blur-md p-3 sm:p-6" onclick="closeVideoModal()">
     <div class="relative w-full max-w-4xl bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 aspect-video" onclick="event.stopPropagation()">
         <button type="button" onclick="closeVideoModal()" class="absolute top-4 right-4 z-20 h-9 w-9 rounded-full bg-slate-900/80 text-white hover:bg-slate-800 flex items-center justify-center text-sm backdrop-blur-sm border border-white/20">
             <i class="fas fa-xmark"></i>
@@ -1356,7 +1356,7 @@
 <!-- ========================================================================= -->
 <!-- MODAL: Lead Engine (Download Brochure / Site Visit / WhatsApp Quote) -->
 <!-- ========================================================================= -->
-<div id="brochureModal" class="fixed inset-0 z-[2600] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+<div id="brochureModal" class="fixed inset-0 z-[2600] hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
     <div class="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 animate-in fade-in zoom-in duration-200">
         <button type="button" onclick="closeBrochureModal()" class="absolute top-5 right-5 h-8 w-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-sm">
             <i class="fas fa-xmark"></i>

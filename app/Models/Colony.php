@@ -295,6 +295,25 @@ class Colony extends Model
         };
     }
 
+    public function getTypeShortLabelAttribute(): string
+    {
+        return match ($this->project_type) {
+            'built_houses'            => 'Houses & Villas',
+            'multistorey_apartments'  => 'Flats / Apartments',
+            'mixed_township'          => 'Mixed Township',
+            default                   => 'Plotted Development',
+        };
+    }
+
+    public function getPossessionLabelAttribute(): string
+    {
+        return match ($this->possession_status) {
+            'under_construction' => 'Under Development',
+            'new_launch'         => 'New Launch',
+            default              => ($this->possession_date && strlen($this->possession_date) < 30 ? $this->possession_date : 'Ready Registry'),
+        };
+    }
+
     public function getFormattedPriceRangeAttribute(): string
     {
         if (!$this->price_starting_from && !$this->price_max) {
@@ -328,7 +347,13 @@ class Colony extends Model
             $path = ltrim($this->cover_image, '/');
             return str_starts_with($path, 'http') ? $path : asset('storage/' . str_replace('storage/', '', $path));
         }
-        return asset('assets/images/default-room.svg');
+
+        return match($this->project_type) {
+            'plotted_development'    => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+            'built_houses'           => 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+            'multistorey_apartments' => 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+            default                  => 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+        };
     }
 
     public function getMasterLayoutUrlAttribute(): ?string
