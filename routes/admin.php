@@ -67,6 +67,8 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/data-tools/import/{dataset}', [DataTransferController::class, 'import'])->name('data-tools.import');
     Route::get('/data-tools/report/{dataset}', [DataTransferController::class, 'report'])->name('data-tools.report');
     // Colonies & Townships Module
+    Route::get('/colonies/check-duplicate', [\App\Http\Controllers\Admin\ColonyController::class, 'checkDuplicate'])->name('colonies.check-duplicate');
+    Route::post('/colonies/{colony}/approve', [\App\Http\Controllers\Admin\ColonyController::class, 'approve'])->name('colonies.approve');
     Route::get('/colonies/leads/export', [\App\Http\Controllers\Admin\ColonyController::class, 'exportLeads'])->name('colonies.leads.export');
     Route::post('/colonies/leads/store', [\App\Http\Controllers\Admin\ColonyController::class, 'storeLead'])->name('colonies.leads.store');
     Route::delete('/colonies/leads/{enquiry}', [\App\Http\Controllers\Admin\ColonyController::class, 'destroyLead'])->name('colonies.leads.destroy');

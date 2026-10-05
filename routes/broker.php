@@ -43,6 +43,7 @@ Route::middleware(['auth', 'role:broker'])->prefix('agent')->name('agent.')->gro
         Route::patch('/enquiries/{enquiry}/status', [BrokerDashboardController::class, 'updateEnquiryStatus'])->name('enquiries.update-status');
 
         // Broker Colonies / Townships & Leads Management
+        Route::get('/colonies/check-duplicate', [\App\Http\Controllers\BrokerColonyController::class, 'checkDuplicate'])->name('colonies.check-duplicate');
         Route::get('/colonies', [\App\Http\Controllers\BrokerColonyController::class, 'index'])->name('colonies.index');
         Route::get('/colonies/create', [\App\Http\Controllers\BrokerColonyController::class, 'create'])->name('colonies.create');
         Route::post('/colonies', [\App\Http\Controllers\BrokerColonyController::class, 'store'])->name('colonies.store');

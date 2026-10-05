@@ -141,6 +141,10 @@
                                         <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live
                                         </span>
+                                    @elseif($colony->status === 'pending_verification')
+                                        <span class="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-700 border border-amber-200" title="Submitted for admin verification">
+                                            <i class="fas fa-clock text-[9px] text-amber-600"></i> Under Review
+                                        </span>
                                     @elseif($colony->status === 'sold_out')
                                         <span class="inline-flex items-center rounded-lg bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">Sold Out</span>
                                     @else

@@ -73,7 +73,19 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony / Township Name <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Royal City Phase 2, Silicon Greens, Emerald Park" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="name" id="broker_colony_name" value="{{ old('name') }}" required placeholder="e.g. Royal City Phase 2, Silicon Greens, Emerald Park" autocomplete="off" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    
+                    <!-- Live Duplicate Detection Warning Box -->
+                    <div id="duplicateAlertBox" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="flex items-center justify-between text-amber-800 text-xs font-bold mb-1.5">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fas fa-triangle-exclamation text-amber-600"></i>
+                                <span>Possible Duplicate / Existing Colony Found:</span>
+                            </span>
+                            <span class="text-[10px] text-amber-600 font-normal">Please verify before submitting</span>
+                        </div>
+                        <div id="duplicateList" class="space-y-1.5 text-[11px]"></div>
+                    </div>
                 </div>
 
                 <div>
@@ -113,13 +125,16 @@
                     </label>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Showcase Status <span class="text-rose-500">*</span></label>
-                    <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="active" {{ old('status', 'active') == 'active' ? 'selected' : '' }}>Active (Live on Website)</option>
-                        <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft (Save for Later)</option>
-                        <option value="sold_out" {{ old('status') == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
-                    </select>
+                <div class="md:col-span-2">
+                    <div class="rounded-xl bg-indigo-50/80 border border-indigo-100 p-3 text-xs text-indigo-900 flex items-start gap-2.5">
+                        <i class="fas fa-shield-halved text-indigo-600 mt-0.5"></i>
+                        <div>
+                            <strong class="font-extrabold text-indigo-950">Marketplace Verification Policy:</strong>
+                            <p class="text-[11px] text-indigo-800 mt-0.5">
+                                After submission, your colony showcase will be reviewed by our admin team to verify project authenticity and avoid duplicates. Once approved, it will be published live with direct WhatsApp lead routing to your profile.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -139,7 +154,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">City <span class="text-rose-500">*</span></label>
-                    <input type="text" name="city" list="cities_list" value="{{ old('city') }}" required placeholder="e.g. Indore, Bhopal, Ujjain" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="city" id="broker_city_input" list="cities_list" value="{{ old('city') }}" required placeholder="e.g. Indore, Bhopal, Ujjain" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                     <datalist id="cities_list">
                         @foreach($cities as $c)
                             <option value="{{ $c->name }}"></option>
@@ -585,6 +600,63 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+
+    // Live Debounced Duplicate Colony Detection
+    const nameInput = document.getElementById('broker_colony_name');
+    const cityInput = document.getElementById('broker_city_input');
+    const duplicateBox = document.getElementById('duplicateAlertBox');
+    const duplicateList = document.getElementById('duplicateList');
+
+    let debounceTimer = null;
+    function checkDuplicateColony() {
+        clearTimeout(debounceTimer);
+        const name = nameInput ? nameInput.value.trim() : '';
+        if (name.length < 3) {
+            if (duplicateBox) duplicateBox.classList.add('hidden');
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            const city = cityInput ? cityInput.value.trim() : '';
+            const url = new URL("{{ route('agent.colonies.check-duplicate') }}", window.location.origin);
+            url.searchParams.append('name', name);
+            if (city) url.searchParams.append('city', city);
+
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.found && data.duplicates.length > 0) {
+                        duplicateList.innerHTML = data.duplicates.map(d => `
+                            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-amber-200">
+                                <div>
+                                    <strong class="font-extrabold text-slate-800">${d.name}</strong>
+                                    <span class="text-slate-500 text-[10px] ml-1">(${d.locality || d.city || 'Indore'})</span>
+                                    ${d.is_verified ? '<span class="ml-1 text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-bold">Verified</span>' : '<span class="ml-1 text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">Unverified</span>'}
+                                </div>
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-[10px] text-slate-500">${d.properties_count} Properties</span>
+                                    <a href="${d.url}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-extrabold text-[10px] flex items-center gap-1">
+                                        View <i class="fas fa-external-link-alt text-[8px]"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        `).join('');
+                        duplicateBox.classList.remove('hidden');
+                    } else {
+                        duplicateBox.classList.add('hidden');
+                    }
+                })
+                .catch(() => {});
+        }, 350);
+    }
+
+    if (nameInput) {
+        nameInput.addEventListener('input', checkDuplicateColony);
+    }
+    if (cityInput) {
+        cityInput.addEventListener('input', checkDuplicateColony);
+        cityInput.addEventListener('change', checkDuplicateColony);
+    }
 });
 </script>
 @endpush

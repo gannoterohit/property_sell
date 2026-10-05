@@ -49,6 +49,7 @@ class ColonyController extends Controller
         $stats = [
             'total'       => Colony::count(),
             'active'      => Colony::where('status', 'active')->count(),
+            'pending'     => Colony::where('status', 'pending_verification')->count(),
             'total_units' => Colony::sum('total_units'),
             'total_leads' => ColonyEnquiry::count(),
         ];
@@ -85,17 +86,31 @@ class ColonyController extends Controller
         // Process Unit Configurations from dynamic table
         $validated['unit_configurations'] = $this->processUnitConfigurations($request);
 
-        // Process Highlights & Amenities
+        // Process Highlights, Amenities & Nearby Places
         $validated['highlights'] = $this->cleanArrayInput($request->input('highlights'));
         $validated['amenities'] = $this->cleanArrayInput($request->input('amenities'));
         $validated['specifications'] = $this->cleanKeyValueInput($request->input('specifications'));
+        $validated['nearby_places'] = $this->processNearbyPlaces($request);
 
         // Assign current user if not provided
         if (empty($validated['user_id'])) {
             $validated['user_id'] = Auth::id();
         }
 
+        // Sync City string from City model if city_id provided
+        if (!empty($validated['city_id'])) {
+            $cityObj = City::find($validated['city_id']);
+            if ($cityObj) {
+                $validated['city'] = $cityObj->name;
+                if (empty($validated['state']) && !empty($cityObj->state)) {
+                    $validated['state'] = $cityObj->state;
+                }
+            }
+        }
+
         $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['is_verified'] = $request->boolean('is_verified');
+        $validated['gated_campus'] = $request->boolean('gated_campus', true);
         $validated['rera_approved'] = $request->boolean('rera_approved');
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
@@ -157,12 +172,26 @@ class ColonyController extends Controller
         // Process Unit Configurations
         $validated['unit_configurations'] = $this->processUnitConfigurations($request);
 
-        // Process Highlights & Amenities
+        // Process Highlights, Amenities & Nearby Places
         $validated['highlights'] = $this->cleanArrayInput($request->input('highlights'));
         $validated['amenities'] = $this->cleanArrayInput($request->input('amenities'));
         $validated['specifications'] = $this->cleanKeyValueInput($request->input('specifications'));
+        $validated['nearby_places'] = $this->processNearbyPlaces($request);
+
+        // Sync City string from City model if city_id provided
+        if (!empty($validated['city_id'])) {
+            $cityObj = City::find($validated['city_id']);
+            if ($cityObj) {
+                $validated['city'] = $cityObj->name;
+                if (empty($validated['state']) && !empty($cityObj->state)) {
+                    $validated['state'] = $cityObj->state;
+                }
+            }
+        }
 
         $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['is_verified'] = $request->boolean('is_verified');
+        $validated['gated_campus'] = $request->boolean('gated_campus', true);
         $validated['rera_approved'] = $request->boolean('rera_approved');
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
@@ -187,18 +216,91 @@ class ColonyController extends Controller
     }
 
     /**
-     * Remove the specified colony
+     * Remove the specified colony (with property protection)
      */
     public function destroy(Colony $colony)
     {
         $name = $colony->name;
 
-        // Delete all associated files
-        $this->colonyMediaService->deleteColonyMedia($colony);
+        // Prevent accidental deletion if colony has properties attached
+        if ($colony->rooms()->count() > 0) {
+            $colony->status = 'inactive';
+            $colony->save();
+            return redirect()->back()->with('warning', "Colony '{$name}' has active properties attached. It has been marked Inactive instead of deleting to protect property data.");
+        }
 
+        // Soft delete the colony (keeps media safe)
         $colony->delete();
 
-        return redirect()->route('admin.colonies.index')->with('success', "Colony '{$name}' deleted successfully.");
+        return redirect()->route('admin.colonies.index')->with('success', "Colony '{$name}' archived successfully.");
+    }
+
+    /**
+     * Approve and verify a pending colony
+     */
+    public function approve(Colony $colony)
+    {
+        $colony->status = 'active';
+        $colony->is_verified = true;
+        $colony->save();
+
+        return redirect()->back()->with('success', "Colony '{$colony->name}' has been verified and published live!");
+    }
+
+    /**
+     * Check for potential duplicate colonies (AJAX endpoint)
+     */
+    public function checkDuplicate(Request $request)
+    {
+        $rawName = trim((string)$request->query('name', ''));
+        if (strlen($rawName) < 3) {
+            return response()->json(['found' => false, 'duplicates' => []]);
+        }
+
+        $cityId = $request->query('city_id');
+        $cityName = trim((string)$request->query('city', ''));
+        $excludeId = $request->query('exclude_id');
+
+        // Clean common noise words
+        $cleanName = preg_replace('/\b(colony|township|society|enclave|residency|city|phase|scheme|nagar|heights|plots)\b/i', '', $rawName);
+        $cleanName = trim(preg_replace('/[^a-zA-Z0-9\s]/', '', $cleanName));
+
+        $query = Colony::query()
+            ->withCount('rooms')
+            ->when($excludeId, fn($q) => $q->where('id', '!=', $excludeId));
+
+        if ($cityId) {
+            $query->where(function ($q) use ($cityId, $cityName) {
+                $q->where('city_id', $cityId)
+                  ->when($cityName, fn($sub) => $sub->orWhere('city', 'like', "%{$cityName}%"));
+            });
+        } elseif ($cityName) {
+            $query->where('city', 'like', "%{$cityName}%");
+        }
+
+        $duplicates = $query->where(function ($q) use ($rawName, $cleanName) {
+            $q->where('name', 'like', "%{$rawName}%");
+            if (strlen($cleanName) >= 3) {
+                $q->orWhere('name', 'like', "%{$cleanName}%");
+            }
+        })
+        ->take(4)
+        ->get(['id', 'slug', 'name', 'locality', 'city', 'status', 'is_verified']);
+
+        return response()->json([
+            'found' => $duplicates->isNotEmpty(),
+            'count' => $duplicates->count(),
+            'duplicates' => $duplicates->map(fn($d) => [
+                'id' => $d->id,
+                'name' => $d->name,
+                'locality' => $d->locality ?? $d->city,
+                'city' => $d->city,
+                'status' => $d->status,
+                'is_verified' => (bool)$d->is_verified,
+                'properties_count' => $d->rooms_count,
+                'url' => route('colonies.show', $d->slug ?: $d->id),
+            ]),
+        ]);
     }
 
     /**
@@ -360,6 +462,7 @@ class ColonyController extends Controller
     {
         return $request->validate([
             'user_id' => 'nullable|exists:users,id',
+            'city_id' => 'nullable|exists:cities,id',
             'name' => 'required|string|max:190',
             'slug' => 'nullable|string|max:190|unique:colonies,slug,' . ($colonyId ?: 'NULL'),
             'developer_name' => 'nullable|string|max:190',
@@ -367,8 +470,10 @@ class ColonyController extends Controller
             'developer_logo' => 'nullable|image|max:2048',
             'project_type' => 'required|in:plotted_development,built_houses,multistorey_apartments,mixed_township',
             'tagline' => 'nullable|string|max:255',
-            'city' => 'required|string|max:100',
+            'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
+            'locality' => 'nullable|string|max:150',
+            'sub_locality' => 'nullable|string|max:150',
             'address' => 'required|string|max:255',
             'landmark' => 'nullable|string|max:190',
             'pincode' => 'nullable|string|max:10',
@@ -380,10 +485,18 @@ class ColonyController extends Controller
             'tncp_approved' => 'nullable|boolean',
             'bank_approved' => 'nullable|boolean',
             'approved_banks' => 'nullable|string|max:500',
+            'gated_campus' => 'nullable|boolean',
+            'road_type' => 'nullable|string|max:50',
+            'internal_road_width_ft' => 'nullable|integer|min:0',
+            'water_supply' => 'nullable|string|max:120',
+            'electricity_type' => 'nullable|string|max:80',
+            'drainage_type' => 'nullable|string|max:80',
+            'maintenance_charges' => 'nullable|string|max:100',
             'launch_year' => 'nullable|integer|min:1990|max:2035',
             'possession_date' => 'nullable|string|max:100',
-            'status' => 'required|in:draft,active,inactive,sold_out',
+            'status' => 'required|in:draft,active,inactive,sold_out,pending_verification',
             'is_featured' => 'nullable|boolean',
+            'is_verified' => 'nullable|boolean',
             'min_price' => 'nullable|numeric|min:0',
             'max_price' => 'nullable|numeric|min:0',
             'price_prefix' => 'nullable|string|max:20',
@@ -472,6 +585,31 @@ class ColonyController extends Controller
             if (isset($row['key'], $row['value']) && trim((string)$row['key']) !== '') {
                 $cleaned[trim((string)$row['key'])] = trim((string)$row['value']);
             }
+        }
+
+        return !empty($cleaned) ? $cleaned : null;
+    }
+
+    /**
+     * Process nearby places / connectivity from dynamic form
+     */
+    protected function processNearbyPlaces(Request $request): ?array
+    {
+        $places = $request->input('nearby_places');
+        if (!is_array($places) || empty($places)) {
+            return null;
+        }
+
+        $cleaned = [];
+        foreach ($places as $item) {
+            $name = trim((string)($item['name'] ?? ''));
+            if ($name === '') continue;
+
+            $cleaned[] = [
+                'category' => trim((string)($item['category'] ?? 'Landmark')),
+                'name'     => $name,
+                'distance' => trim((string)($item['distance'] ?? '')),
+            ];
         }
 
         return !empty($cleaned) ? $cleaned : null;

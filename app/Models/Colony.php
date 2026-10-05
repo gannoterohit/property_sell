@@ -8,14 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Colony extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
+        'city_id',
         'name',
         'slug',
         'tagline',
@@ -23,6 +25,8 @@ class Colony extends Model
         'city',
         'state',
         'locality',
+        'sub_locality',
+        'pincode',
         'address',
         'landmark',
         'latitude',
@@ -32,6 +36,13 @@ class Colony extends Model
         'total_units',
         'available_units',
         'road_width_ft',
+        'internal_road_width_ft',
+        'road_type',
+        'water_supply',
+        'electricity_type',
+        'drainage_type',
+        'maintenance_charges',
+        'gated_campus',
         'plot_min_size',
         'plot_max_size',
         'price_starting_from',
@@ -40,6 +51,7 @@ class Colony extends Model
         'rate_per_sqft',
         'possession_status',
         'possession_date',
+        'launch_year',
         'rera_number',
         'rera_approved',
         'tncp_approved',
@@ -55,6 +67,7 @@ class Colony extends Model
         'highlights',
         'unit_configurations',
         'specifications',
+        'nearby_places',
         'developer_name',
         'developer_logo',
         'developer_phone',
@@ -64,6 +77,7 @@ class Colony extends Model
         'description',
         'status',
         'is_featured',
+        'is_verified',
         'views_count',
         'leads_count',
         'meta_title',
@@ -84,26 +98,31 @@ class Colony extends Model
     ];
 
     protected $casts = [
-        'gallery_images'      => 'array',
-        'floor_plan_images'   => 'array',
-        'amenities'           => 'array',
-        'highlights'          => 'array',
-        'unit_configurations' => 'array',
-        'specifications'      => 'array',
-        'price_starting_from' => 'decimal:2',
-        'price_max'           => 'decimal:2',
-        'rate_per_sqft'       => 'decimal:2',
-        'plot_min_size'       => 'decimal:2',
-        'plot_max_size'       => 'decimal:2',
-        'rera_approved'       => 'boolean',
-        'tncp_approved'       => 'boolean',
-        'bank_approved'       => 'boolean',
-        'is_featured'         => 'boolean',
-        'total_units'         => 'integer',
-        'available_units'     => 'integer',
-        'road_width_ft'       => 'integer',
-        'views_count'         => 'integer',
-        'leads_count'         => 'integer',
+        'gallery_images'         => 'array',
+        'floor_plan_images'      => 'array',
+        'amenities'              => 'array',
+        'highlights'             => 'array',
+        'unit_configurations'    => 'array',
+        'specifications'         => 'array',
+        'nearby_places'          => 'array',
+        'price_starting_from'    => 'decimal:2',
+        'price_max'              => 'decimal:2',
+        'rate_per_sqft'          => 'decimal:2',
+        'plot_min_size'          => 'decimal:2',
+        'plot_max_size'          => 'decimal:2',
+        'rera_approved'          => 'boolean',
+        'tncp_approved'          => 'boolean',
+        'bank_approved'          => 'boolean',
+        'gated_campus'           => 'boolean',
+        'is_featured'            => 'boolean',
+        'is_verified'            => 'boolean',
+        'total_units'            => 'integer',
+        'available_units'        => 'integer',
+        'road_width_ft'          => 'integer',
+        'internal_road_width_ft' => 'integer',
+        'launch_year'            => 'integer',
+        'views_count'            => 'integer',
+        'leads_count'            => 'integer',
     ];
 
     protected static function boot()
@@ -124,7 +143,20 @@ class Colony extends Model
             if (empty($colony->locality)) {
                 $colony->locality = $colony->city;
             }
+
+            // Sync city string if city_id is given
+            if (!empty($colony->city_id) && empty($colony->city)) {
+                $c = City::find($colony->city_id);
+                if ($c) {
+                    $colony->city = $c->name;
+                }
+            }
         });
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class, 'city_id');
     }
 
     public function user(): BelongsTo

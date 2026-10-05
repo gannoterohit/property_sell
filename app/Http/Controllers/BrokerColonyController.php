@@ -87,15 +87,33 @@ class BrokerColonyController extends Controller
         $validated['amenities'] = $this->cleanArrayInput($request->input('amenities'));
 
         $validated['user_id'] = Auth::id();
+        if (!empty($validated['city_id'])) {
+            $cityObj = City::find($validated['city_id']);
+            if ($cityObj) {
+                $validated['city'] = $cityObj->name;
+                if (empty($validated['state']) && !empty($cityObj->state)) {
+                    $validated['state'] = $cityObj->state;
+                }
+            }
+        }
         $validated['rera_approved'] = $request->boolean('rera_approved');
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
-        $validated['status'] = $request->input('status', 'active');
+        $validated['status'] = 'pending_verification';
+        $validated['is_verified'] = false;
 
         $colony = Colony::create($validated);
 
-        return redirect()->route('agent.colonies.edit', $colony)->with('success', "Colony '{$colony->name}' created successfully and is now live!");
+        return redirect()->route('agent.colonies.index')->with('success', "Colony '{$colony->name}' submitted successfully! It is currently under review by admin and will go live once verified.");
+    }
+
+    /**
+     * Check for potential duplicate colonies (AJAX)
+     */
+    public function checkDuplicate(Request $request)
+    {
+        return app(\App\Http\Controllers\Admin\ColonyController::class)->checkDuplicate($request);
     }
 
     /**
@@ -341,12 +359,16 @@ class BrokerColonyController extends Controller
     {
         return $request->validate([
             'name' => 'required|string|max:190',
+            'city_id' => 'nullable|exists:cities,id',
             'slug' => 'nullable|string|max:190|unique:colonies,slug,' . ($colonyId ?: 'NULL'),
             'developer_name' => 'nullable|string|max:190',
             'project_type' => 'required|in:plotted_development,built_houses,multistorey_apartments,mixed_township',
             'tagline' => 'nullable|string|max:255',
-            'city' => 'required|string|max:100',
+            'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
+            'locality' => 'nullable|string|max:150',
+            'sub_locality' => 'nullable|string|max:150',
+            'pincode' => 'nullable|string|max:10',
             'address' => 'required|string|max:255',
             'landmark' => 'nullable|string|max:190',
             'latitude' => 'nullable|numeric|between:-90,90',
@@ -357,6 +379,13 @@ class BrokerColonyController extends Controller
             'tncp_approved' => 'nullable|boolean',
             'bank_approved' => 'nullable|boolean',
             'approved_banks' => 'nullable|string|max:500',
+            'gated_campus' => 'nullable|boolean',
+            'road_type' => 'nullable|string|max:50',
+            'internal_road_width_ft' => 'nullable|integer|min:0',
+            'water_supply' => 'nullable|string|max:120',
+            'electricity_type' => 'nullable|string|max:80',
+            'drainage_type' => 'nullable|string|max:80',
+            'maintenance_charges' => 'nullable|string|max:100',
             'possession_date' => 'nullable|string|max:100',
             'status' => 'required|in:active,draft,sold_out',
             'min_price' => 'nullable|numeric|min:0',

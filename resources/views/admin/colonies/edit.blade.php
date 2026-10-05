@@ -10,7 +10,7 @@
         border: 1px solid #e2e8f0;
         border-radius: 1rem;
         padding: 1.5rem;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
         margin-bottom: 1.5rem;
     }
     .form-section-header {
@@ -20,6 +20,13 @@
         margin-bottom: 1.25rem;
         padding-bottom: 0.75rem;
         border-bottom: 1px solid #f1f5f9;
+    }
+    .quick-nav-pill {
+        transition: all 0.2s ease;
+    }
+    .quick-nav-pill:hover {
+        background-color: #f1f5f9;
+        color: #4f46e5;
     }
 </style>
 @endpush
@@ -32,20 +39,33 @@
             <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
                 <a href="{{ route('admin.colonies.index') }}" class="hover:text-indigo-600">Colonies</a>
                 <span>/</span>
-                <span class="text-slate-900">Edit #{{ $colony->id }}</span>
+                <span class="text-slate-900 font-extrabold">Edit #{{ $colony->id }}</span>
             </div>
-            <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Edit Colony: {{ $colony->name }}</h1>
+            <h1 class="mt-1 text-2xl font-black text-slate-950">Edit Colony: {{ $colony->name }}</h1>
             <p class="text-xs text-slate-500 mt-0.5">Updated at {{ $colony->updated_at->format('d M Y, h:i A') }}</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('colonies.show', $colony->slug) }}" target="_blank" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition">
-                <i class="fas fa-arrow-up-right-from-square"></i> Preview on Site
+                <i class="fas fa-arrow-up-right-from-square"></i> Preview Live
             </a>
             <a href="{{ route('admin.colonies.index') }}" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
                 <i class="fas fa-arrow-left mr-1.5"></i> Back to List
             </a>
         </div>
     </header>
+
+    <!-- Quick Navigation Bar for large forms -->
+    <nav class="bg-white border border-slate-200/90 rounded-2xl p-2.5 shadow-2xs flex items-center gap-2 overflow-x-auto text-xs font-bold text-slate-600 hide-scrollbar sticky top-4 z-20">
+        <a href="#sec-basic" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-info-circle mr-1 text-indigo-500"></i> 1. Basic Info</a>
+        <a href="#sec-location" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-location-dot mr-1 text-rose-500"></i> 2. Location</a>
+        <a href="#sec-infrastructure" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-city mr-1 text-teal-500"></i> 3. Infrastructure</a>
+        <a href="#sec-legal" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-shield-halved mr-1 text-blue-500"></i> 4. Approvals</a>
+        <a href="#sec-pricing" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-indian-rupee-sign mr-1 text-emerald-500"></i> 5. Pricing & Scale</a>
+        <a href="#sec-cuttings" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-cubes mr-1 text-amber-500"></i> 6. Plot Cuttings</a>
+        <a href="#sec-connectivity" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-route mr-1 text-purple-500"></i> 7. Connectivity</a>
+        <a href="#sec-media" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-images mr-1 text-sky-500"></i> 8. Media & Naksha</a>
+        <a href="#sec-partners" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-handshake mr-1 text-indigo-600"></i> 9. Brokers</a>
+    </nav>
 
     @if(isset($errors) && $errors->any())
         <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">
@@ -63,21 +83,32 @@
         @method('PUT')
 
         <!-- 1. Basic Information -->
-        <div class="form-section-card">
+        <div class="form-section-card" id="sec-basic">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-info-circle"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Basic Information</h2>
-                    <p class="text-[11px] text-slate-500">Colony name, slug, developer details and development type.</p>
+                    <h2 class="text-sm font-extrabold text-slate-900">1. Basic Information</h2>
+                    <p class="text-[11px] text-slate-500">Colony name, slug, developer details and project type.</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony / Township Name <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" value="{{ old('name', $colony->name) }}" required placeholder="e.g. Shree Ram Enclave" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="name" id="colony_name" value="{{ old('name', $colony->name) }}" required placeholder="e.g. Shree Ram Enclave" autocomplete="off" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    
+                    <!-- Live Duplicate Detection Warning Box -->
+                    <div id="duplicateAlertBox" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="flex items-center justify-between text-amber-800 text-xs font-bold mb-1.5">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fas fa-triangle-exclamation text-amber-600"></i>
+                                <span>Possible Duplicate Colony Found:</span>
+                            </span>
+                        </div>
+                        <div id="duplicateList" class="space-y-1.5 text-[11px]"></div>
+                    </div>
                 </div>
 
                 <div>
@@ -102,99 +133,80 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Developer Logo <span class="text-slate-400 font-normal">(PNG/JPG, max 2MB)</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Developer Logo</label>
                     @if($colony->developer_logo)
-                        <div class="mb-2 flex items-center gap-3">
-                            <img src="{{ $colony->developer_logo_url }}" alt="Developer Logo" class="h-10 w-auto max-w-[120px] object-contain rounded border border-slate-200 p-1 bg-white">
-                            <span class="text-[10px] text-slate-500">Current Logo</span>
+                        <div class="mb-2 h-10 w-24 rounded-lg overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center p-1">
+                            <img src="{{ $colony->developer_logo_url }}" alt="Logo" class="max-h-full max-w-full object-contain">
                         </div>
                     @endif
                     <input type="file" name="developer_logo" accept="image/*" class="w-full rounded-xl border border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
                 </div>
 
-                <div class="md:col-span-2">
+                <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Headline</label>
                     <input type="text" name="tagline" value="{{ old('tagline', $colony->tagline) }}" placeholder="e.g. Premium RERA Approved Gated Township" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">RERA Number</label>
-                    <input type="text" name="rera_number" value="{{ old('rera_number', $colony->rera_number) }}" placeholder="e.g. P-IND-24-1234" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Status <span class="text-rose-500">*</span></label>
                     <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                         <option value="active" {{ old('status', $colony->status) == 'active' ? 'selected' : '' }}>Active (Publicly Live)</option>
-                        <option value="draft" {{ old('status', $colony->status) == 'draft' ? 'selected' : '' }}>Draft</option>
+                        <option value="draft" {{ old('status', $colony->status) == 'draft' ? 'selected' : '' }}>Draft (Hidden)</option>
                         <option value="sold_out" {{ old('status', $colony->status) == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
                         <option value="inactive" {{ old('status', $colony->status) == 'inactive' ? 'selected' : '' }}>Inactive</option>
                     </select>
                 </div>
 
-                <!-- Legal Approvals & Bank Finance -->
-                <div class="md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <span class="block text-xs font-black text-slate-800 uppercase tracking-wider mb-2.5">
-                        <i class="fas fa-shield-halved text-indigo-600 mr-1"></i> Government Approvals & Bank Loan Facility
-                    </span>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label class="inline-flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
-                            <input type="checkbox" name="rera_approved" value="1" {{ old('rera_approved', $colony->rera_approved) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                            <span class="text-xs font-bold text-slate-700">RERA Approved</span>
-                        </label>
-
-                        <label class="inline-flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
-                            <input type="checkbox" name="tncp_approved" value="1" {{ old('tncp_approved', $colony->tncp_approved) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                            <span class="text-xs font-bold text-slate-700">T&CP Approved (Town & Country)</span>
-                        </label>
-
-                        <label class="inline-flex items-center gap-2 cursor-pointer bg-white p-2.5 rounded-lg border border-slate-200">
-                            <input type="checkbox" name="bank_approved" value="1" {{ old('bank_approved', $colony->bank_approved) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                            <span class="text-xs font-bold text-slate-700">Bank Loan Approved (80% Loan)</span>
-                        </label>
-                    </div>
-
-                    <div class="mt-3">
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Approved Banks (e.g. SBI, HDFC, ICICI, LIC Housing Finance, PNB)</label>
-                        <input type="text" name="approved_banks" value="{{ old('approved_banks', $colony->approved_banks) }}" placeholder="e.g. SBI, HDFC Bank, ICICI Bank, LIC Housing Finance" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                    </div>
-                </div>
-
-                <div class="md:col-span-2 flex items-center gap-6 pt-1">
+                <div class="flex items-center gap-6 pt-6">
                     <label class="inline-flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $colony->is_featured) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                        <span class="text-xs font-bold text-slate-700">Featured Spotlight (VIP badge on homepage)</span>
+                        <span class="text-xs font-bold text-slate-700">VIP Spotlight (Homepage featured badge)</span>
+                    </label>
+
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="is_verified" value="1" {{ old('is_verified', $colony->is_verified) ? 'checked' : '' }} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-xs font-bold text-emerald-800"><i class="fas fa-circle-check text-emerald-600"></i> Platform Verified</span>
                     </label>
                 </div>
             </div>
         </div>
 
-        <!-- 2. Location Details -->
-        <div class="form-section-card">
+        <!-- 2. Location & Address -->
+        <div class="form-section-card" id="sec-location">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 text-sm">
                     <i class="fas fa-location-dot"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Location & Coordinates</h2>
-                    <p class="text-[11px] text-slate-500">Address, city, nearby landmark, and map location.</p>
+                    <h2 class="text-sm font-extrabold text-slate-900">2. Location & Address</h2>
+                    <p class="text-[11px] text-slate-500">City, locality, sub-locality, and map coordinates.</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- City Dropdown -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">City <span class="text-rose-500">*</span></label>
-                    <input type="text" name="city" list="cities_list" value="{{ old('city', $colony->city) }}" required placeholder="e.g. Indore" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                    <datalist id="cities_list">
+                    <select name="city_id" id="citySelect" class="w-full rounded-xl border-slate-200 text-xs font-bold focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">Select City</option>
                         @foreach($cities as $c)
-                            <option value="{{ $c->name }}"></option>
+                            <option value="{{ $c->id }}" data-name="{{ $c->name }}" data-state="{{ $c->state }}"
+                                {{ (old('city_id', $colony->city_id) == $c->id || old('city', $colony->city) == $c->name) ? 'selected' : '' }}>
+                                {{ $c->name }} ({{ $c->state ?? 'MP' }})
+                            </option>
                         @endforeach
-                    </datalist>
+                    </select>
+                    <input type="hidden" name="city" id="cityNameInput" value="{{ old('city', $colony->city) }}">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">State</label>
-                    <input type="text" name="state" value="{{ old('state', $colony->state) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Main Locality / Corridor</label>
+                    <input type="text" name="locality" value="{{ old('locality', $colony->locality) }}" placeholder="e.g. AB Bypass Road" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Sub-locality / Ward / Sector</label>
+                    <input type="text" name="sub_locality" value="{{ old('sub_locality', $colony->sub_locality) }}" placeholder="e.g. Scheme 140" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div class="md:col-span-2">
@@ -203,8 +215,18 @@
                 </div>
 
                 <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code</label>
+                    <input type="text" name="pincode" value="{{ old('pincode', $colony->pincode) }}" maxlength="10" placeholder="e.g. 452016" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Key Landmark</label>
                     <input type="text" name="landmark" value="{{ old('landmark', $colony->landmark) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">State</label>
+                    <input type="text" name="state" id="stateInput" value="{{ old('state', $colony->state) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
@@ -224,14 +246,137 @@
             </div>
         </div>
 
-        <!-- 3. Scale, Sizing & Pricing -->
-        <div class="form-section-card">
+        <!-- 3. Infrastructure & Society Specs -->
+        <div class="form-section-card" id="sec-infrastructure">
+            <div class="form-section-header">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600 text-sm">
+                    <i class="fas fa-city"></i>
+                </span>
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">3. Infrastructure & Society Specifications</h2>
+                    <p class="text-[11px] text-slate-500">Road width, gated campus status, water, electricity and utilities.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Gated Campus Security</label>
+                    <div class="flex items-center gap-4 pt-2">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-700">
+                            <input type="radio" name="gated_campus" value="1" {{ old('gated_campus', $colony->gated_campus ?? 1) == 1 ? 'checked' : '' }} class="text-indigo-600 focus:ring-indigo-500">
+                            <span>Yes, Gated Society</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-slate-700">
+                            <input type="radio" name="gated_campus" value="0" {{ old('gated_campus', $colony->gated_campus ?? 1) == 0 ? 'checked' : '' }} class="text-indigo-600 focus:ring-indigo-500">
+                            <span>Open Colony / Non-Gated</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Road Construction Type</label>
+                    <select name="road_type" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="RCC Concrete Road" {{ old('road_type', $colony->road_type) == 'RCC Concrete Road' ? 'selected' : '' }}>RCC Concrete Road (Heavy Duty)</option>
+                        <option value="Tar / Damar Road" {{ old('road_type', $colony->road_type) == 'Tar / Damar Road' ? 'selected' : '' }}>Tar / Asphalt (Damar) Road</option>
+                        <option value="Paver Blocks Road" {{ old('road_type', $colony->road_type) == 'Paver Blocks Road' ? 'selected' : '' }}>Interlocking Paver Blocks</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Main Entrance Road Width (Feet)</label>
+                    <input type="number" name="road_width_ft" value="{{ old('road_width_ft', $colony->road_width_ft) }}" placeholder="e.g. 60 or 80" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Internal Road Width (Feet)</label>
+                    <input type="number" name="internal_road_width_ft" value="{{ old('internal_road_width_ft', $colony->internal_road_width_ft) }}" placeholder="e.g. 30 or 40" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Water Supply Source</label>
+                    <input type="text" name="water_supply" value="{{ old('water_supply', $colony->water_supply) }}" placeholder="e.g. Narmada Line + 24/7 Borewell" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Electricity Infrastructure</label>
+                    <select name="electricity_type" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="Underground Cabling" {{ old('electricity_type', $colony->electricity_type) == 'Underground Cabling' ? 'selected' : '' }}>Underground Cabling (Premium)</option>
+                        <option value="Overhead Transformer & Poles" {{ old('electricity_type', $colony->electricity_type) == 'Overhead Transformer & Poles' ? 'selected' : '' }}>Overhead Transformer & Poles</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Drainage & Sewage System</label>
+                    <select name="drainage_type" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="Underground Drainage Connected" {{ old('drainage_type', $colony->drainage_type) == 'Underground Drainage Connected' ? 'selected' : '' }}>Underground Drainage Connected</option>
+                        <option value="Septic Tank with Soak Pit" {{ old('drainage_type', $colony->drainage_type) == 'Septic Tank with Soak Pit' ? 'selected' : '' }}>Septic Tank with Soak Pit</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Maintenance Charges</label>
+                    <input type="text" name="maintenance_charges" value="{{ old('maintenance_charges', $colony->maintenance_charges) }}" placeholder="e.g. ₹1.5/sqft or ₹1,200/month" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Colony Established / Launch Year</label>
+                    <input type="number" name="launch_year" value="{{ old('launch_year', $colony->launch_year) }}" placeholder="e.g. 2022" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Legal Approvals & Bank Finance -->
+        <div class="form-section-card" id="sec-legal">
+            <div class="form-section-header">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-sm">
+                    <i class="fas fa-shield-halved"></i>
+                </span>
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">4. Legal & Government Approvals</h2>
+                    <p class="text-[11px] text-slate-500">RERA certification, T&CP layout permission, and bank loan approvals.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">
+                        <input type="checkbox" name="rera_approved" value="1" {{ old('rera_approved', $colony->rera_approved) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                        <span class="text-xs font-bold text-slate-800">RERA Approved Project</span>
+                    </label>
+
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">
+                        <input type="checkbox" name="tncp_approved" value="1" {{ old('tncp_approved', $colony->tncp_approved) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                        <span class="text-xs font-bold text-slate-800">T&CP Sanctioned Layout</span>
+                    </label>
+
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">
+                        <input type="checkbox" name="bank_approved" value="1" {{ old('bank_approved', $colony->bank_approved) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                        <span class="text-xs font-bold text-slate-800">Bank Loan Pre-Approved</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">RERA Registration Number</label>
+                        <input type="text" name="rera_number" value="{{ old('rera_number', $colony->rera_number) }}" placeholder="e.g. P-IND-24-1234" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Approved Banks (e.g. SBI, HDFC, ICICI, LIC Housing Finance)</label>
+                        <input type="text" name="approved_banks" value="{{ old('approved_banks', $colony->approved_banks) }}" placeholder="e.g. SBI, HDFC Bank, ICICI Bank, LIC Housing Finance" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Scale, Sizing & Pricing Overview -->
+        <div class="form-section-card" id="sec-pricing">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 text-sm">
                     <i class="fas fa-indian-rupee-sign"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Pricing & Sizing Overview</h2>
+                    <h2 class="text-sm font-extrabold text-slate-900">5. Pricing & Scale Overview</h2>
                     <p class="text-[11px] text-slate-500">Starting budgets, rate per sq.ft, total plots and road sizes.</p>
                 </div>
             </div>
@@ -249,17 +394,17 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Price Prefix</label>
-                    <input type="text" name="price_prefix" value="{{ old('price_prefix', $colony->price_prefix) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="price_prefix" value="{{ old('price_prefix', $colony->price_prefix ?? 'Starting from') }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Min Price / Sq.ft (₹)</label>
-                    <input type="number" step="any" name="price_per_sqft_min" value="{{ old('price_per_sqft_min', $colony->price_per_sqft_min) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="price_per_sqft_min" value="{{ old('price_per_sqft_min', $colony->price_per_sqft_min) }}" placeholder="e.g. 2200" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Max Price / Sq.ft (₹)</label>
-                    <input type="number" step="any" name="price_per_sqft_max" value="{{ old('price_per_sqft_max', $colony->price_per_sqft_max) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="price_per_sqft_max" value="{{ old('price_per_sqft_max', $colony->price_per_sqft_max) }}" placeholder="e.g. 3500" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
@@ -278,41 +423,26 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Main Road Width (Feet)</label>
-                    <input type="number" name="road_width_ft" value="{{ old('road_width_ft', $colony->road_width_ft) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Plot Min Size (Sq.ft)</label>
-                    <input type="number" step="any" name="plot_min_size" value="{{ old('plot_min_size', $colony->plot_min_size) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Plot Max Size (Sq.ft)</label>
-                    <input type="number" step="any" name="plot_max_size" value="{{ old('plot_max_size', $colony->plot_max_size) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Possession Date</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Possession Status / Date</label>
                     <input type="text" name="possession_date" value="{{ old('possession_date', $colony->possession_date) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
             </div>
         </div>
 
-        <!-- 4. Dynamic Unit Configurations -->
-        <div class="form-section-card">
+        <!-- 6. Dynamic Unit Configurations -->
+        <div class="form-section-card" id="sec-cuttings">
             <div class="form-section-header justify-between">
                 <div class="flex items-center gap-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 text-sm">
                         <i class="fas fa-cubes"></i>
                     </span>
                     <div>
-                        <h2 class="text-sm font-extrabold text-slate-900">Unit Configurations</h2>
+                        <h2 class="text-sm font-extrabold text-slate-900">6. Unit Configurations & Plot Cuttings</h2>
                         <p class="text-[11px] text-slate-500">Manage plot sizes, floor areas, dimensions, and prices.</p>
                     </div>
                 </div>
                 <button type="button" id="addUnitRowBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition">
-                    <i class="fas fa-plus text-[10px]"></i> Add Unit Row
+                    <i class="fas fa-plus text-[10px]"></i> Add Plot Size Row
                 </button>
             </div>
 
@@ -385,14 +515,81 @@
             </div>
         </div>
 
-        <!-- 5. Media, Master Layout Naksha & Brochure -->
-        <div class="form-section-card">
+        <!-- 7. Nearby Places & Connectivity Dynamic Rows -->
+        <div class="form-section-card" id="sec-connectivity">
+            <div class="form-section-header justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600 text-sm">
+                        <i class="fas fa-route"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">7. Nearby Places & Location Connectivity</h2>
+                        <p class="text-[11px] text-slate-500">Schools, hospitals, metro stations, highways, and shopping centers.</p>
+                    </div>
+                </div>
+                <button type="button" id="addNearbyPlaceBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-100 transition">
+                    <i class="fas fa-plus text-[10px]"></i> Add Landmark
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs" id="nearbyPlacesTable">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500">
+                            <th class="px-3 py-2.5">Category</th>
+                            <th class="px-3 py-2.5">Landmark / Place Name</th>
+                            <th class="px-3 py-2.5">Distance / Travel Time</th>
+                            <th class="px-2 py-2.5 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nearbyPlacesBody" class="divide-y divide-slate-100">
+                        @php
+                            $places = is_array($colony->nearby_places) && count($colony->nearby_places) > 0
+                                ? $colony->nearby_places
+                                : [
+                                    ['category' => 'School / College', 'name' => 'Delhi Public School (DPS)', 'distance' => '500 Meters (2 Mins)'],
+                                ];
+                        @endphp
+
+                        @foreach($places as $idx => $p)
+                            <tr class="nearby-row">
+                                <td class="px-3 py-2">
+                                    <select name="nearby_places[{{ $idx }}][category]" class="rounded-lg border-slate-200 text-xs py-1">
+                                        <option value="School / College" {{ ($p['category'] ?? '') == 'School / College' ? 'selected' : '' }}>School / College</option>
+                                        <option value="Hospital" {{ ($p['category'] ?? '') == 'Hospital' ? 'selected' : '' }}>Hospital</option>
+                                        <option value="Metro Station" {{ ($p['category'] ?? '') == 'Metro Station' ? 'selected' : '' }}>Metro Station</option>
+                                        <option value="Highway / Ring Road" {{ ($p['category'] ?? '') == 'Highway / Ring Road' ? 'selected' : '' }}>Highway / Ring Road</option>
+                                        <option value="Shopping Mall" {{ ($p['category'] ?? '') == 'Shopping Mall' ? 'selected' : '' }}>Shopping Mall</option>
+                                        <option value="Railway Station" {{ ($p['category'] ?? '') == 'Railway Station' ? 'selected' : '' }}>Railway Station</option>
+                                        <option value="Airport" {{ ($p['category'] ?? '') == 'Airport' ? 'selected' : '' }}>Airport</option>
+                                    </select>
+                                </td>
+                                <td class="px-3 py-2">
+                                    <input type="text" name="nearby_places[{{ $idx }}][name]" value="{{ $p['name'] ?? '' }}" placeholder="e.g. Bombay Hospital" class="rounded-lg border-slate-200 text-xs py-1 w-full">
+                                </td>
+                                <td class="px-3 py-2">
+                                    <input type="text" name="nearby_places[{{ $idx }}][distance]" value="{{ $p['distance'] ?? '' }}" placeholder="e.g. 1.5 km (4 mins)" class="rounded-lg border-slate-200 text-xs py-1 w-full">
+                                </td>
+                                <td class="px-2 py-2 text-center">
+                                    <button type="button" class="remove-nearby-row text-slate-400 hover:text-rose-600 p-1">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 8. Media, Master Layout Naksha & Brochure -->
+        <div class="form-section-card" id="sec-media">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600 text-sm">
                     <i class="fas fa-images"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Media, Layout Naksha & Brochure</h2>
+                    <h2 class="text-sm font-extrabold text-slate-900">8. Media, Layout Naksha & Documents</h2>
                     <p class="text-[11px] text-slate-500">Update images, master layout naksha blueprint, and PDF brochure.</p>
                 </div>
             </div>
@@ -401,7 +598,7 @@
                 <!-- Cover Image -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
-                        Main Cover Image (Banner)
+                        Main Cover Image (Grand Entrance Banner)
                     </label>
                     @if($colony->cover_image)
                         <div class="mb-2 h-24 w-36 rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
@@ -430,7 +627,7 @@
                 <!-- Sample House Gallery -->
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">
-                        Sample House & Site Gallery
+                        Sample House & Campus Gallery (Multiple Photos)
                     </label>
                     @if(is_array($colony->gallery_images) && count($colony->gallery_images) > 0)
                         <div class="flex flex-wrap gap-3 mb-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
@@ -449,23 +646,10 @@
                 </div>
 
                 <!-- Floor Plans -->
-                <div class="md:col-span-2">
+                <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">
                         Floor Plan Images
                     </label>
-                    @if(is_array($colony->floor_plan_images) && count($colony->floor_plan_images) > 0)
-                        <div class="flex flex-wrap gap-3 mb-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
-                            @foreach($colony->floor_plan_images as $fplan)
-                                <div class="relative group h-20 w-24 rounded-lg overflow-hidden border border-slate-300">
-                                    <img src="{{ asset('storage/' . $fplan) }}" class="h-full w-full object-cover">
-                                    <label class="absolute inset-x-0 bottom-0 bg-rose-600/90 text-white text-[9px] font-bold py-1 px-1.5 flex items-center justify-center gap-1 cursor-pointer">
-                                        <input type="checkbox" name="remove_floor_plan_images[]" value="{{ $fplan }}" class="rounded text-rose-600 h-3 w-3">
-                                        <span>Remove</span>
-                                    </label>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
                     <input type="file" name="floor_plan_images[]" multiple accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                 </div>
 
@@ -475,13 +659,9 @@
                         Official Project Brochure (PDF Document)
                     </label>
                     @if($colony->brochure_file)
-                        <div class="mb-2 flex items-center gap-2">
-                            <span class="inline-flex items-center gap-1 text-xs font-bold text-rose-600">
-                                <i class="fas fa-file-pdf text-sm"></i> Brochure uploaded
-                            </span>
-                            <a href="{{ route('colonies.brochure', $colony->id) }}" target="_blank" class="text-[11px] font-bold text-indigo-600 underline">
-                                Download / View
-                            </a>
+                        <div class="mb-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+                            <i class="fas fa-file-pdf text-rose-600 text-lg"></i>
+                            <a href="{{ $colony->brochure_url }}" target="_blank" class="text-indigo-600 hover:underline">Download Current Brochure</a>
                         </div>
                     @endif
                     <input type="file" name="brochure_file" accept="application/pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100">
@@ -492,12 +672,12 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">
                         Drone Video Tour / YouTube Link
                     </label>
-                    <input type="text" name="video_tour_url" value="{{ old('video_tour_url', $colony->video_tour_url) }}" placeholder="e.g. https://www.youtube.com/watch?v=..." class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="video_tour_url" value="{{ old('video_tour_url', $colony->video_tour_url ?? $colony->video_url) }}" placeholder="e.g. https://www.youtube.com/watch?v=..." class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
             </div>
         </div>
 
-        <!-- 6. Colony Overview, Amenities & Highlights -->
+        <!-- 9. Overview, Amenities & Highlights -->
         <div class="form-section-card">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600 text-sm">
@@ -505,19 +685,22 @@
                 </span>
                 <div>
                     <h2 class="text-sm font-extrabold text-slate-900">Amenities & Overview Description</h2>
-                    <p class="text-[11px] text-slate-500">Detailed writeup and key features of the township.</p>
+                    <p class="text-[11px] text-slate-500">Detailed writeup and campus amenities checklist.</p>
                 </div>
             </div>
 
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony Overview & Description</label>
-                    <textarea name="overview" rows="4" class="w-full rounded-xl border-slate-200 text-xs font-medium focus:border-indigo-500 focus:ring-indigo-500">{{ old('overview', $colony->overview) }}</textarea>
+                    <textarea name="overview" rows="4" placeholder="Explain the project location, connectivity, investment potential, and neighborhood..." class="w-full rounded-xl border-slate-200 text-xs font-medium focus:border-indigo-500 focus:ring-indigo-500">{{ old('overview', $colony->overview ?? $colony->description) }}</textarea>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Key Highlights (Comma separated)</label>
-                    <input type="text" name="highlights" value="{{ old('highlights', is_array($colony->highlights) ? implode(', ', $colony->highlights) : '') }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    @php
+                        $highlightsVal = is_array($colony->highlights) ? implode(', ', $colony->highlights) : ($colony->highlights ?? '');
+                    @endphp
+                    <input type="text" name="highlights" value="{{ old('highlights', $highlightsVal) }}" placeholder="Comma separated highlights..." class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
@@ -527,26 +710,17 @@
                             <i class="fas fa-sliders mr-1"></i> Manage Amenities & Icons
                         </a>
                     </div>
-                    @php
-                        $activeAmenities = is_array($colony->amenities) ? $colony->amenities : [];
-                        $knownLabels = ($amenityOptions ?? collect())->pluck('label')->toArray();
-                        $customAmenities = array_diff($activeAmenities, $knownLabels);
-                    @endphp
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                        @foreach(($amenityOptions ?? []) as $opt)
+                        @php
+                            $selectedAmenities = (array) old('amenities', $colony->amenities ?? []);
+                        @endphp
+                        @foreach($amenityOptions as $opt)
                             <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer text-xs font-medium text-slate-700">
-                                <input type="checkbox" name="amenities[]" value="{{ $opt->label }}" {{ in_array($opt->label, (array)old('amenities', $activeAmenities)) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <input type="checkbox" name="amenities[]" value="{{ $opt->label }}" {{ in_array($opt->label, $selectedAmenities) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                                 @if($opt->icon)
                                     <i class="fas {{ $opt->icon }} text-slate-400 text-xs shrink-0"></i>
                                 @endif
                                 <span>{{ $opt->label }}</span>
-                            </label>
-                        @endforeach
-                        @foreach($customAmenities as $customAm)
-                            <label class="flex items-center gap-2 p-2 rounded-lg border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-50 cursor-pointer text-xs font-medium text-indigo-800">
-                                <input type="checkbox" name="amenities[]" value="{{ $customAm }}" checked class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500">
-                                <i class="fas fa-check-circle text-indigo-500 text-xs shrink-0"></i>
-                                <span>{{ $customAm }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -554,83 +728,74 @@
             </div>
         </div>
 
-        <!-- 7. Contact Details for Inquiries -->
-        <div class="form-section-card">
+        <!-- 10. Contact Details & Multiple Brokers -->
+        <div class="form-section-card" id="sec-partners">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600 text-sm">
                     <i class="fas fa-headset"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Lead Contact & WhatsApp Routing</h2>
-                    <p class="text-[11px] text-slate-500">Phone & WhatsApp number that will receive instant buyer leads.</p>
+                    <h2 class="text-sm font-extrabold text-slate-900">Lead Contact & Authorized Channel Partners (Brokers)</h2>
+                    <p class="text-[11px] text-slate-500">Direct sales contact and multiple registered channel partners authorized for this colony.</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Sales Contact Person</label>
-                    <input type="text" name="contact_person" value="{{ old('contact_person', $colony->contact_person) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_person" value="{{ old('contact_person', $colony->contact_person) }}" placeholder="e.g. Sales Desk / Manager" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Calling Phone Number</label>
-                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $colony->contact_phone) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $colony->contact_phone ?? $colony->developer_phone) }}" placeholder="e.g. 9826012345" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number (For 1-Click Leads)</label>
-                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $colony->contact_whatsapp) }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $colony->contact_whatsapp ?? $colony->developer_whatsapp) }}" placeholder="e.g. 9826012345" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
             </div>
-        </div>
 
-        <!-- 8. Authorized Channel Partners & Multiple Brokers -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <div>
-                    <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                        <i class="fas fa-handshake text-indigo-600"></i> Authorized Channel Partners & Multiple Brokers
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Attach verified brokers authorized to sell plots and manage enquiries for this township.</p>
-                </div>
-                <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
-                    {{ count($availableBrokers ?? []) }} Available Brokers
+            <div class="pt-3 border-t border-slate-100">
+                <span class="block text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-2">
+                    <i class="fas fa-users-gear text-indigo-600 mr-1"></i> Attach Multiple Authorized Brokers / Channel Partners:
                 </span>
-            </div>
-
-            @if(isset($availableBrokers) && $availableBrokers->count() > 0)
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    @foreach($availableBrokers as $ab)
-                        @php
-                            $isAssigned = in_array($ab->id, $assignedBrokerIds ?? []);
-                        @endphp
-                        <label class="flex items-start gap-3 p-3 rounded-xl border {{ $isAssigned ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white' }} hover:border-indigo-300 transition cursor-pointer">
-                            <input type="checkbox" name="broker_ids[]" value="{{ $ab->id }}" {{ $isAssigned ? 'checked' : '' }} class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
-                            <div class="min-w-0 flex-1">
-                                <p class="text-xs font-extrabold text-slate-900 truncate">{{ $ab->agency_name ?: ($ab->name . ' Properties') }}</p>
-                                <p class="text-[11px] text-slate-500 font-semibold">{{ $ab->name }} • {{ $ab->city ?? 'Indore' }}</p>
-                                @if($ab->broker_license)
-                                    <p class="text-[10px] text-slate-400 mt-0.5"><i class="fas fa-id-badge mr-1"></i>{{ $ab->broker_license }}</p>
-                                @endif
-                                <div class="mt-2">
-                                    <input type="text" name="broker_designation[{{ $ab->id }}]" value="Authorized Channel Partner" placeholder="Designation" class="w-full text-[11px] font-semibold py-1 px-2 rounded-lg border border-slate-200 bg-white focus:border-indigo-500">
+                @if(isset($availableBrokers) && $availableBrokers->count() > 0)
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        @foreach($availableBrokers as $ab)
+                            @php
+                                $isAssigned = in_array($ab->id, (array)old('broker_ids', $assignedBrokerIds ?? []));
+                                $pivotDesignation = $colony->brokers->firstWhere('id', $ab->id)?->pivot->designation ?? 'Authorized Channel Partner';
+                            @endphp
+                            <label class="flex items-start gap-3 p-3 rounded-xl border {{ $isAssigned ? 'border-indigo-500 bg-indigo-50/20' : 'border-slate-200 bg-white' }} hover:border-indigo-300 transition cursor-pointer">
+                                <input type="checkbox" name="broker_ids[]" value="{{ $ab->id }}" {{ $isAssigned ? 'checked' : '' }} class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-extrabold text-slate-900 truncate">{{ $ab->agency_name ?: ($ab->name . ' Properties') }}</p>
+                                    <p class="text-[11px] text-slate-500 font-semibold">{{ $ab->name }} • {{ $ab->city ?? 'Indore' }}</p>
+                                    @if($ab->broker_license)
+                                        <p class="text-[10px] text-slate-400 mt-0.5"><i class="fas fa-id-badge mr-1"></i>{{ $ab->broker_license }}</p>
+                                    @endif
+                                    <div class="mt-2">
+                                        <input type="text" name="broker_designation[{{ $ab->id }}]" value="{{ old("broker_designation.{$ab->id}", $pivotDesignation) }}" placeholder="Designation" class="w-full text-[11px] font-semibold py-1 px-2 rounded-lg border border-slate-200 bg-white focus:border-indigo-500">
+                                    </div>
                                 </div>
-                            </div>
-                        </label>
-                    @endforeach
-                </div>
-            @else
-                <p class="text-xs text-slate-400 font-semibold italic">No approved brokers currently registered in the platform.</p>
-            @endif
+                            </label>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-xs text-slate-400 font-semibold italic">No approved brokers currently registered in the platform.</p>
+                @endif
+            </div>
         </div>
 
         <!-- Submit Button -->
-        <div class="flex items-center justify-end gap-3 pt-3">
+        <div class="flex items-center justify-end gap-3 pt-3 sticky bottom-4 z-20 bg-slate-50/90 backdrop-blur-md p-3 rounded-2xl border border-slate-200">
             <a href="{{ route('admin.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
                 Cancel
             </a>
-            <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl admin-theme-bg px-7 text-xs font-extrabold text-white shadow-md hover:opacity-95 transition">
-                <i class="fas fa-check"></i> Update Colony Details
+            <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl admin-theme-bg px-8 text-xs font-extrabold text-white shadow-md hover:opacity-95 transition">
+                <i class="fas fa-check"></i> Save & Update Colony
             </button>
         </div>
     </form>
@@ -639,66 +804,192 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    let rowIdx = {{ count($configs) }};
-    const tbody = document.getElementById('unitConfigsBody');
-    const addBtn = document.getElementById('addUnitRowBtn');
+    // 1. City & State Auto-sync
+    const citySelect = document.getElementById('citySelect');
+    const cityNameInput = document.getElementById('cityNameInput');
+    const stateInput = document.getElementById('stateInput');
 
-    addBtn.addEventListener('click', function () {
-        const tr = document.createElement('tr');
-        tr.className = 'unit-row';
-        tr.innerHTML = `
-            <td class="px-3 py-2">
-                <select name="unit_configurations[${rowIdx}][type]" class="rounded-lg border-slate-200 text-xs py-1">
-                    <option value="Plot">Plot</option>
-                    <option value="Duplex House">Duplex House</option>
-                    <option value="Row House">Row House</option>
-                    <option value="Villa">Villa</option>
-                    <option value="Apartment">Apartment</option>
-                    <option value="Commercial Shop">Commercial Shop</option>
-                </select>
-            </td>
-            <td class="px-3 py-2">
-                <input type="text" name="unit_configurations[${rowIdx}][name]" placeholder="e.g. 1500 Sqft Plot" class="rounded-lg border-slate-200 text-xs py-1 w-full">
-            </td>
-            <td class="px-3 py-2">
-                <input type="text" name="unit_configurations[${rowIdx}][dimension]" placeholder="30 x 50" class="rounded-lg border-slate-200 text-xs py-1 w-24">
-            </td>
-            <td class="px-3 py-2">
-                <input type="text" name="unit_configurations[${rowIdx}][size]" placeholder="1500" class="rounded-lg border-slate-200 text-xs py-1 w-24">
-            </td>
-            <td class="px-3 py-2">
-                <input type="text" name="unit_configurations[${rowIdx}][price]" placeholder="₹45 Lakh" class="rounded-lg border-slate-200 text-xs py-1 w-28">
-            </td>
-            <td class="px-3 py-2">
-                <input type="text" name="unit_configurations[${rowIdx}][facing]" placeholder="East" class="rounded-lg border-slate-200 text-xs py-1 w-24">
-            </td>
-            <td class="px-3 py-2">
-                <select name="unit_configurations[${rowIdx}][status]" class="rounded-lg border-slate-200 text-xs py-1">
-                    <option value="Available">Available</option>
-                    <option value="Few Units Left">Few Left</option>
-                    <option value="Sold Out">Sold Out</option>
-                </select>
-            </td>
-            <td class="px-2 py-2 text-center">
-                <button type="button" class="remove-unit-row text-slate-400 hover:text-rose-600 p-1">
-                    <i class="fas fa-trash text-xs"></i>
-                </button>
-            </td>
-        `;
-        tbody.appendChild(tr);
-        rowIdx++;
-    });
-
-    tbody.addEventListener('click', function (e) {
-        if (e.target.closest('.remove-unit-row')) {
-            const tr = e.target.closest('.unit-row');
-            if (tbody.querySelectorAll('.unit-row').length > 1) {
-                tr.remove();
+    if (citySelect) {
+        citySelect.addEventListener('change', function () {
+            const selectedOpt = citySelect.options[citySelect.selectedIndex];
+            if (selectedOpt && selectedOpt.value) {
+                const name = selectedOpt.getAttribute('data-name');
+                const state = selectedOpt.getAttribute('data-state');
+                if (cityNameInput) cityNameInput.value = name;
+                if (state && stateInput && (!stateInput.value || stateInput.value === 'Madhya Pradesh')) {
+                    stateInput.value = state;
+                }
             } else {
-                alert('At least one configuration row must remain.');
+                if (cityNameInput) cityNameInput.value = '';
             }
+        });
+    }
+
+    // 2. Unit Configurations Dynamic Rows
+    let unitIdx = {{ count($configs) }};
+    const unitTbody = document.getElementById('unitConfigsBody');
+    const addUnitBtn = document.getElementById('addUnitRowBtn');
+
+    if (addUnitBtn && unitTbody) {
+        addUnitBtn.addEventListener('click', function () {
+            const tr = document.createElement('tr');
+            tr.className = 'unit-row';
+            tr.innerHTML = `
+                <td class="px-3 py-2">
+                    <select name="unit_configurations[${unitIdx}][type]" class="rounded-lg border-slate-200 text-xs py-1">
+                        <option value="Plot">Plot</option>
+                        <option value="Duplex House">Duplex House</option>
+                        <option value="Row House">Row House</option>
+                        <option value="Villa">Villa</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Commercial Shop">Commercial Shop</option>
+                    </select>
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="unit_configurations[${unitIdx}][name]" placeholder="e.g. 1500 Sqft Plot" class="rounded-lg border-slate-200 text-xs py-1 w-full">
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="unit_configurations[${unitIdx}][dimension]" placeholder="30 x 50" class="rounded-lg border-slate-200 text-xs py-1 w-24">
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="unit_configurations[${unitIdx}][size]" placeholder="1500" class="rounded-lg border-slate-200 text-xs py-1 w-24">
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="unit_configurations[${unitIdx}][price]" placeholder="₹45 Lakh" class="rounded-lg border-slate-200 text-xs py-1 w-28">
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="unit_configurations[${unitIdx}][facing]" placeholder="East" class="rounded-lg border-slate-200 text-xs py-1 w-24">
+                </td>
+                <td class="px-3 py-2">
+                    <select name="unit_configurations[${unitIdx}][status]" class="rounded-lg border-slate-200 text-xs py-1">
+                        <option value="Available">Available</option>
+                        <option value="Few Units Left">Few Left</option>
+                        <option value="Sold Out">Sold Out</option>
+                    </select>
+                </td>
+                <td class="px-2 py-2 text-center">
+                    <button type="button" class="remove-unit-row text-slate-400 hover:text-rose-600 p-1">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                </td>
+            `;
+            unitTbody.appendChild(tr);
+            unitIdx++;
+        });
+
+        unitTbody.addEventListener('click', function (e) {
+            if (e.target.closest('.remove-unit-row')) {
+                const tr = e.target.closest('.unit-row');
+                if (unitTbody.querySelectorAll('.unit-row').length > 1) {
+                    tr.remove();
+                } else {
+                    alert('At least one configuration row must remain.');
+                }
+            }
+        });
+    }
+
+    // 3. Nearby Places & Connectivity Dynamic Rows
+    let nearbyIdx = {{ count($places) }};
+    const nearbyTbody = document.getElementById('nearbyPlacesBody');
+    const addNearbyBtn = document.getElementById('addNearbyPlaceBtn');
+
+    if (addNearbyBtn && nearbyTbody) {
+        addNearbyBtn.addEventListener('click', function () {
+            const tr = document.createElement('tr');
+            tr.className = 'nearby-row';
+            tr.innerHTML = `
+                <td class="px-3 py-2">
+                    <select name="nearby_places[${nearbyIdx}][category]" class="rounded-lg border-slate-200 text-xs py-1">
+                        <option value="School / College">School / College</option>
+                        <option value="Hospital">Hospital</option>
+                        <option value="Metro Station">Metro Station</option>
+                        <option value="Highway / Ring Road">Highway / Ring Road</option>
+                        <option value="Shopping Mall">Shopping Mall</option>
+                        <option value="Railway Station">Railway Station</option>
+                        <option value="Airport">Airport</option>
+                    </select>
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="nearby_places[${nearbyIdx}][name]" placeholder="e.g. Bombay Hospital" class="rounded-lg border-slate-200 text-xs py-1 w-full">
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" name="nearby_places[${nearbyIdx}][distance]" placeholder="e.g. 2.5 km (6 mins)" class="rounded-lg border-slate-200 text-xs py-1 w-full">
+                </td>
+                <td class="px-2 py-2 text-center">
+                    <button type="button" class="remove-nearby-row text-slate-400 hover:text-rose-600 p-1">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                </td>
+            `;
+            nearbyTbody.appendChild(tr);
+            nearbyIdx++;
+        });
+
+        nearbyTbody.addEventListener('click', function (e) {
+            if (e.target.closest('.remove-nearby-row')) {
+                const tr = e.target.closest('.nearby-row');
+                tr.remove();
+            }
+        });
+    }
+
+    // 4. Live Debounced Duplicate Colony Detection
+    const nameInput = document.getElementById('colony_name');
+    const citySelect = document.getElementById('citySelect');
+    const duplicateBox = document.getElementById('duplicateAlertBox');
+    const duplicateList = document.getElementById('duplicateList');
+
+    let debounceTimer = null;
+    function checkDuplicateColony() {
+        clearTimeout(debounceTimer);
+        const name = nameInput ? nameInput.value.trim() : '';
+        if (name.length < 3) {
+            if (duplicateBox) duplicateBox.classList.add('hidden');
+            return;
         }
-    });
+
+        debounceTimer = setTimeout(() => {
+            const cityId = citySelect ? citySelect.value : '';
+            const url = new URL("{{ route('admin.colonies.check-duplicate') }}", window.location.origin);
+            url.searchParams.append('name', name);
+            url.searchParams.append('exclude_id', '{{ $colony->id }}');
+            if (cityId) url.searchParams.append('city_id', cityId);
+
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.found && data.duplicates.length > 0) {
+                        duplicateList.innerHTML = data.duplicates.map(d => `
+                            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-amber-200">
+                                <div>
+                                    <strong class="font-extrabold text-slate-800">${d.name}</strong>
+                                    <span class="text-slate-500 text-[10px] ml-1">(${d.locality || d.city || 'Indore'})</span>
+                                    ${d.is_verified ? '<span class="ml-1 text-[9px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-bold">Verified</span>' : '<span class="ml-1 text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">Unverified</span>'}
+                                </div>
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-[10px] text-slate-500">${d.properties_count} Properties</span>
+                                    <a href="${d.url}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-extrabold text-[10px] flex items-center gap-1">
+                                        View <i class="fas fa-external-link-alt text-[8px]"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        `).join('');
+                        duplicateBox.classList.remove('hidden');
+                    } else {
+                        duplicateBox.classList.add('hidden');
+                    }
+                })
+                .catch(() => {});
+        }, 350);
+    }
+
+    if (nameInput) {
+        nameInput.addEventListener('input', checkDuplicateColony);
+    }
+    if (citySelect) {
+        citySelect.addEventListener('change', checkDuplicateColony);
+    }
 });
 </script>
 @endpush

@@ -35,42 +35,72 @@
         </div>
     @endif
 
+    @if(($stats['pending'] ?? 0) > 0)
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-xs text-amber-900 shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 text-sm">
+                    <i class="fas fa-clock"></i>
+                </span>
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-sm">Pending Verification Action Required</h3>
+                    <p class="text-[11px] text-amber-800 font-medium">
+                        <strong>{{ $stats['pending'] }}</strong> colony submission(s) from brokers/partners are awaiting your review and approval.
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('admin.colonies.index', ['status' => 'pending_verification']) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-amber-700 transition">
+                <i class="fas fa-filter"></i> Review Pending ({{ $stats['pending'] }})
+            </a>
+        </div>
+    @endif
+
     <!-- KPIs -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
         <article class="rounded-2xl border bg-white p-4 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Colonies</span>
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><i class="fas fa-map-location-dot"></i></span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600 text-xs"><i class="fas fa-map-location-dot"></i></span>
             </div>
-            <p class="mt-3 text-2xl font-extrabold text-slate-950">{{ $stats['total'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-500">Projects registered</p>
+            <p class="mt-2.5 text-2xl font-extrabold text-slate-950">{{ $stats['total'] }}</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">Registered</p>
         </article>
 
         <article class="rounded-2xl border bg-white p-4 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Active / Live</span>
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600"><i class="fas fa-circle-check"></i></span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 text-xs"><i class="fas fa-circle-check"></i></span>
             </div>
-            <p class="mt-3 text-2xl font-extrabold text-emerald-600">{{ $stats['active'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-500">Publicly visible</p>
+            <p class="mt-2.5 text-2xl font-extrabold text-emerald-600">{{ $stats['active'] }}</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">Publicly visible</p>
+        </article>
+
+        <article class="rounded-2xl border bg-white p-4 shadow-sm {{ ($stats['pending'] ?? 0) > 0 ? 'ring-2 ring-amber-400/40 bg-amber-50/30' : '' }}">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Pending Review</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-700 text-xs"><i class="fas fa-clock"></i></span>
+            </div>
+            <p class="mt-2.5 text-2xl font-extrabold text-amber-600">{{ $stats['pending'] ?? 0 }}</p>
+            <a href="{{ route('admin.colonies.index', ['status' => 'pending_verification']) }}" class="mt-0.5 inline-block text-[11px] font-bold text-amber-700 hover:underline">
+                Awaiting approval &rarr;
+            </a>
         </article>
 
         <article class="rounded-2xl border bg-white p-4 shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Featured Spotlight</span>
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-600"><i class="fas fa-star"></i></span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Featured</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-600 text-xs"><i class="fas fa-star"></i></span>
             </div>
-            <p class="mt-3 text-2xl font-extrabold text-amber-600">{{ $stats['featured'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-500">Highlighted on homepage</p>
+            <p class="mt-2.5 text-2xl font-extrabold text-amber-600">{{ $stats['featured'] }}</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">Spotlight</p>
         </article>
 
-        <article class="rounded-2xl border bg-white p-4 shadow-sm">
+        <article class="rounded-2xl border bg-white p-4 shadow-sm col-span-2 md:col-span-1">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Buyer Enquiries</span>
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600"><i class="fas fa-comments"></i></span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Buyer Leads</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 text-xs"><i class="fas fa-comments"></i></span>
             </div>
-            <p class="mt-3 text-2xl font-extrabold text-indigo-600">{{ $stats['total_leads'] }}</p>
-            <p class="mt-1 text-[11px] text-slate-500">Brochure & Visit leads</p>
+            <p class="mt-2.5 text-2xl font-extrabold text-indigo-600">{{ $stats['total_leads'] }}</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">Enquiries</p>
         </article>
     </section>
 
@@ -103,7 +133,8 @@
             <div class="flex gap-2">
                 <select name="status" class="h-10 flex-1 rounded-xl border-slate-200 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:ring-indigo-500">
                     <option value="">All Statuses</option>
-                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active (Live)</option>
+                    <option value="pending_verification" {{ request('status') == 'pending_verification' ? 'selected' : '' }}>Pending Verification ({{ $stats['pending'] ?? 0 }})</option>
                     <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
                     <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
                     <option value="sold_out" {{ request('status') == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
@@ -165,10 +196,15 @@
                                             @endif
                                         </div>
                                         <div class="min-w-0 max-w-xs">
-                                            <div class="flex items-center gap-1.5">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
                                                 <a href="{{ route('colonies.show', $c->slug) }}" target="_blank" class="font-extrabold text-slate-900 hover:text-indigo-600 truncate text-sm">
                                                     {{ $c->name }}
                                                 </a>
+                                                @if($c->is_verified)
+                                                    <span class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-black bg-emerald-100 text-emerald-800" title="Verified Colony / Gated Township">
+                                                        <i class="fas fa-certificate text-[8px] text-emerald-600"></i> Verified
+                                                    </span>
+                                                @endif
                                                 <a href="{{ route('colonies.show', $c->slug) }}" target="_blank" class="text-slate-400 hover:text-indigo-600 text-[10px]">
                                                     <i class="fas fa-arrow-up-right-from-square"></i>
                                                 </a>
@@ -244,6 +280,10 @@
                                 <td class="px-4 py-4 text-center">
                                     @if($c->status === 'active')
                                         <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">Active</span>
+                                    @elseif($c->status === 'pending_verification')
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 shadow-sm animate-pulse">
+                                            <i class="fas fa-clock text-[9px]"></i> Pending Review
+                                        </span>
                                     @elseif($c->status === 'draft')
                                         <span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600">Draft</span>
                                     @elseif($c->status === 'sold_out')
@@ -256,11 +296,20 @@
                                 <!-- Actions -->
                                 <td class="px-5 py-4 text-right">
                                     <div class="flex items-center justify-end gap-1.5">
+                                        @if($c->status === 'pending_verification')
+                                            <form method="POST" action="{{ route('admin.colonies.approve', $c->id) }}" onsubmit="return confirm('Verify and approve \'{{ $c->name }}\' for live public marketplace showcase?');">
+                                                @csrf
+                                                <button type="submit" class="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-[11px] font-extrabold shadow-sm transition" title="Approve & Publish Live">
+                                                    <i class="fas fa-check-circle"></i> Approve
+                                                </button>
+                                            </form>
+                                        @endif
+
                                         <a href="{{ route('admin.colonies.edit', $c->id) }}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition" title="Edit Colony">
                                             <i class="fas fa-pen text-[11px]"></i>
                                         </a>
 
-                                        <form method="POST" action="{{ route('admin.colonies.destroy', $c->id) }}" onsubmit="return confirm('Are you sure you want to delete colony \'{{ $c->name }}\'? This will also unlink any attached rooms.');">
+                                        <form method="POST" action="{{ route('admin.colonies.destroy', $c->id) }}" onsubmit="return confirm('Are you sure you want to delete colony \'{{ $c->name }}\'? Attached rooms will be preserved safely.');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 transition" title="Delete Colony">
