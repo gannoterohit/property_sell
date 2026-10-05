@@ -25,7 +25,7 @@
             <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div class="flex items-center gap-5">
                     {{-- Agency Avatar / Badge --}}
-                    <div class="relative w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-3xl md:text-4xl font-black shadow-xl shrink-0 ring-4 ring-white/10">
+                    <div class="relative w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white text-3xl md:text-4xl font-black shadow-xl shrink-0 ring-4 ring-white/10">
                         @if($user->avatar)
                             <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $agencyName }}" class="w-full h-full object-cover">
                         @else
@@ -51,7 +51,7 @@
                         </div>
 
                         <p class="text-slate-300 text-xs md:text-sm font-medium flex flex-wrap items-center gap-x-4 gap-y-1">
-                            <span><i class="fas fa-user-tie text-indigo-400 mr-1.5"></i>{{ $user->name }} (Primary Agent)</span>
+                            <span><i class="fas fa-user-tie text-emerald-400 mr-1.5"></i>{{ $user->name }} (Primary Agent)</span>
                             @if($user->broker_license)
                                 <span><i class="fas fa-id-card text-amber-400 mr-1.5"></i>Lic / RERA: {{ $user->broker_license }}</span>
                             @endif
@@ -64,7 +64,7 @@
                         </p>
                         @if($user->agency_address)
                             <p class="text-slate-400 text-xs mt-1.5 flex items-start gap-1.5">
-                                <i class="fas fa-building text-indigo-400 mt-0.5 shrink-0"></i>
+                                <i class="fas fa-building text-emerald-400 mt-0.5 shrink-0"></i>
                                 <span>{{ $user->agency_address }}</span>
                             </p>
                         @endif
@@ -135,15 +135,15 @@
             {{-- Filter Pills --}}
             <div class="flex items-center gap-2">
                 <a href="{{ route('agency.show', ['user' => $user->id]) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition {{ !request('sort_by') ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition {{ !request('sort_by') ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200' }}">
                     Featured
                 </a>
                 <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'rent_asc']) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition {{ request('sort_by') === 'rent_asc' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition {{ request('sort_by') === 'rent_asc' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200' }}">
                     Price: Low to High
                 </a>
                 <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'rent_desc']) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition {{ request('sort_by') === 'rent_desc' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition {{ request('sort_by') === 'rent_desc' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200' }}">
                     Price: High to Low
                 </a>
             </div>
@@ -189,7 +189,7 @@
 
                         {{-- Body Copy --}}
                         <div class="p-4 flex flex-col flex-1">
-                            <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1 mb-1 group-hover:text-indigo-600 transition-colors">
+                            <h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-1 mb-1 group-hover:text-emerald-600 transition-colors">
                                 <a href="{{ route('rooms.show', $room) }}">{{ $room->title }}</a>
                             </h3>
 
@@ -224,13 +224,13 @@
                             {{-- CTA --}}
                             <div class="mt-auto pt-3 border-t border-slate-100 flex items-center gap-2">
                                 <a href="{{ route('rooms.show', $room) }}"
-                                   class="flex-1 text-center py-2 px-3 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-bold text-xs transition shadow-xs">
+                                   class="flex-1 text-center py-2 px-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs transition shadow-xs">
                                     View Room
                                 </a>
                                 @if(!empty($rawPhone))
                                     @php
                                         $roomDigits = $digits ?? preg_replace('/\D+/', '', $rawPhone);
-                                        $roomWaMsg = "Hello {$agencyName}! Maine aapka room '{$room->title}' RoomRental par dekha. Kya ye abhi available hai? " . route('rooms.show', $room);
+                                        $roomWaMsg = "Hello {$agencyName}! Maine aapka room '{$room->title}' {$siteName} par dekha. Kya ye abhi available hai? " . route('rooms.show', $room);
                                         $roomWaLink = "https://wa.me/{$roomDigits}?text=" . rawurlencode($roomWaMsg);
                                     @endphp
                                     <a href="{{ $roomWaLink }}"

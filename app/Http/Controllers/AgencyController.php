@@ -18,11 +18,25 @@ class AgencyController extends Controller
 
         $query = User::where('role', 'broker')
             ->where('is_broker_active', true)
-            ->withCount([
-                'rooms as active_rooms_count' => function ($q) {
-                    $q->publicVisible();
+            ->select('users.*')
+            ->selectSub(function ($sub) {
+                $sub->from('rooms')
+                    ->where(function ($w) {
+                        $w->whereColumn('rooms.user_id', 'users.id')
+                          ->orWhereColumn('rooms.broker_id', 'users.id');
+                    })
+                    ->where('rooms.status', 'active')
+                    ->where('rooms.listing_status', 'approved')
+                    ->where('rooms.listing_fee_paid', true);
+
+                if (\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
+                    $sub->where('rooms.purpose', 'rent');
+                } elseif (!\App\Models\Setting::isRentEnabled() && \App\Models\Setting::isSellEnabled()) {
+                    $sub->where('rooms.purpose', 'sell');
                 }
-            ]);
+
+                $sub->selectRaw('count(distinct rooms.id)');
+            }, 'active_rooms_count');
 
         // Search query (agency name, agent name, license, address)
         if ($request->filled('q')) {
@@ -32,6 +46,7 @@ class AgencyController extends Controller
                   ->orWhere('name', 'like', $term)
                   ->orWhere('agency_address', 'like', $term)
                   ->orWhere('broker_license', 'like', $term)
+                  ->orWhere('city', 'like', $term)
                   ->orWhereHas('rooms', function ($rq) use ($term) {
                       $rq->publicVisible()->where(function ($sq) use ($term) {
                           $sq->where('city', 'like', $term)
@@ -45,8 +60,11 @@ class AgencyController extends Controller
         // City filter
         if ($request->filled('city')) {
             $city = trim($request->city);
-            $query->whereHas('rooms', function ($rq) use ($city) {
-                $rq->publicVisible()->where('city', $city);
+            $query->where(function ($q) use ($city) {
+                $q->where('city', $city)
+                  ->orWhereHas('rooms', function ($rq) use ($city) {
+                      $rq->publicVisible()->where('city', $city);
+                  });
             });
         }
 
@@ -72,17 +90,32 @@ class AgencyController extends Controller
         }]);
 
         // Get list of distinct cities where active broker rooms exist
-        $availableCities = Room::publicVisible()
-            ->where('listing_type', 'broker')
+        $brokerRoomCities = Room::publicVisible()
+            ->where(function ($q) {
+                $q->where('listing_type', 'broker')
+                  ->orWhereNotNull('broker_id');
+            })
             ->whereNotNull('city')
             ->where('city', '!=', '')
             ->distinct()
-            ->orderBy('city')
-            ->pluck('city')
-            ->values();
+            ->pluck('city');
+
+        $brokerUserCities = User::where('role', 'broker')
+            ->where('is_broker_active', true)
+            ->whereNotNull('city')
+            ->where('city', '!=', '')
+            ->distinct()
+            ->pluck('city');
+
+        $availableCities = $brokerRoomCities->merge($brokerUserCities)->filter()->unique()->sort()->values();
 
         $totalAgenciesCount = User::where('role', 'broker')->where('is_broker_active', true)->count();
-        $totalBrokerProperties = Room::publicVisible()->where('listing_type', 'broker')->count();
+        $totalBrokerProperties = Room::publicVisible()
+            ->where(function ($q) {
+                $q->where('listing_type', 'broker')
+                  ->orWhereNotNull('broker_id');
+            })
+            ->count();
 
         if ($request->wantsJson() || $request->ajax() || $request->is('api/*')) {
             return response()->json([
