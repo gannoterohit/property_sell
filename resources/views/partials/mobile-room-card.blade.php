@@ -26,19 +26,19 @@
         @endif
         
         <!-- Minimal Image Tags: Purpose & Featured Only -->
-        <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10">
+        <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5 z-10">
             @if($room->isForSell())
-                <span class="bg-violet-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-black shadow-sm uppercase tracking-wider flex items-center gap-1 backdrop-blur-md">
-                    <i class="fas fa-tag text-[9px]"></i> For Sale
+                <span class="bg-white/95 backdrop-blur-md text-violet-800 px-3 py-1 rounded-full text-[10px] font-black shadow-md uppercase tracking-wider flex items-center gap-1.5 border border-white/80">
+                    <span class="w-2 h-2 rounded-full bg-violet-600 shadow-xs"></span> For Sale
                 </span>
             @else
-                <span class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-black shadow-sm uppercase tracking-wider flex items-center gap-1 backdrop-blur-md">
-                    <i class="fas fa-key text-[9px]"></i> For Rent
+                <span class="bg-white/95 backdrop-blur-md text-emerald-800 px-3 py-1 rounded-full text-[10px] font-black shadow-md uppercase tracking-wider flex items-center gap-1.5 border border-white/80">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-xs"></span> For Rent
                 </span>
             @endif
             @if($room->is_featured)
-                <span class="bg-amber-500 text-white px-2 py-1 rounded-lg text-[10px] font-black shadow-sm uppercase tracking-wider">
-                    <i class="fas fa-star text-[9px]"></i> Featured
+                <span class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-2.5 py-1 rounded-full text-[10px] font-black shadow-md uppercase tracking-wider">
+                    <i class="fas fa-star text-[8px]"></i> Featured
                 </span>
             @endif
         </div>
@@ -51,25 +51,41 @@
             </button>
         </div>
 
+        <!-- Photo Count Badge (Bottom Right on Image) -->
+        @if(!empty($room->photos) && is_array($room->photos) && count($room->photos) > 1)
+            <span class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                <i class="fas fa-camera text-[9px]"></i> {{ count($room->photos) }}
+            </span>
+        @endif
+
         <!-- Bottom Gradient Overlay -->
         <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/30 to-transparent pointer-events-none"></div>
     </a>
     
     <!-- Content Section -->
     <div class="p-4">
-        <!-- Meta Row: Category & Lister Status -->
+        <!-- Meta Row: Category & Lister Status & Colony Badge -->
         <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">
-                <i class="fas fa-building text-[10px] text-slate-400"></i>
-                {{ $room->roomTypeLabel() ?: ($room->propertyCategory?->name ?: ($room->propertyType?->name ?? 'Property')) }}
-            </span>
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 truncate">
+                    <i class="fas fa-building text-[10px] text-slate-400 shrink-0"></i>
+                    <span class="truncate">{{ $room->roomTypeLabel() ?: ($room->propertyCategory?->name ?: ($room->propertyType?->name ?? 'Property')) }}</span>
+                </span>
+                @if($room->colony)
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0 truncate max-w-[130px]" title="Located in {{ $room->colony->name }}">
+                        <i class="fas fa-city text-[8px] text-amber-500 shrink-0"></i>
+                        <span class="truncate">{{ $room->colony->name }}</span>
+                    </span>
+                @endif
+            </div>
+
             @if($room->listing_type === 'broker')
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md">
-                    <i class="fas fa-certificate text-indigo-500 text-[9px]"></i> Verified Agent
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md shrink-0">
+                    <i class="fas fa-certificate text-indigo-500 text-[8px]"></i> Agent
                 </span>
             @else
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md">
-                    <i class="fas fa-shield-check text-emerald-500 text-[9px]"></i> Direct Owner (0%)
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md shrink-0">
+                    <i class="fas fa-shield-halved text-emerald-500 text-[8px]"></i> Owner
                 </span>
             @endif
         </div>
@@ -77,7 +93,7 @@
         <!-- Title & Location -->
         <div class="mb-3">
             <h2 class="font-extrabold text-base text-slate-900 leading-snug line-clamp-1 mb-1">
-                <a href="{{ route('rooms.show', $room) }}" class="hover:text-indigo-600 transition-colors">{{ $room->title }}</a>
+                <a href="{{ route('rooms.show', $room) }}" class="hover:text-emerald-600 transition-colors">{{ $room->title }}</a>
             </h2>
             <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <div class="flex items-center min-w-0">
@@ -108,22 +124,37 @@
             </div>
         </div>
 
-        <!-- Price & Action -->
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-            <div class="flex flex-col">
+        <!-- Price & Action (WhatsApp + View Details) -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+            <div class="flex flex-col min-w-0">
                 @if($room->isForSell())
-                    <span class="text-xl font-black" style="color: var(--primary);">{{ $room->displayPrice() }}</span>
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Sale Price</span>
+                    <span class="text-xl font-black text-slate-900 tracking-tight leading-none">{{ $room->displayPrice() }}</span>
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Sale Price</span>
                 @else
-                    <span class="text-xl font-black" style="color: var(--primary);">&#x20b9;{{ number_format($room->rent) }}</span>
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Per Month</span>
+                    <span class="text-xl font-black text-slate-900 tracking-tight leading-none">&#x20b9;{{ number_format($room->rent) }}</span>
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Per Month</span>
                 @endif
             </div>
-            
-            <a href="{{ route('rooms.show', $room) }}" class="text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md active:scale-95 transition-all flex items-center gap-2 min-h-[44px]" style="background: var(--primary);">
-                <i class="fas fa-phone text-[10px]"></i>
-                {{ $room->isForSell() ? 'View Details' : ($room->listing_type === 'broker' ? 'Contact Agent' : 'Contact Owner') }}
-            </a>
+
+            <div class="flex items-center gap-2 shrink-0">
+                @php
+                    $ownerPhone = $room->user?->phone ?? '';
+                    $cleanPhone = preg_replace('/\D+/', '', $ownerPhone);
+                    if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
+                    $waMsg = "Hello, I saw your listing '{$room->title}' on " . config('app.name', 'RoomStay') . ". Is it available? " . route('rooms.show', $room);
+                    $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('rooms.show', $room);
+                @endphp
+                <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                   onclick="event.stopPropagation();"
+                   title="Chat on WhatsApp"
+                   class="w-10 h-10 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm active:scale-95 transition-all shrink-0">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <a href="{{ route('rooms.show', $room) }}" class="text-white px-4 py-2.5 rounded-xl font-extrabold text-xs shadow-sm active:scale-95 transition-all flex items-center gap-1.5 min-h-[40px] bg-slate-900 hover:bg-emerald-600">
+                    <span>{{ $room->isForSell() ? 'View Deal' : 'Details' }}</span>
+                    <i class="fas fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
         </div>
     </div>
 </div>

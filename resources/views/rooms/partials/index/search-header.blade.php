@@ -1,4 +1,125 @@
-<!-- ===== DESIGN 3 MODERN SEARCH & FILTER HEADER ===== -->
+<!-- ===== MOBILE MODERN SEARCH & FILTER BAR ===== -->
+<div class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="px-3.5 py-2">
+        <!-- Row 1: Location Pill + Purpose / Colonies Switcher + Filter Button -->
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <!-- City selector -->
+            <button type="button" 
+                    onclick="document.getElementById('mobileCityModal').classList.remove('hidden')"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-xs font-black text-slate-800 shrink-0 transition-colors">
+                <i class="fas fa-location-dot text-rose-500 text-[11px]"></i>
+                <span class="truncate max-w-[95px]">{{ $displayCity ?? 'City' }}</span>
+                <i class="fas fa-chevron-down text-[8px] text-slate-400"></i>
+            </button>
+
+            <!-- Purpose & Colonies segmented control -->
+            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80 shrink-0">
+                @if(\App\Models\Setting::isRentEnabled())
+                    <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'rent'])) }}"
+                       class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all {{ request('purpose') !== 'sell' ? 'bg-white text-emerald-700 shadow-2xs font-black' : 'text-slate-500' }}">
+                        Rent
+                    </a>
+                @endif
+                @if(\App\Models\Setting::isSellEnabled())
+                    <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'sell'])) }}"
+                       class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all {{ request('purpose') === 'sell' ? 'bg-white text-purple-700 shadow-2xs font-black' : 'text-slate-500' }}">
+                        Buy
+                    </a>
+                @endif
+                @if(\App\Models\Setting::isColoniesEnabled())
+                    <a href="{{ route('colonies.index', ['city' => $displayCity]) }}"
+                       class="px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-emerald-700 flex items-center gap-1">
+                        <span>Colonies</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    </a>
+                @endif
+            </div>
+
+            <!-- Filters button -->
+            <button type="button" 
+                    onclick="document.getElementById('moreFiltersModal').classList.remove('hidden')"
+                    class="relative w-8 h-8 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-700 shrink-0 flex items-center justify-center transition-colors">
+                <i class="fas fa-sliders text-xs"></i>
+                @php
+                    $mobileFilterCount = count(array_filter([request('min_rent'), request('max_rent'), request('min_price'), request('max_price'), request('property_type_id'), request('property_category_id'), request('tenant_type'), request('furnishing_type'), request('amenities')]));
+                @endphp
+                @if($mobileFilterCount > 0)
+                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
+                        {{ $mobileFilterCount }}
+                    </span>
+                @endif
+            </button>
+        </div>
+
+        <!-- Row 2: Horizontal Scroll BHK Pills -->
+        @php
+            $mobileBhkOptions = \App\Models\RoomOption::optionsFor('room_type');
+            $mobileActiveRoomType = (array) request('room_type', []);
+        @endphp
+        <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 -mx-1 px-1">
+            <a href="{{ route('rooms.index', request()->except(['room_type', 'page'])) }}"
+               class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all shrink-0 {{ empty($mobileActiveRoomType) ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                All BHK
+            </a>
+            @foreach($mobileBhkOptions as $bhkOpt)
+                @php
+                    $isBhkActive = in_array((string)$bhkOpt->id, array_map('strval', $mobileActiveRoomType)) || in_array((string)$bhkOpt->key, array_map('strval', $mobileActiveRoomType));
+                    $newBhkParams = request()->except(['page']);
+                    if ($isBhkActive) {
+                        $newBhkParams['room_type'] = array_diff($mobileActiveRoomType, [(string)$bhkOpt->id, (string)$bhkOpt->key]);
+                    } else {
+                        $newBhkParams['room_type'] = [(string)$bhkOpt->id];
+                    }
+                @endphp
+                <a href="{{ route('rooms.index', $newBhkParams) }}"
+                   class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all shrink-0 {{ $isBhkActive ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                    {{ $bhkOpt->label }}
+                </a>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+<!-- Mobile City Modal -->
+<div id="mobileCityModal" class="hidden lg:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl max-h-[85vh] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+            <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                <i class="fas fa-location-dot text-rose-500"></i> Select City / Locality
+            </h3>
+            <button type="button" onclick="document.getElementById('mobileCityModal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center text-xs">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form action="{{ route('rooms.index') }}" method="GET" class="relative mb-3">
+            @if(request('purpose'))
+                <input type="hidden" name="purpose" value="{{ request('purpose') }}">
+            @endif
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" name="city" value="{{ $displayCity }}" placeholder="Type city or locality..."
+                   class="w-full py-2.5 pl-8 pr-16 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-bold">
+                Go
+            </button>
+        </form>
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Popular Cities</span>
+            <button type="button" onclick="detectLocation(true); document.getElementById('mobileCityModal').classList.add('hidden');" class="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                <i class="fas fa-crosshairs text-[10px]"></i> Current Location
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 overflow-y-auto max-h-56">
+            @foreach($popularCities as $pCity)
+                <a href="{{ route('rooms.index', array_merge(request()->except(['city', 'page']), ['city' => $pCity->name])) }}"
+                   class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors truncate">
+                    {{ $pCity->name }}
+                </a>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+<!-- ===== DESIGN 3 MODERN DESKTOP SEARCH & FILTER HEADER ===== -->
 <div class="rooms-search-shell hidden lg:block bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 transition-all shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Main Modern Filter Bar -->
@@ -64,18 +185,30 @@
                     @php
                         $rentEnabled = \App\Models\Setting::isRentEnabled();
                         $sellEnabled = \App\Models\Setting::isSellEnabled();
+                        $coloniesEnabled = \App\Models\Setting::isColoniesEnabled();
                     @endphp
-                    @if($rentEnabled && $sellEnabled)
-                        <!-- Purpose Segmented Control -->
+                    @if($rentEnabled || $sellEnabled || $coloniesEnabled)
+                        <!-- Purpose & Colonies Segmented Control -->
                         <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80">
-                            <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'rent'])) }}"
-                               class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ !$isSell ? 'bg-white text-emerald-700 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
-                                Rent
-                            </a>
-                            <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'sell'])) }}"
-                                class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ $isSell ? 'bg-white text-purple-600 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
-                                Buy
-                            </a>
+                            @if($rentEnabled)
+                                <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'rent'])) }}"
+                                   class="px-2.5 py-1 rounded-full text-xs font-bold transition-all {{ !$isSell ? 'bg-white text-emerald-700 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
+                                    Rent
+                                </a>
+                            @endif
+                            @if($sellEnabled)
+                                <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'sell'])) }}"
+                                    class="px-2.5 py-1 rounded-full text-xs font-bold transition-all {{ $isSell ? 'bg-white text-purple-600 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-800' }}">
+                                    Buy
+                                </a>
+                            @endif
+                            @if($coloniesEnabled)
+                                <a href="{{ route('colonies.index', ['city' => $displayCity]) }}"
+                                   class="px-2.5 py-1 rounded-full text-xs font-bold text-slate-600 hover:text-emerald-700 transition-all flex items-center gap-1">
+                                    <span>Colonies</span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                </a>
+                            @endif
                         </div>
                     @endif
                 </div>

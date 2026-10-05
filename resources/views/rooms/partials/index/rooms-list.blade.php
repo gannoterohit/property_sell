@@ -20,31 +20,33 @@
                                     <!-- Subtle Bottom Image Gradient Overlay -->
                                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent pointer-events-none opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
 
-                                    <!-- Top-Left Badges: Purpose & Featured -->
-                                    <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10 flex-wrap">
+                                    <!-- Top-Left Badges: Purpose & Featured (High Contrast & Clean Spacing) -->
+                                    <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5 z-10 flex-wrap">
                                         @if($room->isForSell())
-                                            <span class="inline-flex items-center gap-1 bg-violet-600/95 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                                <i class="fas fa-tag text-[8px]"></i> Sale
+                                            <span class="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-violet-800 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md border border-white/80">
+                                                <span class="w-2 h-2 rounded-full bg-violet-600 shadow-xs"></span>
+                                                Sale
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 bg-emerald-600/95 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                                <i class="fas fa-key text-[8px]"></i> Rent
+                                            <span class="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md text-emerald-800 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md border border-white/80">
+                                                <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-xs"></span>
+                                                Rent
                                             </span>
                                         @endif
                                         @if($room->is_featured)
-                                            <span class="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                                            <span class="inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md">
                                                 <i class="fas fa-star text-[8px]"></i> Featured
                                             </span>
                                         @endif
                                         @if($room->video || $room->video_url)
-                                            <span class="inline-flex items-center gap-1 bg-rose-600/95 backdrop-blur-md text-white text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-full shadow-sm" title="Video tour available">
+                                            <span class="inline-flex items-center gap-1 bg-rose-600/95 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md" title="Video tour available">
                                                 <i class="fas fa-video text-[8px]"></i> Tour
                                             </span>
                                         @endif
                                     </div>
 
                                     <!-- Quick Actions (Top Right) -->
-                                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
+                                    <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5 z-10">
                                         <button type="button" 
                                                 data-compare-id="{{ $room->id }}"
                                                 data-compare-title="{{ $room->title }}"
@@ -53,14 +55,14 @@
                                                 data-compare-url="{{ route('rooms.show', $room->slug ?: $room->id) }}"
                                                 onclick="handleCompareClick(this, event)"
                                                 title="Compare this property"
-                                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-600 hover:text-indigo-600 shadow-md backdrop-blur-md flex items-center justify-center text-xs transition-all hover:scale-110 active:scale-95 border border-white/60 cursor-pointer">
+                                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-emerald-600 shadow-md backdrop-blur-md flex items-center justify-center text-xs transition-all hover:scale-110 active:scale-95 border border-white/80 cursor-pointer">
                                             <i class="fas fa-code-compare"></i>
                                         </button>
                                         <button type="button" 
                                                 onclick="toggleWishlist(event, {{ $room->id }})" 
                                                 id="wishlist-btn-{{ $room->id }}"
                                                 title="Save property"
-                                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-500 hover:text-rose-500 shadow-md backdrop-blur-md flex items-center justify-center text-xs transition-all hover:scale-110 active:scale-95 border border-white/60 cursor-pointer">
+                                                class="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-600 hover:text-rose-500 shadow-md backdrop-blur-md flex items-center justify-center text-xs transition-all hover:scale-110 active:scale-95 border border-white/80 cursor-pointer">
                                             <i class="{{ (Auth::check() && in_array($room->id, $userWishlistIds)) ? 'fas text-rose-500' : 'far' }} fa-heart"></i>
                                         </button>
                                     </div>
@@ -75,12 +77,20 @@
 
                                 <!-- Card content -->
                                 <div class="room-card-body p-4 sm:p-4.5 flex flex-col flex-grow">
-                                    <!-- Meta Tag Row: Property Type & Lister Type -->
+                                    <!-- Meta Tag Row: Property Type & Lister Type & Colony Badge -->
                                     <div class="flex items-center justify-between gap-1.5 mb-2">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-indigo-50/80 text-indigo-700 truncate max-w-[62%]">
-                                            <i class="fas fa-building text-[9px] text-indigo-400 shrink-0"></i>
-                                            <span class="truncate">{{ $room->roomTypeLabel() ?: ($room->propertyCategory?->name ?: ($room->propertyType?->name ?? 'Property')) }}</span>
-                                        </span>
+                                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-indigo-50/80 text-indigo-700 truncate max-w-[62%]">
+                                                <i class="fas fa-building text-[9px] text-indigo-400 shrink-0"></i>
+                                                <span class="truncate">{{ $room->roomTypeLabel() ?: ($room->propertyCategory?->name ?: ($room->propertyType?->name ?? 'Property')) }}</span>
+                                            </span>
+                                            @if($room->colony)
+                                                <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-full shrink-0 truncate max-w-[42%]" title="Located in {{ $room->colony->name }}">
+                                                    <i class="fas fa-city text-[8px] text-amber-500 shrink-0"></i>
+                                                    <span class="truncate">{{ $room->colony->name }}</span>
+                                                </span>
+                                            @endif
+                                        </div>
 
                                         @if($room->listing_type === 'broker')
                                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-full shrink-0">
@@ -226,6 +236,48 @@
                                 </div>
                             </div>
                         </div>
+
+                        {{-- In-Feed Featured Townships & Colonies Spotlight (Between Row 2 & Row 3) --}}
+                        @if($loop->iteration == 6 && isset($colonies) && $colonies->count() > 0)
+                            <div class="w-full px-2 lg:px-2.5 my-2 mb-6">
+                                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 p-5 sm:p-6 text-white shadow-xl border border-emerald-900/40">
+                                    <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+                                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                        <div class="max-w-xl">
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-400/30 mb-2">
+                                                <i class="fas fa-city text-[10px]"></i> Gated Societies & Townships
+                                            </span>
+                                            <h3 class="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
+                                                Looking for Plots, Villas or Gated Societies in {{ $displayCity ?? 'Indore' }}?
+                                            </h3>
+                                            <p class="text-xs text-slate-300 mt-1 font-medium leading-relaxed">
+                                                Explore master layout maps (naksha), RERA approved plots, duplex villas & direct colonizer pricing.
+                                            </p>
+                                        </div>
+
+                                        <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+                                            @foreach($colonies->take(2) as $col)
+                                                <a href="{{ route('colonies.show', $col->slug) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition-all group/col">
+                                                    <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold shrink-0">
+                                                        <i class="fas fa-building-columns"></i>
+                                                    </div>
+                                                    <div class="text-left">
+                                                        <p class="text-xs font-black text-white group-hover/col:text-emerald-300 transition-colors truncate max-w-[130px]">{{ $col->name }}</p>
+                                                        <p class="text-[10px] text-emerald-300 font-bold">From ₹{{ number_format((float)($col->price_starting_from ?? 0) / 100000, 1) }} L</p>
+                                                    </div>
+                                                </a>
+                                            @endforeach
+
+                                            <a href="{{ route('colonies.index', ['city' => $displayCity]) }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all shadow-md hover:shadow-emerald-500/20 shrink-0">
+                                                <span>All Societies ({{ $colonies->count() }})</span>
+                                                <i class="fas fa-arrow-right text-[10px]"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     @endforeach
                 </div>
 
