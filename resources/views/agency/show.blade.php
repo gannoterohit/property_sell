@@ -11,110 +11,149 @@
 @push('styles')
 <style>
     /* ========================================================
-       AGENCY PROFILE - PREMIUM LIGHT THEME (100% SELF-CONTAINED)
+       AGENCY PROFILE SHOWCASE - ULTRA-MODERN PREMIUM DESIGN
        ======================================================== */
-    .agency-show-wrapper {
+    :root {
+        --ag-primary: #059669;
+        --ag-primary-dark: #047857;
+        --ag-primary-light: #ecfdf5;
+        --ag-dark: #0f172a;
+        --ag-slate: #1e293b;
+        --ag-border: #e2e8f0;
+        --ag-wa: #25D366;
+    }
+
+    .ag-show-wrapper {
         background-color: #f8fafc;
         min-height: 100vh;
-        color: #0f172a;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: var(--ag-dark);
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     }
 
-    /* Crisp Light Executive Hero */
-    .agency-hero {
-        background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-        border-bottom: 1px solid #e2e8f0;
-        padding: 2rem 1rem 2.25rem;
+    /* Executive Architectural Banner */
+    .ag-cover-banner {
+        position: relative;
+        background: linear-gradient(135deg, #0b1329 0%, #0f172a 45%, #064e3b 100%);
+        color: #ffffff;
+        padding: 2.25rem 1rem 5.5rem;
+        overflow: hidden;
     }
 
-    .agency-container {
-        max-width: 1140px;
+    .ag-cover-banner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: 
+            radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.2) 0%, transparent 40%),
+            radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.15) 0%, transparent 45%);
+        pointer-events: none;
+    }
+
+    .ag-cover-pattern {
+        position: absolute;
+        inset: 0;
+        opacity: 0.05;
+        background-image: radial-gradient(#ffffff 1px, transparent 1px);
+        background-size: 24px 24px;
+        pointer-events: none;
+    }
+
+    .ag-container {
+        max-width: 1180px;
         margin: 0 auto;
         padding: 0 1rem;
+        position: relative;
+        z-index: 2;
     }
 
     /* Breadcrumbs */
-    .agency-breadcrumb {
+    .ag-breadcrumb-nav {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 600;
-        color: #64748b;
+        color: #94a3b8;
         margin-bottom: 1.5rem;
     }
 
-    .agency-breadcrumb a {
-        color: #64748b;
-        text-decoration: none;
-        transition: color 0.2s ease;
-    }
-
-    .agency-breadcrumb a:hover {
-        color: #059669;
-    }
-
-    .agency-breadcrumb-sep {
+    .ag-breadcrumb-nav a {
         color: #cbd5e1;
-        font-size: 11px;
+        text-decoration: none;
+        transition: color 0.2s;
     }
 
-    .agency-breadcrumb-current {
-        color: #0f172a;
-        font-weight: 700;
+    .ag-breadcrumb-nav a:hover {
+        color: #34d399;
     }
 
-    /* Profile Header Layout */
-    .agency-header-flex {
+    .ag-breadcrumb-sep {
+        color: #64748b;
+        font-size: 10px;
+    }
+
+    /* Floating Executive Profile Card */
+    .ag-profile-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 28px;
+        margin-top: -3.5rem;
+        box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+        position: relative;
+        z-index: 10;
+        margin-bottom: 2rem;
+    }
+
+    .ag-profile-top-row {
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
     }
 
     @media (min-width: 768px) {
-        .agency-header-flex {
+        .ag-profile-top-row {
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
         }
     }
 
-    .agency-identity-group {
+    .ag-profile-identity {
         display: flex;
-        align-items: center;
-        gap: 1.25rem;
+        align-items: flex-start;
+        gap: 20px;
     }
 
-    /* Avatar Box */
-    .agency-avatar-frame {
+    /* Avatar Frame */
+    .ag-profile-avatar-frame {
         position: relative;
-        width: 82px;
-        height: 82px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        width: 90px;
+        height: 90px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #059669 0%, #0f172a 100%);
         color: #ffffff;
-        font-size: 34px;
+        font-size: 38px;
         font-weight: 900;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.35);
-        border: 3px solid #ffffff;
+        box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.4);
+        border: 3.5px solid #ffffff;
         flex-shrink: 0;
-        overflow: visible;
     }
 
-    .agency-avatar-img {
+    .ag-profile-avatar-img {
         width: 100%;
         height: 100%;
-        border-radius: 17px;
+        border-radius: 19px;
         object-fit: cover;
     }
 
-    .agency-verified-badge-icon {
+    .ag-profile-verified-badge {
         position: absolute;
-        bottom: -4px;
-        right: -4px;
+        bottom: -5px;
+        right: -5px;
         width: 26px;
         height: 26px;
         border-radius: 50%;
@@ -123,14 +162,27 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        font-size: 13px;
         border: 2.5px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
-    /* Title & Meta */
-    .agency-name-title {
-        font-size: clamp(22px, 2.8vw, 30px);
+    /* Agency Info */
+    .ag-profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ag-profile-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+
+    .ag-profile-name {
+        font-size: clamp(22px, 2.8vw, 32px);
         font-weight: 900;
         color: #0f172a;
         line-height: 1.2;
@@ -138,20 +190,14 @@
         margin: 0;
     }
 
-    .agency-badges-wrap {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        margin-top: 6px;
-        margin-bottom: 8px;
-    }
-
-    .agency-status-pill {
+    .ag-badge-verified {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 3px 10px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        padding: 4px 10px;
         border-radius: 9999px;
         font-size: 11px;
         font-weight: 800;
@@ -159,235 +205,205 @@
         letter-spacing: 0.04em;
     }
 
-    .agency-status-pill.verified {
-        background-color: #ecfdf5;
-        border: 1px solid #a7f3d0;
-        color: #047857;
-    }
-
-    .agency-status-pill.featured {
-        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-        border: 1px solid #fcd34d;
-        color: #92400e;
-    }
-
-    .agency-meta-specs {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 14px;
-        font-size: 12.5px;
-        font-weight: 600;
-        color: #475569;
-    }
-
-    .agency-meta-item {
+    .ag-badge-featured {
         display: inline-flex;
         align-items: center;
         gap: 5px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
     }
 
-    .agency-address-line {
-        font-size: 12px;
-        color: #64748b;
-        margin-top: 5px;
-        display: flex;
-        align-items: flex-start;
-        gap: 6px;
-    }
-
-    /* Action CTA Buttons */
-    .agency-cta-group {
+    .ag-meta-specs-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
-        width: 100%;
+        gap: 12px;
+        font-size: 13px;
+        color: #475569;
+        margin-bottom: 8px;
     }
 
-    @media (min-width: 768px) {
-        .agency-cta-group {
-            width: auto;
-            flex-shrink: 0;
-        }
-    }
-
-    .btn-agency-whatsapp {
+    .ag-spec-item {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+        gap: 6px;
+        font-weight: 600;
+    }
+
+    .ag-rera-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #fffbeb;
+        border: 1px solid #fef3c7;
+        color: #b45309;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 6px;
+    }
+
+    .ag-profile-address {
+        font-size: 12.5px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        line-height: 1.4;
+    }
+
+    /* Profile CTAs */
+    .ag-profile-ctas {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .ag-btn-main-wa {
+        display: inline-flex;
+        align-items: center;
         gap: 8px;
-        padding: 10px 18px;
-        border-radius: 12px;
+        padding: 12px 22px;
+        border-radius: 14px;
         background: linear-gradient(135deg, #10b981 0%, #059669 100%);
         color: #ffffff !important;
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 800;
         text-decoration: none;
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-        transition: all 0.2s ease;
-        flex: 1;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
 
-    @media (min-width: 768px) {
-        .btn-agency-whatsapp {
-            flex: initial;
-        }
-    }
-
-    .btn-agency-whatsapp:hover {
+    .ag-btn-main-wa:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
     }
 
-    .btn-agency-call {
+    .ag-btn-main-call {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 7px;
-        padding: 10px 18px;
-        border-radius: 12px;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 14px;
         background: #ffffff;
         color: #0f172a !important;
-        border: 1.5px solid #cbd5e1;
-        font-size: 13px;
-        font-weight: 700;
+        border: 1.5px solid #e2e8f0;
+        font-size: 13.5px;
+        font-weight: 800;
         text-decoration: none;
         transition: all 0.2s ease;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        flex: 1;
     }
 
-    @media (min-width: 768px) {
-        .btn-agency-call {
-            flex: initial;
-        }
-    }
-
-    .btn-agency-call:hover {
+    .ag-btn-main-call:hover {
+        border-color: #059669;
+        color: #059669 !important;
         background: #f8fafc;
-        border-color: #94a3b8;
-        transform: translateY(-2px);
     }
 
-    .btn-agency-share {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
+    .ag-btn-share {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: #f1f5f9;
         color: #475569;
-        display: flex;
+        border: 1px solid #e2e8f0;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 14px;
         cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        flex-shrink: 0;
+        transition: all 0.2s;
     }
 
-    .btn-agency-share:hover {
-        background: #f8fafc;
+    .ag-btn-share:hover {
+        background: #e2e8f0;
         color: #0f172a;
-        border-color: #94a3b8;
-        transform: translateY(-2px);
     }
 
-    /* 4 Stat Cards */
-    .agency-stats-cards-grid {
+    /* 4 Stat Metric Cards Strip */
+    .ag-stats-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
-        margin-top: 1.75rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid #e2e8f0;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f5f9;
     }
 
     @media (min-width: 768px) {
-        .agency-stats-cards-grid {
+        .ag-stats-grid {
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
         }
     }
 
-    .agency-stat-card {
-        background: #ffffff;
+    .ag-stat-box {
+        background: #f8fafc;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 14px 16px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        border-radius: 16px;
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
         text-decoration: none;
-        color: inherit;
-        display: block;
+        transition: all 0.2s;
     }
 
-    .agency-stat-card:hover {
+    .ag-stat-box:hover {
         border-color: #cbd5e1;
+        background: #ffffff;
         transform: translateY(-2px);
     }
 
-    .agency-stat-card-label {
+    .ag-stat-box-lbl {
         font-size: 11px;
-        font-weight: 800;
-        color: #64748b;
+        font-weight: 700;
+        color: #94a3b8;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.04em;
         margin-bottom: 4px;
-        display: block;
     }
 
-    .agency-stat-card-val {
+    .ag-stat-box-val {
         font-size: 16px;
         font-weight: 900;
         color: #0f172a;
-        line-height: 1.2;
-        display: block;
-    }
-
-    .agency-stat-card-val.emerald {
-        color: #059669;
-    }
-
-    .agency-stat-card-val.amber {
-        color: #d97706;
-    }
-
-    /* Section Subhead & Filters */
-    .agency-section-header {
         display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        margin-top: 2rem;
-        margin-bottom: 1.5rem;
+        align-items: center;
+        gap: 6px;
     }
 
-    @media (min-width: 768px) {
-        .agency-section-header {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-        }
+    /* Section Header & Toolbar */
+    .ag-sec-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 22px;
     }
 
-    .agency-section-title {
-        font-size: clamp(20px, 2.5vw, 24px);
+    .ag-sec-title {
+        font-size: 21px;
         font-weight: 900;
         color: #0f172a;
         margin: 0;
-        letter-spacing: -0.01em;
     }
 
-    .agency-section-subtitle {
+    .ag-sec-subtitle {
         font-size: 13px;
         color: #64748b;
-        margin-top: 3px;
-        margin-bottom: 0;
+        margin: 4px 0 0;
     }
 
-    /* Filter Tabs */
-    .agency-filter-pills {
+    /* Filter Pills */
+    .ag-filter-tabs {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -395,91 +411,88 @@
         padding-bottom: 4px;
     }
 
-    .filter-tab-pill {
-        display: inline-flex;
-        align-items: center;
-        padding: 7px 14px;
-        border-radius: 10px;
-        font-size: 12px;
+    .ag-tab-pill {
+        padding: 7px 16px;
+        border-radius: 9999px;
+        font-size: 12.5px;
         font-weight: 700;
         text-decoration: none;
         transition: all 0.2s ease;
         white-space: nowrap;
-    }
-
-    .filter-tab-pill.active {
-        background-color: #059669;
-        color: #ffffff !important;
-        box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
-    }
-
-    .filter-tab-pill.inactive {
-        background-color: #ffffff;
-        color: #475569 !important;
         border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
     }
 
-    .filter-tab-pill.inactive:hover {
-        background-color: #f1f5f9;
-        color: #0f172a !important;
+    .ag-tab-pill:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .ag-tab-pill.active {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
     }
 
     /* Property Cards Grid */
-    .agency-property-grid {
+    .ag-property-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 22px;
+        margin-bottom: 2.5rem;
     }
 
     @media (min-width: 640px) {
-        .agency-property-grid {
+        .ag-property-grid {
             grid-template-columns: repeat(2, 1fr);
         }
     }
 
     @media (min-width: 1024px) {
-        .agency-property-grid {
+        .ag-property-grid {
             grid-template-columns: repeat(3, 1fr);
         }
     }
 
-    /* Property Card Modern */
-    .prop-card-modern {
+    /* Modern Property Card */
+    .ag-prop-card {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 18px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 20px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-        transition: all 0.25s ease;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.04);
     }
 
-    .prop-card-modern:hover {
+    .ag-prop-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.09);
         border-color: #cbd5e1;
+        box-shadow: 0 16px 30px -8px rgba(15, 23, 42, 0.1);
     }
 
-    .prop-card-media {
+    /* Card Media */
+    .ag-prop-media {
         position: relative;
-        height: 195px;
-        background-color: #f1f5f9;
+        aspect-ratio: 16 / 10;
+        background-color: #e2e8f0;
         overflow: hidden;
     }
 
-    .prop-card-img {
+    .ag-prop-img {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.4s ease;
+        transition: transform 0.6s ease;
     }
 
-    .prop-card-modern:hover .prop-card-img {
-        transform: scale(1.04);
+    .ag-prop-card:hover .ag-prop-img {
+        transform: scale(1.05);
     }
 
-    .prop-badges-top-left {
+    .ag-prop-badges-strip {
         position: absolute;
         top: 10px;
         left: 10px;
@@ -489,61 +502,66 @@
         z-index: 2;
     }
 
-    .prop-badge-chip {
+    .ag-prop-badge {
         padding: 3px 8px;
         border-radius: 6px;
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+        backdrop-filter: blur(6px);
     }
 
-    .prop-badge-chip.sale {
-        background-color: #7c3aed;
+    .ag-prop-badge.sale {
+        background: rgba(124, 58, 237, 0.9);
         color: #ffffff;
     }
 
-    .prop-badge-chip.featured {
-        background-color: #f59e0b;
+    .ag-prop-badge.rent {
+        background: rgba(5, 150, 105, 0.9);
         color: #ffffff;
     }
 
-    .prop-badge-chip.type {
-        background-color: rgba(15, 23, 42, 0.85);
+    .ag-prop-badge.featured {
+        background: rgba(245, 158, 11, 0.95);
         color: #ffffff;
-        backdrop-filter: blur(4px);
     }
 
-    .prop-price-tag {
+    .ag-prop-badge.type {
+        background: rgba(15, 23, 42, 0.85);
+        color: #ffffff;
+    }
+
+    .ag-prop-price-tag {
         position: absolute;
         bottom: 10px;
         right: 10px;
-        background: rgba(15, 23, 42, 0.9);
-        backdrop-filter: blur(6px);
+        background: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(8px);
         color: #ffffff;
         padding: 5px 12px;
         border-radius: 10px;
         font-weight: 900;
         font-size: 15px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         z-index: 2;
     }
 
-    .prop-price-tag .prop-price-unit {
+    .ag-prop-price-unit {
         font-size: 11px;
         font-weight: 600;
         color: #cbd5e1;
     }
 
-    /* Card Details */
-    .prop-card-body {
-        padding: 16px;
+    /* Card Body */
+    .ag-prop-body {
+        padding: 16px 18px;
         display: flex;
         flex-direction: column;
         flex: 1;
     }
 
-    .prop-card-title {
+    .ag-prop-title {
         font-size: 15px;
         font-weight: 800;
         color: #0f172a;
@@ -555,90 +573,94 @@
         overflow: hidden;
     }
 
-    .prop-card-title a {
+    .ag-prop-title a {
         color: inherit;
         text-decoration: none;
-        transition: color 0.2s ease;
+        transition: color 0.2s;
     }
 
-    .prop-card-title a:hover {
+    .ag-prop-title a:hover {
         color: #059669;
     }
 
-    .prop-card-location {
+    .ag-prop-loc {
         font-size: 12px;
         color: #64748b;
         display: flex;
         align-items: center;
         gap: 5px;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    .prop-specs-row {
+    /* 3-Col Spec Grid */
+    .ag-prop-specs {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 6px;
         background: #f8fafc;
         border: 1px solid #f1f5f9;
-        border-radius: 10px;
-        padding: 8px 10px;
+        border-radius: 12px;
+        padding: 9px 8px;
         text-align: center;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
-    .prop-spec-col {
+    .ag-spec-cell {
         display: flex;
         flex-direction: column;
     }
 
-    .prop-spec-label {
+    .ag-spec-lbl {
         font-size: 10px;
         font-weight: 700;
         color: #94a3b8;
         text-transform: uppercase;
+        margin-bottom: 2px;
     }
 
-    .prop-spec-val {
-        font-size: 12px;
+    .ag-spec-val {
+        font-size: 11.5px;
         font-weight: 800;
-        color: #334155;
+        color: #1e293b;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    .prop-fee-banner {
-        background-color: #fffbeb;
+    .ag-prop-fee-banner {
+        background: #fffbeb;
         border: 1px solid #fef3c7;
         border-radius: 8px;
-        padding: 6px 10px;
-        font-size: 11.5px;
-        font-weight: 700;
+        padding: 5px 10px;
+        font-size: 11px;
         color: #92400e;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
+        font-weight: 600;
     }
 
-    .prop-action-row {
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid #f1f5f9;
+    /* Action Buttons in Card */
+    .ag-prop-actions {
         display: flex;
         align-items: center;
         gap: 8px;
+        margin-top: auto;
     }
 
-    .btn-prop-view {
+    .ag-btn-view-room {
         flex: 1;
-        text-align: center;
-        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 14px;
         border-radius: 10px;
-        background-color: #0f172a;
+        background: #0f172a;
         color: #ffffff !important;
         font-size: 12.5px;
         font-weight: 800;
@@ -646,47 +668,44 @@
         transition: all 0.2s ease;
     }
 
-    .btn-prop-view:hover {
-        background-color: #059669;
+    .ag-btn-view-room:hover {
+        background: #059669;
     }
 
-    .btn-prop-wa {
-        width: 36px;
-        height: 36px;
+    .ag-btn-wa-room {
+        width: 38px;
+        height: 38px;
         border-radius: 10px;
-        background-color: #25D366;
-        color: #ffffff !important;
+        background: #ecfdf5;
+        color: #047857 !important;
+        border: 1.5px solid #a7f3d0;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 16px;
         text-decoration: none;
         flex-shrink: 0;
-        transition: transform 0.2s ease;
+        transition: all 0.2s ease;
     }
 
-    .btn-prop-wa:hover {
-        transform: scale(1.06);
+    .ag-btn-wa-room:hover {
+        background: #25D366;
+        color: #ffffff !important;
+        border-color: #25D366;
+        transform: scale(1.05);
     }
 
-    /* Reviews Container Card */
-    .agency-reviews-card {
+    /* Reviews Showcase */
+    .ag-reviews-container {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 20px;
-        padding: 24px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-        margin-top: 3rem;
-        margin-bottom: 2rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        margin-bottom: 3rem;
     }
 
-    @media (min-width: 768px) {
-        .agency-reviews-card {
-            padding: 32px;
-        }
-    }
-
-    .reviews-card-head {
+    .ag-reviews-head {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -697,55 +716,48 @@
         margin-bottom: 1.75rem;
     }
 
-    .reviews-card-title {
-        font-size: clamp(20px, 2.4vw, 24px);
-        font-weight: 900;
-        color: #0f172a;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .reviews-grid-two-col {
+    .ag-reviews-grid {
         display: grid;
         grid-template-columns: 1fr;
         gap: 24px;
-        align-items: start;
-        margin-bottom: 2.25rem;
+        margin-bottom: 2rem;
     }
 
-    @media (min-width: 992px) {
-        .reviews-grid-two-col {
+    @media (min-width: 900px) {
+        .ag-reviews-grid {
             grid-template-columns: 5fr 7fr;
             gap: 32px;
         }
     }
 
-    /* Rating Breakdown Box */
-    .rating-summary-box {
+    .ag-rating-summary-box {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 20px;
+        border-radius: 18px;
+        padding: 22px;
     }
 
-    .rating-summary-flex {
+    .ag-rating-breakdown-flex {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 20px;
         margin-bottom: 16px;
     }
 
-    .rating-big-num {
-        font-size: 44px;
+    .ag-rating-score-col {
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .ag-big-score {
+        font-size: 46px;
         font-weight: 900;
         color: #0f172a;
         line-height: 1;
         letter-spacing: -0.03em;
     }
 
-    .rating-bars-col {
+    .ag-rating-bars-col {
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -754,14 +766,14 @@
         padding-left: 16px;
     }
 
-    .rating-bar-row {
+    .ag-bar-row {
         display: flex;
         align-items: center;
         gap: 8px;
         font-size: 11px;
     }
 
-    .rating-bar-track {
+    .ag-bar-track {
         flex: 1;
         height: 7px;
         border-radius: 9999px;
@@ -769,66 +781,44 @@
         overflow: hidden;
     }
 
-    .rating-bar-fill {
+    .ag-bar-fill {
         height: 100%;
         background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
         border-radius: 9999px;
     }
 
-    /* Review Form Card */
-    .review-action-panel {
+    .ag-review-panel {
         background: #ffffff;
         border: 1.5px solid #e2e8f0;
-        border-radius: 16px;
+        border-radius: 18px;
         padding: 22px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
     }
 
-    .review-guest-banner {
+    .ag-guest-card {
         background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
         border: 1.5px solid #a7f3d0;
-        border-radius: 16px;
-        padding: 24px;
+        border-radius: 18px;
+        padding: 26px;
         text-align: center;
     }
 
-    .btn-review-login {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 22px;
-        border-radius: 12px;
-        background: #0f172a;
-        color: #ffffff !important;
-        font-size: 13px;
-        font-weight: 800;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
-    }
-
-    .btn-review-login:hover {
-        background: #059669;
-        transform: translateY(-2px);
-    }
-
-    /* Individual Review Cards */
-    .single-review-card {
+    /* Single Review Card */
+    .ag-single-rev {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 16px 18px;
-        margin-bottom: 12px;
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
         transition: border-color 0.2s ease;
     }
 
-    .single-review-card:hover {
+    .ag-single-rev:hover {
         border-color: #cbd5e1;
     }
 
-    .review-author-avatar {
-        width: 38px;
-        height: 38px;
+    .ag-rev-avatar {
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
         background: linear-gradient(135deg, #059669 0%, #0f172a 100%);
         color: #ffffff;
@@ -837,97 +827,143 @@
         justify-content: center;
         font-size: 14px;
         font-weight: 800;
+        overflow: hidden;
         flex-shrink: 0;
+    }
+
+    /* Sticky Bottom Contact Dock */
+    .ag-sticky-dock {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid #e2e8f0;
+        padding: 10px 16px;
+        z-index: 998;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (max-width: 1023px) {
+        .ag-sticky-dock {
+            bottom: 64px; /* Sits cleanly above the fixed mobile bottom navigation bar */
+        }
+    }
+
+    .ag-sticky-dock.visible {
+        transform: translateY(0);
+    }
+
+    .ag-sticky-container {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .ag-sticky-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ag-sticky-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #059669;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 16px;
         overflow: hidden;
     }
 
-    .review-author-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    /* Star Picker */
-    .star-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-        line-height: 1;
-        font-size: 26px;
-        transition: transform 0.15s ease;
-    }
-
-    .star-btn:hover {
-        transform: scale(1.15);
+    .ag-sticky-ctas {
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 </style>
 @endpush
 
 @section('content')
-<div class="agency-show-wrapper">
+<div class="ag-show-wrapper pb-16">
 
-    {{-- Top Executive Hero Section (Light & Bright) --}}
-    <section class="agency-hero">
-        <div class="agency-container">
+    <!-- ===== TOP EXECUTIVE COVER BANNER ===== -->
+    <header class="ag-cover-banner">
+        <div class="ag-cover-pattern"></div>
+        <div class="ag-container">
             
-            {{-- Breadcrumb --}}
-            <nav class="agency-breadcrumb" aria-label="Breadcrumb">
+            <!-- Breadcrumbs -->
+            <nav class="ag-breadcrumb-nav" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}">Home</a>
-                <span class="agency-breadcrumb-sep">/</span>
+                <span class="ag-breadcrumb-sep"><i class="fas fa-chevron-right"></i></span>
                 <a href="{{ route('agencies.index') }}">Agencies</a>
-                <span class="agency-breadcrumb-sep">/</span>
-                <span class="agency-breadcrumb-current">{{ $agencyName }}</span>
+                <span class="ag-breadcrumb-sep"><i class="fas fa-chevron-right"></i></span>
+                <span style="color: #ffffff; font-weight: 700;">{{ $agencyName }}</span>
             </nav>
 
-            {{-- Main Header Profile Row --}}
-            <div class="agency-header-flex">
-                <div class="agency-identity-group">
-                    {{-- Avatar --}}
-                    <div class="agency-avatar-frame">
+        </div>
+    </header>
+
+    <!-- ===== FLOATING EXECUTIVE PROFILE CARD ===== -->
+    <div class="ag-container">
+        <div class="ag-profile-card">
+            <div class="ag-profile-top-row">
+                
+                {{-- Left: Identity & Badges --}}
+                <div class="ag-profile-identity">
+                    <div class="ag-profile-avatar-frame">
                         @if($user->avatar)
-                            <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $agencyName }}" class="agency-avatar-img">
+                            <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $agencyName }}" class="ag-profile-avatar-img">
                         @else
                             {{ strtoupper(substr($agencyName, 0, 1)) }}
                         @endif
-                        <span class="agency-verified-badge-icon" title="KYC Verified Agency">
+                        <span class="ag-profile-verified-badge" title="KYC & Legal Verified">
                             <i class="fas fa-check"></i>
                         </span>
                     </div>
 
-                    {{-- Name & Badges --}}
-                    <div>
-                        <div class="agency-badges-wrap">
-                            <h1 class="agency-name-title">{{ $agencyName }}</h1>
-                            <span class="agency-status-pill verified">
+                    <div class="ag-profile-info">
+                        <div class="ag-profile-title-row">
+                            <h1 class="ag-profile-name">{{ $agencyName }}</h1>
+                            <span class="ag-badge-verified">
                                 <i class="fas fa-shield-check"></i> Verified Agent
                             </span>
                             @if($user->is_featured_agency)
-                                <span class="agency-status-pill featured">
-                                    <i class="fas fa-crown"></i> Featured
+                                <span class="ag-badge-featured">
+                                    <i class="fas fa-crown text-amber-500"></i> Featured
                                 </span>
                             @endif
                         </div>
 
-                        <div class="agency-meta-specs">
-                            <span class="agency-meta-item">
+                        <div class="ag-meta-specs-row">
+                            <span class="ag-spec-item">
                                 <i class="fas fa-user-tie text-emerald-600"></i>
-                                <span>{{ $user->name }} (Primary Agent)</span>
+                                <span>{{ $user->name }} (Primary Consultant)</span>
                             </span>
                             @if($user->city)
-                                <span class="agency-meta-item">
+                                <span class="ag-spec-item">
                                     <i class="fas fa-location-dot text-rose-500"></i>
                                     <span>{{ $user->city }}</span>
                                 </span>
                             @endif
                             @if($user->broker_license)
-                                <span class="agency-meta-item">
-                                    <i class="fas fa-id-card text-amber-500"></i>
+                                <span class="ag-rera-tag">
+                                    <i class="fas fa-id-card"></i>
                                     <span>RERA: {{ $user->broker_license }}</span>
                                 </span>
                             @endif
                             @if($user->agency_gst)
-                                <span class="agency-meta-item">
+                                <span class="ag-spec-item">
                                     <i class="fas fa-file-invoice text-slate-400"></i>
                                     <span>GST: {{ $user->agency_gst }}</span>
                                 </span>
@@ -935,202 +971,219 @@
                         </div>
 
                         @if($user->agency_address)
-                            <div class="agency-address-line">
-                                <i class="fas fa-building text-emerald-600 mt-0.5"></i>
+                            <div class="ag-profile-address">
+                                <i class="fas fa-building text-emerald-600 flex-shrink-0"></i>
                                 <span>{{ $user->agency_address }}</span>
                             </div>
                         @endif
                     </div>
                 </div>
 
-                {{-- CTAs --}}
-                <div class="agency-cta-group">
+                {{-- Right: Direct Contact Actions --}}
+                <div class="ag-profile-ctas">
                     @if(!empty($rawPhone))
-                        <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn-agency-whatsapp">
+                        <a href="{{ $waLink }}" target="_blank" rel="noopener" class="ag-btn-main-wa">
                             <i class="fa-brands fa-whatsapp text-lg"></i>
                             <span>Chat on WhatsApp</span>
                         </a>
 
-                        <a href="tel:{{ $rawPhone }}" class="btn-agency-call">
-                            <i class="fas fa-phone-alt text-xs text-emerald-600"></i>
+                        <a href="tel:{{ $rawPhone }}" class="ag-btn-main-call">
+                            <i class="fas fa-phone-alt text-emerald-600"></i>
                             <span>Call Agency</span>
                         </a>
                     @endif
 
-                    <button type="button" onclick="shareAgencyProfile()" class="btn-agency-share" title="Share Profile Link">
+                    <button type="button" onclick="shareAgencyProfile()" class="ag-btn-share" title="Share Agency Profile">
                         <i class="fas fa-share-nodes"></i>
                     </button>
                 </div>
+
             </div>
 
-            {{-- 4 Modern Clean Stat Cards --}}
-            <div class="agency-stats-cards-grid">
-                <div class="agency-stat-card">
-                    <span class="agency-stat-card-label">Active Listings</span>
-                    <span class="agency-stat-card-val">{{ $totalListingsCount }} Properties</span>
-                </div>
-
-                <div class="agency-stat-card">
-                    <span class="agency-stat-card-label">Areas Covered</span>
-                    <span class="agency-stat-card-val truncate" title="{{ $activeCities->implode(', ') ?: ($user->city ?? 'All Localities') }}">
-                        {{ $activeCities->implode(', ') ?: ($user->city ?? 'All Localities') }}
+            <!-- 4 Modern Stat Metric Cards -->
+            <div class="ag-stats-grid">
+                <div class="ag-stat-box">
+                    <span class="ag-stat-box-lbl">Active Portfolio</span>
+                    <span class="ag-stat-box-val">
+                        <i class="fas fa-house-chimney text-emerald-600"></i>
+                        <span>{{ $totalListingsCount }} Properties</span>
                     </span>
                 </div>
 
-                <div class="agency-stat-card">
-                    <span class="agency-stat-card-label">Verified Partner</span>
-                    <span class="agency-stat-card-val emerald">
-                        <i class="fas fa-shield-halved mr-1"></i>KYC Approved
+                <div class="ag-stat-box">
+                    <span class="ag-stat-box-lbl">Operating Areas</span>
+                    <span class="ag-stat-box-val truncate" title="{{ $activeCities->implode(', ') ?: ($user->city ?? 'All Localities') }}">
+                        <i class="fas fa-location-dot text-rose-500"></i>
+                        <span>{{ $activeCities->implode(', ') ?: ($user->city ?? 'All Localities') }}</span>
                     </span>
                 </div>
 
-                <a href="#reviews-section" class="agency-stat-card">
-                    <span class="agency-stat-card-label">Client Trust Rating</span>
-                    <span class="agency-stat-card-val amber" style="display: flex; align-items: center; gap: 5px;">
-                        <i class="fas fa-star text-amber-500 text-sm"></i>
+                <div class="ag-stat-box">
+                    <span class="ag-stat-box-lbl">Verification</span>
+                    <span class="ag-stat-box-val" style="color: #047857;">
+                        <i class="fas fa-shield-halved text-emerald-600"></i>
+                        <span>KYC Approved</span>
+                    </span>
+                </div>
+
+                <a href="#reviews-section" class="ag-stat-box">
+                    <span class="ag-stat-box-lbl">Client Trust Rating</span>
+                    <span class="ag-stat-box-val" style="color: #b45309;">
+                        <i class="fas fa-star text-amber-500"></i>
                         <span>{{ number_format($avgRating, 1) }}</span>
-                        <span style="font-size: 11px; color: #64748b; font-weight: 600;">({{ $totalReviewsCount }} {{ Str::plural('Review', $totalReviewsCount) }})</span>
+                        <span style="font-size: 11px; color: #64748b; font-weight: 600;">
+                            ({{ $totalReviewsCount }} {{ Str::plural('Review', $totalReviewsCount) }})
+                        </span>
                     </span>
                 </a>
             </div>
-
         </div>
-    </section>
+    </div>
 
-    {{-- Properties Managed Section --}}
-    <section class="agency-container">
+    <!-- ===== PROPERTIES MANAGED SECTION ===== -->
+    <main class="ag-container">
         
-        <div class="agency-section-header">
+        <div class="ag-sec-head">
             <div>
-                <h2 class="agency-section-title">Properties Managed by {{ $agencyName }}</h2>
-                <p class="agency-section-subtitle">Contact this agent directly for site visits, photos, and deal finalization.</p>
+                <h2 class="ag-sec-title">Properties Managed by {{ $agencyName }}</h2>
+                <p class="ag-sec-subtitle">Connect directly with this agent for photos, walkthroughs, and immediate site visits.</p>
             </div>
 
-            {{-- Filter Pills --}}
-            <div class="agency-filter-pills">
+            {{-- Filter Tabs --}}
+            <div class="ag-filter-tabs">
                 <a href="{{ route('agency.show', ['user' => $user->id]) }}"
-                   class="filter-tab-pill {{ !request('sort_by') ? 'active' : 'inactive' }}">
-                    Featured
+                   class="ag-tab-pill {{ !request('sort_by') ? 'active' : '' }}">
+                    ⚡ Featured
                 </a>
                 <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'rent_asc']) }}"
-                   class="filter-tab-pill {{ request('sort_by') === 'rent_asc' ? 'active' : 'inactive' }}">
+                   class="ag-tab-pill {{ request('sort_by') === 'rent_asc' ? 'active' : '' }}">
                     Price: Low to High
                 </a>
                 <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'rent_desc']) }}"
-                   class="filter-tab-pill {{ request('sort_by') === 'rent_desc' ? 'active' : 'inactive' }}">
+                   class="ag-tab-pill {{ request('sort_by') === 'rent_desc' ? 'active' : '' }}">
                     Price: High to Low
+                </a>
+                <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'newest']) }}"
+                   class="ag-tab-pill {{ request('sort_by') === 'newest' ? 'active' : '' }}">
+                    ✨ Newest
                 </a>
             </div>
         </div>
 
         @if($properties->count() > 0)
-            <div class="agency-property-grid">
+            <div class="ag-property-grid">
                 @foreach($properties as $room)
-                    <div class="prop-card-modern">
-                        {{-- Image & Badges --}}
-                        <div class="prop-card-media">
+                    <div class="ag-prop-card">
+                        
+                        {{-- Media Container --}}
+                        <div class="ag-prop-media">
                             <img src="{{ $room->photo_url }}"
                                  alt="{{ $room->title }}"
-                                 class="prop-card-img"
+                                 class="ag-prop-img"
                                  loading="lazy"
                                  onerror="this.src='{{ asset('assets/images/default-room.svg') }}'">
 
-                            <div class="prop-badges-top-left">
+                            <div class="ag-prop-badges-strip">
                                 @if($room->isForSell())
-                                    <span class="prop-badge-chip sale">For Sale</span>
+                                    <span class="ag-prop-badge sale">For Sale</span>
+                                @else
+                                    <span class="ag-prop-badge rent">For Rent</span>
                                 @endif
                                 @if($room->is_featured)
-                                    <span class="prop-badge-chip featured"><i class="fas fa-star text-[9px] mr-0.5"></i>Featured</span>
+                                    <span class="ag-prop-badge featured"><i class="fas fa-crown text-[9px] mr-1"></i>Featured</span>
                                 @endif
-                                <span class="prop-badge-chip type">{{ $room->roomTypeLabel() }}</span>
+                                <span class="ag-prop-badge type">{{ $room->roomTypeLabel() }}</span>
                             </div>
 
-                            <div class="prop-price-tag">
+                            <div class="ag-prop-price-tag">
                                 @if($room->isForSell())
                                     <span style="color: #d8b4fe;">{{ $room->displayPrice() }}</span>
                                 @else
                                     <span>₹{{ number_format($room->rent) }}</span>
-                                    <span class="prop-price-unit">/mo</span>
+                                    <span class="ag-prop-price-unit">/mo</span>
                                 @endif
                             </div>
                         </div>
 
                         {{-- Body --}}
-                        <div class="prop-card-body">
-                            <h3 class="prop-card-title">
+                        <div class="ag-prop-body">
+                            <h3 class="ag-prop-title">
                                 <a href="{{ route('rooms.show', $room) }}">{{ $room->title }}</a>
                             </h3>
 
-                            <div class="prop-card-location">
+                            <div class="ag-prop-loc">
                                 <i class="fas fa-location-dot text-rose-500 text-xs"></i>
                                 <span>{{ $room->address ? $room->address . ', ' : '' }}{{ $room->city }}</span>
                             </div>
 
                             {{-- 3-Col Specs --}}
-                            <div class="prop-specs-row">
-                                <div class="prop-spec-col">
-                                    <span class="prop-spec-label">Furnishing</span>
-                                    <span class="prop-spec-val capitalize">{{ $room->furnishingTypeLabel() }}</span>
+                            <div class="ag-prop-specs">
+                                <div class="ag-spec-cell">
+                                    <span class="ag-spec-lbl">Furnishing</span>
+                                    <span class="ag-spec-val capitalize">{{ $room->furnishingTypeLabel() }}</span>
                                 </div>
-                                <div class="prop-spec-col">
-                                    <span class="prop-spec-label">For</span>
-                                    <span class="prop-spec-val capitalize">{{ $room->tenantTypeLabel() }}</span>
+                                <div class="ag-spec-cell">
+                                    <span class="ag-spec-lbl">For</span>
+                                    <span class="ag-spec-val capitalize">{{ $room->tenantTypeLabel() }}</span>
                                 </div>
-                                <div class="prop-spec-col">
-                                    <span class="prop-spec-label">Area</span>
-                                    <span class="prop-spec-val">{{ $room->area_sqft ? number_format((float)$room->area_sqft) . ' sqft' : 'Std' }}</span>
+                                <div class="ag-spec-cell">
+                                    <span class="ag-spec-lbl">Area</span>
+                                    <span class="ag-spec-val">{{ $room->area_sqft ? number_format((float)$room->area_sqft) . ' sqft' : 'Std' }}</span>
                                 </div>
                             </div>
 
                             @if($room->broker_fee)
-                                <div class="prop-fee-banner">
+                                <div class="ag-prop-fee-banner">
                                     <span>Brokerage Fee:</span>
-                                    <span style="font-weight: 900; color: #78350f;">₹{{ number_format($room->broker_fee) }}</span>
+                                    <span style="font-weight: 800; color: #78350f;">₹{{ number_format($room->broker_fee) }}</span>
                                 </div>
                             @endif
 
-                            {{-- Actions --}}
-                            <div class="prop-action-row">
-                                <a href="{{ route('rooms.show', $room) }}" class="btn-prop-view">
-                                    View Room
+                            {{-- Action Buttons --}}
+                            <div class="ag-prop-actions">
+                                <a href="{{ route('rooms.show', $room) }}" class="ag-btn-view-room">
+                                    <span>View Room</span>
+                                    <i class="fas fa-arrow-right text-[10px]"></i>
                                 </a>
 
                                 @if(!empty($rawPhone))
                                     @php
                                         $roomDigits = $digits ?? preg_replace('/\D+/', '', $rawPhone);
-                                        $roomWaMsg = "Hello {$agencyName}! Maine aapka room '{$room->title}' {$siteName} par dekha. Kya ye abhi available hai? " . route('rooms.show', $room);
+                                        $roomWaMsg = "Hello {$agencyName}! Maine aapka listing '{$room->title}' {$siteName} par dekha. Kya ye available hai? " . route('rooms.show', $room);
                                         $roomWaLink = "https://wa.me/{$roomDigits}?text=" . rawurlencode($roomWaMsg);
                                     @endphp
-                                    <a href="{{ $roomWaLink }}" target="_blank" rel="noopener" class="btn-prop-wa" title="Chat on WhatsApp about this room">
+                                    <a href="{{ $roomWaLink }}" target="_blank" rel="noopener" class="ag-btn-wa-room" title="Chat on WhatsApp about this property">
                                         <i class="fa-brands fa-whatsapp"></i>
                                     </a>
                                 @endif
                             </div>
                         </div>
+
                     </div>
                 @endforeach
             </div>
 
             @if($properties->hasPages())
-                <div style="margin-top: 2rem;">
+                <div style="margin-top: 2rem; display: flex; justify-content: center;">
                     {{ $properties->links() }}
                 </div>
             @endif
         @else
-            <div style="background: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 18px; padding: 48px 24px; text-align: center; max-width: 480px; margin: 0 auto;">
+            <!-- Empty Properties State -->
+            <div style="background: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 20px; padding: 48px 24px; text-align: center; max-width: 480px; margin: 2rem auto;">
                 <div style="width: 60px; height: 60px; border-radius: 50%; background: #f1f5f9; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px;">
                     <i class="fas fa-building-circle-xmark"></i>
                 </div>
                 <h3 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 6px;">No Active Properties Available</h3>
-                <p style="font-size: 13px; color: #64748b; margin: 0 0 18px;">All properties currently managed by this agency are either rented out or under lease.</p>
+                <p style="font-size: 13px; color: #64748b; margin: 0 0 18px;">All properties managed by this agency are currently leased or under agreement.</p>
                 <a href="{{ route('rooms.index') }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; background: #0f172a; color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;">
                     Browse All Properties
                 </a>
             </div>
         @endif
 
-        {{-- Ratings & Client Reviews Section --}}
-        <div id="reviews-section" class="agency-reviews-card">
+        <!-- ===== RATINGS & CLIENT REVIEWS SECTION ===== -->
+        <section id="reviews-section" class="ag-reviews-container">
             
             @if(session('success'))
                 <div style="margin-bottom: 1.5rem; padding: 14px 18px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 10px;">
@@ -1146,15 +1199,15 @@
                 </div>
             @endif
 
-            <div class="reviews-card-head">
+            <div class="ag-reviews-head">
                 <div>
-                    <h2 class="reviews-card-title">
-                        <span>Ratings & Client Reviews</span>
+                    <h2 style="font-size: 21px; font-weight: 900; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <span>Ratings &amp; Client Reviews</span>
                         <span style="font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 9999px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a;">
                             ★ {{ number_format($avgRating, 1) }}
                         </span>
                     </h2>
-                    <p style="font-size: 13px; color: #64748b; margin: 4px 0 0;">Authentic feedback from verified tenants and property seekers.</p>
+                    <p style="font-size: 13px; color: #64748b; margin: 4px 0 0;">Verified feedback from genuine tenants and property buyers.</p>
                 </div>
 
                 <div style="font-size: 12px; font-weight: 700; color: #059669; display: flex; align-items: center; gap: 6px;">
@@ -1163,13 +1216,14 @@
                 </div>
             </div>
 
-            {{-- Breakdown & Review Form Grid --}}
-            <div class="reviews-grid-two-col">
+            <!-- Breakdown & Review Form Grid -->
+            <div class="ag-reviews-grid">
+                
                 {{-- Left: Rating Breakdown --}}
-                <div class="rating-summary-box">
-                    <div class="rating-summary-flex">
-                        <div style="text-align: center; flex-shrink: 0;">
-                            <span class="rating-big-num">{{ number_format($avgRating, 1) }}</span>
+                <div class="ag-rating-summary-box">
+                    <div class="ag-rating-breakdown-flex">
+                        <div class="ag-rating-score-col">
+                            <span class="ag-big-score">{{ number_format($avgRating, 1) }}</span>
                             <div style="color: #f59e0b; font-size: 14px; margin: 4px 0;">
                                 @for($i = 1; $i <= 5; $i++)
                                     @if($i <= floor($avgRating))
@@ -1186,16 +1240,16 @@
                             </span>
                         </div>
 
-                        <div class="rating-bars-col">
+                        <div class="ag-rating-bars-col">
                             @foreach([5, 4, 3, 2, 1] as $star)
                                 @php
                                     $count = $ratingCounts[$star] ?? 0;
                                     $pct = $totalReviewsCount > 0 ? round(($count / $totalReviewsCount) * 100) : 0;
                                 @endphp
-                                <div class="rating-bar-row">
+                                <div class="ag-bar-row">
                                     <span style="width: 26px; font-weight: 700; color: #475569;">{{ $star }} ★</span>
-                                    <div class="rating-bar-track">
-                                        <div class="rating-bar-fill" style="width: {{ $pct }}%;"></div>
+                                    <div class="ag-bar-track">
+                                        <div class="ag-bar-fill" style="width: {{ $pct }}%;"></div>
                                     </div>
                                     <span style="width: 20px; font-weight: 700; color: #94a3b8; text-align: right;">{{ $count }}</span>
                                 </div>
@@ -1205,7 +1259,7 @@
 
                     <div style="padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 11.5px; color: #64748b; display: flex; align-items: center; gap: 8px;">
                         <i class="fas fa-circle-info text-emerald-600"></i>
-                        <span>Reviews are actively verified to ensure unbiased ratings.</span>
+                        <span>Client reviews are authenticated to guarantee 100% genuine ratings.</span>
                     </div>
                 </div>
 
@@ -1213,13 +1267,13 @@
                 <div>
                     @auth
                         @if(auth()->id() === $user->id)
-                            <div style="padding: 24px; border-radius: 16px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center;">
+                            <div style="padding: 24px; border-radius: 18px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center;">
                                 <i class="fas fa-user-shield" style="font-size: 28px; color: #94a3b8; margin-bottom: 8px;"></i>
                                 <h4 style="font-size: 14px; font-weight: 800; color: #0f172a; margin: 0 0 4px;">Agency Owner Notice</h4>
-                                <p style="font-size: 12px; color: #64748b; margin: 0;">You are viewing your own agency profile. You cannot review your own business.</p>
+                                <p style="font-size: 12px; color: #64748b; margin: 0;">You are viewing your own agency profile. You cannot post reviews on your own business.</p>
                             </div>
                         @else
-                            <div class="review-action-panel">
+                            <div class="ag-review-panel">
                                 <form action="{{ route('agency.review.store', $user) }}" method="POST" id="agency-review-form">
                                     @csrf
                                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
@@ -1243,7 +1297,7 @@
                                             <input type="hidden" name="rating" id="review-rating-input" value="{{ $currentRating }}">
                                             <div style="display: flex; align-items: center; gap: 4px;">
                                                 @for($i = 1; $i <= 5; $i++)
-                                                    <button type="button" class="star-btn {{ $i <= $currentRating ? 'text-amber-400' : 'text-slate-300' }}" data-value="{{ $i }}" title="{{ $i }} Star{{ $i > 1 ? 's' : '' }}" style="color: {{ $i <= $currentRating ? '#f59e0b' : '#cbd5e1' }};">
+                                                    <button type="button" class="star-btn {{ $i <= $currentRating ? 'text-amber-400' : 'text-slate-300' }}" data-value="{{ $i }}" title="{{ $i }} Star{{ $i > 1 ? 's' : '' }}" style="background: none; border: none; font-size: 26px; cursor: pointer; color: {{ $i <= $currentRating ? '#f59e0b' : '#cbd5e1' }};">
                                                         ★
                                                     </button>
                                                 @endfor
@@ -1282,7 +1336,7 @@
                             </div>
                         @endif
                     @else
-                        <div class="review-guest-banner">
+                        <div class="ag-guest-card">
                             <div style="width: 48px; height: 48px; border-radius: 14px; background: #059669; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);">
                                 <i class="fas fa-star"></i>
                             </div>
@@ -1290,30 +1344,31 @@
                             <p style="font-size: 12.5px; color: #475569; max-width: 420px; margin: 0 auto 18px; line-height: 1.5;">
                                 Log in to share your genuine feedback, site visit experience, and rate this agency to help other tenants.
                             </p>
-                            <a href="{{ route('login') }}" class="btn-review-login">
+                            <a href="{{ route('login') }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 12px; background: #0f172a; color: #ffffff !important; font-size: 13px; font-weight: 800; text-decoration: none; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);">
                                 <i class="fas fa-right-to-bracket text-xs"></i>
                                 <span>Log In to Leave a Review</span>
                             </a>
                         </div>
                     @endauth
                 </div>
+
             </div>
 
             {{-- Recent Reviews List --}}
             <div style="padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
-                <h3 style="font-size: 15px; font-weight: 900; color: #0f172a; margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between;">
-                    <span>Recent Client Reviews ({{ $totalReviewsCount }})</span>
+                <h3 style="font-size: 16px; font-weight: 900; color: #0f172a; margin: 0 0 16px;">
+                    Recent Client Reviews ({{ $totalReviewsCount }})
                 </h3>
 
                 @if($recentReviews->count() > 0)
                     <div>
                         @foreach($recentReviews as $rev)
-                            <div class="single-review-card">
+                            <div class="ag-single-rev">
                                 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
                                     <div style="display: flex; align-items: center; gap: 12px;">
-                                        <div class="review-author-avatar">
+                                        <div class="ag-rev-avatar">
                                             @if($rev->user && $rev->user->avatar)
-                                                <img src="{{ asset('storage/' . $rev->user->avatar) }}" alt="{{ $rev->user->name }}" class="review-author-img">
+                                                <img src="{{ asset('storage/' . $rev->user->avatar) }}" alt="{{ $rev->user->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                                             @else
                                                 {{ strtoupper(substr($rev->user->name ?? 'User', 0, 1)) }}
                                             @endif
@@ -1338,7 +1393,7 @@
                                 </div>
 
                                 @if($rev->comment)
-                                    <p style="font-size: 13px; color: #334155; line-height: 1.55; margin: 10px 0 0; padding-left: 50px;">
+                                    <p style="font-size: 13px; color: #334155; line-height: 1.55; margin: 10px 0 0; padding-left: 52px;">
                                         "{{ $rev->comment }}"
                                     </p>
                                 @endif
@@ -1346,7 +1401,7 @@
                         @endforeach
                     </div>
                 @else
-                    <div style="text-align: center; padding: 32px 16px; background: #f8fafc; border: 1px dashed #e2e8f0; border-radius: 14px;">
+                    <div style="text-align: center; padding: 32px 16px; background: #f8fafc; border: 1px dashed #e2e8f0; border-radius: 16px;">
                         <i class="fas fa-comment-dots" style="font-size: 28px; color: #cbd5e1; margin-bottom: 8px;"></i>
                         <h4 style="font-size: 14px; font-weight: 800; color: #475569; margin: 0 0 4px;">No client reviews yet</h4>
                         <p style="font-size: 12px; color: #94a3b8; margin: 0 auto; max-width: 360px;">Be the first client or tenant to rate {{ $agencyName }} and share your feedback!</p>
@@ -1354,12 +1409,46 @@
                 @endif
             </div>
 
-        </div>
-    </section>
+        </section>
 
-    {{-- Floating Toast Notification --}}
+    </main>
+
+    <!-- ===== STICKY BOTTOM QUICK CONNECT DOCK ===== -->
+    <div id="ag-sticky-dock" class="ag-sticky-dock">
+        <div class="ag-sticky-container">
+            <div class="ag-sticky-info">
+                <div class="ag-sticky-avatar">
+                    @if($user->avatar)
+                        <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $agencyName }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    @else
+                        {{ strtoupper(substr($agencyName, 0, 1)) }}
+                    @endif
+                </div>
+                <div>
+                    <h4 style="font-size: 13.5px; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.2;">{{ $agencyName }}</h4>
+                    <span style="font-size: 11px; color: #059669; font-weight: 700;">★ {{ number_format($avgRating, 1) }} Verified Consultant</span>
+                </div>
+            </div>
+
+            <div class="ag-sticky-ctas">
+                @if(!empty($rawPhone))
+                    <a href="{{ $waLink }}" target="_blank" rel="noopener" class="ag-btn-main-wa" style="padding: 9px 16px; font-size: 12.5px;">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span>WhatsApp</span>
+                    </a>
+
+                    <a href="tel:{{ $rawPhone }}" class="ag-btn-main-call" style="padding: 9px 14px; font-size: 12.5px;">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>Call</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FLOATING TOAST NOTIFICATION ===== -->
     <div id="agency-toast" style="position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 16px); z-index: 9999; transition: all 0.3s ease; opacity: 0; pointer-events: none;">
-        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 14px; background: #0f172a; color: #ffffff; box-shadow: 0 10px 25px rgba(0,0,0,0.25); font-size: 12px; font-weight: 700;">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 14px; background: #0f172a; color: #ffffff; box-shadow: 0 10px 25px rgba(0,0,0,0.25); font-size: 12.5px; font-weight: 700;">
             <span style="width: 20px; height: 20px; border-radius: 50%; background: #10b981; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 10px;">
                 <i class="fas fa-check"></i>
             </span>
@@ -1371,6 +1460,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Star Rating Interactivity
     var starBtns = document.querySelectorAll('.star-btn');
     var ratingInput = document.getElementById('review-rating-input');
     var ratingLabel = document.getElementById('rating-label-text');
@@ -1410,11 +1500,26 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+
+    // Sticky Bottom Quick Connect Dock on Scroll
+    var stickyDock = document.getElementById('ag-sticky-dock');
+    if (stickyDock) {
+        var profileCard = document.querySelector('.ag-profile-card');
+        window.addEventListener('scroll', function() {
+            var scrollPos = window.scrollY || window.pageYOffset;
+            var triggerPoint = profileCard ? (profileCard.offsetTop + profileCard.offsetHeight - 50) : 350;
+            if (scrollPos > triggerPoint) {
+                stickyDock.classList.add('visible');
+            } else {
+                stickyDock.classList.remove('visible');
+            }
+        });
+    }
 });
 
 function shareAgencyProfile() {
     var shareUrl = window.location.href;
-    var shareTitle = @json($agencyName . ' - Verified Agency Profile');
+    var shareTitle = @json($agencyName . ' - Verified Real Estate Agency');
     var shareText = @json('Explore verified rental properties managed by ' . $agencyName . ' on ' . $siteName . ': ');
 
     if (navigator.share) {

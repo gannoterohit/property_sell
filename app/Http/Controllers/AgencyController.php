@@ -84,10 +84,19 @@ class AgencyController extends Controller
 
         $agencies = $query->paginate(12)->withQueryString();
 
-        // Eager load active room cities for displayed agencies
-        $agencies->load(['rooms' => function ($rq) {
-            $rq->publicVisible()->select('rooms.id', 'rooms.broker_id', 'rooms.user_id', 'rooms.city');
-        }]);
+        // Eager load active rooms & preview properties for displayed agencies
+        $agencies->load([
+            'rooms' => function ($rq) {
+                $rq->publicVisible()
+                   ->select('rooms.id', 'rooms.slug', 'rooms.broker_id', 'rooms.user_id', 'rooms.city', 'rooms.title', 'rooms.rent', 'rooms.price', 'rooms.purpose', 'rooms.photo', 'rooms.photos')
+                   ->latest();
+            },
+            'brokerProperties' => function ($rq) {
+                $rq->publicVisible()
+                   ->select('rooms.id', 'rooms.slug', 'rooms.broker_id', 'rooms.user_id', 'rooms.city', 'rooms.title', 'rooms.rent', 'rooms.price', 'rooms.purpose', 'rooms.photo', 'rooms.photos')
+                   ->latest();
+            }
+        ]);
 
         // Get list of distinct cities where active broker rooms exist
         $brokerRoomCities = Room::publicVisible()
