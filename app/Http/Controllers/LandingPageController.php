@@ -145,6 +145,8 @@ class LandingPageController extends Controller
         $propertyTypes = \App\Models\PropertyType::cachedActive();
 
         $propertyCategories = FacadesCache::remember('home.property_categories.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+            $categoriesById = \App\Models\PropertyCategory::publicSelectable()->get()->keyBy('id');
+
             return Room::publicVisible()
                 ->select('property_category_id', \DB::raw('count(*) as total'))
                 ->when($cityContext['activeCityName'], fn ($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
@@ -152,8 +154,8 @@ class LandingPageController extends Controller
                 ->groupBy('property_category_id')
                 ->orderByDesc('total')
                 ->get()
-                ->map(function ($item) {
-                    $category = \App\Models\PropertyCategory::publicSelectable()->find($item->property_category_id);
+                ->map(function ($item) use ($categoriesById) {
+                    $category = $categoriesById->get($item->property_category_id);
                     if (! $category) {
                         return null;
                     }

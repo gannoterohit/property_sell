@@ -147,13 +147,17 @@ class ApiAuthController extends BaseApiController
 
         // Auto-register if user not found
         if (!$user) {
+            if (!Setting::isEnabled('registration_enabled', true)) {
+                return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
+            }
+
             $user = User::create([
                 'name'              => 'User',
-                'email'             => $email ?? null,
-                'phone'             => $phone ?? null,
+                'email'             => $email ?: null,
+                'phone'             => $phone ?: null,
                 'role'              => 'user',
                 'password'          => Hash::make(Str::random(64)),
-                'email_verified_at' => now(),
+                'email_verified_at' => $email ? now() : null,
             ]);
             \App\Services\NotificationService::notifyWelcome($user);
         }

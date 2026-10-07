@@ -110,6 +110,22 @@ class ImageOptimizer
             'format' => 'webp',
             'thumbnails' => [],
         ],
+        'colony_cover' => [
+            'max_width' => 1920,
+            'max_height' => 1080,
+            'quality' => 80,
+            'format' => 'webp',
+            'thumbnails' => [
+                'thumb' => ['width' => 400, 'height' => 250, 'quality' => 75],
+            ],
+        ],
+        'colony_layout' => [
+            'max_width' => 2560,
+            'max_height' => 1800,
+            'quality' => 85,
+            'format' => 'webp',
+            'thumbnails' => [],
+        ],
         'default' => [
             'max_width' => 1920,
             'max_height' => 1080,

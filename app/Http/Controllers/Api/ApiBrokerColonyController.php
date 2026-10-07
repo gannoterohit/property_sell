@@ -99,7 +99,7 @@ class ApiBrokerColonyController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'name'                => 'required|string|max:150',
             'tagline'             => 'nullable|string|max:255',
-            'project_type'        => 'required|string|in:residential_plots,commercial_plots,gated_township,integrated_society,farm_house,industrial_park',
+            'project_type'        => 'required|string|in:plotted_development,built_houses,multistorey_apartments,mixed_township,residential_plots,commercial_plots,gated_township,integrated_society,farm_house,industrial_park',
             'city'                => 'required|string|max:100',
             'state'               => 'nullable|string|max:100',
             'locality'            => 'nullable|string|max:150',
@@ -116,7 +116,7 @@ class ApiBrokerColonyController extends BaseApiController
             'price_starting_from' => 'nullable|numeric|min:0',
             'price_max'           => 'nullable|numeric|min:0',
             'rate_per_sqft'       => 'nullable|numeric|min:0',
-            'possession_status'   => 'nullable|string|in:ready_possession,under_development,booking_open',
+            'possession_status'   => 'nullable|string|in:ready_to_move,under_construction,immediate_registry,ready_possession,under_development,booking_open',
             'possession_date'     => 'nullable|date',
             'rera_number'         => 'nullable|string|max:100',
             'rera_approved'       => 'nullable|boolean',
@@ -166,8 +166,9 @@ class ApiBrokerColonyController extends BaseApiController
             $data['gallery_images'] = $gallery;
         }
 
-        $data['user_id'] = $broker->id;
-        $data['status']  = 'active';
+        $data['user_id']     = $broker->id;
+        $data['status']      = 'pending_verification';
+        $data['is_verified'] = false;
 
         // Auto developer details from broker if not provided
         if (empty($data['developer_name'])) {
@@ -178,6 +179,12 @@ class ApiBrokerColonyController extends BaseApiController
         }
 
         $colony = Colony::create($data);
+
+        try {
+            \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         // Link broker as authorized channel partner automatically
         ColonyBroker::firstOrCreate([
@@ -227,7 +234,7 @@ class ApiBrokerColonyController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'name'                => 'sometimes|required|string|max:150',
             'tagline'             => 'nullable|string|max:255',
-            'project_type'        => 'sometimes|required|string|in:residential_plots,commercial_plots,gated_township,integrated_society,farm_house,industrial_park',
+            'project_type'        => 'sometimes|required|string|in:plotted_development,built_houses,multistorey_apartments,mixed_township,residential_plots,commercial_plots,gated_township,integrated_society,farm_house,industrial_park',
             'city'                => 'sometimes|required|string|max:100',
             'state'               => 'nullable|string|max:100',
             'locality'            => 'nullable|string|max:150',
@@ -244,7 +251,7 @@ class ApiBrokerColonyController extends BaseApiController
             'price_starting_from' => 'nullable|numeric|min:0',
             'price_max'           => 'nullable|numeric|min:0',
             'rate_per_sqft'       => 'nullable|numeric|min:0',
-            'possession_status'   => 'nullable|string|in:ready_possession,under_development,booking_open',
+            'possession_status'   => 'nullable|string|in:ready_to_move,under_construction,immediate_registry,ready_possession,under_development,booking_open',
             'possession_date'     => 'nullable|date',
             'rera_number'         => 'nullable|string|max:100',
             'rera_approved'       => 'nullable|boolean',
@@ -258,7 +265,7 @@ class ApiBrokerColonyController extends BaseApiController
             'description'         => 'nullable|string',
             'amenities'           => 'nullable|array',
             'highlights'          => 'nullable|array',
-            'status'              => 'nullable|in:active,inactive,sold_out',
+            'status'              => 'nullable|in:active,inactive,draft,sold_out',
             'cover_image'         => 'nullable|image|max:5120',
             'master_layout_image' => 'nullable|image|max:5120',
             'developer_logo'      => 'nullable|image|max:2048',
@@ -272,6 +279,15 @@ class ApiBrokerColonyController extends BaseApiController
         }
 
         $data = $validator->validated();
+
+        if (isset($data['status'])) {
+            // Security check: Broker cannot promote unverified or rejected colony to 'active'
+            if (in_array($colony->status, ['pending_verification', 'rejected'], true) && $data['status'] === 'active') {
+                $data['status'] = 'pending_verification';
+            } elseif (!in_array($data['status'], ['active', 'draft', 'sold_out', 'inactive'], true)) {
+                unset($data['status']);
+            }
+        }
 
         if ($request->hasFile('cover_image')) {
             if ($colony->cover_image) {

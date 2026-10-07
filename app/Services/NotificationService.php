@@ -607,6 +607,69 @@ class NotificationService
     }
 
     /**
+     * Notify Admin when a new Colony / Township is submitted by a broker for verification.
+     */
+    public static function notifyAdminNewColonySubmitted(\App\Models\Colony $colony): void
+    {
+        try {
+            $creator = $colony->user ?? User::find($colony->user_id);
+            $creatorName = $creator ? $creator->name : 'Broker';
+            $actionUrl = route('admin.colonies.show', $colony->id);
+
+            // 1. Admin in-app bell notification
+            AdminNotification::send(
+                'colony_submitted',
+                "New Colony Pending Verification: {$colony->name}",
+                "Colony showcase '{$colony->name}' in {$colony->city} submitted by {$creatorName}. Pending admin verification and review.",
+                $actionUrl,
+                'fa-city'
+            );
+
+            // 2. Admin Firebase Push
+            try {
+                FirebaseService::sendToAdmins(
+                    "New Colony Submitted 🏘️",
+                    "{$colony->name} ({$colony->city}) submitted by {$creatorName}. Tap to review.",
+                    ['type' => 'colony_submitted', 'colony_id' => (string) $colony->id],
+                    $actionUrl
+                );
+            } catch (\Exception $fbEx) {
+                Log::warning("Admin Firebase push for new colony failed: " . $fbEx->getMessage());
+            }
+
+            // 3. Admin Email Alert
+            $adminEmail = self::getAdminEmail();
+            if ($adminEmail) {
+                try {
+                    Mail::to($adminEmail)->send(new BrandedMessageMail(
+                        "New Colony Pending Review: {$colony->name} 🏘️",
+                        "New Colony / Society Showcase Submitted",
+                        "A new colony showcase '{$colony->name}' was submitted by {$creatorName} and is awaiting your review and approval.",
+                        "Colony Verification",
+                        "Review Colony Showcase",
+                        $actionUrl,
+                        [
+                            'Colony Name'    => $colony->name,
+                            'Developer'      => $colony->developer_name ?? 'N/A',
+                            'City / Area'    => ($colony->locality ? "{$colony->locality}, " : '') . ($colony->city ?? 'N/A'),
+                            'Project Type'   => ucfirst(str_replace('_', ' ', $colony->project_type ?? 'plotted_development')),
+                            'Submitted By'   => $creatorName,
+                            'Submitted At'   => now()->format('d M Y, h:i A'),
+                            'Status'         => 'Pending Verification',
+                        ],
+                        'primary',
+                        'Approve or manage this colony showcase from the Admin Colonies panel.'
+                    ));
+                } catch (\Exception $mailEx) {
+                    Log::warning("Admin new colony email alert failed: " . $mailEx->getMessage());
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error("NotificationService notifyAdminNewColonySubmitted error: " . $e->getMessage());
+        }
+    }
+
+    /**
      * Notify Broker when their account verification status is updated (Approved, Rejected, Suspended).
      */
     public static function notifyBrokerStatusChanged(User $broker, string $status, ?string $reason = null): void

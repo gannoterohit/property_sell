@@ -105,6 +105,12 @@ class BrokerColonyController extends Controller
 
         $colony = Colony::create($validated);
 
+        try {
+            \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return redirect()->route('agent.colonies.index')->with('success', "Colony '{$colony->name}' submitted successfully! It is currently under review by admin and will go live once verified.");
     }
 
@@ -165,7 +171,14 @@ class BrokerColonyController extends Controller
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
-        $validated['status'] = $request->input('status', $colony->status);
+
+        // Security check: Broker cannot promote unverified or rejected colony to 'active'
+        $requestedStatus = $request->input('status', $colony->status);
+        if (in_array($colony->status, ['pending_verification', 'rejected'], true) && $requestedStatus === 'active') {
+            $validated['status'] = 'pending_verification';
+        } else {
+            $validated['status'] = in_array($requestedStatus, ['active', 'draft', 'sold_out'], true) ? $requestedStatus : $colony->status;
+        }
 
         $colony->update($validated);
 

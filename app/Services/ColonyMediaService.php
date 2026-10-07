@@ -20,7 +20,11 @@ class ColonyMediaService
             if ($existingColony?->cover_image && $disk->exists($existingColony->cover_image)) {
                 $disk->delete($existingColony->cover_image);
             }
-            $data['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
+            try {
+                $data['cover_image'] = ImageOptimizer::optimize($request->file('cover_image'), 'colony_cover');
+            } catch (\Throwable) {
+                $data['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
+            }
         }
 
         // Master Layout Image (Naksha)
@@ -28,7 +32,11 @@ class ColonyMediaService
             if ($existingColony?->master_layout_image && $disk->exists($existingColony->master_layout_image)) {
                 $disk->delete($existingColony->master_layout_image);
             }
-            $data['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
+            try {
+                $data['master_layout_image'] = ImageOptimizer::optimize($request->file('master_layout_image'), 'colony_layout');
+            } catch (\Throwable) {
+                $data['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
+            }
         }
 
         // Developer Logo
@@ -36,7 +44,11 @@ class ColonyMediaService
             if ($existingColony?->developer_logo && $disk->exists($existingColony->developer_logo)) {
                 $disk->delete($existingColony->developer_logo);
             }
-            $data['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
+            try {
+                $data['developer_logo'] = ImageOptimizer::optimize($request->file('developer_logo'), 'logo');
+            } catch (\Throwable) {
+                $data['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
+            }
         }
 
         // Brochure PDF
@@ -51,7 +63,11 @@ class ColonyMediaService
         if ($request->hasFile('gallery_images')) {
             $newGalleryPaths = [];
             foreach ($request->file('gallery_images') as $file) {
-                $newGalleryPaths[] = $file->store('colonies/gallery', 'public');
+                try {
+                    $newGalleryPaths[] = ImageOptimizer::optimize($file, 'colony_cover');
+                } catch (\Throwable) {
+                    $newGalleryPaths[] = $file->store('colonies/gallery', 'public');
+                }
             }
             $existingGallery = $existingColony?->gallery_images ?? [];
             $data['gallery_images'] = array_values(array_unique(array_merge($existingGallery, $newGalleryPaths)));
@@ -61,7 +77,11 @@ class ColonyMediaService
         if ($request->hasFile('floor_plan_images')) {
             $newFloorPlanPaths = [];
             foreach ($request->file('floor_plan_images') as $file) {
-                $newFloorPlanPaths[] = $file->store('colonies/floor_plans', 'public');
+                try {
+                    $newFloorPlanPaths[] = ImageOptimizer::optimize($file, 'colony_layout');
+                } catch (\Throwable) {
+                    $newFloorPlanPaths[] = $file->store('colonies/floor_plans', 'public');
+                }
             }
             $existingFloorPlans = $existingColony?->floor_plan_images ?? [];
             $data['floor_plan_images'] = array_values(array_unique(array_merge($existingFloorPlans, $newFloorPlanPaths)));
