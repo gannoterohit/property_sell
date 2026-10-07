@@ -1094,6 +1094,28 @@
                                 @endauth
                             @endif
 
+                            @if(!auth()->check() || auth()->id() !== $room->user_id)
+                                <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col gap-2">
+                                    <button type="button" onclick="openLeadModal('site_visit')"
+                                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-indigo-600 text-indigo-700 bg-indigo-50/60 hover:bg-indigo-600 hover:text-white font-bold text-xs transition duration-200 shadow-sm cursor-pointer">
+                                        <i class="fas fa-calendar-check text-sm"></i>
+                                        <span>Schedule Free Site Visit</span>
+                                    </button>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="openLeadModal('offer_price')"
+                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition shadow-sm cursor-pointer">
+                                            <i class="fas fa-hand-holding-dollar text-emerald-600"></i>
+                                            <span>Make Offer</span>
+                                        </button>
+                                        <button type="button" onclick="openLeadModal('general')"
+                                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition shadow-sm cursor-pointer">
+                                            <i class="fas fa-paper-plane text-blue-600"></i>
+                                            <span>Send Enquiry</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
+
                             <div class="border-t border-slate-100 pt-3 mt-3 flex items-center justify-between text-xs">
                                 <div>
                                     <span class="text-slate-400 text-[11px] block">{{ $room->listing_type === 'broker' ? 'Property Agent' : 'Listed By' }}</span>

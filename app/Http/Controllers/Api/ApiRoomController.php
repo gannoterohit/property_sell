@@ -285,9 +285,16 @@ class ApiRoomController extends BaseApiController
             'address' => 'nullable|string',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
-            'furnishing_type' => ['required', 'in:'.implode(',', RoomOption::validIdsFor('furnishing_type'))],
-            'tenant_type' => ['required', 'in:'.implode(',', RoomOption::validIdsFor('tenant_type'))],
-            'room_type' => ['required', 'in:'.implode(',', RoomOption::validIdsFor('room_type'))],
+            'furnishing_type' => ['nullable', 'in:'.implode(',', RoomOption::validIdsFor('furnishing_type'))],
+            'tenant_type' => ['nullable', 'in:'.implode(',', RoomOption::validIdsFor('tenant_type'))],
+            'room_type' => ['nullable', 'in:'.implode(',', RoomOption::validIdsFor('room_type'))],
+            'plot_dimensions' => 'nullable|string|max:100',
+            'road_width_ft' => 'nullable|numeric|min:0',
+            'plot_facing' => 'nullable|string|max:50',
+            'has_boundary_wall' => 'nullable|boolean',
+            'is_corner_plot' => 'nullable|boolean',
+            'hide_exact_address' => 'nullable|boolean',
+            'colony_id' => 'nullable|integer|exists:colonies,id',
             'amenities' => 'nullable|array',
             'amenities.*' => ['string', Rule::in(RoomOption::activeLabelsFor('amenity')->all())],
             'landmarks' => 'nullable|array',
@@ -391,9 +398,16 @@ class ApiRoomController extends BaseApiController
             'address' => 'nullable|string',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
-            'furnishing_type' => ['required', Rule::in(RoomOption::validIdsFor('furnishing_type'))],
-            'tenant_type' => ['required', Rule::in(RoomOption::validIdsFor('tenant_type'))],
-            'room_type' => ['required', Rule::in(RoomOption::validIdsFor('room_type'))],
+            'furnishing_type' => ['nullable', Rule::in(RoomOption::validIdsFor('furnishing_type'))],
+            'tenant_type' => ['nullable', Rule::in(RoomOption::validIdsFor('tenant_type'))],
+            'room_type' => ['nullable', Rule::in(RoomOption::validIdsFor('room_type'))],
+            'plot_dimensions' => 'nullable|string|max:100',
+            'road_width_ft' => 'nullable|numeric|min:0',
+            'plot_facing' => 'nullable|string|max:50',
+            'has_boundary_wall' => 'nullable|boolean',
+            'is_corner_plot' => 'nullable|boolean',
+            'hide_exact_address' => 'nullable|boolean',
+            'colony_id' => 'nullable|integer|exists:colonies,id',
             'amenities' => 'nullable|array',
             'amenities.*' => ['string', Rule::in(RoomOption::activeLabelsFor('amenity')->all())],
             'landmarks' => 'nullable|array',
@@ -518,13 +532,35 @@ class ApiRoomController extends BaseApiController
         }
 
         if ($room->status === 'active') {
+            $requestedStatus = $request->input('status');
+            $targetStatus = 'booked';
+            $label = 'rented';
+
+            if ($room->isForSell()) {
+                if ($requestedStatus === 'under_offer') {
+                    $targetStatus = 'under_offer';
+                    $label = 'under offer';
+                } else {
+                    $targetStatus = 'sold';
+                    $label = 'sold';
+                }
+            } else {
+                if ($requestedStatus === 'under_offer') {
+                    $targetStatus = 'under_offer';
+                    $label = 'under discussion';
+                } else {
+                    $targetStatus = 'rented';
+                    $label = 'rented';
+                }
+            }
+
             $room->update([
-                'status' => 'booked',
+                'status' => $targetStatus,
                 'listing_fee_paid' => false,
                 'listing_payment_id' => null,
             ]);
 
-            return $this->sendSuccess(['new_status' => 'booked'], 'Room marked as rented');
+            return $this->sendSuccess(['new_status' => $targetStatus], "Property marked as {$label}");
         } else {
             // Making available again! In web, this charges listing fee again.
 
@@ -679,8 +715,8 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Unauthorized or room not found', [], 403);
         }
 
-        if ($room->status !== 'booked') {
-            return $this->sendSuccess(['new_status' => $room->status], 'Room is already '.$room->status);
+        if ($room->status === 'active') {
+            return $this->sendSuccess(['new_status' => $room->status], 'Property is already active');
         }
 
         return $this->toggleStatus($request, $id);
@@ -973,6 +1009,93 @@ class ApiRoomController extends BaseApiController
             'room_id' => $room->id,
             'status'  => 'reported',
         ], 'Thank you for reporting. Our moderation team will review this listing shortly.');
+    }
+
+    /**
+     * Update inventory status (available, sold, rented, under_offer) for owner/broker
+     */
+    public function markInventoryStatus(Request $request, $id)
+    {
+        $room = Room::find($id);
+        if (!$room || !$this->canManageRoom($room)) {
+            return $this->sendError('Unauthorized or property not found.', [], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'status' => 'required|in:active,available,sold,rented,booked,under_offer',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->sendError('Invalid status.', $validator->errors(), 422);
+        }
+
+        $status = $request->status;
+        if (in_array($status, ['active', 'available'], true)) {
+            $room->update(['status' => 'active']);
+            return $this->sendSuccess(new RoomResource($room->fresh()), 'Property marked as available.');
+        }
+
+        $targetStatus = match ($status) {
+            'sold'             => 'sold',
+            'rented', 'booked' => $room->isForSell() ? 'sold' : 'rented',
+            'under_offer'      => 'under_offer',
+            default            => 'booked',
+        };
+
+        $room->update([
+            'status'             => $targetStatus,
+            'listing_fee_paid'   => false,
+            'listing_payment_id' => null,
+        ]);
+
+        return $this->sendSuccess(new RoomResource($room->fresh()), "Property status updated to {$targetStatus}.");
+    }
+
+    /**
+     * Submit an enquiry or lead for a property (Site visit, loan, offer, general)
+     */
+    public function enquire(Request $request, $id)
+    {
+        $room = Room::publicVisible()->where(fn ($q) => $q->where('id', $id)->orWhere('slug', $id))->first();
+        if (!$room) {
+            return $this->sendError('Property not found or unavailable.', [], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'enquiry_type'        => 'required|in:general,site_visit,loan_assistance,offer_price,contact_unlock',
+            'preferred_date'      => 'nullable|date|after_or_equal:today',
+            'preferred_time_slot' => 'nullable|string|max:50',
+            'offer_amount'        => 'nullable|numeric|min:1',
+            'need_home_loan'      => 'nullable|boolean',
+            'message'             => 'nullable|string|max:1000',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->sendError('Please check your input.', $validator->errors(), 422);
+        }
+
+        $user = Auth::user();
+
+        $enquiry = Enquiry::create([
+            'user_id'             => $user->id,
+            'room_id'             => $room->id,
+            'enquiry_type'        => $request->input('enquiry_type'),
+            'preferred_date'      => $request->input('preferred_date'),
+            'preferred_time_slot' => $request->input('preferred_time_slot'),
+            'offer_amount'        => $request->input('offer_amount'),
+            'need_home_loan'      => $request->boolean('need_home_loan'),
+            'message'             => $request->input('message'),
+            'status'              => 'new',
+            'unlocked'            => false,
+        ]);
+
+        \App\Services\NotificationService::notifyPropertyEnquiryReceived($user, $room, $enquiry);
+
+        return $this->sendSuccess([
+            'enquiry_id'   => $enquiry->id,
+            'enquiry_type' => $enquiry->enquiry_type,
+            'status'       => $enquiry->status,
+        ], 'Your enquiry has been submitted successfully! The host has been notified.');
     }
 }
 

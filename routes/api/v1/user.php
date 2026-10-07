@@ -59,8 +59,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard',        [ApiDashboardController::class, 'index']);
     Route::get('/referral-stats',   [ApiDashboardController::class, 'referralStats']);
 
-    // Unlocking Contacts (All authenticated members)
+    // Unlocking Contacts & Property Enquiries (All authenticated members)
     Route::post('/unlock/{room}',        [ApiUnlockController::class, 'unlock'])->middleware('throttle:10,1');
+    Route::post('/rooms/{room}/enquire', [ApiRoomController::class, 'enquire'])->middleware('throttle:20,1');
     Route::get('/unlocks',               [ApiAccountController::class, 'unlocks']);
     Route::post('/rooms/{room}/report',  [ApiRoomController::class, 'report'])->middleware('throttle:10,1');
 

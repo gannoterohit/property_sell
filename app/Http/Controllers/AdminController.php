@@ -35,6 +35,21 @@ class AdminController extends Controller
     public function rooms(Request $request)
     {
         $query = Room::with(['owner', 'roomTypeOption', 'propertyType', 'propertyCategory'])->whereHas('owner');
+
+        // Quick Tab Filters
+        $tab = $request->input('tab');
+        if ($tab === 'rent') {
+            $query->where('purpose', 'rent');
+        } elseif ($tab === 'sell') {
+            $query->where('purpose', 'sell');
+        } elseif ($tab === 'commercial') {
+            $query->whereHas('propertyType', fn ($q) => $q->whereIn('slug', ['shop', 'office', 'showroom', 'warehouse']));
+        } elseif ($tab === 'plots') {
+            $query->whereHas('propertyType', fn ($q) => $q->where('slug', 'like', '%plot%')->orWhere('slug', 'like', '%land%'));
+        } elseif ($tab === 'pending') {
+            $query->where('listing_status', 'pending');
+        }
+
         if ($request->filled('search')) {
             $query->where(fn ($q) => $q->where('title', 'like', '%'.$request->search.'%')->orWhere('city', 'like', '%'.$request->search.'%'));
         }
@@ -100,7 +115,16 @@ class AdminController extends Controller
         $propertyTypes = \App\Models\PropertyType::cachedActive();
         $propertyCategories = \App\Models\PropertyCategory::with('propertyType:id,name')->where('status', true)->orderBy('property_type_id')->orderBy('name')->get(['id', 'property_type_id', 'name']);
 
-        return view('admin.rooms.index', compact('allrooms', 'rejectionReasons', 'cities', 'propertyTypes', 'propertyCategories'));
+        $counts = [
+            'all'        => Room::count(),
+            'rent'       => Room::where('purpose', 'rent')->count(),
+            'sell'       => Room::where('purpose', 'sell')->count(),
+            'commercial' => Room::whereHas('propertyType', fn ($q) => $q->whereIn('slug', ['shop', 'office', 'showroom', 'warehouse']))->count(),
+            'plots'      => Room::whereHas('propertyType', fn ($q) => $q->where('slug', 'like', '%plot%')->orWhere('slug', 'like', '%land%'))->count(),
+            'pending'    => Room::where('listing_status', 'pending')->count(),
+        ];
+
+        return view('admin.rooms.index', compact('allrooms', 'rejectionReasons', 'cities', 'propertyTypes', 'propertyCategories', 'counts'));
     }
 
     public function bulkRooms(Request $request)

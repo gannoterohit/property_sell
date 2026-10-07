@@ -14,12 +14,46 @@ class Enquiry extends Model
         'unlocked_at',
         'status',
         'notes',
+        'enquiry_type',
+        'preferred_date',
+        'preferred_time_slot',
+        'offer_amount',
+        'need_home_loan',
+        'message',
     ];
 
     protected $casts = [
-        'unlocked' => 'boolean',
-        'unlocked_at' => 'datetime',
+        'unlocked'        => 'boolean',
+        'unlocked_at'     => 'datetime',
+        'need_home_loan'  => 'boolean',
+        'preferred_date'  => 'date',
+        'offer_amount'    => 'integer',
     ];
+
+    public function typeLabel(): string
+    {
+        return match ($this->enquiry_type) {
+            'site_visit'      => 'Site Visit Request',
+            'loan_assistance' => 'Home Loan Assistance',
+            'offer_price'     => 'Price Offer',
+            default           => 'Contact / Lead Unlock',
+        };
+    }
+
+    public function isSiteVisit(): bool
+    {
+        return $this->enquiry_type === 'site_visit';
+    }
+
+    public function isLoanInquiry(): bool
+    {
+        return $this->enquiry_type === 'loan_assistance' || (bool) $this->need_home_loan;
+    }
+
+    public function isOffer(): bool
+    {
+        return $this->enquiry_type === 'offer_price' && $this->offer_amount > 0;
+    }
 
     public function user() {
         return $this->belongsTo(User::class);

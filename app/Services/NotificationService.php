@@ -1262,5 +1262,60 @@ class NotificationService
             Log::error("NotificationService notifyColonyLeadReceived error: " . $e->getMessage());
         }
     }
+
+    /**
+     * Notify Owner/Broker and Admin when a buyer/tenant submits an enquiry, site visit, or loan request.
+     */
+    public static function notifyPropertyEnquiryReceived(User $sender, Room $room, Enquiry $enquiry): void
+    {
+        try {
+            $room->loadMissing(['owner', 'broker']);
+            $host = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : ($room->owner ?: $room->broker);
+            $typeLabel = $enquiry->typeLabel();
+
+            if ($host) {
+                try {
+                    UserNotification::send(
+                        $host->id,
+                        'new_enquiry',
+                        "New {$typeLabel}: {$room->title}",
+                        "{$sender->name} submitted a {$typeLabel} for '{$room->title}'. Check your leads dashboard.",
+                        $host->role === 'broker' ? route('agent.enquiries') : route('owner.enquiries'),
+                        'fa-paper-plane'
+                    );
+                } catch (\Exception $e) {
+                    Log::warning("Enquiry host notification failed: " . $e->getMessage());
+                }
+
+                try {
+                    FirebaseService::sendToUser(
+                        $host,
+                        "New Property Lead! 🏠",
+                        "{$sender->name} submitted {$typeLabel} for '{$room->title}'",
+                        ['type' => 'property_enquiry', 'room_id' => (string) $room->id],
+                        $host->role === 'broker' ? route('agent.enquiries') : route('owner.enquiries')
+                    );
+                } catch (\Exception $e) {
+                    // Push notification handled silently
+                }
+            }
+
+            // Notify Admin
+            try {
+                AdminNotification::send(
+                    'property_enquiry',
+                    "New Property Enquiry: {$room->title}",
+                    "{$sender->name} submitted {$typeLabel} for '{$room->title}'.",
+                    route('admin.enquiries'),
+                    'fa-inbox'
+                );
+            } catch (\Exception $e) {
+                Log::warning("Enquiry admin notification failed: " . $e->getMessage());
+            }
+        } catch (\Exception $e) {
+            Log::error("NotificationService notifyPropertyEnquiryReceived error: " . $e->getMessage());
+        }
+    }
 }
+
 

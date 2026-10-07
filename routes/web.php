@@ -74,6 +74,7 @@ Route::get('/rooms/compare', [RoomController::class, 'compare'])->name('rooms.co
 Route::get('/rooms/{room}/brochure', [RoomController::class, 'brochure'])->name('rooms.brochure');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
 Route::post('/rooms/{room}/report', [RoomController::class, 'report'])->name('rooms.report')->middleware(['auth', 'throttle:10,1']);
+Route::post('/rooms/{room}/enquire', [RoomController::class, 'enquire'])->name('rooms.enquire')->middleware(['auth', 'throttle:20,1']);
 Route::get('/map-search', [MapSearchController::class, 'index'])->name('rooms.map');
 Route::get('/agencies', [\App\Http\Controllers\AgencyController::class, 'index'])->name('agencies.index');
 Route::name('agency.')->group(function() {
@@ -159,6 +160,36 @@ Route::get('/youtube-proxy/{videoId}', function ($videoId) {
         ->header('Cache-Control', 'public, max-age=31536000');
 })->name('youtube.proxy');
 
+// ── SEO City Landing Pages (Rent, Sell, Flats, Plots) ─────────
+Route::get('/{citySlug}/properties-for-sale', function ($citySlug) {
+    if (!\App\Models\Setting::isSellEnabled()) return redirect()->route('rooms.index');
+    $city = \App\Models\City::where('slug', $citySlug)->first();
+    $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
+    return redirect()->route('rooms.index', ['city' => $cityName, 'purpose' => 'sell']);
+})->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.sell');
+
+Route::get('/{citySlug}/properties-for-rent', function ($citySlug) {
+    if (!\App\Models\Setting::isRentEnabled()) return redirect()->route('rooms.index');
+    $city = \App\Models\City::where('slug', $citySlug)->first();
+    $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
+    return redirect()->route('rooms.index', ['city' => $cityName, 'purpose' => 'rent']);
+})->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.rent');
+
+Route::get('/{citySlug}/flats-for-sale', function ($citySlug) {
+    if (!\App\Models\Setting::isSellEnabled()) return redirect()->route('rooms.index');
+    $city = \App\Models\City::where('slug', $citySlug)->first();
+    $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
+    return redirect()->route('rooms.index', ['city' => $cityName, 'purpose' => 'sell', 'search' => 'Flat']);
+})->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.flats-sale');
+
+Route::get('/{citySlug}/plots-for-sale', function ($citySlug) {
+    if (!\App\Models\Setting::isSellEnabled()) return redirect()->route('rooms.index');
+    $city = \App\Models\City::where('slug', $citySlug)->first();
+    $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
+    return redirect()->route('rooms.index', ['city' => $cityName, 'purpose' => 'sell', 'search' => 'Plot']);
+})->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.plots-sale');
+
 // City landing pages
 Route::get('/{citySlug}', [LandingPageController::class, 'city'])
     ->where('citySlug', '[A-Za-z0-9\-_]+')->name('cities.show');
+

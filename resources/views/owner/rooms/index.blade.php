@@ -41,9 +41,9 @@
                                     <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
                                         <i class="fa-solid fa-circle-exclamation"></i> Rejected
                                     </span>
-                                @elseif($room->status === 'booked')
+                                @elseif(in_array($room->status, ['booked', 'rented', 'sold', 'under_offer'], true))
                                     <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
-                                        <i class="fa-solid fa-lock"></i> {{ $room->isForSell() ? 'Sold' : 'Rented' }}
+                                        <i class="fa-solid fa-lock"></i> {{ $room->inventoryStatusLabel() }}
                                     </span>
                                 @else
                                     <span class="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-sm">
@@ -73,7 +73,7 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0"><h2 class="truncate font-bold text-slate-950">{{ $room->title }}</h2><p class="mt-1 truncate text-xs text-slate-500"><i class="fas fa-location-dot mr-1 text-rose-400"></i>{{ $room->city }}{{ $room->state ? ', '.$room->state : '' }}</p></div>
                                     @if($room->isForSell())
-                                        <p class="shrink-0 text-sm font-extrabold text-purple-700"><i class="fas fa-tag text-xs mr-0.5"></i>{{ $room->displayPrice() }}<span class="block text-right text-[10px] font-medium text-slate-400">sale price</span></p>
+                                        <p class="shrink-0 text-sm font-extrabold text-emerald-700"><i class="fas fa-tag text-xs mr-0.5"></i>{{ $room->displayPrice() }}<span class="block text-right text-[10px] font-medium text-slate-400">sale price</span></p>
                                     @else
                                         <p class="shrink-0 text-sm font-extrabold text-slate-950">&#8377;{{ number_format($room->rent) }}<span class="block text-right text-[10px] font-medium text-slate-400">per month</span></p>
                                     @endif
@@ -101,11 +101,11 @@
                                 </button>
                                 @if($room->status === 'active')
                                     @if($room->isForSell())
-                                        <button type="button" onclick="markRoomRented({{ $room->id }}, 'sold')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-purple-50 py-2.5 text-xs font-bold text-purple-700 hover:bg-purple-100"><i class="fas fa-tag"></i>Mark as Sold</button>
+                                        <button type="button" onclick="markRoomRented({{ $room->id }}, 'sold')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"><i class="fas fa-tag"></i>Mark as Sold</button>
                                     @else
                                         <button type="button" onclick="markRoomRented({{ $room->id }}, 'rented')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100"><i class="fas fa-key"></i>Mark as Rented</button>
                                     @endif
-                                @elseif($room->status === 'booked')
+                                @elseif(in_array($room->status, ['booked', 'rented', 'sold', 'under_offer'], true))
                                     <button type="button" onclick="makeRoomAvailable({{ $room->id }})" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"><i class="fas fa-rotate"></i>Make Available</button>
                                 @endif
                             </div>

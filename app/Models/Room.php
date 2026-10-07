@@ -146,6 +146,68 @@ class Room extends Model
     }
 
     /**
+     * Inventory status checks
+     */
+    public function isAvailable(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    public function isRented(): bool
+    {
+        return in_array($this->status, ['booked', 'rented'], true);
+    }
+
+    public function isSold(): bool
+    {
+        return $this->status === 'sold';
+    }
+
+    public function isUnderOffer(): bool
+    {
+        return $this->status === 'under_offer';
+    }
+
+    public function inventoryStatusLabel(): string
+    {
+        if ($this->isForSell()) {
+            return match ($this->status) {
+                'sold'        => 'Sold Out',
+                'under_offer' => 'Under Offer',
+                'active'      => 'Available for Sale',
+                'booked'      => 'Sold Out',
+                'inactive'    => 'Paused',
+                default       => 'Under Review',
+            };
+        }
+
+        return match ($this->status) {
+            'rented', 'booked' => 'Rented Out',
+            'under_offer'      => 'Under Discussion',
+            'active'           => 'Available for Rent',
+            'inactive'         => 'Paused',
+            default            => 'Under Review',
+        };
+    }
+
+    /**
+     * Contextual noun for the listing (Property / Flat / Plot / Room)
+     */
+    public function propertyNoun(): string
+    {
+        if ($this->isPlot()) {
+            return 'Plot / Land';
+        }
+        if ($this->isCommercial()) {
+            return 'Commercial Property';
+        }
+        if ($this->isForSell()) {
+            return $this->propertyCategory?->name ?? ($this->propertyType?->name ?? 'Property');
+        }
+        return $this->propertyCategory?->name ?? ($this->propertyType?->name ?? 'Property');
+    }
+
+    /**
      * Helper to retrieve an attribute from features JSON.
      */
     public function feature(string $key, mixed $default = null): mixed

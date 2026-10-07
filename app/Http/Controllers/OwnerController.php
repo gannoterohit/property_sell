@@ -52,7 +52,7 @@ class OwnerController extends Controller
             } elseif ($filter === 'rejected') {
                 $query->where('listing_status', 'rejected');
             } elseif ($filter === 'booked') {
-                $query->where('status', 'booked');
+                $query->whereIn('status', ['booked', 'rented', 'sold', 'under_offer']);
             }
         }
 
@@ -62,11 +62,11 @@ class OwnerController extends Controller
             ->withQueryString();
 
         $roomCounts = [
-            'all' => Room::where('user_id', Auth::id())->count(),
-            'active' => Room::where('user_id', Auth::id())->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending' => Room::where('user_id', Auth::id())->where('listing_status', 'pending')->count(),
+            'all'      => Room::where('user_id', Auth::id())->count(),
+            'active'   => Room::where('user_id', Auth::id())->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => Room::where('user_id', Auth::id())->where('listing_status', 'pending')->count(),
             'rejected' => Room::where('user_id', Auth::id())->where('listing_status', 'rejected')->count(),
-            'booked' => Room::where('user_id', Auth::id())->where('status', 'booked')->count(),
+            'booked'   => Room::where('user_id', Auth::id())->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count(),
         ];
 
         return view('owner.rooms.index', compact('myRooms', 'roomCounts'));
@@ -77,15 +77,15 @@ class OwnerController extends Controller
         $roomIds = Room::where('user_id', Auth::id())->pluck('id');
 
         $enquiries = \App\Models\Enquiry::whereIn('room_id', $roomIds)
-            ->where('unlocked', true)
-            ->with(['user:id,name', 'room:id,title,slug,city,photo,photos,status,user_id', 'payment:id,gateway,amount,status'])
-            ->latest('unlocked_at')
+            ->with(['user:id,name,phone,email', 'room:id,title,slug,city,photo,photos,status,user_id,purpose,price,rent', 'payment:id,gateway,amount,status'])
+            ->latest()
             ->paginate(15);
 
         $stats = [
-            'total' => \App\Models\Enquiry::whereIn('room_id', $roomIds)->where('unlocked', true)->count(),
-            'today' => \App\Models\Enquiry::whereIn('room_id', $roomIds)->where('unlocked', true)->whereDate('unlocked_at', today())->count(),
-            'rooms' => \App\Models\Enquiry::whereIn('room_id', $roomIds)->where('unlocked', true)->distinct('room_id')->count('room_id'),
+            'total'       => \App\Models\Enquiry::whereIn('room_id', $roomIds)->count(),
+            'site_visits' => \App\Models\Enquiry::whereIn('room_id', $roomIds)->where('enquiry_type', 'site_visit')->count(),
+            'today'       => \App\Models\Enquiry::whereIn('room_id', $roomIds)->whereDate('created_at', today())->count(),
+            'rooms'       => \App\Models\Enquiry::whereIn('room_id', $roomIds)->distinct('room_id')->count('room_id'),
         ];
 
         return view('owner.enquiries.index', compact('enquiries', 'stats'));

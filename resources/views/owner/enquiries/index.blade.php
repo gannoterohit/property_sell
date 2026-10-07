@@ -29,14 +29,43 @@
                                  @if($room)<img src="{{ $room->photo_url }}" alt="{{ $room->title }}" width="400" height="300" loading="lazy" onerror="this.src='{{ asset('assets/images/default-room.svg') }}'">@else<i class="fas fa-house-circle-xmark"></i>@endif
                             </a>
                             <div class="min-w-0">
-                                <p class="text-[9px] font-extrabold uppercase tracking-wider text-indigo-600">Contact unlocked</p>
+                                <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider {{ $enquiry->isSiteVisit() ? 'bg-amber-50 text-amber-700 border border-amber-200' : ($enquiry->isOffer() ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($enquiry->isLoanInquiry() ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200')) }}">
+                                    {{ $enquiry->typeLabel() }}
+                                </span>
                                 <h3 class="mt-1 truncate text-sm font-extrabold text-slate-900">{{ $room?->title ?? 'Deleted property' }}</h3>
-                                <p class="mt-1 truncate text-xs text-slate-500"><i class="fas fa-location-dot mr-1 text-rose-400"></i>{{ $room?->city ?: 'Location unavailable' }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500"><i class="fas fa-location-dot mr-1 text-rose-400"></i>{{ $room?->city ?: 'Location unavailable' }}</p>
+                                @if($enquiry->isSiteVisit() && $enquiry->preferred_date)
+                                    <p class="mt-1 text-[11px] font-bold text-amber-800"><i class="fa-solid fa-calendar mr-1"></i>Visit: {{ $enquiry->preferred_date->format('d M Y') }} ({{ $enquiry->preferred_time_slot ?: 'Anytime' }})</p>
+                                @elseif($enquiry->isOffer())
+                                    <p class="mt-1 text-[11px] font-bold text-emerald-800"><i class="fa-solid fa-tag mr-1"></i>Offer: ₹{{ number_format($enquiry->offer_amount) }}</p>
+                                @endif
+                                @if($enquiry->message)
+                                    <p class="mt-1 text-[11px] text-slate-600 italic">"{{ Str::limit($enquiry->message, 80) }}"</p>
+                                @endif
                             </div>
-                            <div class="enquiry-seeker"><span>{{ strtoupper(substr($enquiry->user?->name ?? 'U',0,1)) }}</span><div><small>Property seeker</small><strong>{{ $enquiry->user?->name ?? 'Deleted user' }}</strong></div></div>
-                            <div><small class="enquiry-label">Unlock method</small><p class="mt-1 text-xs font-bold text-slate-700">{{ $gateway }}</p></div>
-                            <div><small class="enquiry-label">Date & time</small><p class="mt-1 text-xs font-bold text-slate-700">{{ ($enquiry->unlocked_at ?? $enquiry->created_at)->format('d M Y') }}</p><p class="text-[10px] text-slate-400">{{ ($enquiry->unlocked_at ?? $enquiry->created_at)->format('h:i A') }}</p></div>
-                            <div class="flex items-center justify-end gap-2"><span class="rounded-full px-2.5 py-1 text-[9px] font-extrabold {{ $room?->status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">{{ $statusLabel }}</span>@if($room)<a href="{{ route('owner.rooms.show',$room) }}" class="flex h-9 w-9 items-center justify-center rounded-lg border text-indigo-600" title="View property"><i class="fas fa-arrow-right text-xs"></i></a>@endif</div>
+                            <div class="enquiry-seeker">
+                                <span>{{ strtoupper(substr($enquiry->user?->name ?? 'U',0,1)) }}</span>
+                                <div>
+                                    <small>Property seeker</small>
+                                    <strong>{{ $enquiry->user?->name ?? 'Deleted user' }}</strong>
+                                    @if($enquiry->user?->phone)
+                                        <a href="tel:{{ $enquiry->user->phone }}" class="text-[11px] font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $enquiry->user->phone }}</a>
+                                    @endif
+                                </div>
+                            </div>
+                            <div>
+                                <small class="enquiry-label">Type / Method</small>
+                                <p class="mt-1 text-xs font-bold text-slate-700">{{ $enquiry->unlocked ? $gateway : ($enquiry->need_home_loan ? 'Loan Assistance' : 'Lead Form') }}</p>
+                            </div>
+                            <div>
+                                <small class="enquiry-label">Date & time</small>
+                                <p class="mt-1 text-xs font-bold text-slate-700">{{ ($enquiry->unlocked_at ?? $enquiry->created_at)->format('d M Y') }}</p>
+                                <p class="text-[10px] text-slate-400">{{ ($enquiry->unlocked_at ?? $enquiry->created_at)->format('h:i A') }}</p>
+                            </div>
+                            <div class="flex items-center justify-end gap-2">
+                                <span class="rounded-full px-2.5 py-1 text-[9px] font-extrabold {{ $room?->status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">{{ $statusLabel }}</span>
+                                @if($room)<a href="{{ route('owner.rooms.show',$room) }}" class="flex h-9 w-9 items-center justify-center rounded-lg border text-indigo-600" title="View property"><i class="fas fa-arrow-right text-xs"></i></a>@endif
+                            </div>
                         </article>
                     @empty
                         <div class="px-6 py-16 text-center"><span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-indigo-500"><i class="fas fa-address-card"></i></span><h3 class="mt-4 text-base font-extrabold text-slate-900">No enquiries yet</h3><p class="mx-auto mt-2 max-w-md text-sm text-slate-500">When a property seeker unlocks your contact details, the activity will appear here.</p><a href="{{ route('owner.rooms') }}" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white">Review my listings</a></div>

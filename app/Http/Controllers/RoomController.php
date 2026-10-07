@@ -393,11 +393,12 @@ class RoomController extends Controller {
         // Extended market & specification attributes stored directly into 'features' JSON column
         $booleanFeatureKeys = [
             'price_negotiable', 'is_bank_loan_approved', 'bank_loan_available', 'is_main_road_facing',
-            'is_corner_property', 'gated_community', 'pet_friendly',
+            'is_corner_property', 'is_corner_plot', 'has_boundary_wall', 'gated_community', 'pet_friendly',
         ];
 
         $allFeatureKeys = [
-            'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit',
+            'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit', 'plot_dimensions',
+            'road_width_ft', 'plot_facing',
             'facing', 'bathrooms', 'balconies', 'floor_no', 'total_floors',
             'parking_type', 'water_supply', 'possession_date', 'property_age',
             'ownership_type', 'rera_id', 'commercial_type', 'frontage_width_ft',
@@ -1019,7 +1020,7 @@ class RoomController extends Controller {
         }
     }
 
-    public function markBooked(Room $room) {
+    public function markBooked(Request $request, Room $room) {
         if (($room->user_id !== Auth::id() && $room->broker_id !== Auth::id()) || !in_array(Auth::user()->role, ['owner', 'broker'])) {
             return response()->json([
                 'success' => false,
@@ -1027,18 +1028,38 @@ class RoomController extends Controller {
             ], 403);
         }
 
-        // A booked room is removed from public inventory. Its previous listing
-        // entitlement is released; publishing it again must pass the current
-        // subscription/payment checks in markAvailable().
+        $requestedStatus = $request->input('status');
+        $targetStatus = 'booked';
+        $label = 'rented';
+
+        if ($room->isForSell()) {
+            if ($requestedStatus === 'under_offer') {
+                $targetStatus = 'under_offer';
+                $label = 'under offer';
+            } else {
+                $targetStatus = 'sold';
+                $label = 'sold';
+            }
+        } else {
+            if ($requestedStatus === 'under_offer') {
+                $targetStatus = 'under_offer';
+                $label = 'under discussion';
+            } else {
+                $targetStatus = 'rented';
+                $label = 'rented';
+            }
+        }
+
         $room->update([
-            'status' => 'booked',
+            'status' => $targetStatus,
             'listing_fee_paid' => false,
             'listing_payment_id' => null,
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Room marked as rented'
+            'status'  => $targetStatus,
+            'message' => "Property marked as {$label} successfully."
         ]);
     }
 
@@ -1050,8 +1071,8 @@ class RoomController extends Controller {
             ], 403);
         }
 
-        // If room is booked, charge listing fee to make it available again
-        if ($room->status === 'booked') {
+        // If property is booked, rented, sold, or under offer, charge listing fee / use credits to make it available again
+        if (in_array($room->status, ['booked', 'rented', 'sold', 'under_offer', 'inactive'], true)) {
             DB::beginTransaction();
             try {
                 $isBroker = Auth::user()->role === 'broker';
@@ -1414,5 +1435,48 @@ class RoomController extends Controller {
         }
 
         return back()->with('success', 'Thank you for reporting. Our moderation team will review this listing shortly.');
+    }
+
+    /**
+     * Submit an enquiry, site visit request, or loan interest for a property.
+     */
+    public function enquire(Request $request, Room $room)
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please login to submit an enquiry.'
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'enquiry_type'        => 'required|in:general,site_visit,loan_assistance,offer_price,contact_unlock',
+            'preferred_date'      => 'nullable|date|after_or_equal:today',
+            'preferred_time_slot' => 'nullable|string|max:50',
+            'offer_amount'        => 'nullable|numeric|min:1',
+            'need_home_loan'      => 'nullable|boolean',
+            'message'             => 'nullable|string|max:1000',
+        ]);
+
+        $enquiry = Enquiry::create([
+            'user_id'             => Auth::id(),
+            'room_id'             => $room->id,
+            'enquiry_type'        => $validated['enquiry_type'],
+            'preferred_date'      => $validated['preferred_date'] ?? null,
+            'preferred_time_slot' => $validated['preferred_time_slot'] ?? null,
+            'offer_amount'        => $validated['offer_amount'] ?? null,
+            'need_home_loan'      => $request->boolean('need_home_loan'),
+            'message'             => $validated['message'] ?? null,
+            'status'              => 'new',
+            'unlocked'            => false,
+        ]);
+
+        \App\Services\NotificationService::notifyPropertyEnquiryReceived(Auth::user(), $room, $enquiry);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Your enquiry has been submitted successfully! The owner/broker has been notified.',
+            'enquiry' => $enquiry,
+        ]);
     }
 }

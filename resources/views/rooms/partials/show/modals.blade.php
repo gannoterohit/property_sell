@@ -40,3 +40,173 @@
         <button onclick="closePaymentModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-colors">Cancel Transaction</button>
     </div>
 </div>
+
+{{-- Property Enquiry & Site Visit Modal --}}
+<div id="leadEnquiryModal" class="hidden fixed inset-0 bg-black/60 z-[90] flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl transform transition-all overflow-hidden border border-slate-100">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </span>
+                <div>
+                    <h3 id="leadModalTitle" class="text-base font-extrabold text-slate-900">Contact Host</h3>
+                    <p class="text-[11px] text-slate-500">Direct response from property host</p>
+                </div>
+            </div>
+            <button onclick="closeLeadModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <form id="leadEnquiryForm" onsubmit="submitLeadEnquiry(event)" class="mt-4 space-y-3.5">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Enquiry Purpose</label>
+                <select id="leadEnquiryType" name="enquiry_type" onchange="toggleLeadFields()" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                    <option value="site_visit">📅 Schedule In-Person Site Visit</option>
+                    @if(isset($room) && $room->isForSell())
+                        <option value="offer_price">🏷️ Submit Price Offer</option>
+                        <option value="loan_assistance">🏦 Bank Home Loan Assistance</option>
+                    @endif
+                    <option value="general">💬 General Question / Availability</option>
+                </select>
+            </div>
+
+            {{-- Site Visit Date & Slot --}}
+            <div id="leadVisitFields" class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Date</label>
+                    <input type="date" name="preferred_date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d', strtotime('+1 day')) }}" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Time Slot</label>
+                    <select name="preferred_time_slot" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                        <option value="Morning (10 AM - 1 PM)">Morning (10 - 1 PM)</option>
+                        <option value="Afternoon (1 PM - 4 PM)">Afternoon (1 - 4 PM)</option>
+                        <option value="Evening (4 PM - 7 PM)">Evening (4 - 7 PM)</option>
+                    </select>
+                </div>
+            </div>
+
+            {{-- Price Offer Field --}}
+            <div id="leadOfferField" class="hidden">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Your Offer Price (₹)</label>
+                <input type="number" name="offer_amount" placeholder="e.g. 4500000" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+            </div>
+
+            @if(isset($room) && $room->isForSell())
+                <div class="flex items-center gap-2 p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/70">
+                    <input type="checkbox" id="needHomeLoan" name="need_home_loan" value="1" class="rounded text-purple-600 focus:ring-purple-500">
+                    <label for="needHomeLoan" class="text-xs font-bold text-purple-900 cursor-pointer">
+                        I am interested in Bank Home Loan guidance
+                    </label>
+                </div>
+            @endif
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Message (Optional)</label>
+                <textarea name="message" rows="2" placeholder="Tell host your requirements, moving date, or question..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></textarea>
+            </div>
+
+            <button type="submit" id="btnSubmitLead" class="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+                <span>Submit Request</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openLeadModal(type = 'general') {
+    @auth
+        const modal = document.getElementById('leadEnquiryModal');
+        const typeSelect = document.getElementById('leadEnquiryType');
+        if (modal) {
+            if (type === 'offer') type = 'offer_price';
+            if (typeSelect && type) {
+                typeSelect.value = type;
+            }
+            toggleLeadFields();
+            modal.classList.remove('hidden');
+        }
+    @else
+        window.location.href = "{{ route('login') }}";
+    @endauth
+}
+
+function closeLeadModal() {
+    const modal = document.getElementById('leadEnquiryModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function toggleLeadFields() {
+    const type = document.getElementById('leadEnquiryType')?.value;
+    const visitFields = document.getElementById('leadVisitFields');
+    const offerField = document.getElementById('leadOfferField');
+    const title = document.getElementById('leadModalTitle');
+
+    if (type === 'site_visit') {
+        if (visitFields) visitFields.classList.remove('hidden');
+        if (offerField) offerField.classList.add('hidden');
+        if (title) title.innerText = 'Schedule Site Visit';
+    } else if (type === 'offer_price') {
+        if (visitFields) visitFields.classList.add('hidden');
+        if (offerField) offerField.classList.remove('hidden');
+        if (title) title.innerText = 'Submit Price Offer';
+    } else {
+        if (visitFields) visitFields.classList.add('hidden');
+        if (offerField) offerField.classList.add('hidden');
+        if (title) title.innerText = 'Send Enquiry to Host';
+    }
+}
+
+async function submitLeadEnquiry(e) {
+    e.preventDefault();
+    const form = document.getElementById('leadEnquiryForm');
+    const btn = document.getElementById('btnSubmitLead');
+    if (!form || !btn) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+
+    try {
+        const response = await fetch("{{ isset($room) ? route('rooms.enquire', $room->id) : '#' }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+            closeLeadModal();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Enquiry Sent!',
+                    text: data.message || 'The owner/broker has been notified and will contact you soon.',
+                    confirmButtonColor: '#4f46e5'
+                });
+            } else {
+                alert(data.message || 'Enquiry sent successfully!');
+            }
+            form.reset();
+        } else {
+            alert(data.message || 'Could not submit enquiry. Please check your inputs.');
+        }
+    } catch (err) {
+        alert('Network error. Please try again.');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i> <span>Submit Request</span>';
+    }
+}
+</script>
+

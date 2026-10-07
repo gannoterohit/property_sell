@@ -23,9 +23,12 @@ Route::middleware(['auth:sanctum', 'role:owner'])->prefix('owner')->group(functi
     Route::put('/rooms/{room}',                 [ApiRoomController::class, 'update']);
     Route::post('/rooms/{room}',                [ApiRoomController::class, 'update']); // Multipart photo/video edits
     Route::delete('/rooms/{room}',              [ApiRoomController::class, 'destroy']);
-    Route::post('/rooms/{room}/toggle-status',  [ApiRoomController::class, 'toggleStatus']);
-    Route::post('/rooms/{room}/booked',          [ApiRoomController::class, 'markBooked']);
-    Route::post('/rooms/{room}/available',       [ApiRoomController::class, 'markAvailable']);
-    Route::post('/rooms/{room}/feature',         [ApiRoomController::class, 'makeFeatured']);
-    Route::post('/rooms/{room}/featured',        [ApiRoomController::class, 'makeFeatured']);
+    Route::post('/rooms/{room}/toggle-status',    [ApiRoomController::class, 'toggleStatus']);
+    Route::post('/rooms/{room}/inventory-status', [ApiRoomController::class, 'markInventoryStatus']);
+    Route::post('/rooms/{room}/booked',           [ApiRoomController::class, 'markBooked']);
+    Route::post('/rooms/{room}/sold',             [ApiRoomController::class, 'markBooked']);
+    Route::post('/rooms/{room}/rented',           [ApiRoomController::class, 'markBooked']);
+    Route::post('/rooms/{room}/available',        [ApiRoomController::class, 'markAvailable']);
+    Route::post('/rooms/{room}/feature',          [ApiRoomController::class, 'makeFeatured']);
+    Route::post('/rooms/{room}/featured',         [ApiRoomController::class, 'makeFeatured']);
 });

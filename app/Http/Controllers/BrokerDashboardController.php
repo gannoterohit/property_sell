@@ -60,7 +60,11 @@ class BrokerDashboardController extends Controller
         $query = Room::where('broker_id', $broker->id);
 
         if ($status = $request->get('status')) {
-            $query->where('status', $status);
+            if ($status === 'booked') {
+                $query->whereIn('status', ['booked', 'rented', 'sold', 'under_offer']);
+            } else {
+                $query->where('status', $status);
+            }
         }
         if ($listingStatus = $request->get('listing_status')) {
             $query->where('listing_status', $listingStatus);
@@ -77,11 +81,11 @@ class BrokerDashboardController extends Controller
         $properties = $query->with('rejectionReasons')->latest()->paginate(20)->withQueryString();
 
         $roomCounts = [
-            'all' => Room::where('broker_id', $broker->id)->count(),
-            'active' => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending' => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
+            'all'      => Room::where('broker_id', $broker->id)->count(),
+            'active'   => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
             'rejected' => Room::where('broker_id', $broker->id)->where('listing_status', 'rejected')->count(),
-            'booked' => Room::where('broker_id', $broker->id)->where('status', 'booked')->count(),
+            'booked'   => Room::where('broker_id', $broker->id)->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count(),
         ];
 
         return view('broker.properties.index', compact('properties', 'roomCounts'));
