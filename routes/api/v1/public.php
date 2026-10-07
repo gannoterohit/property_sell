@@ -8,8 +8,9 @@ use App\Http\Controllers\Api\ApiSettingsController;
 use App\Http\Controllers\Api\ApiRoomOptionController;
 use App\Http\Controllers\Api\ApiPropertyCatalogController;
 
-// ── App Settings ──────────────────────────
+// ── App Settings & Unified Home ─────────────
 Route::get('/settings', [ApiSettingsController::class, 'index']);
+Route::get('/home',     [ApiGeneralController::class, 'home']);
 
 // ── Authentication ────────────────────────
 Route::post('/auth/send-otp',  [ApiAuthController::class, 'sendOtp'])->middleware('throttle:strict_otp');

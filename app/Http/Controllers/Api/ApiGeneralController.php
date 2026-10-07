@@ -5,17 +5,133 @@ namespace App\Http\Controllers\Api;
 use App\Mail\BrandedMessageMail;
 use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Resources\BlogResource;
+use App\Http\Resources\ColonyResource;
+use App\Http\Resources\RoomResource;
 use App\Models\Blog;
+use App\Models\City;
 use App\Models\CityAlert;
+use App\Models\Colony;
+use App\Models\Offer;
+use App\Models\PropertyCategory;
+use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\CityOperations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 class ApiGeneralController extends BaseApiController
 {
+    /**
+     * Consolidated Mobile Home Feed
+     * Returns banners, categories with counts, featured properties, recent listings,
+     * featured colonies, popular cities, and active offers in 1 high-speed call.
+     */
+    public function home(Request $request)
+    {
+        $city = $request->input('city');
+        $cacheKey = 'api.home_feed.' . md5((string)$city);
+
+        $data = Cache::remember($cacheKey, 300, function () use ($city) {
+            // 1. App Promo Banners / Modal
+            $promoModal = [
+                'enabled'     => filter_var(Setting::get('promo_modal_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
+                'badge'       => Setting::get('promo_modal_badge', 'Special Offer'),
+                'title'       => Setting::get('promo_modal_title', ''),
+                'description' => Setting::get('promo_modal_description', ''),
+                'btn_text'    => Setting::get('promo_modal_btn_text', 'Explore Deals'),
+                'btn_url'     => Setting::get('promo_modal_btn_url', ''),
+                'image_url'   => Setting::get('promo_modal_image') ? asset('storage/' . Setting::get('promo_modal_image')) : null,
+            ];
+
+            // 2. Popular & Selector Cities
+            $popularCities = CityOperations::selectorCities();
+
+            // 3. Property Categories with Counts
+            $categoriesById = PropertyCategory::publicSelectable()->get()->keyBy('id');
+            $categories = Room::publicVisible()
+                ->select('property_category_id', DB::raw('count(*) as total'))
+                ->when($city, fn ($q) => $q->where('city', 'like', '%' . $city . '%'))
+                ->whereNotNull('property_category_id')
+                ->groupBy('property_category_id')
+                ->orderByDesc('total')
+                ->get()
+                ->map(function ($item) use ($categoriesById) {
+                    $cat = $categoriesById->get($item->property_category_id);
+                    if (!$cat) return null;
+                    return [
+                        'id'               => $cat->id,
+                        'name'             => $cat->name,
+                        'slug'             => $cat->slug,
+                        'property_type_id' => $cat->property_type_id,
+                        'total_properties' => (int) $item->total,
+                    ];
+                })
+                ->filter()
+                ->values();
+
+            // 4. Featured Properties (For Rent & Sale)
+            $featuredRooms = Room::publicVisible()
+                ->with(['owner', 'broker', 'propertyType', 'propertyCategory'])
+                ->when($city, fn ($q) => $q->where('city', 'like', '%' . $city . '%'))
+                ->where('is_featured', true)
+                ->latest()
+                ->take(8)
+                ->get();
+
+            // 5. Recent Verified Listings
+            $recentRooms = Room::publicVisible()
+                ->with(['owner', 'broker', 'propertyType', 'propertyCategory'])
+                ->when($city, fn ($q) => $q->where('city', 'like', '%' . $city . '%'))
+                ->latest()
+                ->take(10)
+                ->get();
+
+            // 6. Featured Colonies / Townships
+            $featuredColonies = collect();
+            if (Setting::isColoniesEnabled()) {
+                $featuredColonies = Colony::active()
+                    ->when($city, fn ($q) => $q->where('city', 'like', '%' . $city . '%'))
+                    ->orderByDesc('is_featured')
+                    ->latest()
+                    ->take(6)
+                    ->get();
+            }
+
+            // 7. Active Offers & Deals
+            $activeOffers = Offer::active()->latest()->take(4)->get();
+
+            // 8. Stats Overview
+            $stats = [
+                'total_verified_properties' => Room::publicVisible()->count(),
+                'total_active_colonies'     => Setting::isColoniesEnabled() ? Colony::active()->count() : 0,
+                'total_cities'              => City::where('is_active', true)->count(),
+            ];
+
+            return [
+                'promo_banner'        => $promoModal,
+                'popular_cities'      => $popularCities,
+                'categories'          => $categories,
+                'featured_properties' => RoomResource::collection($featuredRooms),
+                'recent_properties'   => RoomResource::collection($recentRooms),
+                'featured_colonies'   => ColonyResource::collection($featuredColonies),
+                'active_offers'       => $activeOffers,
+                'stats'               => $stats,
+                'modules'             => [
+                    'rent_enabled'     => Setting::isRentEnabled(),
+                    'sell_enabled'     => Setting::isSellEnabled(),
+                    'colonies_enabled' => Setting::isColoniesEnabled(),
+                ],
+            ];
+        });
+
+        return $this->sendSuccess($data, 'Home feed fetched successfully.');
+    }
+
     public function offers(Request $request)
     {
         $audience = $request->user()?->role ?? 'user';
