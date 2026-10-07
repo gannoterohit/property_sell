@@ -105,6 +105,13 @@
                                 <i class="fas fa-key text-[10px]"></i> For Rent
                             </span>
                         @endif
+                        @if($room->colony)
+                            <a href="{{ route('colonies.show', $room->colony->slug) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition shadow-xs">
+                                <i class="fas fa-city text-[10px] text-indigo-600"></i>
+                                <span>{{ $room->colony->name }}</span>
+                                <i class="fas fa-arrow-up-right-from-square text-[9px] text-indigo-400"></i>
+                            </a>
+                        @endif
                         @if($room->feature('gated_community'))
                             <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                                 <i class="fas fa-shield-alt text-[10px]"></i> Gated Society
@@ -681,6 +688,42 @@
                 <div class="mb-4">
                      @include('partials.adsense-slot', ['placement' => 'room_content'])
                 </div>
+
+                @if($room->colony_id && $room->colony)
+                    <div class="bg-gradient-to-r from-indigo-50/90 via-sky-50/70 to-white rounded-2xl p-5 border border-indigo-200/80 shadow-xs mb-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0 shadow-sm">
+                                    <i class="fas fa-city"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100/80 px-2 py-0.5 rounded-md">
+                                            Part of Gated Township / Society
+                                        </span>
+                                        @if($room->colony->is_verified)
+                                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
+                                                <i class="fas fa-check-circle"></i> Verified Colony
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <h3 class="text-base font-black text-slate-900 mt-1">{{ $room->colony->name }}</h3>
+                                    <p class="text-xs text-slate-600 mt-0.5">
+                                        <i class="fas fa-map-marker-alt text-indigo-500 mr-1"></i>{{ $room->colony->locality ?? $room->colony->city }}, {{ $room->colony->city }}
+                                        @if($room->colony->total_units)
+                                            • {{ $room->colony->total_units }} Units Master Plan
+                                        @endif
+                                    </p>
+                                </div>
+                            </div>
+                            <a href="{{ route('colonies.show', $room->colony->slug) }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition shrink-0">
+                                <i class="fas fa-map"></i>
+                                <span>Explore Society & Layout</span>
+                                <i class="fas fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- COMBINED AMENITIES & DESCRIPTION --}}
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">

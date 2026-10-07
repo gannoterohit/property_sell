@@ -87,6 +87,7 @@ Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::c
 Route::get('/colonies', [\App\Http\Controllers\ColonyController::class, 'index'])->name('colonies.index');
 Route::get('/colony/{slug}', [\App\Http\Controllers\ColonyController::class, 'show'])->name('colonies.show');
 Route::post('/colony/{colony}/enquire', [\App\Http\Controllers\ColonyController::class, 'enquire'])->name('colonies.enquire');
+Route::get('/colonies/by-city', [\App\Http\Controllers\ColonyController::class, 'coloniesByCity'])->name('colonies.by-city');
 Route::get('/colony/{colony}/brochure', [\App\Http\Controllers\ColonyController::class, 'downloadBrochure'])->name('colonies.brochure');
 
 // Backward compatibility redirects for /projects
@@ -188,6 +189,20 @@ Route::get('/{citySlug}/plots-for-sale', function ($citySlug) {
     $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
     return redirect()->route('rooms.index', ['city' => $cityName, 'purpose' => 'sell', 'search' => 'Plot']);
 })->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.plots-sale');
+
+Route::get('/{citySlug}/colonies', function ($citySlug) {
+    if (!\App\Models\Setting::isColoniesEnabled()) return redirect()->route('colonies.index');
+    $city = \App\Models\City::where('slug', $citySlug)->first();
+    $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
+    return redirect()->route('colonies.index', ['city' => $cityName]);
+})->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.colonies');
+
+Route::get('/{citySlug}/townships-and-plots', function ($citySlug) {
+    if (!\App\Models\Setting::isColoniesEnabled()) return redirect()->route('colonies.index');
+    $city = \App\Models\City::where('slug', $citySlug)->first();
+    $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
+    return redirect()->route('colonies.index', ['city' => $cityName]);
+})->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.townships');
 
 // City landing pages
 Route::get('/{citySlug}', [LandingPageController::class, 'city'])

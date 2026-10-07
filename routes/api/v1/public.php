@@ -39,10 +39,12 @@ Route::get('/agencies',                [\App\Http\Controllers\AgencyController::
 Route::get('/agency/{user}',           [\App\Http\Controllers\AgencyController::class, 'show']);
 
 // ── Colonies & Townships (Public Showcase) ──
-Route::get('/colonies',                      [\App\Http\Controllers\Api\ApiColonyController::class, 'index']);
-Route::get('/colonies/{colony}',             [\App\Http\Controllers\Api\ApiColonyController::class, 'show']);
-Route::post('/colonies/{colony}/enquire',    [\App\Http\Controllers\Api\ApiColonyController::class, 'enquire'])->middleware('throttle:public_form');
-Route::get('/colonies/{colony}/brochure',   [\App\Http\Controllers\Api\ApiColonyController::class, 'downloadBrochure']);
+Route::get('/colonies',                             [\App\Http\Controllers\Api\ApiColonyController::class, 'index']);
+Route::get('/colonies/by-city',                     [\App\Http\Controllers\Api\ApiColonyController::class, 'byCity']);
+Route::get('/colonies/{colony}',                    [\App\Http\Controllers\Api\ApiColonyController::class, 'show']);
+Route::get('/colonies/{colony}/properties',         [\App\Http\Controllers\Api\ApiColonyController::class, 'properties']);
+Route::post('/colonies/{colony}/enquire',           [\App\Http\Controllers\Api\ApiColonyController::class, 'enquire'])->middleware('throttle:public_form');
+Route::get('/colonies/{colony}/brochure',          [\App\Http\Controllers\Api\ApiColonyController::class, 'downloadBrochure']);
 
 // ── Blogs ─────────────────────────────────
 Route::get('/blogs',           [ApiGeneralController::class, 'blogs']);

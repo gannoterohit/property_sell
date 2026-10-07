@@ -141,10 +141,14 @@ class ColonyController extends Controller
         $societyRooms = Room::query()
             ->where('colony_id', $colony->id)
             ->publicVisible()
-            ->with(['propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption'])
+            ->with(['propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'owner', 'broker'])
             ->latest()
-            ->take(12)
+            ->take(24)
             ->get();
+
+        $rentRooms = $societyRooms->where('purpose', 'rent')->values();
+        $sellRooms = $societyRooms->where('purpose', 'sell')->values();
+        $societyRoomsCount = Room::where('colony_id', $colony->id)->publicVisible()->count();
 
         // Load active authorized brokers
         $colony->load(['activeBrokers' => function ($q) {
@@ -161,7 +165,7 @@ class ColonyController extends Controller
             ->take(4)
             ->get();
 
-        return view('colonies.show', compact('colony', 'societyRooms', 'similarColonies'));
+        return view('colonies.show', compact('colony', 'societyRooms', 'rentRooms', 'sellRooms', 'societyRoomsCount', 'similarColonies'));
     }
 
     /**
@@ -253,5 +257,21 @@ class ColonyController extends Controller
         }
 
         return redirect()->route('colonies.show', $colony->slug)->with('error', 'Brochure is not currently available for this colony.');
+    }
+
+    /**
+     * Dynamic AJAX endpoint to fetch colonies by city for property creation & filters.
+     */
+    public function coloniesByCity(Request $request)
+    {
+        $city = $request->query('city');
+        $cityId = $request->query('city_id');
+
+        $colonies = app(\App\Services\ColonyManagementService::class)->getColoniesForCity($city, $cityId ? (int)$cityId : null);
+
+        return response()->json([
+            'success' => true,
+            'colonies' => $colonies,
+        ]);
     }
 }

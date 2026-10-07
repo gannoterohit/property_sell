@@ -253,53 +253,16 @@ class ColonyController extends Controller
     public function checkDuplicate(Request $request)
     {
         $rawName = trim((string)$request->query('name', ''));
-        if (strlen($rawName) < 3) {
-            return response()->json(['found' => false, 'duplicates' => []]);
-        }
-
-        $cityId = $request->query('city_id');
+        $cityId = $request->query('city_id') ? (int)$request->query('city_id') : null;
         $cityName = trim((string)$request->query('city', ''));
-        $excludeId = $request->query('exclude_id');
+        $excludeId = $request->query('exclude_id') ? (int)$request->query('exclude_id') : null;
 
-        // Clean common noise words
-        $cleanName = preg_replace('/\b(colony|township|society|enclave|residency|city|phase|scheme|nagar|heights|plots)\b/i', '', $rawName);
-        $cleanName = trim(preg_replace('/[^a-zA-Z0-9\s]/', '', $cleanName));
-
-        $query = Colony::query()
-            ->withCount('rooms')
-            ->when($excludeId, fn($q) => $q->where('id', '!=', $excludeId));
-
-        if ($cityId) {
-            $query->where(function ($q) use ($cityId, $cityName) {
-                $q->where('city_id', $cityId)
-                  ->when($cityName, fn($sub) => $sub->orWhere('city', 'like', "%{$cityName}%"));
-            });
-        } elseif ($cityName) {
-            $query->where('city', 'like', "%{$cityName}%");
-        }
-
-        $duplicates = $query->where(function ($q) use ($rawName, $cleanName) {
-            $q->where('name', 'like', "%{$rawName}%");
-            if (strlen($cleanName) >= 3) {
-                $q->orWhere('name', 'like', "%{$cleanName}%");
-            }
-        })
-        ->take(4)
-        ->get(['id', 'slug', 'name', 'locality', 'city', 'status', 'is_verified']);
+        $duplicates = app(\App\Services\ColonyManagementService::class)->findDuplicates($rawName, $cityName, $cityId, $excludeId);
 
         return response()->json([
-            'found' => $duplicates->isNotEmpty(),
-            'count' => $duplicates->count(),
-            'duplicates' => $duplicates->map(fn($d) => [
-                'id' => $d->id,
-                'name' => $d->name,
-                'locality' => $d->locality ?? $d->city,
-                'city' => $d->city,
-                'status' => $d->status,
-                'is_verified' => (bool)$d->is_verified,
-                'properties_count' => $d->rooms_count,
-                'url' => route('colonies.show', $d->slug ?: $d->id),
-            ]),
+            'found' => !empty($duplicates),
+            'count' => count($duplicates),
+            'duplicates' => $duplicates,
         ]);
     }
 

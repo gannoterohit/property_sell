@@ -174,6 +174,21 @@ class Colony extends Model
         return $this->hasMany(Room::class, 'colony_id');
     }
 
+    public function activeRooms(): HasMany
+    {
+        return $this->rooms()->publicVisible();
+    }
+
+    public function rentRooms(): HasMany
+    {
+        return $this->rooms()->publicVisible()->forRent();
+    }
+
+    public function sellRooms(): HasMany
+    {
+        return $this->rooms()->publicVisible()->forSell();
+    }
+
     public function enquiries(): HasMany
     {
         return $this->hasMany(ColonyEnquiry::class, 'colony_id');
@@ -325,9 +340,14 @@ class Colony extends Model
     public function getTypeLabelAttribute(): string
     {
         return match ($this->project_type) {
+            'residential_plots'       => 'Residential Plots',
+            'commercial_plots'        => 'Commercial Plots',
+            'gated_township'          => 'Gated Township',
             'built_houses'            => 'Ready Built Houses / Villas',
             'multistorey_apartments'  => 'Multi-Storey Apartments',
             'mixed_township'          => 'Mixed Township (Plots + Villas)',
+            'farm_house'              => 'Farm House Project',
+            'industrial_park'         => 'Industrial Park / Logistics',
             default                   => 'Plotted Development (Plots)',
         };
     }
@@ -335,9 +355,14 @@ class Colony extends Model
     public function getTypeShortLabelAttribute(): string
     {
         return match ($this->project_type) {
+            'residential_plots'       => 'Residential Plots',
+            'commercial_plots'        => 'Commercial Plots',
+            'gated_township'          => 'Gated Township',
             'built_houses'            => 'Houses & Villas',
             'multistorey_apartments'  => 'Flats / Apartments',
             'mixed_township'          => 'Mixed Township',
+            'farm_house'              => 'Farm House',
+            'industrial_park'         => 'Industrial Park',
             default                   => 'Plotted Development',
         };
     }

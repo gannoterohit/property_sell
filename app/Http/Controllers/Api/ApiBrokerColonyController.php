@@ -71,14 +71,7 @@ class ApiBrokerColonyController extends BaseApiController
     {
         $cities = City::where('is_active', true)->orderBy('name')->get(['id', 'name', 'state']);
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get(['id', 'label', 'icon']);
-        $projectTypes = [
-            ['key' => 'residential_plots',   'label' => 'Residential Plots'],
-            ['key' => 'commercial_plots',    'label' => 'Commercial Plots'],
-            ['key' => 'gated_township',      'label' => 'Gated Township'],
-            ['key' => 'integrated_society',  'label' => 'Integrated Society'],
-            ['key' => 'farm_house',          'label' => 'Farm House'],
-            ['key' => 'industrial_park',     'label' => 'Industrial Park'],
-        ];
+        $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
 
         return $this->sendSuccess([
             'cities'        => $cities,

@@ -86,14 +86,7 @@ class ApiColonyController extends BaseApiController
 
         $featuredColonies = Colony::active()->featured()->take(6)->get();
 
-        $projectTypes = [
-            ['key' => 'residential_plots',   'label' => 'Residential Plots'],
-            ['key' => 'commercial_plots',    'label' => 'Commercial Plots'],
-            ['key' => 'gated_township',      'label' => 'Gated Township'],
-            ['key' => 'integrated_society',  'label' => 'Integrated Society'],
-            ['key' => 'farm_house',          'label' => 'Farm House'],
-            ['key' => 'industrial_park',     'label' => 'Industrial Park'],
-        ];
+        $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
 
         return $this->sendSuccess([
             'colonies'          => ColonyResource::collection($colonies),
@@ -159,6 +152,8 @@ class ApiColonyController extends BaseApiController
         return $this->sendSuccess([
             'colony'           => new ColonyResource($colony),
             'society_rooms'    => RoomResource::collection($societyRooms),
+            'rent_rooms'       => RoomResource::collection($societyRooms->where('purpose', 'rent')->values()),
+            'sell_rooms'       => RoomResource::collection($societyRooms->where('purpose', 'sell')->values()),
             'similar_colonies' => ColonyResource::collection($similarColonies),
         ]);
     }
@@ -270,5 +265,56 @@ class ApiColonyController extends BaseApiController
             'brochure_url' => $brochureUrl,
             'filename'     => basename($colony->brochure_file),
         ], 'Brochure URL fetched successfully.');
+    }
+
+    /**
+     * Get paginated properties inside a colony for mobile app.
+     */
+    public function properties(Request $request, $slugOrId)
+    {
+        $colony = Colony::where(fn ($q) => $q->where('id', $slugOrId)->orWhere('slug', $slugOrId))->first();
+        if (!$colony) {
+            return $this->sendError('Colony not found.', [], 404);
+        }
+
+        $query = Room::query()
+            ->where('colony_id', $colony->id)
+            ->publicVisible()
+            ->with(['propertyType', 'propertyCategory', 'owner', 'broker']);
+
+        if ($request->filled('purpose')) {
+            $query->where('purpose', $request->purpose);
+        }
+
+        if ($request->filled('property_type_id')) {
+            $query->where('property_type_id', $request->property_type_id);
+        }
+
+        $properties = $query->latest()->paginate(max(1, min(50, $request->integer('limit', 12))));
+
+        return $this->sendSuccess([
+            'properties' => RoomResource::collection($properties),
+            'pagination' => [
+                'total'        => $properties->total(),
+                'per_page'     => $properties->perPage(),
+                'current_page' => $properties->currentPage(),
+                'last_page'    => $properties->lastPage(),
+            ],
+        ]);
+    }
+
+    /**
+     * Fetch colonies by city for mobile dropdowns.
+     */
+    public function byCity(Request $request)
+    {
+        $city = $request->query('city');
+        $cityId = $request->query('city_id');
+
+        $colonies = app(\App\Services\ColonyManagementService::class)->getColoniesForCity($city, $cityId ? (int)$cityId : null);
+
+        return $this->sendSuccess([
+            'colonies' => $colonies,
+        ]);
     }
 }

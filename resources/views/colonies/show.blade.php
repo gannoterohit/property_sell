@@ -7,6 +7,35 @@
 @section('og_image', $colony->cover_image_url ?: ($colony->master_layout_url ?: asset('images/default-colony.jpg')))
 @section('canonical', route('colonies.show', $colony->slug))
 
+@push('head')
+@php
+    $colonyLd = [
+        "@context" => "https://schema.org",
+        "@type" => "Place",
+        "name" => $colony->name,
+        "description" => $colony->description ?: ($colony->name . ' in ' . $colony->city),
+        "url" => route('colonies.show', $colony->slug),
+        "image" => array_filter([$colony->cover_image_url, $colony->master_layout_url]),
+        "address" => [
+            "@type" => "PostalAddress",
+            "streetAddress" => $colony->address ?: ($colony->landmark ?: $colony->name),
+            "addressLocality" => $colony->locality ?: $colony->city,
+            "addressRegion" => $colony->state ?: '',
+            "postalCode" => $colony->pincode ?: '',
+            "addressCountry" => "IN"
+        ]
+    ];
+    if ($colony->latitude && $colony->longitude) {
+        $colonyLd['geo'] = [
+            "@type" => "GeoCoordinates",
+            "latitude" => (float) $colony->latitude,
+            "longitude" => (float) $colony->longitude,
+        ];
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode($colonyLd, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT) !!}</script>
+@endpush
+
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
@@ -1226,30 +1255,66 @@
         {{-- ========================================================================= --}}
         {{-- 6. Live Units & Properties in this Colony ($societyRooms)                --}}
         {{-- ========================================================================= --}}
-        @if(isset($societyRooms) && $societyRooms->count() > 0)
-            <div class="c-card p-6 mt-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 text-xs">
-                                <i class="fas fa-key"></i>
-                            </span>
-                            <h2 class="text-base sm:text-lg font-black text-slate-900">Available Units in {{ $colony->name }}</h2>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-0.5 ml-9">Verified resale plots, ready villas, flats and rental houses inside this society campus.</p>
+        <div class="c-card p-6 mt-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 text-sm">
+                            <i class="fas fa-building-circle-check"></i>
+                        </span>
+                        <h2 class="text-base sm:text-lg font-black text-slate-900">Live Properties in {{ $colony->name }}</h2>
                     </div>
-                    <a href="{{ route('rooms.index', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1 text-xs font-black text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition">
-                        <span>View All {{ $societyRooms->count() }} Properties</span>
-                        <i class="fas fa-arrow-right text-[10px]"></i>
-                    </a>
+                    <p class="text-xs text-slate-500 mt-1 ml-10">Real-world verified resale plots, apartments, villas, and rentals listed by verified owners & channel partners.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    @auth
+                        @if(auth()->user()->isBroker())
+                            <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs transition">
+                                <i class="fas fa-plus"></i> List Unit Here
+                            </a>
+                        @else
+                            <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition">
+                                <i class="fas fa-plus"></i> List Unit Here
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-xs transition">
+                            <i class="fas fa-plus"></i> List Unit Here
+                        </a>
+                    @endauth
+                    @if(isset($societyRooms) && $societyRooms->count() > 0)
+                        <a href="{{ route('rooms.index', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1 text-xs font-black text-slate-700 hover:text-emerald-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition">
+                            <span>View All ({{ $societyRoomsCount ?? $societyRooms->count() }})</span>
+                            <i class="fas fa-arrow-right text-[10px]"></i>
+                        </a>
+                    @endif
+                </div>
+            </div>
+
+            @if(isset($societyRooms) && $societyRooms->count() > 0)
+                {{-- Purpose Quick Filter Tabs --}}
+                <div class="flex items-center gap-2 mb-4 overflow-x-auto hide-scrollbar pb-1" id="societyRoomTabs">
+                    <button type="button" onclick="filterSocietyUnits('all', this)" class="society-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-xs">
+                        All Units ({{ $societyRooms->count() }})
+                    </button>
+                    @if(isset($sellRooms) && $sellRooms->count() > 0)
+                        <button type="button" onclick="filterSocietyUnits('sell', this)" class="society-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+                            🏷️ For Sale ({{ $sellRooms->count() }})
+                        </button>
+                    @endif
+                    @if(isset($rentRooms) && $rentRooms->count() > 0)
+                        <button type="button" onclick="filterSocietyUnits('rent', this)" class="society-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+                            🔑 For Rent ({{ $rentRooms->count() }})
+                        </button>
+                    @endif
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="societyRoomsGrid">
                     @foreach($societyRooms as $sRoom)
-                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition group flex flex-col justify-between">
+                        <div class="society-unit-card bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition group flex flex-col justify-between" data-purpose="{{ $sRoom->purpose ?? 'rent' }}">
                             <div>
                                 <div class="relative h-40 bg-slate-100 overflow-hidden">
-                                    <img src="{{ $sRoom->photo_url }}" alt="{{ $sRoom->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                                    <img src="{{ $sRoom->photo_url ?: asset('assets/images/default-room.svg') }}" alt="{{ $sRoom->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
                                     <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
                                         @if($sRoom->isForSell())
                                             <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-black text-[10px] uppercase shadow-xs">For Sale</span>
@@ -1270,7 +1335,7 @@
                                     </h3>
                                     <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-1 font-semibold">
                                         @if($sRoom->area_sqft)
-                                            <span><i class="fas fa-vector-square mr-1 text-slate-400"></i>{{ $sRoom->area_sqft }} sqft</span>
+                                            <span><i class="fas fa-vector-square mr-1 text-slate-400"></i>{{ number_format($sRoom->area_sqft) }} sqft</span>
                                         @endif
                                         @if($sRoom->furnishingOption)
                                             <span>• {{ $sRoom->furnishingOption->label }}</span>
@@ -1279,19 +1344,67 @@
                                 </div>
                             </div>
                             <div class="px-3.5 pb-3 pt-1 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-[10px] font-bold text-slate-400">
-                                    {{ $sRoom->listing_type === 'broker' ? 'Agent Listing' : 'Direct Owner' }}
+                                <span class="text-[10px] font-bold text-slate-500">
+                                    {{ $sRoom->listing_type === 'broker' ? 'Channel Partner' : 'Direct Owner' }}
                                 </span>
                                 <a href="{{ route('rooms.show', $sRoom->slug ?: $sRoom->id) }}" class="inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 hover:text-emerald-700">
-                                    <span>Details</span>
+                                    <span>View Details</span>
                                     <i class="fas fa-arrow-right text-[9px]"></i>
                                 </a>
                             </div>
                         </div>
                     @endforeach
                 </div>
-            </div>
-        @endif
+            @else
+                {{-- Helpful Empty State --}}
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
+                        <i class="fas fa-house-chimney-medical"></i>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800">Be the first to list a property in {{ $colony->name }}!</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Are you a property owner, investor or authorized broker with plots or flats here? Connect your property to this township to gain verified visibility.</p>
+                    <div class="mt-4">
+                        @auth
+                            @if(auth()->user()->isBroker())
+                                <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+                                    <i class="fas fa-plus"></i> List Your Unit in this Colony
+                                </a>
+                            @else
+                                <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+                                    <i class="fas fa-plus"></i> List Your Unit in this Colony
+                                </a>
+                            @endif
+                        @else
+                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+                                <i class="fas fa-arrow-right-to-bracket"></i> Login to List Property in this Colony
+                            </a>
+                        @endauth
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        @push('scripts')
+        <script>
+        function filterSocietyUnits(purpose, btn) {
+            document.querySelectorAll('.society-filter-btn').forEach(b => {
+                b.classList.remove('bg-emerald-600', 'text-white', 'shadow-xs');
+                b.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            if (btn) {
+                btn.classList.add('bg-emerald-600', 'text-white', 'shadow-xs');
+                btn.classList.remove('bg-slate-100', 'text-slate-700');
+            }
+            document.querySelectorAll('.society-unit-card').forEach(card => {
+                if (purpose === 'all' || card.getAttribute('data-purpose') === purpose) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        </script>
+        @endpush
 
         {{-- ========================================================================= --}}
         {{-- 7. Similar Townships & Colonies nearby ($similarColonies)                --}}

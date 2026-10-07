@@ -223,10 +223,13 @@
                         <span>Gated Society / Township / Colony (Optional)</span>
                         <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fas fa-map-marked-alt mr-1"></i>Society Grouping</span>
                     </label>
+                    @php
+                        $targetColonyId = old('colony_id', request('colony_id'));
+                    @endphp
                     <select name="colony_id" id="colonySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         <option value="">-- None / Standalone Building --</option>
                         @foreach($colonies as $col)
-                            <option value="{{ $col->id }}" {{ old('colony_id') == $col->id ? 'selected' : '' }}>
+                            <option value="{{ $col->id }}" data-city="{{ $col->city }}" data-state="{{ $col->state }}" {{ $targetColonyId == $col->id ? 'selected' : '' }}>
                                 {{ $col->name }} ({{ $col->city }})
                             </option>
                         @endforeach
@@ -1654,6 +1657,42 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         setTimeout(() => {
             if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
         }, 400);
+    }
+
+    // Dynamic Colony - City synchronization
+    const colonySelect = $('colonySelect');
+    const cityInput = $('cityInput');
+    const stateInput = $('stateInput');
+
+    if (colonySelect && cityInput) {
+        colonySelect.addEventListener('change', () => {
+            const opt = colonySelect.selectedOptions[0];
+            if (opt && opt.dataset.city && !cityInput.value.trim()) {
+                cityInput.value = opt.dataset.city;
+                if (opt.dataset.state && stateInput && !stateInput.value.trim()) {
+                    stateInput.value = opt.dataset.state;
+                }
+            }
+        });
+
+        const filterColoniesByCity = () => {
+            const searchCity = (cityInput.value || '').trim().toLowerCase();
+            if (!searchCity) {
+                Array.from(colonySelect.options).forEach(o => o.style.display = '');
+                return;
+            }
+            Array.from(colonySelect.options).forEach(o => {
+                if (!o.value) { o.style.display = ''; return; }
+                const optCity = (o.dataset.city || '').toLowerCase();
+                o.style.display = optCity.includes(searchCity) ? '' : 'none';
+            });
+        };
+
+        cityInput.addEventListener('input', filterColoniesByCity);
+        cityInput.addEventListener('change', filterColoniesByCity);
+        if (cityInput.value.trim()) {
+            filterColoniesByCity();
+        }
     }
 
     const initialPurpose = getListingPurpose();
