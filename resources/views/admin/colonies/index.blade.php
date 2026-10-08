@@ -90,7 +90,7 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Featured</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-600 text-xs"><i class="fas fa-star"></i></span>
             </div>
-            <p class="mt-2.5 text-2xl font-extrabold text-amber-600">{{ $stats['featured'] }}</p>
+            <p class="mt-2.5 text-2xl font-extrabold text-amber-600">{{ $stats['featured'] ?? 0 }}</p>
             <p class="mt-0.5 text-[11px] text-slate-500">Spotlight</p>
         </article>
 
@@ -99,7 +99,7 @@
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Buyer Leads</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 text-xs"><i class="fas fa-comments"></i></span>
             </div>
-            <p class="mt-2.5 text-2xl font-extrabold text-indigo-600">{{ $stats['total_leads'] }}</p>
+            <p class="mt-2.5 text-2xl font-extrabold text-indigo-600">{{ $stats['total_leads'] ?? 0 }}</p>
             <p class="mt-0.5 text-[11px] text-slate-500">Enquiries</p>
         </article>
     </section>

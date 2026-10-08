@@ -50,6 +50,7 @@ class ColonyController extends Controller
             'total'       => Colony::count(),
             'active'      => Colony::where('status', 'active')->count(),
             'pending'     => Colony::where('status', 'pending_verification')->count(),
+            'featured'    => Colony::where('is_featured', true)->count(),
             'total_units' => Colony::sum('total_units'),
             'total_leads' => ColonyEnquiry::count(),
         ];
