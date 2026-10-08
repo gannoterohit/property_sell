@@ -623,7 +623,7 @@
 }
 .market-type small {
     display: block;
-    color: #94a3b8;
+    color: #64748b;
     font-size: 10px;
 }
 
@@ -1805,8 +1805,8 @@
     font-size: 11px;
 }
 .locality-item-name small {
-    color: #94a3b8;
-    font-weight: 500;
+    color: #64748b;
+    font-weight: 600;
 }
 .locality-item-count {
     font-size: 10px;
@@ -1988,7 +1988,7 @@
     font-size: 9.5px;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: #94a3b8;
+    color: #cbd5e1;
     font-weight: 700;
 }
 .hero-location-badge strong {
@@ -2098,8 +2098,8 @@
     outline: none !important;
 }
 .search-field input::placeholder {
-    color: #94a3b8 !important;
-    font-weight: 450 !important;
+    color: #64748b !important;
+    font-weight: 500 !important;
     font-size: 12.5px !important;
 }
 .search-submit-wrap {
@@ -3052,7 +3052,7 @@
 .store-badge-btn small {
     display: block;
     font-size: 9px;
-    color: #94a3b8;
+    color: #cbd5e1;
     text-transform: uppercase;
     letter-spacing: .05em;
     line-height: 1.1;

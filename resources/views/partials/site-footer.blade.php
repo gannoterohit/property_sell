@@ -46,7 +46,7 @@
             <div class="space-y-4">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
                     @if($footerLogo)
-                        <img src="{{ \App\Models\Setting::mediaUrl($footerLogo) }}" alt="{{ $websiteName }}" class="h-10 w-auto">
+                        <img src="{{ \App\Models\Setting::mediaUrl($footerLogo) }}" alt="{{ $websiteName }}" width="160" height="40" loading="lazy" decoding="async" class="h-10 w-auto">
                     @else
                         <div class="flex items-center gap-2">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">

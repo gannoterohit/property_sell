@@ -27,7 +27,7 @@
                     <div class="testimonial-header">
                         <div class="testimonial-avatar">
                             @if($testimonial->avatar_url)
-                                <img src="{{ $testimonial->avatar_url }}" alt="{{ $testimonial->name }}" class="testimonial-avatar-img">
+                                <img src="{{ $testimonial->avatar_url }}" alt="{{ $testimonial->name }}" width="48" height="48" loading="lazy" decoding="async" class="testimonial-avatar-img">
                             @else
                                 <div class="testimonial-avatar-initials bg-gradient-to-br {{ $avatarGradients[$idx % count($avatarGradients)] }}">
                                     <span>{{ strtoupper(substr($testimonial->name, 0, 1)) }}</span>

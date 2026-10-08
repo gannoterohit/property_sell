@@ -38,7 +38,7 @@
                         <!-- Card Image Box -->
                         <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                             <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">
-                                <img src="{{ $roomImg }}" alt="{{ $room->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="250" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             </a>
                             <!-- Badges -->
                             <div class="absolute top-3 left-3 flex items-center gap-1.5">
@@ -77,12 +77,12 @@
                                 <!-- Specs Pills -->
                                 <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600">
                                     @if($room->room_type)
-                                        <span class="flex items-center gap-1"><i class="fas fa-door-open text-slate-400"></i> {{ $room->room_type }}</span>
+                                        <span class="flex items-center gap-1"><i class="fas fa-door-open text-slate-500"></i> {{ $room->room_type }}</span>
                                     @endif
                                     @if($room->furnishing_status)
-                                        <span class="flex items-center gap-1"><i class="fas fa-couch text-slate-400"></i> {{ ucfirst($room->furnishing_status) }}</span>
+                                        <span class="flex items-center gap-1"><i class="fas fa-couch text-slate-500"></i> {{ ucfirst($room->furnishing_status) }}</span>
                                     @else
-                                        <span class="flex items-center gap-1"><i class="fas fa-shield text-slate-400"></i> Direct Owner</span>
+                                        <span class="flex items-center gap-1"><i class="fas fa-shield text-slate-500"></i> Direct Owner</span>
                                     @endif
                                 </div>
                             </div>
@@ -122,7 +122,7 @@
                         <!-- Card Image Box -->
                         <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                             <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">
-                                <img src="{{ $roomImg }}" alt="{{ $room->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="250" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             </a>
                             <!-- Badges -->
                             <div class="absolute top-3 left-3 flex items-center gap-1.5">
@@ -153,21 +153,21 @@
                                 <h3 class="font-extrabold text-sm text-slate-900 line-clamp-1 group-hover:text-purple-600 transition">
                                     <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">{{ $room->title }}</a>
                                 </h3>
-                                <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5 truncate">
+                                <p class="text-xs text-slate-600 mt-1.5 flex items-center gap-1.5 truncate">
                                     <i class="fas fa-location-dot text-purple-600 text-[11px]"></i>
                                     <span>{{ $room->locality ?: ($room->city ?: ($displayCity ?: 'Prime Location')) }}</span>
                                 </p>
 
                                 <!-- Specs Pills -->
                                 <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600">
-                                    <span class="flex items-center gap-1"><i class="fas fa-house-chimney text-slate-400"></i> Ready to Move</span>
-                                    <span class="flex items-center gap-1"><i class="fas fa-certificate text-slate-400"></i> Freehold</span>
+                                    <span class="flex items-center gap-1"><i class="fas fa-house-chimney text-slate-500"></i> Ready to Move</span>
+                                    <span class="flex items-center gap-1"><i class="fas fa-certificate text-slate-500"></i> Freehold</span>
                                 </div>
                             </div>
 
                             <!-- Card Action Button -->
                             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-500">Verified Seller</span>
+                                <span class="text-xs font-bold text-slate-600">Verified Seller</span>
                                 <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white font-extrabold text-xs transition duration-200">
                                     View Details <i class="fas fa-arrow-right text-[10px]"></i>
                                 </a>

@@ -29,7 +29,7 @@
                 @endphp
                 <a href="{{ route('colonies.show', $colony->slug) }}" class="colony-feature-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                     <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                        <img src="{{ $coverImg }}" alt="{{ $colony->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                        <img src="{{ $coverImg }}" alt="{{ $colony->name }}" width="400" height="250" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider shadow">
                             <i class="fas fa-shield-halved mr-1"></i>Verified
                         </span>
@@ -42,13 +42,13 @@
                     <div class="p-4 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="font-black text-base text-slate-900 group-hover:text-emerald-600 transition line-clamp-1">{{ $colony->name }}</h3>
-                            <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                            <p class="text-xs text-slate-600 mt-1 flex items-center gap-1.5">
                                 <i class="fas fa-location-dot text-emerald-600 text-[11px]"></i> 
                                 <span>{{ $colony->locality ?: ($colony->city ?: ($displayCity ?: 'Prime Location')) }}</span>
                             </p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 font-semibold">
-                            <span><i class="fas fa-layer-group text-slate-400 mr-1"></i>{{ $colony->total_plots ?: 'Multiple' }} Plots/Units</span>
+                            <span><i class="fas fa-layer-group text-slate-500 mr-1"></i>{{ $colony->total_plots ?: 'Multiple' }} Plots/Units</span>
                             <span class="text-emerald-600 font-extrabold flex items-center gap-1">Explore <i class="fas fa-chevron-right text-[9px]"></i></span>
                         </div>
                     </div>
