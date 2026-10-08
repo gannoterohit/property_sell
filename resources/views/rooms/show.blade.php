@@ -1283,7 +1283,9 @@
 @include('rooms.partials.show.modals')
 
 {{-- MOBILE STICKY BOTTOM CONTACT DOCK --}}
-<div class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-2.5 shadow-[0_-6px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
+{{-- FIX BUG-UI-01: Changed from bottom-0 to bottom-16 (= 64px) so this bar sits above --}}
+{{-- the global bottom-nav (height:64px, z-[1000]) and both elements remain clickable. --}}
+<div class="md:hidden fixed bottom-16 left-0 right-0 z-[999] bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-2.5 shadow-[0_-6px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
     {{-- Left: Price info --}}
     <div class="min-w-0 flex-1">
         @if($room->isForSell())

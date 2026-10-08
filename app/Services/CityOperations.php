@@ -13,6 +13,17 @@ class CityOperations
     {
         $detectedName = trim((string) ($requestedCity ?: $sessionCity));
 
+        // FIX BUG-SEARCH-01: Support explicit "All Cities" / Pan-India browsing
+        if (in_array(strtolower($detectedName), ['all', 'all cities', 'all-cities', 'all_cities', 'pan-india', 'any'], true)) {
+            return [
+                'detectedCityName' => 'All Cities',
+                'activeCityName'   => null,
+                'defaultCityName'  => 'All Cities',
+                'isFallback'       => false,
+                'launchingSoonCityName' => null,
+            ];
+        }
+
         if (!Schema::hasTable('cities')) {
             return [
                 'detectedCityName' => $detectedName,
@@ -49,7 +60,7 @@ class CityOperations
 
     public static function applyRoomCity(Builder $query, array $cityContext): Builder
     {
-        if (!empty($cityContext['activeCityName'])) {
+        if (!empty($cityContext['activeCityName']) && strcasecmp($cityContext['activeCityName'], 'All Cities') !== 0) {
             $query->where('city', 'like', '%' . $cityContext['activeCityName'] . '%');
         }
 

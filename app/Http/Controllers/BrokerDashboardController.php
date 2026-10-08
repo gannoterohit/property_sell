@@ -6,6 +6,7 @@ use App\Models\BrokerListingCredit;
 use App\Models\BrokerPayment;
 use App\Models\BrokerTransaction;
 use App\Models\BrokerWallet;
+use App\Models\Payment;
 use App\Models\Enquiry;
 use App\Models\Room;
 use App\Models\User;
@@ -37,7 +38,8 @@ class BrokerDashboardController extends Controller
 
         $recentProperties = Room::where('broker_id', $broker->id)->latest()->limit(5)->get();
         $recentTransactions = BrokerTransaction::where('broker_id', $broker->id)->latest()->limit(5)->get();
-        $recentPayments = BrokerPayment::where('broker_id', $broker->id)->latest()->limit(5)->get();
+        // FIX BUG-BIZ-02: Gateway payments are logged to Payment table under user_id
+        $recentPayments = Payment::where('user_id', $broker->id)->latest()->limit(5)->get();
 
         return view('broker.dashboard', compact(
             'broker', 'stats', 'wallet', 'credits',
@@ -214,7 +216,8 @@ class BrokerDashboardController extends Controller
     {
         $broker = Auth::user();
 
-        $payments = BrokerPayment::where('broker_id', $broker->id)->latest()->paginate(20);
+        // FIX BUG-BIZ-02: Query payments table where user_id is the broker id
+        $payments = Payment::where('user_id', $broker->id)->latest()->paginate(20);
 
         return view('broker.payments.index', compact('payments'));
     }

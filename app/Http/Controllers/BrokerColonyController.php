@@ -200,6 +200,11 @@ class BrokerColonyController extends Controller
 
         $name = $colony->name;
 
+        // Check if properties/plots are listed under this colony
+        if ($colony->rooms()->exists()) {
+            return redirect()->route('agent.colonies.index')->with('error', "Cannot delete colony '{$name}' because there are active property or plot listings attached to it. Please delete or reassign those listings first.");
+        }
+
         // Delete associated files
         $this->colonyMediaService->deleteColonyMedia($colony);
 

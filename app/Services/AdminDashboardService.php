@@ -178,7 +178,7 @@ class AdminDashboardService
         }
 
         if ($access['finance']) {
-            $types = ['listing', 'featured', 'unlock', 'subscription'];
+            $types = ['listing', 'broker_listing', 'featured', 'broker_featured', 'unlock', 'subscription'];
             $completed = Payment::where('status', 'completed')->whereIn('type', $types);
             $brokerCompleted = BrokerPayment::where('status', 'completed');
 

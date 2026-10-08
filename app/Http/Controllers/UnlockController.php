@@ -18,7 +18,9 @@ class UnlockController extends Controller
             ->where('unlocked', true)
             ->whereNotNull('unlocked_at')
             ->whereHas('room', function ($query) {
-                $query->publicVisible()->where(function ($rq) {
+                // FIX BUG-UX-01 & BUG-DATA-01: Include withTrashed() so paid unlocks remain accessible
+                // even if the property is soft-deleted, rented, booked, sold, or paused.
+                $query->withTrashed()->where(function ($rq) {
                     $rq->whereHas('owner', function ($oq) {
                         $oq->whereNotNull('phone')->where('phone', '!=', '')
                            ->orWhere(function ($eq) { $eq->whereNotNull('email')->where('email', '!=', ''); });
@@ -28,7 +30,7 @@ class UnlockController extends Controller
                     });
                 });
             })
-            ->with(['room.owner', 'room.broker', 'payment'])
+            ->with(['room' => fn ($q) => $q->withTrashed()->with(['owner', 'broker']), 'payment'])
             ->latest('unlocked_at')
             ->paginate(12);
 

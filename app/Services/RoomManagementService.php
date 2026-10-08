@@ -468,24 +468,10 @@ class RoomManagementService
     }
 
     /**
-     * Delete room and purge media from storage disk.
+     * Soft delete room and clear city caches (media is preserved for paid unlock history).
      */
     public function deleteRoom(Room $room): void
     {
-        $disk = Storage::disk('public');
-
-        if (!empty($room->photos) && is_array($room->photos)) {
-            foreach ($room->photos as $path) {
-                if ($disk->exists($path)) {
-                    $disk->delete($path);
-                }
-            }
-        }
-
-        if ($room->video && $disk->exists($room->video)) {
-            $disk->delete($room->video);
-        }
-
         $room->delete();
 
         Cache::forget('public_cities_list');

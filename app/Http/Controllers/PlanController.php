@@ -60,7 +60,14 @@ class PlanController extends Controller
                 ->where(fn ($q) => $q->where('listing_limit', '>', 0)->orWhere('listing_limit', -1))
                 ->where('is_active', true)
                 ->get();
-            return view('account.plans', ['plans' => $brokerPlans, 'activeSubscription' => null, 'coupons' => $coupons]);
+            // FIX BUG-BIZ-03: Fetch broker's active subscription so they can see their plan
+            $activeSubscription = Auth::user()->subscriptions()
+                ->where('status', 'active')
+                ->whereHas('plan', fn ($q) => $q->where('type', 'broker'))
+                ->with('plan')
+                ->latest()
+                ->first();
+            return view('account.plans', ['plans' => $brokerPlans, 'activeSubscription' => $activeSubscription, 'coupons' => $coupons]);
         }
         
         // Plans are role-specific, so guests must sign in first.

@@ -124,6 +124,8 @@ class SitemapController extends Controller
         $content .= "Allow: /\n";
         $content .= "Disallow: /admin/\n";
         $content .= "Disallow: /owner/\n";
+        $content .= "Disallow: /agent/\n";
+        $content .= "Disallow: /account/\n";
         $content .= "Disallow: /profile/\n";
         $content .= "Disallow: /complaints\n";
         $content .= "Disallow: /api/\n\n";

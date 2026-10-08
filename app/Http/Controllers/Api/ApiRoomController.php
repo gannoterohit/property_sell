@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class ApiRoomController extends BaseApiController
 {
@@ -924,6 +925,11 @@ class ApiRoomController extends BaseApiController
 
     /**
      * Get property brochure data / shareable payload
+     *
+     * FIX BUG-SEC-01: Phone/email are only revealed when:
+     *   1. The authenticated user is the owner/broker of this property, OR
+     *   2. The authenticated user has a paid/active unlock for this room.
+     * All other callers (guests, non-unlocked users) receive masked contact info.
      */
     public function brochure($id)
     {
@@ -936,17 +942,70 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Property not found.', [], 404);
         }
 
-        $contactPerson = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
+        $contactPerson = $room->listing_type === 'broker'
+            ? ($room->broker ?: $room->owner)
+            : $room->owner;
 
-        return $this->sendSuccess([
-            'property' => new RoomResource($room),
-            'contact'  => [
+        // ── Determine whether this caller may see real contact details ──────
+        $canSeeContact = false;
+        $user = Auth::guard('sanctum')->user();
+
+        if ($user) {
+            // Owner or broker of this specific listing
+            $isOwner  = $room->user_id   && $room->user_id   === $user->id;
+            $isBroker = $room->broker_id && $room->broker_id === $user->id;
+
+            if ($isOwner || $isBroker || in_array($user->role, ['admin', 'staff'], true)) {
+                $canSeeContact = true;
+            } else {
+                // Check paid contact unlock for this room
+                $hasUnlock = Enquiry::where('user_id', $user->id)
+                    ->where('room_id', $room->id)
+                    ->where('unlocked', true)
+                    ->exists();
+
+                // Also accept active subscription-based unlocks (contacts_limit)
+                if (!$hasUnlock) {
+                    $hasUnlock = SubscriptionUsage::where('user_id', $user->id)
+                        ->where('room_id', $room->id)
+                        ->where('type', 'contact')
+                        ->exists();
+                }
+
+                $canSeeContact = $hasUnlock;
+            }
+        }
+
+        // ── Build contact payload ─────────────────────────────────────────
+        if ($canSeeContact) {
+            $contact = [
                 'name'         => $contactPerson?->name,
                 'agency_name'  => $contactPerson?->agency_name,
                 'phone'        => $contactPerson?->phone,
                 'email'        => $contactPerson?->email,
-            ],
-            'share_url' => route('rooms.show', $room),
+                'is_revealed'  => true,
+            ];
+        } else {
+            // Mask: show first 2 digits and last 2 digits of phone, hide email
+            $rawPhone = $contactPerson?->phone ?? '';
+            $masked   = strlen($rawPhone) >= 6
+                ? Str::substr($rawPhone, 0, 2) . str_repeat('*', strlen($rawPhone) - 4) . Str::substr($rawPhone, -2)
+                : str_repeat('*', strlen($rawPhone));
+
+            $contact = [
+                'name'         => $contactPerson?->name,
+                'agency_name'  => $contactPerson?->agency_name,
+                'phone'        => $masked ?: null,
+                'email'        => null,   // never expose email without unlock
+                'is_revealed'  => false,
+                'unlock_hint'  => 'Unlock contact to view full phone number.',
+            ];
+        }
+
+        return $this->sendSuccess([
+            'property'   => new RoomResource($room),
+            'contact'    => $contact,
+            'share_url'  => route('rooms.show', $room),
         ]);
     }
 

@@ -193,7 +193,7 @@ class ApiAuthController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'name'            => 'required|string|max:255',
             'email'           => 'nullable|email|unique:users,email',
-            'phone'           => 'nullable|string',
+            'phone'           => 'nullable|string|max:20|unique:users,phone',
             'role'            => 'nullable|in:user,owner,broker',
             'otp'             => 'required|string|min:6|max:6',
             'agency_name'     => 'nullable|string|max:255',

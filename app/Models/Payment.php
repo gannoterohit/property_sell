@@ -21,4 +21,12 @@ class Payment extends Model
     public function user() {
         return $this->belongsTo(User::class);
     }
+
+    public function getPaymentTypeAttribute() {
+        return $this->attributes['type'] ?? 'payment';
+    }
+
+    public function getMethodAttribute() {
+        return $this->attributes['gateway'] ?? 'online';
+    }
 }

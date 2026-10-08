@@ -70,7 +70,7 @@
     <!-- Anti-Inspection Shield (Only for guests/users in production) -->
     @if(app()->environment('production'))
         @auth
-            @if(Auth::user()->role !== 'admin' && Auth::user()->role !== 'owner')
+            @if(!in_array(Auth::user()->role, ['admin', 'owner', 'broker', 'staff'], true))
                 <script>
                     document.addEventListener('contextmenu', event => event.preventDefault());
                     document.onkeydown = function(e) {
@@ -80,7 +80,6 @@
                         if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; 
                         if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; 
                     };
-                    setInterval(function() { console.clear(); }, 1000);
                 </script>
             @endif
         @else
@@ -93,7 +92,6 @@
                     if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; 
                     if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; 
                 };
-                setInterval(function() { console.clear(); }, 1000);
             </script>
         @endauth
     @endif

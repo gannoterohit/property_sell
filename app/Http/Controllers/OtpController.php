@@ -140,19 +140,21 @@ class OtpController extends Controller
         }
 
         $messages = [
-            'email.unique'   => 'This email address is already registered. Please login instead.',
-            'email.required' => 'Please enter your email address.',
-            'email.email'    => 'Please enter a valid email address.',
-            'name.required'  => 'Please enter your full name.',
-            'otp.required'   => 'Please enter the 6-digit verification code.',
-            'otp.min'        => 'Verification code must be 6 digits.',
-            'otp.max'        => 'Verification code must be 6 digits.',
+            'email.unique'           => 'This email address is already registered. Please login instead.',
+            'email.required'         => 'Please enter your email address.',
+            'email.required_without' => 'Please enter an email address or mobile number.',
+            'email.email'            => 'Please enter a valid email address.',
+            'phone.unique'           => 'This phone number is already registered. Please login instead.',
+            'name.required'          => 'Please enter your full name.',
+            'otp.required'           => 'Please enter the 6-digit verification code.',
+            'otp.min'                => 'Verification code must be 6 digits.',
+            'otp.max'                => 'Verification code must be 6 digits.',
         ];
 
         $validator = Validator::make($request->all(), [
             'name'            => 'required|string|max:255',
-            'email'           => 'required|email|unique:users,email',
-            'phone'           => 'nullable|string',
+            'email'           => 'required_without:phone|nullable|email|unique:users,email',
+            'phone'           => 'nullable|string|max:20|unique:users,phone',
             'role'            => 'nullable|in:user,owner,broker',
             'otp'             => 'required|string|min:6|max:6',
             'agency_name'     => 'nullable|string|max:255',
@@ -163,7 +165,7 @@ class OtpController extends Controller
 
         if ($validator->fails()) {
             $firstError = $validator->errors()->first();
-            $alreadyRegistered = $validator->errors()->has('email') && str_contains(strtolower($firstError), 'already registered');
+            $alreadyRegistered = ($validator->errors()->has('email') || $validator->errors()->has('phone')) && str_contains(strtolower($firstError), 'already registered');
             return response()->json([
                 'success' => false,
                 'already_registered' => $alreadyRegistered,
@@ -172,11 +174,14 @@ class OtpController extends Controller
             ], 422);
         }
 
-        $email = strtolower(trim((string)$request->email));
+        $email = $request->filled('email') ? strtolower(trim((string)$request->email)) : null;
         $otp   = preg_replace('/\D/', '', (string) $request->otp);
         $phone = $request->filled('phone') ? preg_replace('/[^0-9]/', '', (string)$request->phone) : null;
 
-        $isValidOtp = Otp::verify($email, $otp);
+        $isValidOtp = false;
+        if ($email) {
+            $isValidOtp = Otp::verify($email, $otp);
+        }
         if (!$isValidOtp && $phone) {
             $isValidOtp = Otp::verifyByIdentifier($phone, $otp);
         }

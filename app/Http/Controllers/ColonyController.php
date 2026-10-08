@@ -156,11 +156,14 @@ class ColonyController extends Controller
         }]);
 
         // Similar colonies nearby or in same city
+        $colonyCityName = is_string($colony->city) ? $colony->city : ($colony->cityRelation?->name ?? $colony->city?->name);
         $similarColonies = Colony::active()
             ->where('id', '!=', $colony->id)
-            ->where(function ($q) use ($colony) {
-                $q->where('city', $colony->city)
-                  ->orWhere('project_type', $colony->project_type);
+            ->where(function ($q) use ($colony, $colonyCityName) {
+                if ($colonyCityName) {
+                    $q->where('city', $colonyCityName);
+                }
+                $q->orWhere('project_type', $colony->project_type);
             })
             ->take(4)
             ->get();
