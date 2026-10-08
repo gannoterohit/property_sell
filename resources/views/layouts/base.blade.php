@@ -35,8 +35,7 @@
     @yield('layout-structured-data')
     @yield('layout-tracking')
 
-    <!-- Preconnect to external domains - Mobile Optimized -->
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <!-- Resource Hints for Mobile Performance -->
@@ -110,8 +109,6 @@
         }
         .loading-overlay { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; align-items: center; justify-content: center; }
         @font-face { font-family: 'Font Awesome 6 Free'; font-display: swap; }
-        @font-face { font-family: 'Font Awesome 6 Brands'; font-display: swap; }
-        @font-face { font-family: 'FontAwesome'; font-display: swap; }
         :root { --desktop-header-height: 68px; }
         html { overflow-x: hidden; overflow-y: visible !important; height: auto; }
         body { font-family: 'Inter', sans-serif; background-color: var(--bg-premium); color: var(--text-main); overflow-x: hidden; overflow-y: visible !important; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; min-height: 100vh; height: auto; }
@@ -125,10 +122,8 @@
     <link rel="stylesheet" href="{{ asset('css/base.css') }}">
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 
-    <link rel="preload" href="{{ asset('assets/css/all.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('assets/css/all.min.css') }}"></noscript>
-    <link rel="preload" href="{{ asset('assets/css/toastr.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('assets/css/toastr.min.css') }}"></noscript>
+    <link rel="stylesheet" href="{{ asset('assets/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/toastr.min.css') }}">
 
     <!-- Custom Styles -->
 
