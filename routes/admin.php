@@ -27,7 +27,6 @@ Route::post('/portal/access-check', [\App\Http\Controllers\Auth\AuthenticatedSes
 Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     ->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::get('/global-search', [\App\Http\Controllers\Admin\AdminSearchController::class, 'search'])->name('global-search');
     Route::get('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'store'])->name('staff.store');
     Route::put('/staff/{staff}', [\App\Http\Controllers\Admin\AdminStaffController::class, 'update'])->name('staff.update');

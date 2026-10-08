@@ -77,9 +77,7 @@ Route::post('/rooms/{room}/report', [RoomController::class, 'report'])->name('ro
 Route::post('/rooms/{room}/enquire', [RoomController::class, 'enquire'])->name('rooms.enquire')->middleware(['auth', 'throttle:20,1']);
 Route::get('/map-search', [MapSearchController::class, 'index'])->name('rooms.map');
 Route::get('/agencies', [\App\Http\Controllers\AgencyController::class, 'index'])->name('agencies.index');
-Route::name('agency.')->group(function() {
-    Route::get('/agencies-list', [\App\Http\Controllers\AgencyController::class, 'index'])->name('index');
-});
+Route::redirect('/agencies-list', '/agencies', 301);
 Route::get('/agency/{user}', [\App\Http\Controllers\AgencyController::class, 'show'])->name('agency.show');
 Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview'])->name('agency.review.store');
 
