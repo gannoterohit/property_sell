@@ -10,7 +10,7 @@
     resetForm() { this.open = true; this.edit = null; },
     editStaff(payload) { this.edit = payload; this.open = true; },
     openScope(payload) { this.scopeData = payload; this.scopeOpen = true; }
-}" @if($errors->any()) x-init="open = true" @endif>
+}" @if(!empty($errors) && $errors->any()) x-init="open = true" @endif>
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <p class="text-xs font-bold uppercase tracking-widest admin-theme-text">Access control</p>
@@ -23,7 +23,7 @@
         </div>
     </div>
 
-    @if($errors->any())
+    @if(!empty($errors) && $errors->any())
         <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{{ $errors->first() }}</div>
     @endif
 

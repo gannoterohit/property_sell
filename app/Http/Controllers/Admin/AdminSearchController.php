@@ -104,9 +104,14 @@ class AdminSearchController extends Controller
 
         // 5. Payments
         $payments = Payment::query()
-            ->where('razorpay_order_id', 'like', "%{$q}%")
-            ->orWhere('razorpay_payment_id', 'like', "%{$q}%")
-            ->orWhere('id', $q)
+            ->where(function ($query) use ($q) {
+                $query->where('gateway_order_id', 'like', "%{$q}%")
+                      ->orWhere('transaction_id', 'like', "%{$q}%")
+                      ->orWhere('reference_id', 'like', "%{$q}%");
+                if (is_numeric($q)) {
+                    $query->orWhere('id', (int) $q);
+                }
+            })
             ->limit(5)
             ->get(['id', 'amount', 'status', 'created_at']);
 

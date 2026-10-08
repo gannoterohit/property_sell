@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class AdminSettingHistory extends Model
 {
+    protected $table = 'admin_settings_histories';
+
     protected $fillable = [
         'setting_key',
         'old_value',

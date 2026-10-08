@@ -172,7 +172,7 @@
                 <span class="text-[10px] text-indigo-300/70">Logged in past 24 hours</span>
             </a>
 
-            <a href="{{ route('admin.settings-history.index') }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
+            <a href="{{ route('admin.settings.history') }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
                 <p class="text-[10px] uppercase font-bold text-indigo-300 flex items-center justify-between">
                     <span>Audit Diff Trail</span>
                     <i class="fas fa-clock-rotate-left text-xs"></i>

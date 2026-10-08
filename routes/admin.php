@@ -57,6 +57,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/notifications/unread-count', [\App\Http\Controllers\Admin\AdminNotificationController::class, 'unreadCount'])->name('notifications.unreadCount');
     Route::delete('/notifications/{notification}', [\App\Http\Controllers\Admin\AdminNotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::post('/notifications/clear-all', [\App\Http\Controllers\Admin\AdminNotificationController::class, 'clearAll'])->name('notifications.clearAll');
+    Route::get('/global-search', [\App\Http\Controllers\Admin\AdminSearchController::class, 'search'])->name('search');
     Route::get('/broadcast', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'index'])->name('broadcast.index');
     Route::post('/broadcast/send', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'send'])->name('broadcast.send');
 
@@ -64,6 +65,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class)->except(['show']);
     Route::get('/settings', [BusinessSettingsController::class, 'index'])->name('settings');
     Route::get('/settings/history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings.history');
+    Route::get('/settings-history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings-history.index');
     Route::get('/system-health', [\App\Http\Controllers\Admin\AdminSystemHealthController::class, 'index'])->name('system-health.index');
     Route::get('/maintenance', [BusinessSettingsController::class, 'maintenance'])->name('maintenance');
     Route::post('/maintenance', [BusinessSettingsController::class, 'updateMaintenance'])->name('maintenance.update');

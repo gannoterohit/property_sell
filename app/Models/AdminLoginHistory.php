@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class AdminLoginHistory extends Model
 {
+    protected $table = 'admin_login_histories';
+
     protected $fillable = [
         'user_id',
         'email',
