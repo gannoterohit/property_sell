@@ -46,7 +46,20 @@ class AdminBrokerPlanController extends Controller
         $data['is_featured_included'] = $request->has('is_featured_included');
         $data['is_active'] = true;
 
-        BrokerPlan::create($data);
+        $plan = BrokerPlan::create($data);
+
+        // Synchronize with Plan model for frontend & mobile API consumption
+        \App\Models\Plan::updateOrCreate(
+            ['name' => $data['name'], 'type' => 'broker'],
+            [
+                'price' => $data['price'],
+                'duration_days' => $data['duration_days'] ?: 30,
+                'listing_limit' => $data['max_listings'] ?? -1,
+                'contacts_limit' => -1,
+                'benefits' => $data['features'] ?: [],
+                'is_active' => true,
+            ]
+        );
 
         return redirect()->route('admin.broker-plans.index')->with('success', 'Plan created successfully.');
     }
@@ -80,7 +93,22 @@ class AdminBrokerPlanController extends Controller
         $data['is_featured_included'] = $request->has('is_featured_included');
         $data['is_active'] = $request->has('is_active');
 
+        $oldName = $brokerPlan->name;
         $brokerPlan->update($data);
+
+        // Synchronize with Plan model
+        \App\Models\Plan::updateOrCreate(
+            ['name' => $oldName, 'type' => 'broker'],
+            [
+                'name' => $data['name'],
+                'price' => $data['price'],
+                'duration_days' => $data['duration_days'] ?: 30,
+                'listing_limit' => $data['max_listings'] ?? -1,
+                'contacts_limit' => -1,
+                'benefits' => $data['features'] ?: [],
+                'is_active' => (bool) $data['is_active'],
+            ]
+        );
 
         return redirect()->route('admin.broker-plans.index')->with('success', 'Plan updated successfully.');
     }
@@ -94,7 +122,11 @@ class AdminBrokerPlanController extends Controller
             return back()->with('error', 'Cannot delete plan with active subscriptions.');
         }
 
+        $planName = $brokerPlan->name;
         $brokerPlan->delete();
+
+        // Also clean up unified Plan record
+        \App\Models\Plan::where('name', $planName)->where('type', 'broker')->delete();
 
         return redirect()->route('admin.broker-plans.index')->with('success', 'Plan deleted successfully.');
     }
@@ -105,6 +137,11 @@ class AdminBrokerPlanController extends Controller
         abort_if(!$admin->hasAdminPermission('brokers.plans.manage'), 403);
 
         $brokerPlan->update(['is_active' => !$brokerPlan->is_active]);
+
+        // Synchronize active state
+        \App\Models\Plan::where('name', $brokerPlan->name)
+            ->where('type', 'broker')
+            ->update(['is_active' => $brokerPlan->is_active]);
 
         return back()->with('success', 'Plan status updated.');
     }

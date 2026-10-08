@@ -162,10 +162,20 @@ class AdminBrokerController extends Controller
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
 
-        $broker->brokerProperties()->update(['listed_by' => 'owner', 'broker_id' => null]);
+        // Properties created directly by this broker account must be deactivated to avoid orphaned ownership
+        \App\Models\Room::where('user_id', $broker->id)->update([
+            'status' => 'inactive',
+            'broker_id' => null,
+        ]);
+
+        // Properties where broker was only an assigned agent remain with original owners
+        \App\Models\Room::where('broker_id', $broker->id)
+            ->where('user_id', '!=', $broker->id)
+            ->update(['listed_by' => 'owner', 'broker_id' => null]);
+
         $broker->delete();
 
-        return redirect()->route('admin.brokers.index')->with('success', 'Broker deleted successfully.');
+        return redirect()->route('admin.brokers.index')->with('success', 'Broker deleted and associated listings safely handled.');
     }
 
     public function toggleFeatured(Request $request, User $broker)

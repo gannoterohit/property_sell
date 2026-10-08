@@ -334,9 +334,12 @@ class RazorpayController extends Controller
                     $payment = Payment::where('transaction_id', $paymentId)->lockForUpdate()->first();
 
                     if ($payment && $payment->status === 'completed') {
-                        $payment->update(['status' => 'refunded']);
+                        app(\App\Services\PaymentRevocationService::class)->revoke(
+                            $payment,
+                            'Razorpay Webhook Refund #' . ($paymentEntity['id'] ?? 'unknown')
+                        );
 
-                        Log::info('Payment marked as refunded via webhook', [
+                        Log::info('Payment marked as refunded and benefits revoked via webhook', [
                             'payment_id' => $payment->id,
                             'refund_id' => $paymentEntity['id'] ?? null,
                         ]);

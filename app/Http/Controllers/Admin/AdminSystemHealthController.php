@@ -95,7 +95,44 @@ class AdminSystemHealthController extends Controller
             'details' => ($rpKey && $rpSecret) ? 'Live API Key ID and Secret configured.' : 'Payment gateway keys missing or incomplete.',
         ];
 
-        // 6. Application Environment
+        // 6. Queue & Background Worker Health
+        $queueConnection = config('queue.default');
+        $pendingJobs = 0;
+        $failedJobs = 0;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('jobs')) {
+                $pendingJobs = DB::table('jobs')->count();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('failed_jobs')) {
+                $failedJobs = DB::table('failed_jobs')->count();
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        $queueStatus = 'operational';
+        $queueDetails = 'Queue operational.';
+        if ($queueConnection === 'sync') {
+            $queueDetails = 'Synchronous queue active (Immediate in-memory execution).';
+        } elseif ($failedJobs > 0) {
+            $queueStatus = 'warning';
+            $queueDetails = "{$failedJobs} failed job(s) detected in queue.";
+        } elseif ($pendingJobs > 50) {
+            $queueStatus = 'warning';
+            $queueDetails = "{$pendingJobs} pending jobs queued. Ensure worker is running.";
+        } else {
+            $queueDetails = 'Queue jobs processing normally.';
+        }
+
+        $health['queue'] = [
+            'status' => $queueStatus,
+            'driver' => $queueConnection,
+            'pending_jobs' => $pendingJobs,
+            'failed_jobs' => $failedJobs,
+            'details' => $queueDetails,
+        ];
+
+        // 7. Application Environment
         $health['app'] = [
             'php_version' => PHP_VERSION,
             'laravel_version' => app()->version(),

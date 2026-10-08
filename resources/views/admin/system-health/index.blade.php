@@ -128,6 +128,36 @@
             </div>
         </div>
 
+        {{-- Queue & Worker Health --}}
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600"><i class="fas fa-list-check text-sm"></i></span>
+                @if($health['queue']['status'] === 'operational')
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800"><i class="fas fa-circle text-[6px]"></i> Active</span>
+                @else
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800"><i class="fas fa-circle text-[6px]"></i> Attention</span>
+                @endif
+            </div>
+            <div>
+                <h3 class="font-extrabold text-slate-900 text-base">Queue & Background Jobs</h3>
+                <p class="text-xs text-slate-500 mt-0.5">{{ $health['queue']['details'] }}</p>
+            </div>
+            <div class="border-t border-slate-100 pt-3 grid grid-cols-3 gap-2 text-xs">
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Driver</span>
+                    <strong class="text-slate-800 uppercase">{{ $health['queue']['driver'] }}</strong>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Pending</span>
+                    <strong class="text-slate-800">{{ $health['queue']['pending_jobs'] }}</strong>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Failed</span>
+                    <strong class="{{ $health['queue']['failed_jobs'] > 0 ? 'text-red-600 font-bold' : 'text-slate-800' }}">{{ $health['queue']['failed_jobs'] }}</strong>
+                </div>
+            </div>
+        </div>
+
         {{-- App Environment --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
             <div class="flex items-center justify-between">

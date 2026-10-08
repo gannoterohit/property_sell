@@ -167,7 +167,7 @@ class AdminController extends Controller
             try {
                 $recipient = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : $room->owner;
                 if ($recipient?->email) {
-                    Mail::to($recipient->email)->queue(new RoomApprovedMail($room, $recipient));
+                    Mail::to($recipient->email)->send(new RoomApprovedMail($room, $recipient));
                 }
 
                 // Trigger City Alerts (queued to prevent HTTP request timeouts with multiple subscribers)
@@ -479,14 +479,29 @@ class AdminController extends Controller
     {
         $request->validate(['block_reason' => 'nullable|string|max:255']);
         $blocking = ! $user->is_blocked;
-        $user->update([
+        $userUpdates = [
             'is_blocked' => $blocking,
             'block_reason' => $blocking ? ($request->block_reason ?: 'Blocked by administrator') : null,
-        ]);
+        ];
+
+        if ($user->role === 'broker') {
+            $userUpdates['is_broker_active'] = !$blocking;
+        }
+
+        $user->update($userUpdates);
+
+        if ($blocking) {
+            // Automatically freeze/deactivate all active listings owned or handled by this user
+            \App\Models\Room::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)->orWhere('broker_id', $user->id);
+            })->where('status', 'active')->update(['status' => 'inactive']);
+
+            \Illuminate\Support\Facades\Log::warning("User #{$user->id} blocked. All active listings automatically frozen.");
+        }
 
         $status = $user->is_blocked ? 'blocked' : 'unblocked';
 
-        return back()->with('success', "User {$status} successfully!");
+        return back()->with('success', "User {$status} successfully and listings updated.");
     }
 
     public function updateMemberNotes(Request $request, User $user)

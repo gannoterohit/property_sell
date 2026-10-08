@@ -91,7 +91,6 @@ class ApiPaymentController extends BaseApiController
 
         $payment = Payment::where('id', $request->payment_record_id)
             ->where('user_id', Auth::id())
-            ->lockForUpdate()
             ->firstOrFail();
 
         if ($payment->status === 'completed') {
@@ -117,20 +116,24 @@ class ApiPaymentController extends BaseApiController
             return $this->sendError('Payment signature verification failed.', [], 400);
         }
 
-        DB::beginTransaction();
         try {
-            $payment->update([
-                'transaction_id' => $request->razorpay_payment_id,
-            ]);
+            DB::transaction(function () use ($payment, $request) {
+                $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+                if ($lockedPayment->status !== 'pending') {
+                    throw new \RuntimeException('Payment is no longer pending.');
+                }
 
-            // Execute action based on type
-            app(PaymentFulfillmentService::class)->fulfill($payment);
+                $lockedPayment->update([
+                    'transaction_id' => $request->razorpay_payment_id,
+                ]);
 
-            DB::commit();
+                // Execute action based on type
+                app(PaymentFulfillmentService::class)->fulfill($lockedPayment);
+            });
+
             return $this->sendSuccess([], 'Payment verified successfully');
 
         } catch (\Exception $e) {
-            DB::rollBack();
             return $this->sendError(
                 config('app.debug') ? 'Action failed: ' . $e->getMessage() : 'Payment processing failed'
             );

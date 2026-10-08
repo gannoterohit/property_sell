@@ -60,6 +60,9 @@
                                 <a class="whatsapp" href="https://wa.me/{{ $whatsappNumber }}?text={{ rawurlencode($unlockedWaMsg) }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                             @endif
                             <a class="view" href="{{ route('rooms.show', $room) }}"><i class="fas fa-eye"></i> View Room</a>
+                            @if($unlock->payment)
+                                <a class="view" href="{{ route('payment.invoice', $unlock->payment) }}" target="_blank" title="View & Print Tax Invoice"><i class="fas fa-file-invoice"></i> Receipt</a>
+                            @endif
                         </div>
                     </div>
                 </article>

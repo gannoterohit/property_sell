@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/payment/razorpay/verify', [RazorpayController::class, 'verifyPayment'])
         ->middleware('throttle:10,1')
         ->name('razorpay.verify');
+    Route::get('/payment/{payment}/invoice', [\App\Http\Controllers\PaymentInvoiceController::class, 'show'])
+        ->name('payment.invoice');
 
     // Plans & Subscriptions (Accessible to all roles; Controller checks role matches plan type)
     Route::get('/plans', [PlanController::class, 'index'])->name('plans');

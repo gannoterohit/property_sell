@@ -695,14 +695,33 @@ class Room extends Model
             $query->whereRaw('0 = 1');
         }
 
+        // Cache active catalog IDs to eliminate 5 correlated subqueries per row
+        $activePropertyTypeIds = \Illuminate\Support\Facades\Cache::remember('active_property_type_ids', 300, function () {
+            return \App\Models\PropertyType::where('is_active', true)->pluck('id')->all();
+        });
+        $publicCategoryIds = \Illuminate\Support\Facades\Cache::remember('public_property_category_ids', 300, function () {
+            return \App\Models\PropertyCategory::where('is_active', true)->pluck('id')->all();
+        });
+        $activeRoomTypeIds = \Illuminate\Support\Facades\Cache::remember('active_room_type_option_ids', 300, function () {
+            return RoomOption::active()->where('group', 'room_type')->pluck('id')->all();
+        });
+        $activeFurnishingIds = \Illuminate\Support\Facades\Cache::remember('active_furnishing_option_ids', 300, function () {
+            return RoomOption::active()->where('group', 'furnishing_type')->pluck('id')->all();
+        });
+        $activeTenantIds = \Illuminate\Support\Facades\Cache::remember('active_tenant_option_ids', 300, function () {
+            return RoomOption::active()->where('group', 'tenant_type')->pluck('id')->all();
+        });
+
         return $query->where('status', 'active')
             ->where('listing_status', 'approved')
             ->where('listing_fee_paid', true)
-            ->whereHas('propertyType', fn ($type) => $type->active())
-            ->where(fn ($room) => $room->whereNull('property_category_id')->orWhereHas('propertyCategory', fn ($category) => $category->publicSelectable()))
-            ->where(fn ($room) => $room->whereNull('room_type_option_id')->orWhereHas('roomTypeOption', fn ($option) => $option->active()))
-            ->where(fn ($room) => $room->whereNull('furnishing_option_id')->orWhereHas('furnishingOption', fn ($option) => $option->active()))
-            ->where(fn ($room) => $room->whereNull('tenant_option_id')->orWhereHas('tenantOption', fn ($option) => $option->active()));
+            ->whereIn('property_type_id', !empty($activePropertyTypeIds) ? $activePropertyTypeIds : [-1])
+            ->where(fn ($room) => $room->whereNull('property_category_id')->orWhereIn('property_category_id', $publicCategoryIds))
+            ->where(fn ($room) => $room->whereNull('room_type_option_id')->orWhereIn('room_type_option_id', $activeRoomTypeIds))
+            ->where(fn ($room) => $room->whereNull('furnishing_option_id')->orWhereIn('furnishing_option_id', $activeFurnishingIds))
+            ->where(fn ($room) => $room->whereNull('tenant_option_id')->orWhereIn('tenant_option_id', $activeTenantIds))
+            ->whereDoesntHave('owner', fn ($u) => $u->where('is_blocked', true))
+            ->where(fn ($q) => $q->whereNull('broker_id')->orWhereDoesntHave('broker', fn ($b) => $b->where('is_blocked', true)));
     }
 
     public function publicAmenities(): array
