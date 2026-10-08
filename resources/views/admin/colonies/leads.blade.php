@@ -163,7 +163,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
+                <table class="w-full text-left border-collapse text-xs min-w-[960px]">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                             <th class="px-5 py-3.5">Lead Contact</th>
@@ -257,8 +257,8 @@
                                 </td>
 
                                 <!-- Connect Buttons -->
-                                <td class="px-5 py-4 text-right">
-                                    <div class="flex items-center justify-end gap-1.5">
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                                         @php
                                             $cleanPhone = preg_replace('/[^0-9]/', '', $lead->phone);
                                             if (!str_starts_with($cleanPhone, '91') && strlen($cleanPhone) === 10) {

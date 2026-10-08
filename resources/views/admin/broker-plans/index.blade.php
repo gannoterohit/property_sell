@@ -23,7 +23,7 @@
 
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div class="hidden lg:block overflow-x-auto">
-            <table class="w-full">
+            <table class="w-full min-w-[900px]">
                 <thead><tr><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Plan</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Type</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Price</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Listings</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Duration</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Featured</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Status</th><th class="px-5 text-right text-[10px] font-bold uppercase text-slate-500">Actions</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($plans as $plan)

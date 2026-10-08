@@ -1,7 +1,10 @@
 .admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.admin-table-base{width:100%;table-layout:fixed}
-.admin-table-base th,.admin-table-base td{text-align:left!important;vertical-align:middle!important}
-.admin-table-base th:last-child,.admin-table-base td:last-child{text-align:right!important}
+.admin-table-base{width:100%;table-layout:auto!important;border-collapse:separate;border-spacing:0}
+.admin-table-base th,.admin-table-base td{text-align:left!important;vertical-align:middle!important;padding:12px 16px!important;box-sizing:border-box!important}
+.admin-table-base th{font-size:11px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.04em!important;color:#64748b!important;background:#f8fafc!important;white-space:nowrap!important}
+.admin-table-base th:last-child,.admin-table-base td:last-child{text-align:right!important;white-space:nowrap!important}
+.admin-table-base td:last-child > div,.admin-table-base td:last-child .flex{display:inline-flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;flex-wrap:nowrap!important}
+.admin-table-wrap,.overflow-x-auto{width:100%!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
 .admin-filter-bar{display:grid!important;gap:8px;align-items:center}
 .admin-form-sidebar{display:grid!important;grid-template-columns:minmax(0,1fr) 340px!important;gap:20px;align-items:start}
 .admin-form-sidebar .admin-form-aside{position:sticky;top:86px}

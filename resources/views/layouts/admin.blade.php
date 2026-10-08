@@ -144,20 +144,27 @@ document.addEventListener('DOMContentLoaded', () => {
     @include('admin.partials.sidebar')
     <div class="admin-main">
         <header class="admin-topbar">
-            <div class="min-w-0">
-                <p class="text-[11px] uppercase tracking-[.16em] font-bold text-slate-400">Administration</p>
-                <h1 class="text-base font-bold text-slate-800 truncate">@yield('title', 'Admin Panel')</h1>
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="adminSidebarOpen" class="admin-theme-avatar lg:hidden w-9 h-9 rounded-xl shadow-xs flex items-center justify-center shrink-0" aria-label="Open admin menu">
+                    <i class="fas fa-bars text-xs"></i>
+                </button>
+                <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-[.18em] font-extrabold text-slate-400">Administration</p>
+                    <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">@yield('title', 'Admin Panel')</h1>
+                </div>
             </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <button type="button" 
                         onclick="window.dispatchEvent(new CustomEvent('open-omni-search'))"
-                        class="hidden md:flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium text-slate-400 bg-slate-50 hover:bg-slate-100/80 rounded-xl border border-slate-200 transition shadow-xs hover:text-slate-700">
+                        class="hidden md:flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-50 hover:bg-slate-100/80 rounded-xl border border-slate-200 transition shadow-xs hover:text-slate-700">
                     <i class="fas fa-search text-slate-400 text-xs"></i>
                     <span>Omni Search...</span>
                     <kbd class="px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-500 bg-white rounded border border-slate-200 shadow-xs">Ctrl+K</kbd>
                 </button>
 
-                <a href="{{ route('home') }}" target="_blank" class="admin-theme-link hidden sm:flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-600 rounded-lg transition">
-                    <i class="fas fa-external-link-alt"></i> View website
+                <a href="{{ route('home') }}" target="_blank" class="admin-theme-link hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 rounded-lg transition hover:bg-slate-50">
+                    <i class="fas fa-external-link-alt text-[10px]"></i> View website
                 </a>
 
                 @php
@@ -174,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </span>
                     </button>
 
-                    <div id="adminNotificationDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden">
+                    <div id="adminNotificationDropdown" class="hidden absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-xs sm:max-w-none sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden">
                         <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
                             <div class="flex items-center gap-2">
                                 <i class="fas fa-bell text-slate-500 text-xs"></i>

@@ -250,7 +250,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-left border-collapse min-w-[900px]">
                     <thead>
                         <tr class="border-b bg-slate-50 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                             <th class="px-5 py-3.5">Announcement / Title</th>

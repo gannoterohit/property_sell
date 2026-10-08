@@ -72,7 +72,6 @@
     $pendingReviewsCount = \Illuminate\Support\Facades\Schema::hasTable('broker_reviews') ? \App\Models\BrokerReview::where('status', 'pending')->count() : 0;
 @endphp
 
-<button id="adminSidebarOpen" class="admin-theme-avatar lg:hidden fixed top-3 left-3 z-[70] w-10 h-10 rounded-xl shadow-lg" aria-label="Open admin menu"><i class="fas fa-bars"></i></button>
 <div id="adminSidebarBackdrop" class="hidden lg:hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[55]"></div>
 <aside id="adminSidebar" class="fixed lg:sticky top-0 left-0 z-[60] h-screen w-[280px] bg-white text-slate-700 border-r border-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 shadow-[6px_0_24px_rgba(15,23,42,0.06)]">
     <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200 bg-slate-50/70">

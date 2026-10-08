@@ -152,7 +152,7 @@
                         </h2>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-xs text-left">
+                        <table class="w-full text-xs text-left min-w-[800px]">
                             <thead>
                                 <tr class="bg-slate-50 text-slate-500 font-extrabold uppercase text-[10px] border-b border-slate-100">
                                     <th class="px-5 py-3">Type</th>

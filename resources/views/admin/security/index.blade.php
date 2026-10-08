@@ -78,7 +78,7 @@
             </span>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs min-w-[900px]">
                 <thead class="bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                     <tr>
                         <th class="px-5 py-3">Staff Member</th>
@@ -164,7 +164,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full text-left text-xs min-w-[960px]">
                 <thead class="bg-slate-50 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                     <tr>
                         <th class="px-5 py-3">Timestamp</th>

@@ -60,7 +60,8 @@
 
     {{-- Table --}}
     <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm min-w-[960px]">
             <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
                     <th class="px-5 py-3 text-left text-xs font-extrabold uppercase tracking-wider text-slate-500">Coupon</th>
@@ -153,6 +154,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
         @if($coupons->hasPages())
             <div class="border-t border-slate-200 px-5 py-4">{{ $coupons->links() }}</div>
         @endif

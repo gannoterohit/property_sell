@@ -168,7 +168,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
+                <table class="w-full text-left border-collapse text-xs min-w-[1050px]">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                             <th class="px-5 py-3.5">Colony & Builder</th>
@@ -294,8 +294,8 @@
                                 </td>
 
                                 <!-- Actions -->
-                                <td class="px-5 py-4 text-right">
-                                    <div class="flex items-center justify-end gap-1.5">
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                                         @if($c->status === 'pending_verification')
                                             <form method="POST" action="{{ route('admin.colonies.approve', $c->id) }}" onsubmit="return confirm('Verify and approve \'{{ $c->name }}\' for live public marketplace showcase?');">
                                                 @csrf

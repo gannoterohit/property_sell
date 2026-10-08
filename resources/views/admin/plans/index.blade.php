@@ -82,7 +82,7 @@
         </div>
 
         <div class="hidden lg:block overflow-x-auto">
-            <table class="w-full">
+            <table class="w-full min-w-[900px]">
                 <thead><tr><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Plan</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Audience</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Price</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Credits</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Validity</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Status</th><th class="px-5 text-right text-[10px] font-bold uppercase text-slate-500">Actions</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($plans->sortByDesc('created_at') as $plan)

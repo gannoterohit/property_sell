@@ -71,7 +71,7 @@
             <span class="admin-theme-soft rounded-full px-3 py-1.5 text-[10px] font-extrabold">Page {{ $reviews->currentPage() }} / {{ max(1, $reviews->lastPage()) }}</span>
         </div>
         <div class="overflow-x-auto">
-            <table class="owners-table admin-table-base w-full">
+            <table class="reviews-table admin-table-base w-full min-w-[1080px]">
                 <thead class="bg-slate-50">
                     <tr>
                         <th class="px-5 py-3 text-left">Agency / Broker</th>

@@ -57,7 +57,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6">
                 <h3 class="text-lg font-bold text-slate-900 mb-4">Properties ({{ $properties->total() }})</h3>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                    <table class="w-full text-sm min-w-[500px]">
                         <thead><tr><th class="px-4 text-left pb-3">Title</th><th class="px-4 text-left pb-3">City</th><th class="px-4 text-left pb-3">Status</th><th class="px-4 text-left pb-3">Listed</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
                             @forelse($properties as $property)
@@ -79,7 +79,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6">
                 <h3 class="text-lg font-bold text-slate-900 mb-4">Recent Payments</h3>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                    <table class="w-full text-sm min-w-[450px]">
                         <thead><tr><th class="px-4 text-left pb-3">Type</th><th class="px-4 text-left pb-3">Amount</th><th class="px-4 text-left pb-3">Status</th><th class="px-4 text-left pb-3">Date</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
                             @forelse($payments as $payment)
@@ -111,7 +111,7 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                    <table class="w-full text-sm min-w-[650px]">
                         <thead>
                             <tr class="border-b border-slate-100 text-slate-400 text-xs uppercase tracking-wider">
                                 <th class="px-4 text-left pb-3">Client</th>
