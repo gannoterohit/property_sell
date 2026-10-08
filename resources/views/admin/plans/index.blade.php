@@ -69,7 +69,7 @@
 
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 p-4">
-            <div class="flex rounded-lg bg-slate-100 p-1">
+            <div class="flex flex-wrap rounded-lg bg-slate-100 p-1 gap-1">
                 <button @click="filter='all'" :class="filter==='all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'" class="rounded-md px-3 py-2 text-xs font-bold">All</button>
                 <button @click="filter='user'" :class="filter==='user' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'" class="rounded-md px-3 py-2 text-xs font-bold">User unlocks</button>
                 <button @click="filter='owner'" :class="filter==='owner' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'" class="rounded-md px-3 py-2 text-xs font-bold">Owner listings</button>
