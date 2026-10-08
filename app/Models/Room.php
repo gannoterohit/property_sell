@@ -697,10 +697,10 @@ class Room extends Model
 
         // Cache active catalog IDs to eliminate 5 correlated subqueries per row
         $activePropertyTypeIds = \Illuminate\Support\Facades\Cache::remember('active_property_type_ids', 300, function () {
-            return \App\Models\PropertyType::where('is_active', true)->pluck('id')->all();
+            return \App\Models\PropertyType::active()->pluck('id')->all();
         });
         $publicCategoryIds = \Illuminate\Support\Facades\Cache::remember('public_property_category_ids', 300, function () {
-            return \App\Models\PropertyCategory::where('is_active', true)->pluck('id')->all();
+            return \App\Models\PropertyCategory::publicSelectable()->pluck('id')->all();
         });
         $activeRoomTypeIds = \Illuminate\Support\Facades\Cache::remember('active_room_type_option_ids', 300, function () {
             return RoomOption::active()->where('group', 'room_type')->pluck('id')->all();
