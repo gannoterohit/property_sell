@@ -1,0 +1,19 @@
+{
+  "name": "ApnaNest - Property Rental & Sale",
+  "short_name": "ApnaNest",
+  "description": "Find verified rooms, flats, plots, and commercial properties for rent and sale.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/images/default-room.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["real estate", "lifestyle", "utilities"]
+}

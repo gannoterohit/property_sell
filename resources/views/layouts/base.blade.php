@@ -14,6 +14,7 @@
     <meta name="author" content="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}">
     <meta name="robots" content="{{ request()->routeIs('admin.*', 'owner.*', 'dashboard', 'profile.*', 'wallet', 'referral.*', 'wishlist.*', 'complaints.*') ? 'noindex, nofollow' : 'index, follow' }}">
     <meta name="theme-color" content="{{ \App\Models\Setting::get('primary_color', '#4F46E5') }}">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ApnaNest">
