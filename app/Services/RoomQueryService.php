@@ -63,6 +63,11 @@ class RoomQueryService
         $rentEnabled = Setting::isRentEnabled();
         $sellEnabled = Setting::isSellEnabled();
 
+        if (!$rentEnabled && !$sellEnabled) {
+            $query->whereRaw('1 = 0');
+            return 'none';
+        }
+
         if (!$sellEnabled && $rentEnabled) {
             $query->where('purpose', 'rent');
             return 'rent';

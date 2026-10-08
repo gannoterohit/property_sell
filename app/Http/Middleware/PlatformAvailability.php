@@ -25,12 +25,18 @@ class PlatformAvailability
             return $this->unavailable($request, 'maintenance');
         }
 
+        // Support mobile API specific maintenance toggle (allow settings endpoint so app can fetch status/update info)
+        if ($request->is('api/*') && !$this->enabled('mobile_api_enabled', true) && !$request->is('api/v1/settings')) {
+            return $this->unavailable($request, 'mobile_api');
+        }
+
         if (!$this->enabled('registration_enabled', true) && ($request->routeIs('register', 'verify.registration.otp', 'register.broker')
             || $request->is('api/v1/auth/register'))) {
             return $this->unavailable($request, 'registration');
         }
 
         if (!$this->enabled('new_listings_enabled', true) && ($request->routeIs(
+            'rooms.create', 'rooms.store', 'rooms.drafts.*',
             'owner.rooms.create', 'owner.rooms.store', 'owner.rooms.drafts.*',
             'agent.rooms.create', 'agent.rooms.store', 'agent.rooms.drafts.*',
             '*.rooms.create', '*.rooms.store'
@@ -128,7 +134,8 @@ class PlatformAvailability
 
     private function isBrokerPublicRoute(Request $request): bool
     {
-        return $request->routeIs('register.broker');
+        return $request->routeIs('register.broker', 'agencies.index', 'agency.*')
+            || $request->is('agencies', 'agencies-list', 'agency/*');
     }
 
     private function unavailable(Request $request, string $reason): Response
@@ -141,7 +148,8 @@ class PlatformAvailability
             'referral' => ['Referral system is temporarily unavailable', 'Referral rewards and referral statistics are currently disabled by the administrator.'],
             'owner_panel' => ['Owner panel is temporarily unavailable', 'Owner workspace access is paused while we complete essential maintenance.'],
             'user_panel' => ['User panel is temporarily unavailable', 'User workspace access is paused while we complete essential maintenance.'],
-            'broker_module' => ['Broker module is temporarily unavailable', 'Broker registration, dashboard and listings are currently disabled by the administrator.'],
+            'broker_module' => ['Broker module is temporarily unavailable', 'Broker registration, dashboard, agencies directory and listings are currently disabled by the administrator.'],
+            'mobile_api' => ['Mobile API is temporarily unavailable', 'Mobile API service is currently paused for scheduled maintenance.'],
         ];
 
         $title = $reason === 'maintenance'

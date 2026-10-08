@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BrokerReview;
+use App\Models\BrokerSetting;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -14,6 +15,10 @@ class AgencyController extends Controller
      */
     public function index(Request $request)
     {
+        if (!BrokerSetting::isEnabled('broker_module_enabled', true)) {
+            abort(404, 'Broker and agency directory is currently disabled.');
+        }
+
         User::cleanupExpiredFeaturedAgencies();
 
         $query = User::where('role', 'broker')
@@ -146,6 +151,10 @@ class AgencyController extends Controller
      */
     public function show(User $user, ?Request $request = null)
     {
+        if (!BrokerSetting::isEnabled('broker_module_enabled', true)) {
+            abort(404, 'Broker and agency directory is currently disabled.');
+        }
+
         $request = $request ?? request();
 
         // Only allow active brokers
@@ -277,6 +286,10 @@ class AgencyController extends Controller
      */
     public function storeReview(Request $request, User $user)
     {
+        if (!BrokerSetting::isEnabled('broker_module_enabled', true)) {
+            abort(404, 'Broker and agency directory is currently disabled.');
+        }
+
         abort_if($user->role !== 'broker' || !$user->is_broker_active, 404);
 
         if (!auth()->check()) {

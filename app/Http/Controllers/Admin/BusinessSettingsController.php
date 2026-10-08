@@ -13,7 +13,7 @@ class BusinessSettingsController extends Controller
     private const TAB_FIELDS = [
         'general' => [
             'listing_fee', 'featured_fee', 'unlock_fee', 'listing_fee_enabled', 'unlock_fee_enabled',
-            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled',
+            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings',
         ],
         'broker' => [
             'broker_module_enabled', 'broker_verification_enabled', 'broker_listing_charges_enabled',
@@ -34,6 +34,7 @@ class BusinessSettingsController extends Controller
             'google_maps_api_key', 'play_store_url', 'app_store_url', 'google_login_enabled',
             'google_client_id', 'google_client_secret', 'google_redirect_url', 'facebook_login_enabled',
             'facebook_client_id', 'facebook_client_secret', 'facebook_redirect_url',
+            'min_app_version', 'latest_app_version', 'force_update_enabled', 'mobile_api_enabled',
         ],
         'firebase' => [
             'firebase_push_enabled', 'firebase_project_id', 'firebase_web_api_key', 'firebase_app_id',
@@ -81,7 +82,7 @@ class BusinessSettingsController extends Controller
             Setting::set($key, $value);
         }
 
-        foreach (['maintenance_mode', 'registration_enabled', 'new_listings_enabled', 'payments_enabled', 'owner_panel_enabled', 'user_panel_enabled'] as $key) {
+        foreach (['maintenance_mode', 'registration_enabled', 'new_listings_enabled', 'payments_enabled', 'owner_panel_enabled', 'user_panel_enabled', 'mobile_api_enabled'] as $key) {
             Setting::set($key, $request->boolean($key) ? '1' : '0');
         }
 
@@ -98,6 +99,7 @@ class BusinessSettingsController extends Controller
             'module_rent_enabled' => ['nullable', 'boolean'],
             'module_sell_enabled' => ['nullable', 'boolean'],
             'module_colonies_enabled' => ['nullable', 'boolean'],
+            'auto_approve_listings' => ['nullable', 'boolean'],
             'listing_fee' => ['nullable', 'numeric', 'min:0'],
             'featured_fee' => ['nullable', 'numeric', 'min:0'],
             'unlock_fee' => ['nullable', 'numeric', 'min:0'],
@@ -133,6 +135,10 @@ class BusinessSettingsController extends Controller
             'firebase_vapid_key' => ['nullable', 'string', 'max:1000'],
             'play_store_url' => ['nullable', 'url', 'max:500'],
             'app_store_url' => ['nullable', 'url', 'max:500'],
+            'min_app_version' => ['nullable', 'string', 'max:50'],
+            'latest_app_version' => ['nullable', 'string', 'max:50'],
+            'force_update_enabled' => ['nullable', 'boolean'],
+            'mobile_api_enabled' => ['nullable', 'boolean'],
             'ga4_measurement_id' => ['nullable', 'string', 'max:100'],
             'google_search_console_code' => ['nullable', 'string', 'max:500'],
             'website_url' => ['nullable', 'url', 'max:500'],
@@ -201,6 +207,7 @@ class BusinessSettingsController extends Controller
             'module_rent_enabled',
             'module_sell_enabled',
             'module_colonies_enabled',
+            'auto_approve_listings',
             'firebase_push_enabled',
             'google_login_enabled',
             'facebook_login_enabled',
@@ -208,6 +215,8 @@ class BusinessSettingsController extends Controller
             'referral_enabled',
             'wallet_enabled',
             'promo_enabled',
+            'force_update_enabled',
+            'mobile_api_enabled',
         ], self::TAB_FIELDS[$activeTab]) as $booleanKey) {
             $data[$booleanKey] = $request->boolean($booleanKey) ? '1' : '0';
         }

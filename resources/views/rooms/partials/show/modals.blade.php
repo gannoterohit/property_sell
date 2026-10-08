@@ -7,11 +7,13 @@
             <p class="text-gray-500 text-sm mt-1">Amount to Pay: <span id="payAmount" class="font-bold text-gray-900">₹0</span></p>
         </div>
         <div class="space-y-3">
+            @if(\App\Models\Setting::isEnabled('wallet_enabled', true))
             <button onclick="confirmPaymentSelection('wallet')" class="w-full group relative flex items-center p-4 border-2 border-gray-100 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all">
                 <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 mr-3 text-lg group-hover:scale-110 transition-transform"><i class="fas fa-wallet"></i></div>
                 <div class="text-left"><p class="font-bold text-gray-900 group-hover:text-indigo-700">Wallet Balance</p><p class="text-xs text-gray-500">Available: ₹{{ number_format(auth()->user()->wallet_balance ?? 0, 2) }}</p></div>
                 <i class="fas fa-arrow-right ml-auto text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
             </button>
+            @endif
             <button onclick="confirmPaymentSelection('online')" class="w-full group relative flex items-center p-4 border-2 border-gray-100 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all">
                 <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-3 text-lg group-hover:scale-110 transition-transform"><i class="fas fa-credit-card"></i></div>
                 <div class="text-left"><p class="font-bold text-gray-900 group-hover:text-indigo-700">Pay Online</p><p class="text-xs text-gray-500">UPI, Cards, Netbanking</p></div>

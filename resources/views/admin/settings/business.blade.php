@@ -75,7 +75,7 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                             <!-- Rent Module Switch -->
                             <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-blue-50/30">
                                 <label class="flex items-start justify-between gap-4 cursor-pointer">
@@ -136,6 +136,28 @@
                                     </div>
                                     <span class="relative inline-flex shrink-0 items-center mt-1">
                                         <input type="checkbox" name="module_colonies_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isColoniesEnabled())>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <!-- Auto-Approve New Listings Switch -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-amber-50/30">
+                                <label class="flex items-start justify-between gap-4 cursor-pointer">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="block text-base font-extrabold text-gray-900">Auto-Approve Listings</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ filter_var(\App\Models\Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN) ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600' }}">
+                                                {{ filter_var(\App\Models\Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN) ? 'AUTO' : 'MANUAL' }}
+                                            </span>
+                                        </div>
+                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
+                                            When ON: Newly submitted listings from verified owners are approved instantly. When OFF: Listings remain pending until Admin manually reviews and approves them.
+                                        </span>
+                                    </div>
+                                    <span class="relative inline-flex shrink-0 items-center mt-1">
+                                        <input type="checkbox" name="auto_approve_listings" value="1" class="peer sr-only" @checked(filter_var(\App\Models\Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN))>
                                         <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
                                         <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
                                     </span>
@@ -631,8 +653,8 @@
                                  <i class="fas fa-mobile-screen-button text-xl"></i>
                              </div>
                              <div>
-                                 <h2 class="text-xl font-bold text-gray-800">Mobile App Links</h2>
-                                 <p class="text-sm text-gray-500">Footer buttons appear only after a store link is saved</p>
+                                 <h2 class="text-xl font-bold text-gray-800">Mobile App & API Control</h2>
+                                 <p class="text-sm text-gray-500">Manage store download links, API availability, and version enforcement</p>
                              </div>
                          </div>
                          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -643,6 +665,65 @@
                              <div>
                                  <label class="block text-sm font-semibold text-gray-700 mb-2">Apple App Store Link</label>
                                  <input type="url" name="app_store_url" value="{{ \App\Models\Setting::get('app_store_url') }}" class="block w-full rounded-lg border-gray-200 bg-gray-50 px-4 py-3 text-sm transition-colors  focus:bg-white focus:ring-0" placeholder="https://apps.apple.com/app/...">
+                             </div>
+                         </div>
+
+                         <!-- Mobile API & Force Update Toggles -->
+                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-gray-100">
+                             <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-sky-50/30">
+                                 <label class="flex items-start justify-between gap-4 cursor-pointer">
+                                     <div>
+                                         <div class="flex items-center gap-2">
+                                             <span class="block text-base font-extrabold text-gray-900">Mobile API Enabled</span>
+                                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isEnabled('mobile_api_enabled', true) ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' }}">
+                                                 {{ \App\Models\Setting::isEnabled('mobile_api_enabled', true) ? 'ENABLED' : 'PAUSED' }}
+                                             </span>
+                                         </div>
+                                         <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
+                                             When OFF: Returns 503 Maintenance for mobile app API requests (except status check).
+                                         </span>
+                                     </div>
+                                     <span class="relative inline-flex shrink-0 items-center mt-1">
+                                         <input type="checkbox" name="mobile_api_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isEnabled('mobile_api_enabled', true))>
+                                         <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                         <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                     </span>
+                                 </label>
+                             </div>
+
+                             <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-amber-50/30">
+                                 <label class="flex items-start justify-between gap-4 cursor-pointer">
+                                     <div>
+                                         <div class="flex items-center gap-2">
+                                             <span class="block text-base font-extrabold text-gray-900">Force App Update</span>
+                                             <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isEnabled('force_update_enabled', false) ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600' }}">
+                                                 {{ \App\Models\Setting::isEnabled('force_update_enabled', false) ? 'ENFORCED' : 'OPTIONAL' }}
+                                             </span>
+                                         </div>
+                                         <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
+                                             When ON: Mobile apps on versions below Minimum Version are required to update before proceeding.
+                                         </span>
+                                     </div>
+                                     <span class="relative inline-flex shrink-0 items-center mt-1">
+                                         <input type="checkbox" name="force_update_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isEnabled('force_update_enabled', false))>
+                                         <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                         <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                     </span>
+                                 </label>
+                             </div>
+                         </div>
+
+                         <!-- Version Constraints -->
+                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                             <div>
+                                 <label class="block text-sm font-semibold text-gray-700 mb-2">Minimum Supported App Version</label>
+                                 <input type="text" name="min_app_version" value="{{ \App\Models\Setting::get('min_app_version', '1.0.0') }}" class="block w-full rounded-lg border-gray-200 bg-gray-50 px-4 py-3 text-sm font-mono transition-colors focus:bg-white focus:ring-0" placeholder="1.0.0">
+                                 <p class="mt-1 text-xs text-gray-400">Mobile apps on older versions will be prompted to update.</p>
+                             </div>
+                             <div>
+                                 <label class="block text-sm font-semibold text-gray-700 mb-2">Latest Available App Version</label>
+                                 <input type="text" name="latest_app_version" value="{{ \App\Models\Setting::get('latest_app_version', '1.0.0') }}" class="block w-full rounded-lg border-gray-200 bg-gray-50 px-4 py-3 text-sm font-mono transition-colors focus:bg-white focus:ring-0" placeholder="1.0.0">
+                                 <p class="mt-1 text-xs text-gray-400">Current latest release available on Google Play / App Store.</p>
                              </div>
                          </div>
                      </div>

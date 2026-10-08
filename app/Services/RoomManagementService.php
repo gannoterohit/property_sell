@@ -163,14 +163,19 @@ class RoomManagementService
                 $data['broker_fee'] = 0;
             }
 
+            if (!Setting::isColoniesEnabled()) {
+                unset($data['colony_id']);
+            }
+
             if ($isAdmin) {
                 $data['listing_status'] = 'approved';
                 $data['listing_fee_paid'] = true;
                 $data['status'] = 'active';
                 $data['is_featured'] = $request->has('is_featured');
             } else {
-                $data['status'] = 'pending';
-                $data['listing_status'] = 'pending';
+                $autoApprove = Setting::isEnabled('auto_approve_listings', false);
+                $data['status'] = $autoApprove ? 'active' : 'pending';
+                $data['listing_status'] = $autoApprove ? 'approved' : 'pending';
                 $data['listing_fee_paid'] = false;
             }
 
@@ -275,9 +280,14 @@ class RoomManagementService
                 $data['broker_fee'] = 0;
             }
 
-            $data['status'] = 'pending';
-            $data['listing_status'] = 'pending';
-            $data['listing_fee_paid'] = false;
+            if (!Setting::isColoniesEnabled()) {
+                unset($data['colony_id']);
+            }
+
+            $autoApprove = Setting::isEnabled('auto_approve_listings', false);
+            $data['status'] = $autoApprove ? 'active' : 'pending';
+            $data['listing_status'] = $autoApprove ? 'approved' : 'pending';
+            $data['listing_fee_paid'] = $autoApprove ? true : false;
 
             if ($request->hasFile('photos')) {
                 $photos = [];

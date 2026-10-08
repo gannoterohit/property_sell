@@ -16,6 +16,7 @@
         ['owner_panel_enabled', 'Owner panel', 'Allow owners to enter their dashboard workspace.', 'fa-user-tie', '1'],
         ['user_panel_enabled', 'User panel', 'Allow users to enter dashboard, wallet, wishlist and complaints.', 'fa-users', '1'],
         ['broker_module_enabled', 'Broker module', 'Allow brokers and agents to register, login and manage listings.', 'fa-handshake', '1'],
+        ['mobile_api_enabled', 'Mobile App API', 'Allow mobile applications to connect to v1 API endpoints.', 'fa-mobile-screen', '1'],
     ];
 @endphp
 <div class="space-y-6 p-5 lg:p-7" x-data="{
@@ -25,7 +26,8 @@
     payments_enabled: {{ $on('payments_enabled', '1') ? 'true' : 'false' }},
     owner_panel_enabled: {{ $on('owner_panel_enabled', '1') ? 'true' : 'false' }},
     user_panel_enabled: {{ $on('user_panel_enabled', '1') ? 'true' : 'false' }},
-    broker_module_enabled: {{ $brokerOn('broker_module_enabled', '1') ? 'true' : 'false' }}
+    broker_module_enabled: {{ $brokerOn('broker_module_enabled', '1') ? 'true' : 'false' }},
+    mobile_api_enabled: {{ $on('mobile_api_enabled', '1') ? 'true' : 'false' }}
 }">
     <div><p class="text-xs font-bold uppercase tracking-widest admin-theme-text">System settings</p><h1 class="mt-1 text-2xl font-extrabold text-slate-950">Maintenance & Availability</h1><p class="mt-1 text-sm text-slate-500">Safely pause the whole website or only affected modules. Admin access and payment webhooks always remain available.</p></div>
     @if($errors->any())<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{{ $errors->first() }}</div>@endif

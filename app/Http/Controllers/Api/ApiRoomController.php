@@ -110,7 +110,14 @@ class ApiRoomController extends BaseApiController
             ->first();
 
         if (! $room) {
-            return $this->sendError('Room not found');
+            return $this->sendError('Room not found', [], 404);
+        }
+
+        if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
+            return $this->sendError('Property rental module is currently disabled by administrator.', [], 404);
+        }
+        if ($room->isForSell() && !\App\Models\Setting::isSellEnabled()) {
+            return $this->sendError('Property sale module is currently disabled by administrator.', [], 404);
         }
 
         $viewer = $request->user('sanctum');
@@ -145,7 +152,11 @@ class ApiRoomController extends BaseApiController
     {
         $room = Room::find($id);
         if (! $room) {
-            return $this->sendError('Room not found');
+            return $this->sendError('Room not found', [], 404);
+        }
+
+        if (($room->isForRent() && !\App\Models\Setting::isRentEnabled()) || ($room->isForSell() && !\App\Models\Setting::isSellEnabled())) {
+            return $this->sendSuccess([]);
         }
 
         $rooms = Room::publicVisible()
@@ -940,6 +951,13 @@ class ApiRoomController extends BaseApiController
 
         if (!$room) {
             return $this->sendError('Property not found.', [], 404);
+        }
+
+        if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
+            return $this->sendError('Property rental module is currently disabled by administrator.', [], 404);
+        }
+        if ($room->isForSell() && !\App\Models\Setting::isSellEnabled()) {
+            return $this->sendError('Property sale module is currently disabled by administrator.', [], 404);
         }
 
         $contactPerson = $room->listing_type === 'broker'
