@@ -27,9 +27,11 @@ Route::post('/portal/access-check', [\App\Http\Controllers\Auth\AuthenticatedSes
 Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     ->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/global-search', [\App\Http\Controllers\Admin\AdminSearchController::class, 'search'])->name('global-search');
     Route::get('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'store'])->name('staff.store');
     Route::put('/staff/{staff}', [\App\Http\Controllers\Admin\AdminStaffController::class, 'update'])->name('staff.update');
+    Route::post('/staff/{staff}/scope', [\App\Http\Controllers\Admin\AdminStaffController::class, 'updateScope'])->name('staff.updateScope');
     Route::post('/staff/{staff}/toggle', [\App\Http\Controllers\Admin\AdminStaffController::class, 'toggle'])->name('staff.toggle');
     Route::delete('/staff/{staff}', [\App\Http\Controllers\Admin\AdminStaffController::class, 'destroy'])->name('staff.destroy');
     Route::post('/staff/{id}/restore', [\App\Http\Controllers\Admin\AdminStaffController::class, 'restore'])->name('staff.restore');
@@ -38,6 +40,12 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/roles', [\App\Http\Controllers\Admin\AdminRoleController::class, 'store'])->name('roles.store');
     Route::put('/roles/{role}', [\App\Http\Controllers\Admin\AdminRoleController::class, 'update'])->name('roles.update');
     Route::delete('/roles/{role}', [\App\Http\Controllers\Admin\AdminRoleController::class, 'destroy'])->name('roles.destroy');
+    Route::get('/security', [\App\Http\Controllers\Admin\AdminSecurityController::class, 'index'])->name('security.index');
+    Route::post('/security/force-logout/{user}', [\App\Http\Controllers\Admin\AdminSecurityController::class, 'forceLogout'])->name('security.forceLogout');
+    Route::get('/tasks', [\App\Http\Controllers\Admin\AdminTaskController::class, 'index'])->name('tasks.index');
+    Route::post('/tasks', [\App\Http\Controllers\Admin\AdminTaskController::class, 'store'])->name('tasks.store');
+    Route::put('/tasks/{task}', [\App\Http\Controllers\Admin\AdminTaskController::class, 'update'])->name('tasks.update');
+    Route::delete('/tasks/{task}', [\App\Http\Controllers\Admin\AdminTaskController::class, 'destroy'])->name('tasks.destroy');
     Route::get('/activity-logs', [\App\Http\Controllers\Admin\AdminActivityController::class, 'index'])->name('activity.index');
     Route::delete('/activity-logs/bulk', [\App\Http\Controllers\Admin\AdminActivityController::class, 'bulkDestroy'])->name('activity.bulk-destroy');
     Route::delete('/activity-logs/filtered', [\App\Http\Controllers\Admin\AdminActivityController::class, 'destroyFiltered'])->name('activity.destroy-filtered');
@@ -55,6 +63,8 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::patch('blogs/{blog}/toggle-status', [\App\Http\Controllers\Admin\BlogController::class, 'toggleStatus'])->name('blogs.toggle-status');
     Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class)->except(['show']);
     Route::get('/settings', [BusinessSettingsController::class, 'index'])->name('settings');
+    Route::get('/settings/history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings.history');
+    Route::get('/system-health', [\App\Http\Controllers\Admin\AdminSystemHealthController::class, 'index'])->name('system-health.index');
     Route::get('/maintenance', [BusinessSettingsController::class, 'maintenance'])->name('maintenance');
     Route::post('/maintenance', [BusinessSettingsController::class, 'updateMaintenance'])->name('maintenance.update');
     Route::get('/data-maintenance', [\App\Http\Controllers\Admin\DataMaintenanceController::class, 'index'])->name('data-maintenance.index');
@@ -183,6 +193,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('rooms/{room}/edit', [AdminController::class, 'editRoom'])->name('rooms.edit');
     Route::put('rooms/{room}/update', [AdminController::class, 'updateRoom'])->name('rooms.update');
     Route::post('/rooms/{room}/approve', [AdminController::class, 'approveRoom'])->name('rooms.approve');
+    Route::post('/rooms/{room}/verify', [AdminController::class, 'verifyRoom'])->name('rooms.verify');
     Route::post('/rooms/{room}/reject', [AdminController::class, 'rejectRoom'])->name('rooms.reject');
     Route::patch('/rooms/{room}/toggle-status', [AdminController::class, 'toggleRoomStatus'])->name('rooms.toggle-status');
     Route::post('rooms/bulk-action', [AdminController::class, 'bulkRooms'])->name('rooms.bulk');

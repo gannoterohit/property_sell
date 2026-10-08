@@ -34,7 +34,9 @@ class AdminController extends Controller
 
     public function rooms(Request $request)
     {
-        $query = Room::with(['owner', 'roomTypeOption', 'propertyType', 'propertyCategory'])->whereHas('owner');
+        $query = Room::with(['owner', 'roomTypeOption', 'propertyType', 'propertyCategory'])
+            ->whereHas('owner')
+            ->forStaff();
 
         // Quick Tab Filters
         $tab = $request->input('tab');
@@ -141,9 +143,24 @@ class AdminController extends Controller
     public function approveRoom(Room $room)
     {
         try {
-            // Update room status
+            // Dual Approval Check if configured in settings
+            if (\App\Models\Setting::isEnabled('dual_approval_enabled', false)) {
+                if ($room->verified_by && $room->verified_by === auth()->id() && !auth()->user()->isSuperAdmin()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Dual Approval required: The staff member who verified this property cannot approve it. An administrator or second staff member must approve.',
+                    ], 422);
+                }
+            }
+
+            // Update room status and audit trail
             $room->listing_status = 'approved';
             $room->status = 'active';
+            $room->approved_by = auth()->id();
+            $room->approved_at = now();
+            if (!$room->published_at) {
+                $room->published_at = now();
+            }
             $room->save();
 
             // Send email to owner or broker (try-catch to prevent failure if mail not configured)
@@ -175,6 +192,31 @@ class AdminController extends Controller
             \Log::error('Room approval error: '.$e->getMessage());
 
             return response()->json(['success' => false, 'message' => 'Unable to approve the room. Please try again.'], 500);
+        }
+    }
+
+    public function verifyRoom(Room $room)
+    {
+        try {
+            $room->verified_by = auth()->id();
+            $room->verified_at = now();
+            $room->save();
+
+            try {
+                \App\Models\AdminActivityLog::log(
+                    'property_verified',
+                    Room::class,
+                    $room->id,
+                    "Listing #{$room->id} verified by " . auth()->user()->name . ". Awaiting secondary approval."
+                );
+            } catch (\Throwable $e) {}
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Listing successfully marked as Verified. Now awaiting secondary approval to go live.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Unable to verify listing.'], 500);
         }
     }
 

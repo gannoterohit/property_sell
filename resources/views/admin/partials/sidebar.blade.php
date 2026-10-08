@@ -47,12 +47,16 @@
             ['route' => 'admin.analytics', 'match' => 'admin.analytics', 'icon' => 'fa-chart-simple', 'label' => 'Analytics'],
         ]],
         'settings' => ['label' => 'Settings', 'icon' => 'fa-gear', 'items' => [
-            ['route' => 'admin.settings', 'match' => 'admin.settings*', 'icon' => 'fa-cog', 'label' => 'Business Settings'],
+            ['route' => 'admin.settings', 'match' => 'admin.settings', 'icon' => 'fa-cog', 'label' => 'Business Settings'],
             ['route' => 'admin.cities.index', 'match' => 'admin.cities*', 'icon' => 'fa-map-location-dot', 'label' => 'Operational Cities'],
             ['route' => 'admin.maintenance', 'match' => 'admin.maintenance*', 'icon' => 'fa-screwdriver-wrench', 'label' => 'Maintenance'],
+            ['route' => 'admin.settings.history', 'match' => 'admin.settings.history*', 'icon' => 'fa-clock-rotate-left', 'label' => 'Settings History'],
+            ['route' => 'admin.system-health.index', 'match' => 'admin.system-health*', 'icon' => 'fa-heart-pulse', 'label' => 'System Health'],
             ['route' => 'admin.data-maintenance.index', 'match' => 'admin.data-maintenance*', 'icon' => 'fa-database', 'label' => 'Data Maintenance'],
         ]],
         'administration' => ['label' => 'Administration', 'icon' => 'fa-user-shield', 'items' => [
+            ['route' => 'admin.tasks.index', 'match' => 'admin.tasks*', 'icon' => 'fa-list-check', 'label' => 'Internal Tasks'],
+            ['route' => 'admin.security.index', 'match' => 'admin.security*', 'icon' => 'fa-shield-halved', 'label' => 'Security Center'],
             ['route' => 'admin.staff.index', 'match' => 'admin.staff*', 'icon' => 'fa-user-gear', 'label' => 'Admin Staff'],
             ['route' => 'admin.roles.index', 'match' => 'admin.roles*', 'icon' => 'fa-key', 'label' => 'Roles & Permissions'],
             ['route' => 'admin.activity.index', 'match' => 'admin.activity*', 'icon' => 'fa-clock-rotate-left', 'label' => 'Activity Logs'],
@@ -116,10 +120,15 @@
                             : ($adminUser->hasAdminPermission('finance.view') || $adminUser->hasAdminPermission('finance.manage')),
                         'content' => $adminUser->hasAdminPermission('content.view') || $adminUser->hasAdminPermission('content.manage'),
                         'reports' => $adminUser->hasAdminPermission('reports.view') || $adminUser->hasAdminPermission('settings.manage'),
-                        'settings' => $adminUser->hasAdminPermission('settings.manage') || $adminUser->hasAdminPermission('brokers.settings') || $adminUser->hasAdminPermission('brokers.manage'),
-                        'administration' => str_starts_with($item['route'], 'admin.activity')
-                            ? $adminUser->hasAdminPermission('activity.view')
-                            : $adminUser->hasAdminPermission('staff.manage'),
+                        'settings' => (str_starts_with($item['route'], 'admin.system-health') || str_starts_with($item['route'], 'admin.settings.history'))
+                            ? ($adminUser->hasAdminPermission('settings.view') || $adminUser->hasAdminPermission('settings.manage') || $adminUser->isSuperAdmin())
+                            : ($adminUser->hasAdminPermission('settings.manage') || $adminUser->hasAdminPermission('brokers.settings') || $adminUser->hasAdminPermission('brokers.manage')),
+                        'administration' => match(true) {
+                            str_starts_with($item['route'], 'admin.activity') => $adminUser->hasAdminPermission('activity.view'),
+                            str_starts_with($item['route'], 'admin.tasks') => $adminUser->hasAdminPermission('tasks.manage') || $adminUser->hasAdminPermission('dashboard.view'),
+                            str_starts_with($item['route'], 'admin.security') => $adminUser->hasAdminPermission('security.manage') || $adminUser->isSuperAdmin(),
+                            default => $adminUser->hasAdminPermission('staff.manage'),
+                        },
                         default => true,
                     };
                 });

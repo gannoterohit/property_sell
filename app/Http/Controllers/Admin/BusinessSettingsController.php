@@ -13,7 +13,7 @@ class BusinessSettingsController extends Controller
     private const TAB_FIELDS = [
         'general' => [
             'listing_fee', 'featured_fee', 'unlock_fee', 'listing_fee_enabled', 'unlock_fee_enabled',
-            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings',
+            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings', 'dual_approval_enabled',
         ],
         'broker' => [
             'broker_module_enabled', 'broker_verification_enabled', 'broker_listing_charges_enabled',
@@ -100,6 +100,7 @@ class BusinessSettingsController extends Controller
             'module_sell_enabled' => ['nullable', 'boolean'],
             'module_colonies_enabled' => ['nullable', 'boolean'],
             'auto_approve_listings' => ['nullable', 'boolean'],
+            'dual_approval_enabled' => ['nullable', 'boolean'],
             'listing_fee' => ['nullable', 'numeric', 'min:0'],
             'featured_fee' => ['nullable', 'numeric', 'min:0'],
             'unlock_fee' => ['nullable', 'numeric', 'min:0'],
@@ -208,6 +209,7 @@ class BusinessSettingsController extends Controller
             'module_sell_enabled',
             'module_colonies_enabled',
             'auto_approve_listings',
+            'dual_approval_enabled',
             'firebase_push_enabled',
             'google_login_enabled',
             'facebook_login_enabled',
@@ -246,20 +248,14 @@ class BusinessSettingsController extends Controller
             }
 
             DB::transaction(function () use ($data, $request, &$oldFiles): void {
+                $reason = $request->input('change_reason', 'Updated business settings');
                 foreach ($data as $key => $value) {
                     $setting = Setting::where('key', $key)->first();
                     if ($request->hasFile($key) && $setting?->value) {
                         $oldFiles[] = trim((string) $setting->value);
                     }
 
-                    Setting::updateOrCreate(
-                        ['key' => $key],
-                        [
-                            'value' => $value,
-                            'type' => $request->hasFile($key) ? 'image' : ($setting?->type ?? 'text'),
-                            'group' => $setting?->group ?? 'general',
-                        ]
-                    );
+                    Setting::set($key, $value, $reason);
                 }
 
             });

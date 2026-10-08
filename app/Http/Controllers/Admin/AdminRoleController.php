@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class AdminRoleController extends Controller
@@ -13,14 +14,18 @@ class AdminRoleController extends Controller
     {
         return view('admin.roles.index', [
             'roles' => AdminRole::withCount('staff')->orderBy('name')->get(),
-            'catalog' => config('admin_permissions.catalog')
+            'modules' => config('admin_permissions.modules', []),
+            'catalog' => config('admin_permissions.catalog', []),
+            'presetRoles' => config('admin_permissions.roles', []),
         ]);
     }
 
     public function create()
     {
         return view('admin.roles.create', [
-            'catalog' => config('admin_permissions.catalog'),
+            'modules' => config('admin_permissions.modules', []),
+            'catalog' => config('admin_permissions.catalog', []),
+            'presetRoles' => config('admin_permissions.roles', []),
             'existingRoles' => AdminRole::withCount('staff')->orderBy('name')->get(),
         ]);
     }
@@ -31,6 +36,8 @@ class AdminRoleController extends Controller
         $data['slug'] = Str::slug($data['name'], '_');
         $data['is_system'] = false;
         AdminRole::create($data);
+
+        Cache::forget('admin_roles_all');
 
         return redirect()->route('admin.roles.index')->with('success', "Role '{$data['name']}' created successfully.");
     }
@@ -43,6 +50,8 @@ class AdminRoleController extends Controller
 
         $data = $this->validated($request, $role);
         $role->update($data);
+
+        Cache::forget('admin_roles_all');
 
         return back()->with('success', "Role '{$role->name}' updated successfully.");
     }
@@ -59,6 +68,8 @@ class AdminRoleController extends Controller
 
         $name = $role->name;
         $role->delete();
+
+        Cache::forget('admin_roles_all');
 
         return redirect()->route('admin.roles.index')->with('success', "Role '{$name}' deleted successfully.");
     }
@@ -77,11 +88,6 @@ class AdminRoleController extends Controller
         ]);
 
         $permissions = $data['permissions'] ?? [];
-        foreach (['listings', 'people', 'support', 'finance', 'content', 'reports', 'brokers'] as $module) {
-            if (in_array($module . '.manage', $permissions, true) && !in_array($module . '.view', $permissions, true)) {
-                $permissions[] = $module . '.view';
-            }
-        }
         if ($permissions && !in_array('dashboard.view', $permissions, true)) {
             $permissions[] = 'dashboard.view';
         }

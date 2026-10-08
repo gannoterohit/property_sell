@@ -167,11 +167,14 @@ class Setting extends Model
     /**
      * Set setting value
      */
-    public static function set($key, $value)
+    public static function set($key, $value, ?string $reason = null)
     {
         if (!Schema::hasTable('settings')) {
             return null;
         }
+
+        $existing = self::where('key', $key)->first();
+        $oldVal = $existing?->value;
 
         $result = self::updateOrCreate(
             ['key' => $key],
@@ -179,6 +182,19 @@ class Setting extends Model
         );
 
         self::clearCache();
+
+        if (Schema::hasTable('admin_settings_histories') && (string) $oldVal !== (string) $value) {
+            $isSecret = in_array($key, self::SECRET_KEYS, true);
+            \App\Models\AdminSettingHistory::create([
+                'setting_key' => $key,
+                'old_value' => $isSecret ? '[CONFIDENTIAL]' : (is_string($oldVal) ? mb_substr($oldVal, 0, 500) : (string)$oldVal),
+                'new_value' => $isSecret ? '[CONFIDENTIAL]' : (is_string($value) ? mb_substr($value, 0, 500) : (string)$value),
+                'changed_by' => auth()->id(),
+                'ip_address' => request()?->ip(),
+                'user_agent' => mb_substr((string) request()?->userAgent(), 0, 500),
+                'reason' => $reason ?: request()?->input('change_reason', 'Updated from Admin Panel'),
+            ]);
+        }
 
         return $result;
     }

@@ -4,19 +4,54 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AdminPermission
 {
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if (!$user || $user->role !== 'admin' || !$user->is_staff_active) abort(403, 'This admin account is inactive.');
+        if (!$user || $user->role !== 'admin' || !$user->is_staff_active) {
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => 'This admin account is inactive or disabled.'], 403);
+            }
+            abort(403, 'This admin account is inactive or disabled.');
+        }
+
+        // Force logout check (Session revocation by Super Admin)
+        if ($user->force_logout_at) {
+            $sessionLoginAt = session('admin_logged_in_at');
+            if (!$sessionLoginAt || $sessionLoginAt < $user->force_logout_at->timestamp) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                if ($request->expectsJson()) {
+                    return response()->json(['status' => 'error', 'message' => 'Your admin session has been terminated by Super Admin. Please log in again.'], 401);
+                }
+                return redirect()->route('admin.login-access')->withErrors(['email' => 'Your session has been terminated by Super Admin. Please log in again.']);
+            }
+        }
+
         if ($user->currentAccessToken() && !$user->tokenCan('admin')) {
             abort(403, 'This token is not authorized for the admin API.');
         }
 
+        // If Super Admin, bypass all module checks
+        if ($user->isSuperAdmin()) {
+            return $next($request);
+        }
+
         $permission = $this->permissionFor($request);
-        if ($permission && !$user->hasAdminPermission($permission)) abort(403, 'You do not have permission to access this admin module.');
+        if ($permission && !$user->hasAdminPermission($permission)) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'success' => false,
+                    'message' => "Access Denied: You do not have '{$permission}' permission.",
+                ], 403);
+            }
+            abort(403, "Access Denied: You do not have permission for [{$permission}].");
+        }
 
         return $next($request);
     }
@@ -25,47 +60,91 @@ class AdminPermission
     {
         $route = (string) $request->route()?->getName();
         $write = !in_array($request->method(), ['GET', 'HEAD'], true);
-        if ($request->is('api/v1/admin/*')) {
-            $path = ltrim((string) $request->path(), '/');
-            if (str_contains($path, '/home-page')) return $write ? 'content.manage' : 'content.view';
-            if (str_contains($path, '/broadcast')) return 'support.manage';
-            if (str_contains($path, '/notifications')) return $write ? 'support.manage' : 'support.view';
-            if (str_contains($path, '/staff') || str_contains($path, '/roles') || str_contains($path, '/permission-catalog')) return 'staff.manage';
-            if (str_contains($path, '/activity-logs')) return 'activity.view';
-            if (str_contains($path, '/brokers') || str_contains($path, '/broker-reviews')) {
-                if (str_contains($path, '/broker-settings')) return 'brokers.settings';
-                if (str_contains($path, '/broker-plans')) return 'brokers.plans.manage';
-                return $write ? 'brokers.manage' : 'brokers.view';
-            }
-            if (str_contains($path, '/rooms') || str_contains($path, '/colonies') || str_contains($path, '/room-options') || str_contains($path, '/property-types') || str_contains($path, '/property-categories') || str_contains($path, '/rejection-reasons')) return $write ? 'listings.manage' : 'listings.view';
-            if (str_contains($path, '/users') || str_contains($path, '/owners') || str_contains($path, '/members')) return $write ? 'people.manage' : 'people.view';
-            if (str_contains($path, '/complaints') || str_contains($path, '/complaint-options') || str_contains($path, '/contact-messages') || str_contains($path, '/city-alerts') || str_contains($path, '/subscribers')) return $write ? 'support.manage' : 'support.view';
-            if (str_contains($path, '/payments') || str_contains($path, '/payouts')) return $write ? 'finance.manage' : 'finance.view';
-            if (str_contains($path, '/plans') && !str_contains($path, '/broker-plans')) return $write ? 'finance.manage' : 'finance.view';
-            if (str_contains($path, '/blogs') || str_contains($path, '/offers') || str_contains($path, '/pages') || str_contains($path, '/home-page') || str_contains($path, '/home-features') || str_contains($path, '/how-it-works') || str_contains($path, '/testimonials')) return $write ? 'content.manage' : 'content.view';
-            if (str_contains($path, '/reports') || str_contains($path, '/analytics') || str_contains($path, '/search-analytics') || str_contains($path, '/search-logs')) return $write ? 'reports.manage' : 'reports.view';
-            if (str_contains($path, '/settings') || str_contains($path, '/maintenance') || str_contains($path, '/cities')) return 'settings.manage';
-            if (str_ends_with($path, '/dashboard')) return 'dashboard.view';
+
+        // Granular Properties operations
+        if ($route === 'admin.rooms.create' || $route === 'admin.rooms.store') return 'properties.create';
+        if ($route === 'admin.rooms.edit' || $route === 'admin.rooms.update') return 'properties.edit';
+        if ($route === 'admin.rooms.approve') return 'properties.approve';
+        if ($route === 'admin.rooms.verify') return 'properties.verify';
+        if ($route === 'admin.rooms.reject') return 'properties.reject';
+        if ($route === 'admin.rooms.toggle-status') return 'properties.publish';
+        if ($route === 'admin.rooms.destroy') return 'properties.delete';
+        if ($route === 'admin.rooms.bulk') {
+            $action = $request->input('bulk_action');
+            if ($action === 'approve') return 'properties.approve';
+            if ($action === 'reject') return 'properties.reject';
+            if ($action === 'delete') return 'properties.delete';
+            return 'properties.edit';
         }
-        if ($route === 'admin.dashboard') return 'dashboard.view';
-        if (str_starts_with($route, 'admin.broadcast')) return 'support.manage';
-        if (str_starts_with($route, 'admin.notifications')) return $write ? 'support.manage' : 'support.view';
-        if (str_starts_with($route, 'admin.staff') || str_starts_with($route, 'admin.roles')) return 'staff.manage';
+        if ($route === 'admin.rooms.list' || $route === 'admin.all-rooms' || $route === 'admin.rooms.show') return 'properties.view';
+
+        // Granular Colonies operations
+        if ($route === 'admin.colonies.create' || $route === 'admin.colonies.store') return 'colonies.create';
+        if ($route === 'admin.colonies.edit' || $route === 'admin.colonies.update') return 'colonies.edit';
+        if ($route === 'admin.colonies.approve') return 'colonies.approve';
+        if ($route === 'admin.colonies.destroy') return 'colonies.delete';
+        if ($route === 'admin.colonies.toggle-featured') return 'colonies.publish';
+        if ($route === 'admin.colonies.leads.export') return 'leads.export';
+        if ($route === 'admin.colonies.leads') return 'leads.view';
+        if (str_starts_with($route, 'admin.colonies')) return $write ? 'colonies.edit' : 'colonies.view';
+
+        // Granular Users & Owners operations
+        if ($route === 'admin.users.create' || $route === 'admin.users.store' || $route === 'admin.owners.create' || $route === 'admin.owners.store') return 'users.create';
+        if ($route === 'admin.users.edit' || $route === 'admin.users.update' || $route === 'admin.owners.edit' || $route === 'admin.owners.update') return 'users.edit';
+        if ($route === 'admin.users.toggleBlock' || $route === 'admin.owners.toggleBlock') return 'users.block';
+        if ($route === 'admin.users.destroy' || $route === 'admin.owners.destroy') return 'users.delete';
+        if ($route === 'admin.users' || $route === 'admin.owners' || $route === 'admin.members.index' || str_starts_with($route, 'admin.users.detail') || str_starts_with($route, 'admin.owners.detail')) return 'users.view';
+
+        // Granular Brokers operations
+        if ($route === 'admin.brokers.approve') return 'brokers.approve';
+        if ($route === 'admin.brokers.reject') return 'brokers.reject';
+        if ($route === 'admin.brokers.suspend') return 'brokers.suspend';
+        if ($route === 'admin.brokers.destroy') return 'brokers.delete';
+        if (str_starts_with($route, 'admin.broker-settings')) return 'brokers.settings';
+        if (str_starts_with($route, 'admin.broker-plans')) return 'brokers.plans';
+        if (str_starts_with($route, 'admin.brokers') || str_starts_with($route, 'admin.broker-reviews')) return $write ? 'brokers.edit' : 'brokers.view';
+
+        // Granular Leads & Contact Unlocks
+        if ($route === 'admin.unlocks.export') return 'leads.export';
+        if ($route === 'admin.unlocks.index') return 'leads.view';
+
+        // Granular Payments & Finance
+        if ($route === 'admin.payments.export') return 'payments.export';
+        if (str_starts_with($route, 'admin.plans')) return 'payments.manage';
+        if (str_starts_with($route, 'admin.payments')) return 'payments.view';
+
+        // Granular Administration & Staff
+        if ($route === 'admin.staff.store') return 'staff.create';
+        if ($route === 'admin.staff.update' || $route === 'admin.staff.toggle') return 'staff.edit';
+        if ($route === 'admin.staff.destroy') return 'staff.delete';
+        if (str_starts_with($route, 'admin.staff.assign')) return 'staff.assign';
+        if (str_starts_with($route, 'admin.staff')) return 'staff.view';
+        if (str_starts_with($route, 'admin.roles')) return 'roles.manage';
+        if (str_starts_with($route, 'admin.security')) return 'security.manage';
+        if (str_starts_with($route, 'admin.tasks')) return 'tasks.manage';
+
+        // Activity Logs
         if (str_starts_with($route, 'admin.activity')) return 'activity.view';
-        if (str_starts_with($route, 'admin.brokers') || str_starts_with($route, 'admin.broker-reviews') || str_starts_with($route, 'admin.broker-settings') || str_starts_with($route, 'admin.broker-plans')) {
-            if (str_starts_with($route, 'admin.broker-settings')) return 'brokers.settings';
-            if (str_starts_with($route, 'admin.broker-plans')) return 'brokers.plans.manage';
-            return $write ? 'brokers.manage' : 'brokers.view';
-        }
-        if (str_starts_with($route, 'admin.rooms') || str_starts_with($route, 'admin.colonies') || $route === 'admin.all-rooms' || str_starts_with($route, 'admin.room-options') || str_starts_with($route, 'admin.property-types') || str_starts_with($route, 'admin.property-categories') || str_starts_with($route, 'admin.rejection-reasons')) return $write ? 'listings.manage' : 'listings.view';
-        if (str_starts_with($route, 'admin.users') || str_starts_with($route, 'admin.owners') || str_starts_with($route, 'admin.members')) return $write ? 'people.manage' : 'people.view';
+
+        // Support & Broadcast
+        if (str_starts_with($route, 'admin.broadcast')) return 'support.broadcast';
+        if (str_starts_with($route, 'admin.notifications')) return $write ? 'support.manage' : 'support.view';
         if (str_starts_with($route, 'admin.complaints') || str_starts_with($route, 'admin.contact-messages') || str_starts_with($route, 'admin.city-alerts') || str_starts_with($route, 'admin.subscribers')) return $write ? 'support.manage' : 'support.view';
-        if (str_starts_with($route, 'admin.payments') || str_starts_with($route, 'admin.payouts')) return $write ? 'finance.manage' : 'finance.view';
-        if (str_starts_with($route, 'admin.plans') && !str_starts_with($route, 'admin.broker-plans')) return $write ? 'finance.manage' : 'finance.view';
+
+        // Content
         if (str_starts_with($route, 'admin.blogs') || str_starts_with($route, 'admin.offers') || str_starts_with($route, 'admin.pages') || str_starts_with($route, 'admin.cms-pages') || str_starts_with($route, 'admin.home-features') || str_starts_with($route, 'admin.how-it-works') || str_starts_with($route, 'admin.testimonials')) return $write ? 'content.manage' : 'content.view';
+
+        // Reports & Analytics
         if ($route === 'admin.reports' || str_starts_with($route, 'admin.analytics')) return $write ? 'reports.manage' : 'reports.view';
+
+        // Settings & Maintenance
         if ($route === 'admin.data-maintenance.backup') return 'data.backup';
-        if (str_starts_with($route, 'admin.settings') || str_starts_with($route, 'admin.maintenance') || str_starts_with($route, 'admin.data-maintenance') || str_starts_with($route, 'admin.data-tools') || str_starts_with($route, 'admin.cities')) return 'settings.manage';
+        if ($route === 'admin.maintenance.update') return 'settings.maintenance';
+        if (str_starts_with($route, 'admin.maintenance')) return 'settings.maintenance';
+        if (str_starts_with($route, 'admin.settings') || str_starts_with($route, 'admin.data-maintenance') || str_starts_with($route, 'admin.data-tools') || str_starts_with($route, 'admin.cities')) return 'settings.view';
+
+        if ($route === 'admin.dashboard') return 'dashboard.view';
+
         return null;
     }
 }

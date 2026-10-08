@@ -76,12 +76,30 @@ class AuthenticatedSessionController extends Controller
         $user = User::where('email', $credentials['email'])->first();
 
         if (!$user || $user->role !== 'admin' || !Hash::check($credentials['password'], (string) $user->password)) {
+            \App\Models\AdminLoginHistory::create([
+                'user_id' => $user?->id,
+                'email' => (string) $credentials['email'],
+                'ip_address' => $request->ip(),
+                'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
+                'status' => 'failed',
+                'failure_reason' => !$user ? 'Account not found' : ($user->role !== 'admin' ? 'Not an admin account' : 'Invalid password'),
+            ]);
+
             throw ValidationException::withMessages([
                 'email' => 'Invalid credentials.',
             ]);
         }
 
         if (!$user->is_staff_active || $user->is_blocked) {
+            \App\Models\AdminLoginHistory::create([
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip_address' => $request->ip(),
+                'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
+                'status' => 'blocked',
+                'failure_reason' => $user->is_blocked ? 'Account is blocked' : 'Staff account disabled',
+            ]);
+
             throw ValidationException::withMessages([
                 'email' => 'This account is inactive. Contact the super admin.',
             ]);
@@ -91,7 +109,16 @@ class AuthenticatedSessionController extends Controller
 
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        $request->session()->put('admin_logged_in_at', now()->timestamp);
         $user->forceFill(['last_admin_login_at' => now()])->save();
+
+        \App\Models\AdminLoginHistory::create([
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'ip_address' => $request->ip(),
+            'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
+            'status' => 'success',
+        ]);
 
         return redirect()->intended(route('admin.dashboard'));
     }

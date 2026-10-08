@@ -28,6 +28,8 @@ class AdminActivityController extends Controller
 
     public function destroy(AdminActivityLog $activityLog)
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403, 'Audit logs cannot be deleted by standard staff. Only Super Admin has audit archive privileges.');
+
         $activityLog->delete();
 
         return back()->with('success', 'Activity log deleted.');
@@ -35,6 +37,7 @@ class AdminActivityController extends Controller
 
     public function bulkDestroy(Request $request)
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403, 'Audit logs cannot be deleted by standard staff. Only Super Admin has audit archive privileges.');
         $data = $request->validate([
             'log_ids' => ['required', 'array', 'min:1'],
             'log_ids.*' => ['integer', 'exists:admin_activity_logs,id'],
@@ -47,6 +50,8 @@ class AdminActivityController extends Controller
 
     public function destroyFiltered(Request $request)
     {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403, 'Audit logs cannot be deleted by standard staff. Only Super Admin has audit archive privileges.');
+
         $data = $request->validate([
             'delete_scope' => ['required', 'in:filtered,all'],
             'search' => ['nullable', 'string', 'max:255'],

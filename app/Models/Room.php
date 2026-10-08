@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Room extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, \App\Traits\HasStaffScope;
     protected $fillable = [
         'slug',
         'user_id',
@@ -53,6 +53,11 @@ class Room extends Model
         'moderation_status',
         'moderation_note',
         'features',
+        'verified_by',
+        'verified_at',
+        'approved_by',
+        'approved_at',
+        'published_at',
     ];
 
     protected $casts = [
@@ -66,7 +71,20 @@ class Room extends Model
         'landmarks'           => 'array',
         'features'            => 'array',
         'expires_at'          => 'datetime',
+        'verified_at'         => 'datetime',
+        'approved_at'         => 'datetime',
+        'published_at'        => 'datetime',
     ];
+
+    public function verifiedBy()
+    {
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by')->withTrashed();
+    }
 
     /**
      * Get display address with anti-bypass privacy protection if enabled.

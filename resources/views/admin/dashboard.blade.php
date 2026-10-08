@@ -117,6 +117,72 @@
         </section>
     @endif
 
+    {{-- Enterprise Operations Control Hub --}}
+    @php
+        $myPendingTasks = \App\Models\AdminTask::where('assigned_to', auth()->id())->whereIn('status', ['pending', 'in_progress'])->count();
+        $dualApprovalPending = \App\Models\Room::whereNotNull('verified_at')->whereNull('approved_at')->count();
+        $activeStaffLogins = \App\Models\AdminLoginHistory::where('status', 'success')->where('created_at', '>=', now()->subHours(24))->distinct('user_id')->count('user_id');
+    @endphp
+    <section class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 text-white shadow-xl">
+        <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-indigo-800/60">
+            <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    <i class="fas fa-satellite-dish text-base"></i>
+                </span>
+                <div>
+                    <h2 class="text-sm font-extrabold tracking-wide uppercase text-indigo-200">Enterprise Control & Operations Center</h2>
+                    <p class="text-xs text-indigo-300/80">Real-time governance, staff task queues, dual-approval, and system diagnostics</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.system-health.index') }}" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Systems Operational
+                </a>
+                <a href="{{ route('admin.security.index') }}" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-200 text-xs font-bold hover:bg-indigo-500/30 transition">
+                    <i class="fas fa-shield-halved mr-1"></i> Security Center
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <a href="{{ route('admin.tasks.index', ['assigned_to' => auth()->id()]) }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
+                <p class="text-[10px] uppercase font-bold text-indigo-300 flex items-center justify-between">
+                    <span>My Open Tasks</span>
+                    <i class="fas fa-list-check text-xs"></i>
+                </p>
+                <p class="text-xl font-black mt-1">{{ $myPendingTasks }}</p>
+                <span class="text-[10px] text-indigo-300/70">Assigned operational tickets</span>
+            </a>
+
+            <a href="{{ route('admin.all-rooms', ['listing_status' => 'pending']) }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
+                <p class="text-[10px] uppercase font-bold text-indigo-300 flex items-center justify-between">
+                    <span>Dual Approval Queue</span>
+                    <i class="fas fa-stamp text-xs"></i>
+                </p>
+                <p class="text-xl font-black mt-1">{{ $dualApprovalPending }}</p>
+                <span class="text-[10px] text-indigo-300/70">Verified, awaiting approval</span>
+            </a>
+
+            <a href="{{ route('admin.security.index') }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
+                <p class="text-[10px] uppercase font-bold text-indigo-300 flex items-center justify-between">
+                    <span>Active Staff Sessions</span>
+                    <i class="fas fa-user-shield text-xs"></i>
+                </p>
+                <p class="text-xl font-black mt-1">{{ $activeStaffLogins }}</p>
+                <span class="text-[10px] text-indigo-300/70">Logged in past 24 hours</span>
+            </a>
+
+            <a href="{{ route('admin.settings-history.index') }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
+                <p class="text-[10px] uppercase font-bold text-indigo-300 flex items-center justify-between">
+                    <span>Audit Diff Trail</span>
+                    <i class="fas fa-clock-rotate-left text-xs"></i>
+                </p>
+                <p class="text-xl font-black mt-1"><i class="fas fa-fingerprint text-base"></i> Active</p>
+                <span class="text-[10px] text-indigo-300/70">Settings change logs</span>
+            </a>
+        </div>
+    </section>
+
     <section class="dash-grid">
         @if($access['listings'])
             <article class="rounded-2xl border bg-white p-4 shadow-sm">

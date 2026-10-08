@@ -15,7 +15,7 @@ class AdminStaffController extends Controller
     {
         $query = User::withTrashed()
             ->where('role', 'admin')
-            ->with('adminRole')
+            ->with(['adminRole', 'staffAssignments'])
             ->when($request->filled('search'), fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('name', 'like', '%'.$request->search.'%')
                 ->orWhere('email', 'like', '%'.$request->search.'%')
@@ -61,6 +61,8 @@ class AdminStaffController extends Controller
             'staff' => $staff,
             'roles' => $roles,
             'staffWorkload' => $staffWorkload,
+            'availableCities' => \App\Models\City::orderBy('name')->pluck('name')->all(),
+            'availableColonies' => \App\Models\Colony::orderBy('name')->get(['id', 'name', 'city']),
             'staffStats' => [
                 'total' => User::where('role', 'admin')->count(),
                 'active' => User::where('role', 'admin')->where('is_staff_active', true)->count(),
@@ -148,5 +150,51 @@ class AdminStaffController extends Controller
         $actorIsSuperAdmin = !$actorRole || $actorRole->slug === 'super_admin';
 
         abort_if($role?->slug === 'super_admin' && !$actorIsSuperAdmin, 403, 'Only a Super Admin can assign the Super Admin role.');
+    }
+
+    public function updateScope(Request $request, User $staff)
+    {
+        abort_unless($staff->role === 'admin', 404);
+        abort_if($staff->isSuperAdmin(), 422, 'Super Admin automatically has unrestricted system-wide access.');
+
+        $data = $request->validate([
+            'team' => 'nullable|string|max:100',
+            'cities' => 'nullable|array',
+            'cities.*' => 'string|max:100',
+            'colonies' => 'nullable|array',
+            'colonies.*' => 'integer|exists:colonies,id',
+        ]);
+
+        $staff->update(['team' => $data['team'] ?? null]);
+
+        // Re-sync assignments
+        $staff->staffAssignments()->delete();
+
+        if (!empty($data['cities'])) {
+            foreach ($data['cities'] as $city) {
+                \App\Models\StaffAssignment::create([
+                    'user_id' => $staff->id,
+                    'scope_type' => 'city',
+                    'scope_value' => $city,
+                    'scope_label' => 'City: ' . $city,
+                    'assigned_by' => auth()->id(),
+                ]);
+            }
+        }
+
+        if (!empty($data['colonies'])) {
+            $colonyNames = \App\Models\Colony::whereIn('id', $data['colonies'])->pluck('name', 'id');
+            foreach ($data['colonies'] as $colonyId) {
+                \App\Models\StaffAssignment::create([
+                    'user_id' => $staff->id,
+                    'scope_type' => 'colony',
+                    'scope_value' => (string) $colonyId,
+                    'scope_label' => 'Colony: ' . ($colonyNames[$colonyId] ?? ('#' . $colonyId)),
+                    'assigned_by' => auth()->id(),
+                ]);
+            }
+        }
+
+        return back()->with('success', "Operational data scope for {$staff->name} updated successfully.");
     }
 }

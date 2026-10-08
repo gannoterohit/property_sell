@@ -163,6 +163,28 @@
                                     </span>
                                 </label>
                             </div>
+
+                            <!-- Dual-Approval Workflow Switch (Four-Eyes Principle) -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-indigo-50/30">
+                                <label class="flex items-start justify-between gap-4 cursor-pointer">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="block text-base font-extrabold text-gray-900">Dual-Approval (Four-Eyes)</span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ filter_var(\App\Models\Setting::get('dual_approval_enabled', '0'), FILTER_VALIDATE_BOOLEAN) ? 'bg-indigo-100 text-indigo-800' : 'bg-gray-100 text-gray-600' }}">
+                                                {{ filter_var(\App\Models\Setting::get('dual_approval_enabled', '0'), FILTER_VALIDATE_BOOLEAN) ? 'ACTIVE' : 'OFF' }}
+                                            </span>
+                                        </div>
+                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
+                                            When ON: Listings require 2 distinct team members: Staff #1 marks 'Verified', Staff #2 does final 'Approval'. Verifier cannot approve their own listings (except Super Admin).
+                                        </span>
+                                    </div>
+                                    <span class="relative inline-flex shrink-0 items-center mt-1">
+                                        <input type="checkbox" name="dual_approval_enabled" value="1" class="peer sr-only" @checked(filter_var(\App\Models\Setting::get('dual_approval_enabled', '0'), FILTER_VALIDATE_BOOLEAN))>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                            </div>
                         </div>
                     </div>
 

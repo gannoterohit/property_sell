@@ -66,6 +66,8 @@ class User extends Authenticatable
         'featured_agency_expires_at',
         'broker_rating',
         'broker_reviews_count',
+        'team',
+        'force_logout_at',
     ];
 
     protected static function booted()
@@ -120,6 +122,7 @@ class User extends Authenticatable
             'wallet_balance' => 'decimal:2',
             'is_staff_active' => 'boolean',
             'last_admin_login_at' => 'datetime',
+            'force_logout_at' => 'datetime',
             'verified_at' => 'datetime',
             'broker_verified_at' => 'datetime',
             'is_broker_active' => 'boolean',
@@ -183,12 +186,102 @@ class User extends Authenticatable
         return $this->hasMany(AdminActivityLog::class, 'actor_id');
     }
 
+    public function isSuperAdmin(): bool
+    {
+        if ($this->role !== 'admin' || !$this->is_staff_active) return false;
+        if (!$this->admin_role_id) return true;
+        $role = $this->adminRole;
+        if (!$role) return false;
+        return $role->slug === 'super_admin' || in_array('*', $role->permissions ?? [], true);
+    }
+
     public function hasAdminPermission(string $permission): bool
     {
         if ($this->role !== 'admin' || !$this->is_staff_active) return false;
-        if (!$this->admin_role_id) return true; // Existing administrators remain safe super admins.
+        if ($this->isSuperAdmin()) return true;
+
         $permissions = $this->adminRole?->permissions ?? [];
-        return in_array('*', $permissions, true) || in_array($permission, $permissions, true);
+        if (in_array('*', $permissions, true) || in_array($permission, $permissions, true)) {
+            return true;
+        }
+
+        // Granular fallback mapping for backward compatibility with coarse role permissions
+        $legacyMap = [
+            'listings.view' => ['properties.view', 'colonies.view', 'dashboard.view'],
+            'listings.manage' => [
+                'properties.view', 'properties.create', 'properties.edit', 'properties.delete',
+                'properties.approve', 'properties.reject', 'properties.publish', 'properties.unpublish', 'properties.export',
+                'colonies.view', 'colonies.create', 'colonies.edit', 'colonies.delete', 'colonies.verify', 'colonies.approve', 'colonies.publish', 'colonies.export',
+                'room_options.manage', 'property_types.manage', 'property_categories.manage', 'rejection_reasons.manage'
+            ],
+            'people.view' => ['users.view', 'owners.view'],
+            'people.manage' => ['users.view', 'users.create', 'users.edit', 'users.block', 'users.delete', 'users.verify', 'users.export', 'owners.view', 'owners.create', 'owners.edit', 'owners.delete'],
+            'brokers.view' => ['brokers.view', 'brokers.reviews'],
+            'brokers.manage' => ['brokers.view', 'brokers.create', 'brokers.edit', 'brokers.verify', 'brokers.approve', 'brokers.reject', 'brokers.suspend', 'brokers.delete', 'brokers.export', 'brokers.reviews'],
+            'brokers.settings' => ['brokers.settings'],
+            'brokers.plans.manage' => ['brokers.plans'],
+            'finance.view' => ['payments.view', 'plans.view'],
+            'finance.manage' => ['payments.view', 'payments.refund', 'payments.export', 'payments.manage', 'plans.manage', 'broker_plans.manage'],
+            'support.view' => ['support.view', 'enquiries.view', 'complaints.view', 'alerts.view', 'subscribers.view'],
+            'support.manage' => ['support.view', 'support.manage', 'support.broadcast', 'enquiries.manage', 'complaints.manage', 'alerts.manage', 'subscribers.manage'],
+            'content.view' => ['content.view', 'blogs.view', 'cms.view', 'faq.view'],
+            'content.manage' => ['content.view', 'content.manage', 'blogs.manage', 'cms.manage', 'faq.manage'],
+            'reports.view' => ['reports.view', 'analytics.view'],
+            'reports.manage' => ['reports.view', 'reports.manage', 'analytics.manage'],
+            'settings.manage' => ['settings.view', 'settings.edit', 'settings.general', 'settings.features', 'settings.payment', 'settings.maintenance', 'settings.security'],
+            'staff.manage' => ['staff.view', 'staff.create', 'staff.edit', 'staff.delete', 'roles.manage', 'staff.assign'],
+            'activity.view' => ['activity.view'],
+            'data.backup' => ['data.backup'],
+        ];
+
+        foreach ($permissions as $held) {
+            if (isset($legacyMap[$held]) && in_array($permission, $legacyMap[$held], true)) {
+                return true;
+            }
+        }
+
+        // Reverse check: if user holds specific granular permission and code checks coarse module view
+        if ($permission === 'listings.view' && (in_array('properties.view', $permissions, true) || in_array('colonies.view', $permissions, true))) return true;
+        if ($permission === 'people.view' && (in_array('users.view', $permissions, true) || in_array('owners.view', $permissions, true))) return true;
+        if ($permission === 'finance.view' && in_array('payments.view', $permissions, true)) return true;
+        if ($permission === 'support.view' && in_array('support.view', $permissions, true)) return true;
+
+        return false;
+    }
+
+    public function staffAssignments()
+    {
+        return $this->hasMany(StaffAssignment::class);
+    }
+
+    public function assignedCities(): array
+    {
+        return $this->staffAssignments()->where('scope_type', 'city')->pluck('scope_value')->toArray();
+    }
+
+    public function assignedColonyIds(): array
+    {
+        return $this->staffAssignments()->where('scope_type', 'colony')->pluck('scope_value')->map(fn ($id) => (int) $id)->toArray();
+    }
+
+    public function assignedBrokerIds(): array
+    {
+        return $this->staffAssignments()->where('scope_type', 'broker')->pluck('scope_value')->map(fn ($id) => (int) $id)->toArray();
+    }
+
+    public function assignedTasks()
+    {
+        return $this->hasMany(AdminTask::class, 'assigned_to');
+    }
+
+    public function createdTasks()
+    {
+        return $this->hasMany(AdminTask::class, 'assigned_by');
+    }
+
+    public function loginHistories()
+    {
+        return $this->hasMany(AdminLoginHistory::class);
     }
 
     public function hasInWishlist($roomId)

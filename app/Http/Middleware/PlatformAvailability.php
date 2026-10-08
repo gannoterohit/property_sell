@@ -81,6 +81,21 @@ class PlatformAvailability
             return $this->unavailable($request, 'broker_module');
         }
 
+        // Feature Toggle: Colonies & Townships Module hard block
+        if (!$this->enabled('module_colonies_enabled', true) && ($request->routeIs('colonies.*', 'colony.*') || $request->is('colonies', 'colonies/*', 'api/v1/colonies*'))) {
+            return $this->unavailable($request, 'colonies');
+        }
+
+        // Feature Toggle: Rent Module submission hard block
+        if (!$this->enabled('module_rent_enabled', true) && ($request->isMethod('post') && in_array($request->input('purpose'), ['rent'], true) && ($request->routeIs('rooms.store', 'owner.rooms.store', 'agent.rooms.store', '*.rooms.store') || $request->is('api/v1/owner/rooms', 'api/v1/broker/rooms')))) {
+            return $this->unavailable($request, 'rent');
+        }
+
+        // Feature Toggle: Sell Module submission hard block
+        if (!$this->enabled('module_sell_enabled', true) && ($request->isMethod('post') && in_array($request->input('purpose'), ['sell'], true) && ($request->routeIs('rooms.store', 'owner.rooms.store', 'agent.rooms.store', '*.rooms.store') || $request->is('api/v1/owner/rooms', 'api/v1/broker/rooms')))) {
+            return $this->unavailable($request, 'sell');
+        }
+
         return $next($request);
     }
 
@@ -150,6 +165,9 @@ class PlatformAvailability
             'user_panel' => ['User panel is temporarily unavailable', 'User workspace access is paused while we complete essential maintenance.'],
             'broker_module' => ['Broker module is temporarily unavailable', 'Broker registration, dashboard, agencies directory and listings are currently disabled by the administrator.'],
             'mobile_api' => ['Mobile API is temporarily unavailable', 'Mobile API service is currently paused for scheduled maintenance.'],
+            'colonies' => ['Colonies & Townships module is disabled', 'Colony projects, layouts and inquiries are currently disabled by the administrator. Existing colony records remain safe in the database.'],
+            'rent' => ['Rent module is disabled', 'Rental property submissions are currently disabled by the administrator. Existing rent listings remain safe.'],
+            'sell' => ['Sell / Buy module is disabled', 'Property sale submissions are currently disabled by the administrator. Existing sale listings remain safe.'],
         ];
 
         $title = $reason === 'maintenance'

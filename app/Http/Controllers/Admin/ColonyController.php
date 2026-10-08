@@ -24,7 +24,7 @@ class ColonyController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Colony::with(['city', 'user'])->withCount(['rooms', 'enquiries']);
+        $query = Colony::with(['city', 'user'])->withCount(['rooms', 'enquiries'])->forStaff();
 
         if ($request->filled('city_id')) {
             $query->where('city_id', $request->city_id);
@@ -240,8 +240,18 @@ class ColonyController extends Controller
      */
     public function approve(Colony $colony)
     {
+        // Dual Approval Check if configured in settings
+        if (\App\Models\Setting::isEnabled('dual_approval_enabled', false)) {
+            if ($colony->verified_by && $colony->verified_by === auth()->id() && !auth()->user()->isSuperAdmin()) {
+                return redirect()->back()->with('error', 'Dual Approval required: The staff member who verified this colony cannot approve it.');
+            }
+        }
+
         $colony->status = 'active';
         $colony->is_verified = true;
+        $colony->verification_status = 'verified';
+        $colony->approved_by = auth()->id();
+        $colony->approved_at = now();
         $colony->save();
 
         return redirect()->back()->with('success', "Colony '{$colony->name}' has been verified and published live!");
