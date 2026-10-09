@@ -55,26 +55,30 @@
 
 <script>
 (function() {
-    if (window.innerWidth >= 1024) return;
-    
-    const nav = document.querySelector('.bottom-nav');
-    if (!nav) return;
-    
-    const currentPath = window.location.pathname;
-    const items = nav.querySelectorAll('.bottom-nav-item');
-    
-    items.forEach(function(item) {
-        const href = item.getAttribute('href');
-        if (!href) return;
+    const initBottomNav = function() {
+        if (!window.matchMedia('(max-width: 1023px)').matches) return;
+        const nav = document.querySelector('.bottom-nav');
+        if (!nav) return;
         
-        const url = new URL(href, window.location.origin);
-        const itemPath = url.pathname;
+        const currentPath = window.location.pathname;
+        const items = nav.querySelectorAll('.bottom-nav-item');
         
-        if (currentPath === itemPath || (itemPath !== '/' && currentPath.startsWith(itemPath))) {
-            item.classList.add('active');
-        } else {
-            item.classList.remove('active');
-        }
-    });
+        items.forEach(function(item) {
+            const href = item.getAttribute('href');
+            if (!href) return;
+            try {
+                const url = new URL(href, window.location.origin);
+                const itemPath = url.pathname;
+                if (currentPath === itemPath || (itemPath !== '/' && itemPath !== '' && currentPath.startsWith(itemPath))) {
+                    item.classList.add('active');
+                }
+            } catch(e) {}
+        });
+    };
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(initBottomNav);
+    } else {
+        setTimeout(initBottomNav, 400);
+    }
 })();
 </script>

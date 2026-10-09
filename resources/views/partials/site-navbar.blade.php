@@ -8,14 +8,13 @@
     }
     $cmsPageLive = fn (string $slug): bool => $publishedCmsSlugs->has($slug);
 @endphp
-<link rel="stylesheet" href="{{ asset('css/navbar.css') }}?v={{ file_exists(public_path('css/navbar.css')) ? filemtime(public_path('css/navbar.css')) : '2.1' }}">
     <!-- Mobile App Header - Enhanced App Style -->
     <div class="mobile-app-header lg:hidden">
         <div class="header-left">
                     @php $mobileLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo'); @endphp
                     @if($mobileLogo)
                         <a href="{{ route('home') }}" class="mobile-brand-logo-link" aria-label="{{ \App\Models\Setting::get('website_name', 'RoomRental') }} home">
-                            <img src="{{ \App\Models\Setting::mediaUrl($mobileLogo) }}" alt="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" width="130" height="36" class="mobile-brand-logo">
+                            <img src="{{ \App\Models\Setting::mediaUrl($mobileLogo) }}" srcset="{{ \App\Models\Setting::mediaUrl($mobileLogo) }} 1x, {{ \App\Models\Setting::mediaUrl($mobileLogo) }} 2x" alt="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" width="115" height="50" class="mobile-brand-logo" fetchpriority="high" decoding="async">
                         </a>
                     @else
                         <div class="app-icon">

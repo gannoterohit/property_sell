@@ -20,6 +20,7 @@
 @if($heroImage)
 <link rel="preload" href="{{ $heroImage }}" as="image" fetchpriority="high">
 @endif
+<link rel="preload" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}" as="style">
 <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 @endpush
 
@@ -218,7 +219,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     };
 
-    measureLayout();
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(measureLayout);
+    } else {
+        setTimeout(measureLayout, 250);
+    }
     window.addEventListener('resize', measureLayout);
 
     slider.addEventListener('scroll', () => window.requestAnimationFrame(updateDots), { passive: true });

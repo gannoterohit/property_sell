@@ -193,8 +193,9 @@ function renderCompareBar() {
     }
 
     dock.classList.remove('hidden');
-    void dock.offsetWidth;
-    dock.classList.remove('translate-y-full');
+    requestAnimationFrame(() => {
+        dock.classList.remove('translate-y-full');
+    });
 
     if (badge) badge.textContent = `${rooms.length}/3`;
 

@@ -104,6 +104,10 @@
                     <img
                         src="{{ $authLogo }}"
                         alt="{{ $websiteName }}"
+                        width="115"
+                        height="50"
+                        loading="lazy"
+                        decoding="async"
                         class="auth-modal-logo"
                     >
                 @else

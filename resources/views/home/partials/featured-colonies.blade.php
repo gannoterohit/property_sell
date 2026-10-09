@@ -29,7 +29,7 @@
                 @endphp
                 <a href="{{ route('colonies.show', $colony->slug) }}" class="colony-feature-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                     <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                        <img src="{{ $coverImg }}" alt="{{ $colony->name }}" width="400" height="250" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="{{ $coverImg }}" alt="{{ $colony->name }}" width="400" height="250" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider shadow">
                             <i class="fas fa-shield-halved mr-1"></i>Verified
                         </span>

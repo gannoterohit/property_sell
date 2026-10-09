@@ -23,7 +23,7 @@
 
             <div class="app-download-actions">
                 <div class="app-qr-card">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode(url()->current()) }}" alt="Scan QR Code" width="100" height="100" loading="lazy" decoding="async">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode(url()->current()) }}" alt="Scan QR Code" width="100" height="100" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer">
                     <span>Scan to Open</span>
                 </div>
                 

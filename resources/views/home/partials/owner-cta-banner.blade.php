@@ -64,7 +64,7 @@
                 <!-- Right Column: Dynamic Admin Image Display -->
                 <div class="owner-banner-visual">
                     <div class="owner-visual-card">
-                        <img src="{{ $ownerCtaImageUrl }}" alt="Property Owner" width="600" height="380" loading="lazy" decoding="async" class="owner-visual-img" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80'">
+                        <img src="{{ $ownerCtaImageUrl }}" alt="Property Owner" width="600" height="380" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer" class="owner-visual-img" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80'">
                         
                         <!-- Floating Glassmorphic Feature Pill -->
                         <div class="owner-visual-float-badge">

@@ -7,7 +7,8 @@
     <meta name="format-detection" content="telephone=no">
 
     @vite(['resources/css/app.css', 'resources/css/mobile-app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('css/auth-modal-reference.css') }}">
+    <link rel="preload" href="{{ asset('css/auth-modal-reference.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('css/auth-modal-reference.css') }}"></noscript>
     <title>@yield('title', \App\Models\Setting::get('website_name', 'RoomRental') . ' - Find Your Perfect Room')</title>
     <meta name="description" content="@yield('description', \App\Models\Setting::get('seo_meta_description', 'Find your perfect room in your city. Browse verified room listings.'))">
     <meta name="keywords" content="@yield('keywords', \App\Models\Setting::get('seo_meta_keywords', 'room rental, apartment, house, property'))">
@@ -119,11 +120,14 @@
         }
         footer { }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/base.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/base.css') }}?v={{ file_exists(public_path('css/base.css')) ? filemtime(public_path('css/base.css')) : '1.0' }}">
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}?v={{ file_exists(public_path('css/responsive.css')) ? filemtime(public_path('css/responsive.css')) : '1.0' }}">
+    <link rel="stylesheet" href="{{ asset('css/navbar.css') }}?v={{ file_exists(public_path('css/navbar.css')) ? filemtime(public_path('css/navbar.css')) : '1.0' }}">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/toastr.min.css') }}">
+    <link rel="preload" href="{{ asset('assets/css/all.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('assets/css/all.min.css') }}"></noscript>
+    <link rel="preload" href="{{ asset('assets/css/toastr.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('assets/css/toastr.min.css') }}"></noscript>
 
     <!-- Custom Styles -->
 
@@ -235,7 +239,7 @@
         }
 
         function getLocationByIP(callback) {
-            fetch('https://ipapi.co/json/')
+            fetch('https://ipapi.co/json/', { credentials: 'omit' })
                 .then(res => res.json())
                 .then(data => {
                     if (data.latitude && data.longitude) {
@@ -246,18 +250,7 @@
                         if (callback) callback(userCoords);
                     }
                 })
-                .catch(err => {
-                    fetch('http://ip-api.com/json/')
-                        .then(res => res.json())
-                        .then(data => {
-                            if (data.lat && data.lon) {
-                                userCoords = { lat: data.lat, lng: data.lon };
-                                sessionStorage.setItem('user_lat', userCoords.lat);
-                                sessionStorage.setItem('user_lng', userCoords.lng);
-                                if (callback) callback(userCoords);
-                            }
-                        });
-                });
+                .catch(err => {});
         }
 
         // Detect the visitor city on the home page as well as the rooms index.
@@ -307,7 +300,19 @@
             });
         };
 
-        document.addEventListener('DOMContentLoaded', () => detectUserLocation());
+        try {
+            const searchParams = new URLSearchParams(window.location.search);
+            if (searchParams.get('lat') && searchParams.get('lng')) {
+                sessionStorage.setItem('user_lat', searchParams.get('lat'));
+                sessionStorage.setItem('user_lng', searchParams.get('lng'));
+            }
+        } catch(e) {}
+
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(() => detectUserLocation());
+        } else {
+            setTimeout(() => detectUserLocation(), 2000);
+        }
     </script>
 
     <script>
@@ -470,7 +475,6 @@
 
             document.addEventListener('scroll', requestUpdate, { passive: true });
             window.addEventListener('resize', requestUpdate, { passive: true });
-            requestUpdate();
         })();
     </script>
     @stack('scripts')
@@ -689,8 +693,13 @@
     @endif
     @endauth
 
-    <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
-    <script defer src="{{ asset('assets/js/toastr.min.js') }}"></script>
+    @php
+        $needsToastr = Session::has('success') || Session::has('error') || Session::has('info') || Session::has('warning') || (isset($errors) && $errors->any());
+    @endphp
+    @if($needsToastr || !Route::is('home'))
+        <script defer src="{{ asset('assets/js/jquery.min.js') }}"></script>
+        <script defer src="{{ asset('assets/js/toastr.min.js') }}"></script>
+    @endif
     
     <script>
     // Lazy load images with blur effect
