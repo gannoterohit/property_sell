@@ -108,31 +108,57 @@ class PaymentFulfillmentService
             // FIX BUG-BIZ-01: Grant BrokerListingCredit when broker buys a subscription plan.
             // Previously this step was completely missing — brokers always had 0 credits
             // and could never activate a listing after purchasing a plan.
-            $buyer = User::find($payment->user_id);
-            if ($buyer && $buyer->role === 'broker') {
-                $plan         = $subscription->plan;
-                $listingLimit = (int) ($plan->listing_limit ?? 0);
-
-                if ($listingLimit > 0) {
-                    $expiresAt = $subscription->end_date
-                        ? $subscription->end_date->endOfDay()
-                        : now()->addDays((int) ($plan->duration_days ?? 30))->endOfDay();
-
-                    BrokerListingCredit::create([
-                        'broker_id'          => $buyer->id,
-                        'credits_purchased'  => $listingLimit,
-                        'credits_remaining'  => $listingLimit,
-                        'source'             => 'subscription',
-                        'type'               => 'paid',
-                        'expires_at'         => $expiresAt,
-                        'notes'              => 'Auto-granted on subscription payment #' . $payment->id
-                                               . ' | Plan: ' . $plan->name,
-                    ]);
-
-                    Log::info('[BrokerListingCredit] Granted ' . $listingLimit . ' credits to broker #'
-                        . $buyer->id . ' for subscription #' . $subscription->id);
-                }
-            }
+            $this->grantBrokerListingCredits($payment, $subscription);
         }
+    }
+
+    public function grantBrokerListingCredits(Payment $payment, ?Subscription $subscription = null): void
+    {
+        $subscription = $subscription ?: Subscription::whereKey($payment->reference_id)
+            ->where('user_id', $payment->user_id)
+            ->with('plan')
+            ->first();
+
+        if (!$subscription || !$subscription->plan) {
+            return;
+        }
+
+        $buyer = User::find($payment->user_id);
+        if (!$buyer || $buyer->role !== 'broker') {
+            return;
+        }
+
+        $alreadyGranted = BrokerListingCredit::where('broker_id', $buyer->id)
+            ->where('source', 'subscription')
+            ->where('notes', 'like', '%subscription #' . $subscription->id . '%')
+            ->exists();
+
+        if ($alreadyGranted) {
+            return;
+        }
+
+        $listingLimit = (int) ($subscription->plan->listing_limit ?? 0);
+        if ($listingLimit <= 0) {
+            return;
+        }
+
+        $expiresAt = $subscription->end_date
+            ? $subscription->end_date->endOfDay()
+            : now()->addDays((int) ($subscription->plan->duration_days ?? 30))->endOfDay();
+
+        BrokerListingCredit::create([
+            'broker_id'         => $buyer->id,
+            'credits_purchased' => $listingLimit,
+            'credits_remaining' => $listingLimit,
+            'source'            => 'subscription',
+            'type'              => 'listing',
+            'expires_at'        => $expiresAt,
+            'notes'             => 'Auto-granted on subscription #' . $subscription->id
+                . ' | payment #' . $payment->id
+                . ' | Plan: ' . $subscription->plan->name,
+        ]);
+
+        Log::info('[BrokerListingCredit] Granted ' . $listingLimit . ' credits to broker #'
+            . $buyer->id . ' for subscription #' . $subscription->id);
     }
 }

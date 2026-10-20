@@ -32,13 +32,15 @@ class RazorpayController extends Controller
                 ], 400);
             }
 
-            $payment = Payment::whereKey($request->payment_id)
-                ->where('user_id', Auth::id())
-                ->where('status', 'pending')
-                ->lockForUpdate()
-                ->firstOrFail();
+            $orderData = DB::transaction(function () use ($request) {
+                $payment = Payment::whereKey($request->payment_id)
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'pending')
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $orderData = $this->razorpayService->createOrder($payment);
+                return $this->razorpayService->createOrder($payment);
+            });
 
             return response()->json([
                 'success'  => true,
@@ -264,8 +266,9 @@ class RazorpayController extends Controller
                     app(PaymentFulfillmentService::class)->fulfill($payment);
                     DB::commit();
                 } catch (\Exception $e) {
-                    \DB::rollBack();
+                    DB::rollBack();
                     Log::error('Webhook error: '.$e->getMessage());
+                    return response('fulfillment failed', 500);
                 }
             } else {
                 DB::commit();
@@ -319,10 +322,14 @@ class RazorpayController extends Controller
 
         // Handle refund.created event
         if ($data['event'] === 'refund.created') {
-            $paymentId = $paymentEntity['payment_id'] ?? $paymentEntity['id'] ?? null;
+            $refundEntity = $data['payload']['refund']['entity'] ?? [];
+            $paymentId = $refundEntity['payment_id']
+                ?? $paymentEntity['payment_id']
+                ?? $paymentEntity['id']
+                ?? null;
 
             if ($paymentId) {
-                DB::transaction(function () use ($paymentId, $paymentEntity, $eventId, $data): void {
+                DB::transaction(function () use ($paymentId, $refundEntity, $paymentEntity, $eventId, $data): void {
                     if (!DB::table('razorpay_webhook_events')->insertOrIgnore([
                         'event_id' => $eventId,
                         'event' => $data['event'],
@@ -336,12 +343,12 @@ class RazorpayController extends Controller
                     if ($payment && $payment->status === 'completed') {
                         app(\App\Services\PaymentRevocationService::class)->revoke(
                             $payment,
-                            'Razorpay Webhook Refund #' . ($paymentEntity['id'] ?? 'unknown')
+                            'Razorpay Webhook Refund #' . ($refundEntity['id'] ?? $paymentEntity['id'] ?? 'unknown')
                         );
 
                         Log::info('Payment marked as refunded and benefits revoked via webhook', [
                             'payment_id' => $payment->id,
-                            'refund_id' => $paymentEntity['id'] ?? null,
+                            'refund_id' => $refundEntity['id'] ?? $paymentEntity['id'] ?? null,
                         ]);
                     }
                 });

@@ -1082,7 +1082,7 @@ class RoomController extends Controller {
                     // Check if broker has listing credits available
                     $brokerCredit = \App\Models\BrokerListingCredit::where('broker_id', Auth::id())
                         ->where('credits_remaining', '>', 0)
-                        ->where('type', 'listing')
+                        ->whereIn('type', ['listing', 'paid'])
                         ->lockForUpdate()
                         ->first();
 
@@ -1449,6 +1449,13 @@ class RoomController extends Controller {
             ], 401);
         }
 
+        if (!Room::publicVisible()->whereKey($room->id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This property is not available for enquiry.',
+            ], 404);
+        }
+
         $validated = $request->validate([
             'enquiry_type'        => 'required|in:general,site_visit,loan_assistance,offer_price,contact_unlock',
             'preferred_date'      => 'nullable|date|after_or_equal:today',
@@ -1458,18 +1465,23 @@ class RoomController extends Controller {
             'message'             => 'nullable|string|max:1000',
         ]);
 
-        $enquiry = Enquiry::create([
-            'user_id'             => Auth::id(),
-            'room_id'             => $room->id,
+        $enquiry = Enquiry::firstOrNew([
+            'user_id' => Auth::id(),
+            'room_id' => $room->id,
+        ]);
+        $enquiry->fill([
             'enquiry_type'        => $validated['enquiry_type'],
             'preferred_date'      => $validated['preferred_date'] ?? null,
             'preferred_time_slot' => $validated['preferred_time_slot'] ?? null,
             'offer_amount'        => $validated['offer_amount'] ?? null,
             'need_home_loan'      => $request->boolean('need_home_loan'),
             'message'             => $validated['message'] ?? null,
-            'status'              => 'new',
-            'unlocked'            => false,
+            'status'              => $enquiry->exists ? $enquiry->status : 'new',
         ]);
+        if (!$enquiry->exists) {
+            $enquiry->unlocked = false;
+        }
+        $enquiry->save();
 
         \App\Services\NotificationService::notifyPropertyEnquiryReceived(Auth::user(), $room, $enquiry);
 

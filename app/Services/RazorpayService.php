@@ -70,6 +70,19 @@ class RazorpayService
             throw new RuntimeException('Payment amount must be greater than zero.');
         }
 
+        if ($payment->gateway_order_id) {
+            if ($idempotencyKey !== null && $payment->idempotency_key !== $idempotencyKey) {
+                $payment->update(['idempotency_key' => $idempotencyKey]);
+            }
+
+            return [
+                'order_id' => $payment->gateway_order_id,
+                'amount'   => $amount,
+                'currency' => 'INR',
+                'key'      => $this->getKey(),
+            ];
+        }
+
         $order = $api->order->create([
             'receipt'         => 'payment_' . $payment->id,
             'amount'          => $amountPaise,

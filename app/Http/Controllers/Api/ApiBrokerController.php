@@ -238,7 +238,7 @@ class ApiBrokerController extends BaseApiController
                     ->where(function ($q) {
                         $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
                     })
-                    ->where('type', 'listing')
+                    ->whereIn('type', ['listing', 'paid'])
                     ->first();
                 if ($credit) {
                     $credit->decrement('credits_remaining');
@@ -286,7 +286,7 @@ class ApiBrokerController extends BaseApiController
     public function profile()
     {
         $broker = Auth::user();
-        return $this->sendSuccess($broker);
+        return $this->sendSuccess(new \App\Http\Resources\UserResource($broker));
     }
 
     /**

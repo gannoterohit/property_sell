@@ -11,7 +11,7 @@ class AdminPermission
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
-        if (!$user || $user->role !== 'admin' || !$user->is_staff_active) {
+        if (!$user || $user->role !== 'admin' || !$user->is_staff_active || $user->is_blocked) {
             if ($request->expectsJson()) {
                 return response()->json(['status' => 'error', 'message' => 'This admin account is inactive or disabled.'], 403);
             }
@@ -42,15 +42,16 @@ class AdminPermission
         }
 
         $permission = $this->permissionFor($request);
-        if ($permission && !$user->hasAdminPermission($permission)) {
+        if (!$permission || !$user->hasAdminPermission($permission)) {
+            $label = $permission ?: $request->route()?->getName() ?: 'this action';
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'status' => 'error',
                     'success' => false,
-                    'message' => "Access Denied: You do not have '{$permission}' permission.",
+                    'message' => "Access Denied: You do not have '{$label}' permission.",
                 ], 403);
             }
-            abort(403, "Access Denied: You do not have permission for [{$permission}].");
+            abort(403, "Access Denied: You do not have permission for [{$label}].");
         }
 
         return $next($request);
@@ -68,6 +69,7 @@ class AdminPermission
         if ($route === 'admin.rooms.verify') return 'properties.verify';
         if ($route === 'admin.rooms.reject') return 'properties.reject';
         if ($route === 'admin.rooms.toggle-status') return 'properties.publish';
+        if ($route === 'admin.rooms.moderation-action') return 'properties.approve';
         if ($route === 'admin.rooms.destroy') return 'properties.delete';
         if ($route === 'admin.rooms.bulk') {
             $action = $request->input('bulk_action');
@@ -77,6 +79,9 @@ class AdminPermission
             return 'properties.edit';
         }
         if ($route === 'admin.rooms.list' || $route === 'admin.all-rooms' || $route === 'admin.rooms.show') return 'properties.view';
+        if (str_starts_with($route, 'admin.rooms') || str_starts_with($route, 'admin.room-options') || str_starts_with($route, 'admin.property-types') || str_starts_with($route, 'admin.property-categories') || str_starts_with($route, 'admin.rejection-reasons')) {
+            return $write ? 'properties.edit' : 'properties.view';
+        }
 
         // Granular Colonies operations
         if ($route === 'admin.colonies.create' || $route === 'admin.colonies.store') return 'colonies.create';
@@ -92,8 +97,12 @@ class AdminPermission
         if ($route === 'admin.users.create' || $route === 'admin.users.store' || $route === 'admin.owners.create' || $route === 'admin.owners.store') return 'users.create';
         if ($route === 'admin.users.edit' || $route === 'admin.users.update' || $route === 'admin.owners.edit' || $route === 'admin.owners.update') return 'users.edit';
         if ($route === 'admin.users.toggleBlock' || $route === 'admin.owners.toggleBlock') return 'users.block';
+        if ($route === 'admin.members.walletAdjust') return 'users.edit';
+        if ($route === 'admin.members.notes' || $route === 'admin.members.restore') return 'users.edit';
+        if ($route === 'admin.members.sendDirectMessage') return 'support.manage';
+        if ($route === 'admin.owners.remind-kyc') return 'users.verify';
         if ($route === 'admin.users.destroy' || $route === 'admin.owners.destroy') return 'users.delete';
-        if ($route === 'admin.users' || $route === 'admin.owners' || $route === 'admin.members.index' || str_starts_with($route, 'admin.users.detail') || str_starts_with($route, 'admin.owners.detail')) return 'users.view';
+        if ($route === 'admin.users' || $route === 'admin.owners' || $route === 'admin.members.index' || str_starts_with($route, 'admin.users.detail') || str_starts_with($route, 'admin.owners.detail') || str_starts_with($route, 'admin.members')) return $write ? 'users.edit' : 'users.view';
 
         // Granular Brokers operations
         if ($route === 'admin.brokers.approve') return 'brokers.approve';
@@ -106,7 +115,7 @@ class AdminPermission
 
         // Granular Leads & Contact Unlocks
         if ($route === 'admin.unlocks.export') return 'leads.export';
-        if ($route === 'admin.unlocks.index') return 'leads.view';
+        if (str_starts_with($route, 'admin.unlocks')) return $write ? 'leads.manage' : 'leads.view';
 
         // Granular Payments & Finance
         if ($route === 'admin.payments.export') return 'payments.export';
@@ -115,7 +124,7 @@ class AdminPermission
 
         // Granular Administration & Staff
         if ($route === 'admin.staff.store') return 'staff.create';
-        if ($route === 'admin.staff.update' || $route === 'admin.staff.toggle') return 'staff.edit';
+        if ($route === 'admin.staff.update' || $route === 'admin.staff.toggle' || $route === 'admin.staff.updateScope') return $route === 'admin.staff.updateScope' ? 'staff.assign' : 'staff.edit';
         if ($route === 'admin.staff.destroy') return 'staff.delete';
         if (str_starts_with($route, 'admin.staff.assign')) return 'staff.assign';
         if (str_starts_with($route, 'admin.staff')) return 'staff.view';
@@ -141,9 +150,11 @@ class AdminPermission
         if ($route === 'admin.data-maintenance.backup') return 'data.backup';
         if ($route === 'admin.maintenance.update') return 'settings.maintenance';
         if (str_starts_with($route, 'admin.maintenance')) return 'settings.maintenance';
-        if (str_starts_with($route, 'admin.settings') || str_starts_with($route, 'admin.data-maintenance') || str_starts_with($route, 'admin.data-tools') || str_starts_with($route, 'admin.cities')) return 'settings.view';
+        if (str_starts_with($route, 'admin.data-maintenance') || str_starts_with($route, 'admin.data-tools')) return $write ? 'data.backup' : 'settings.view';
+        if (str_starts_with($route, 'admin.cities')) return $write ? 'settings.general' : 'settings.view';
+        if (str_starts_with($route, 'admin.settings') || str_starts_with($route, 'admin.settings-history')) return $write ? 'settings.general' : 'settings.view';
 
-        if ($route === 'admin.dashboard') return 'dashboard.view';
+        if ($route === 'admin.dashboard' || $route === 'admin.search' || $route === 'admin.system-health.index') return 'dashboard.view';
 
         return null;
     }

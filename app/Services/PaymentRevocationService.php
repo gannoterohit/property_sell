@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\BrokerListingCredit;
 use App\Models\CouponUsage;
 use App\Models\Enquiry;
 use App\Models\Offer;
 use App\Models\Payment;
 use App\Models\Room;
 use App\Models\Subscription;
+use App\Models\SubscriptionUsage;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -61,8 +64,41 @@ class PaymentRevocationService
                 }
             }
 
+            if ($payment->gateway === 'wallet' && (float) $payment->amount > 0) {
+                User::whereKey($payment->user_id)->increment('wallet_balance', (float) $payment->amount);
+            }
+
+            if ($payment->type === 'unlock' && $payment->gateway === 'free_credit') {
+                User::whereKey($payment->user_id)->increment('free_unlocks', 1);
+            }
+
+            if (in_array($payment->type, ['listing', 'broker_listing', 'unlock'], true) && $payment->reference_id) {
+                SubscriptionUsage::where('user_id', $payment->user_id)
+                    ->where('room_id', $payment->reference_id)
+                    ->when($payment->type === 'unlock', fn ($q) => $q->where('usage_type', 'contact'))
+                    ->when($payment->type !== 'unlock', fn ($q) => $q->where('usage_type', 'listing'))
+                    ->delete();
+            }
+
+            if ($payment->type === 'subscription') {
+                BrokerListingCredit::where('broker_id', $payment->user_id)
+                    ->where('source', 'subscription')
+                    ->where('notes', 'like', '%subscription #' . $payment->reference_id . '%')
+                    ->update(['credits_remaining' => 0]);
+            }
+
             // 5. Revert coupon usage if applied
-            $usage = CouponUsage::where('used_in_id', $payment->reference_id)->first();
+            $usage = CouponUsage::query()
+                ->where(function ($query) use ($payment) {
+                    $query->where(function ($inner) use ($payment) {
+                        $inner->where('used_in_id', $payment->id)
+                            ->where('used_in_type', $payment->type);
+                    })->orWhere(function ($inner) use ($payment) {
+                        $inner->where('used_in_id', $payment->reference_id)
+                            ->whereIn('used_in_type', [$payment->type, 'subscription', 'unlock']);
+                    });
+                })
+                ->first();
             if ($usage) {
                 Offer::whereKey($usage->offer_id)->decrement('uses_count');
                 $usage->delete();

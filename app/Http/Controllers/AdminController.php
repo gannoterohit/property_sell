@@ -496,6 +496,9 @@ class AdminController extends Controller
                 $q->where('user_id', $user->id)->orWhere('broker_id', $user->id);
             })->where('status', 'active')->update(['status' => 'inactive']);
 
+            $user->tokens()->delete();
+            $user->forceFill(['force_logout_at' => now()])->save();
+
             \Illuminate\Support\Facades\Log::warning("User #{$user->id} blocked. All active listings automatically frozen.");
         }
 

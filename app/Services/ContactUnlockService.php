@@ -72,28 +72,30 @@ class ContactUnlockService
             ];
         }
 
-        // 4. Check if already unlocked
-        $existingEnquiry = Enquiry::where('user_id', $user->id)
-            ->where('room_id', $room->id)
-            ->where('unlocked', true)
-            ->first();
-
-        if ($existingEnquiry) {
-            return [
-                'success' => true,
-                'status'  => 'already_unlocked',
-                'code'    => 200,
-                'message' => 'Contact already unlocked.',
-                'data'    => [
-                    'contact'          => $contact,
-                    'already_unlocked' => true,
-                    'safety_notice'    => self::SAFETY_DISCLAIMER,
-                ],
-            ];
-        }
-
         DB::beginTransaction();
         try {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            $existingEnquiry = Enquiry::where('user_id', $user->id)
+                ->where('room_id', $room->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingEnquiry && $existingEnquiry->unlocked) {
+                DB::commit();
+                return [
+                    'success' => true,
+                    'status'  => 'already_unlocked',
+                    'code'    => 200,
+                    'message' => 'Contact already unlocked.',
+                    'data'    => [
+                        'contact'          => $contact,
+                        'already_unlocked' => true,
+                        'safety_notice'    => self::SAFETY_DISCLAIMER,
+                    ],
+                ];
+            }
+
             // 5. Free-launch mode (unlock fee disabled)
             $unlockFeeEnabled = filter_var(Setting::get('unlock_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
             if (!$unlockFeeEnabled) {
@@ -144,9 +146,10 @@ class ContactUnlockService
                 if ($remaining > 0 || $totalContacts === -1) {
                     SubscriptionUsage::create([
                         'subscription_id' => $activeSubscription->id,
+                        'user_id'         => $user->id,
+                        'room_id'         => $room->id,
                         'usage_type'      => 'contact',
-                        'reference_id'    => $room->id,
-                        'description'     => 'Unlocked contact for room #' . $room->id,
+                        'used_at'         => now(),
                     ]);
 
                     $payment = Payment::create([
@@ -183,10 +186,6 @@ class ContactUnlockService
             }
 
             // 7. Free referral credits check (pessimistic lock)
-            // Use firstOrFail so a race/concurrent delete of the user surfaces a
-            // clean exception instead of a cryptic null-dereference 500 error.
-            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
-
             if ($lockedUser->free_unlocks > 0) {
                 $lockedUser->decrement('free_unlocks', 1);
                 $lockedUser->refresh();

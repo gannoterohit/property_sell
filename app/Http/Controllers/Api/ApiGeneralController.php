@@ -182,7 +182,7 @@ class ApiGeneralController extends BaseApiController
 
         return $this->sendSuccess([
             'title'   => ucwords(str_replace('-', ' ', $slug)),
-            'content' => $content
+            'content' => \App\Services\HtmlSanitizer::clean((string) $content),
         ]);
     }
 

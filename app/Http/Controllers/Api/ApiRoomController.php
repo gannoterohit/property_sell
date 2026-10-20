@@ -333,7 +333,7 @@ class ApiRoomController extends BaseApiController
             ], 422);
         }
 
-        $purpose = $request->input('listing_purpose', 'rent');
+        $purpose = $request->input('purpose', $request->input('listing_purpose', 'rent'));
         if ($purpose === 'sell' && !\App\Models\Setting::isSellEnabled()) {
             return $this->sendError('Property sale module is currently disabled by administrator.', [], 403);
         }
@@ -1153,18 +1153,23 @@ class ApiRoomController extends BaseApiController
 
         $user = Auth::user();
 
-        $enquiry = Enquiry::create([
-            'user_id'             => $user->id,
-            'room_id'             => $room->id,
+        $enquiry = Enquiry::firstOrNew([
+            'user_id' => $user->id,
+            'room_id' => $room->id,
+        ]);
+        $enquiry->fill([
             'enquiry_type'        => $request->input('enquiry_type'),
             'preferred_date'      => $request->input('preferred_date'),
             'preferred_time_slot' => $request->input('preferred_time_slot'),
             'offer_amount'        => $request->input('offer_amount'),
             'need_home_loan'      => $request->boolean('need_home_loan'),
             'message'             => $request->input('message'),
-            'status'              => 'new',
-            'unlocked'            => false,
+            'status'              => $enquiry->exists ? $enquiry->status : 'new',
         ]);
+        if (!$enquiry->exists) {
+            $enquiry->unlocked = false;
+        }
+        $enquiry->save();
 
         \App\Services\NotificationService::notifyPropertyEnquiryReceived($user, $room, $enquiry);
 

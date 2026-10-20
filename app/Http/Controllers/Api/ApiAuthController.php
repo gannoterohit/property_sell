@@ -99,6 +99,9 @@ class ApiAuthController extends BaseApiController
         if ($existingUser && $existingUser->is_blocked) {
             return $this->sendError('Your account has been blocked.', [], 403);
         }
+        if ($existingUser && $existingUser->role === 'admin') {
+            return $this->sendError('Administrators must use the admin email and password login.', [], 403);
+        }
 
         $result = $this->otpAuthService->sendOtp($email, $phone, $existingUser);
 
@@ -145,21 +148,8 @@ class ApiAuthController extends BaseApiController
         // Find user
         $user = $this->otpAuthService->findUser($email, $phone);
 
-        // Auto-register if user not found
         if (!$user) {
-            if (!Setting::isEnabled('registration_enabled', true)) {
-                return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
-            }
-
-            $user = User::create([
-                'name'              => 'User',
-                'email'             => $email ?: null,
-                'phone'             => $phone ?: null,
-                'role'              => 'user',
-                'password'          => Hash::make(Str::random(64)),
-                'email_verified_at' => $email ? now() : null,
-            ]);
-            \App\Services\NotificationService::notifyWelcome($user);
+            return $this->sendError('Account not found. Please register first.', [], 404);
         }
 
         if ($user->is_blocked) {
@@ -385,6 +375,9 @@ class ApiAuthController extends BaseApiController
 
         if ($user && $user->is_blocked) {
             return $this->sendError('Your account has been suspended. Please contact support.', [], 403);
+        }
+        if ($user && $user->role === 'admin') {
+            return $this->sendError('Administrators must use the admin email and password login.', [], 403);
         }
 
         $tokenResult = $user->createToken('flutter_app')->plainTextToken;

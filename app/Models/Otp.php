@@ -124,4 +124,33 @@ class Otp extends Model
             return true;
         });
     }
+
+    public static function generateForIdentifier(string $identifier): string
+    {
+        return filter_var($identifier, FILTER_VALIDATE_EMAIL)
+            ? self::generate($identifier)
+            : self::generateForPhone($identifier);
+    }
+
+    public static function saveForIdentifier(string $identifier, string $code): void
+    {
+        $isEmail = (bool) filter_var($identifier, FILTER_VALIDATE_EMAIL);
+        $clean = $isEmail
+            ? strtolower(trim($identifier))
+            : (string) preg_replace('/[^0-9]/', '', $identifier);
+
+        self::query()
+            ->where('identifier', $clean)
+            ->orWhere('phone', $clean)
+            ->orWhere('email', $clean)
+            ->delete();
+
+        self::create([
+            'email'      => $isEmail ? $clean : null,
+            'phone'      => $isEmail ? null : $clean,
+            'identifier' => $clean,
+            'code'       => Hash::make((string) $code),
+            'expires_at' => now()->addMinutes(10),
+        ]);
+    }
 }

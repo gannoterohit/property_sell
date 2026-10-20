@@ -100,12 +100,12 @@ class PurgeRoomsAndRelatedData extends Command
         $this->table(
             ['Item', 'Count'],
             [
-                ['Rooms to delete', $roomCount],
-                ['Payments to delete', count($paymentIds)],
-                ['Unlock / enquiry payments', count($enquiryPaymentIds)],
-                ['Booking payments', count($bookingPaymentIds)],
-                ['Listing payments', count($listingPaymentIds)],
-                ['Payments referencing room IDs', count($referencePaymentIds)],
+                ['Rooms to delete (soft)', $roomCount],
+                ['Payments kept for audit', count($paymentIds)],
+                ['Unlock / enquiry payments kept', count($enquiryPaymentIds)],
+                ['Booking payments kept', count($bookingPaymentIds)],
+                ['Listing payments kept', count($listingPaymentIds)],
+                ['Payments referencing room IDs kept', count($referencePaymentIds)],
                 ['Analytics events referencing rooms', $analyticsEventCount],
             ]
         );
@@ -116,17 +116,13 @@ class PurgeRoomsAndRelatedData extends Command
             return 0;
         }
 
-        if (! $this->confirm('This will permanently delete the selected rooms and related data. Continue?')) {
+        if (! $this->confirm('This will soft-delete the selected rooms. Payment records will be kept. Continue?')) {
             $this->info('No changes were made.');
 
             return 0;
         }
 
-        DB::transaction(function () use ($roomIds, $paymentIds) {
-            if (! empty($paymentIds)) {
-                Payment::whereIn('id', $paymentIds)->delete();
-            }
-
+        DB::transaction(function () use ($roomIds) {
             AnalyticsEvent::whereIn('room_id', $roomIds)->delete();
 
             Room::whereIn('id', $roomIds)->chunkById(100, function ($rooms) {
@@ -137,7 +133,7 @@ class PurgeRoomsAndRelatedData extends Command
             });
         });
 
-        $this->info('Deleted '.$roomCount.' rooms and related records.');
+        $this->info('Soft-deleted '.$roomCount.' rooms. Payment records were not deleted.');
 
         return 0;
     }

@@ -33,39 +33,38 @@ class ApiPaymentController extends BaseApiController
                 return $this->sendError('Payment gateway is not configured. Please contact support.', [], 503);
             }
 
-            $payment = Payment::whereKey($request->payment_record_id)
-                ->where('user_id', Auth::id())
-                ->where('status', 'pending')
-                ->firstOrFail();
+            $orderData = DB::transaction(function () use ($request) {
+                $payment = Payment::whereKey($request->payment_record_id)
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'pending')
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-            $existing = Payment::where('user_id', Auth::id())
-                ->where('idempotency_key', $request->idempotency_key)
-                ->where('id', '<>', $payment->id)
-                ->first();
+                $existing = Payment::where('user_id', Auth::id())
+                    ->where('idempotency_key', $request->idempotency_key)
+                    ->where('id', '<>', $payment->id)
+                    ->lockForUpdate()
+                    ->first();
 
-            if ($existing) {
-                return $this->sendError('Idempotency key has already been used.', [], 409);
-            }
+                if ($existing) {
+                    throw new \RuntimeException('IDEMPOTENCY_CONFLICT');
+                }
 
-            if ($payment->idempotency_key === $request->idempotency_key && $payment->gateway_order_id) {
-                return $this->sendSuccess([
-                    'order_id'   => $payment->gateway_order_id,
-                    'payment_id' => $payment->id,
-                    'amount'     => $payment->amount,
-                    'key'        => $this->razorpayService->getKey(),
-                ], 'Order already created');
-            }
-
-            $orderData = $this->razorpayService->createOrder($payment, $request->idempotency_key);
+                return $this->razorpayService->createOrder($payment, $request->idempotency_key);
+            });
 
             return $this->sendSuccess([
                 'order_id'   => $orderData['order_id'],
-                'payment_id' => $payment->id,
+                'payment_id' => (int) $request->payment_record_id,
                 'amount'     => $orderData['amount'],
                 'key'        => $orderData['key'],
             ], 'Order created successfully');
 
         } catch (\Throwable $e) {
+            if ($e->getMessage() === 'IDEMPOTENCY_CONFLICT') {
+                return $this->sendError('Idempotency key has already been used.', [], 409);
+            }
+
             return $this->sendError(
                 config('app.debug') ? 'Failed to create order: ' . $e->getMessage() : 'Failed to create order'
             );

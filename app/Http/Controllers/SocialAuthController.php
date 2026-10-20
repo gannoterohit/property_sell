@@ -132,10 +132,13 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->with('status', 'Your account has been blocked. Please contact support.');
         }
 
+        if ($user->role === 'admin') {
+            return redirect()->route('login')->with('status', 'Administrators must use the admin login page.');
+        }
+
         Auth::login($user, true);
 
         return match ($user->role) {
-            'admin' => redirect()->route('admin.dashboard'),
             'broker' => redirect()->route('agent.dashboard'),
             'owner' => redirect()->route('owner.dashboard'),
             default => redirect()->intended(route('home')),

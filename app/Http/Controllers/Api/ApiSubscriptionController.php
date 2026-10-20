@@ -174,6 +174,8 @@ class ApiSubscriptionController extends BaseApiController
                 ]);
 
                 $appliedOffer->recordUsage($user->id, 'subscription', $subscription->id, $originalPrice, $discountAmount);
+                $subscription->update(['payment_id' => $payment->id]);
+                app(\App\Services\PaymentFulfillmentService::class)->grantBrokerListingCredits($payment, $subscription->load('plan'));
 
                 DB::commit();
                 \App\Services\NotificationService::notifyPaymentSuccess($user, $payment);
@@ -211,6 +213,9 @@ class ApiSubscriptionController extends BaseApiController
                 if ($appliedOffer) {
                     $appliedOffer->recordUsage($user->id, 'subscription', $subscription->id, $originalPrice, $discountAmount);
                 }
+
+                $subscription->update(['payment_id' => $payment->id]);
+                app(\App\Services\PaymentFulfillmentService::class)->grantBrokerListingCredits($payment, $subscription->load('plan'));
 
                 DB::commit();
                 \App\Services\NotificationService::notifyPaymentSuccess($user, $payment);

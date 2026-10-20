@@ -13,7 +13,7 @@ class BlogResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
-            'content' => $this->content,
+            'content' => \App\Services\HtmlSanitizer::clean($this->content),
             'image_url' => $this->image ? asset('storage/' . $this->image) : null,
             'created_at' => $this->created_at,
         ];

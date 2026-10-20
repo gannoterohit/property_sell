@@ -93,7 +93,7 @@ class ListingPaymentService
                     ->where(function ($q) {
                         $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
                     })
-                    ->where('type', 'listing')
+                    ->whereIn('type', ['listing', 'paid'])
                     ->lockForUpdate()
                     ->first();
 
@@ -142,9 +142,10 @@ class ListingPaymentService
                 if ($remaining > 0 || $totalListings === -1) {
                     SubscriptionUsage::create([
                         'subscription_id' => $activeSubscription->id,
+                        'user_id'         => $user->id,
+                        'room_id'         => $room->id,
                         'usage_type'      => 'listing',
-                        'reference_id'    => $room->id,
-                        'description'     => 'Listed room #' . $room->id,
+                        'used_at'         => now(),
                     ]);
 
                     $payment = Payment::create([
@@ -254,7 +255,7 @@ class ListingPaymentService
                 ->where(function ($q) {
                     $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
                 })
-                ->where('type', 'listing')
+                ->whereIn('type', ['listing', 'paid'])
                 ->lockForUpdate()
                 ->first();
 

@@ -126,6 +126,8 @@ class SubscriptionController extends Controller
                 ]);
 
                 $appliedOffer->recordUsage($user->id, 'subscription', $subscription->id, $originalPrice, $discountAmount);
+                $subscription->update(['payment_id' => $payment->id]);
+                app(\App\Services\PaymentFulfillmentService::class)->grantBrokerListingCredits($payment, $subscription->load('plan'));
 
                 DB::commit();
 
@@ -171,6 +173,9 @@ class SubscriptionController extends Controller
                 if ($appliedOffer) {
                     $appliedOffer->recordUsage($user->id, 'subscription', $subscription->id, $originalPrice, $discountAmount);
                 }
+
+                $subscription->update(['payment_id' => $payment->id]);
+                app(\App\Services\PaymentFulfillmentService::class)->grantBrokerListingCredits($payment, $subscription->load('plan'));
 
                 DB::commit();
 
