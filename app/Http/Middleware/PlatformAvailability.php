@@ -82,7 +82,7 @@ class PlatformAvailability
         }
 
         // Feature Toggle: Colonies & Townships Module hard block
-        if (!$this->enabled('module_colonies_enabled', true) && ($request->routeIs('colonies.*', 'colony.*') || $request->is('colonies', 'colonies/*', 'api/v1/colonies*'))) {
+        if (!$this->enabled('module_colonies_enabled', true) && ($request->routeIs('colonies.*', 'colony.*', 'agent.colonies.*') || $request->is('colonies', 'colonies/*', 'agent/colonies', 'agent/colonies/*', 'api/v1/colonies*', 'api/v1/broker/colonies*'))) {
             return $this->unavailable($request, 'colonies');
         }
 

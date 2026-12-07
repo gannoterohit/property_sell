@@ -197,12 +197,13 @@
         
         @if($hOn('home_trust_strip_enabled', '1'))
         @php
-            $trustCards = [
+            $coloniesOn = \App\Models\Setting::isColoniesEnabled();
+            $trustCards = array_values(array_filter([
                 [1, 'fa-shield-halved', 'bg-emerald-50 text-emerald-600 border border-emerald-200', '100% Verified Listings', 'Audited by our local ground team'],
                 [2, 'fa-handshake-slash', 'bg-teal-50 text-teal-600 border border-teal-200', 'Zero Brokerage Options', 'Connect directly with owners'],
-                [3, 'fa-building-circle-check', 'bg-purple-50 text-purple-600 border border-purple-200', 'RERA Approved Colonies', 'Verified plots & townships'],
+                $coloniesOn ? [3, 'fa-building-circle-check', 'bg-purple-50 text-purple-600 border border-purple-200', 'RERA Approved Colonies', 'Verified plots & townships'] : null,
                 [4, 'fa-comments text-blue-600', 'bg-blue-50 text-blue-600 border border-blue-200', 'Direct Instant Chat & Call', 'No middlemen, no hidden fees'],
-            ];
+            ]));
         @endphp
         <div class="hero-trust-strip">
             @foreach($trustCards as [$tIdx, $tIcon, $tIconCls, $tDefTitle, $tDefDesc])
