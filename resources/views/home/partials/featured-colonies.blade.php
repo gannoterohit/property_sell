@@ -1,4 +1,4 @@
-@if(isset($featuredColonies) && $featuredColonies->count() > 0)
+@if(\App\Models\Setting::isColoniesEnabled() && isset($featuredColonies) && $featuredColonies->count() > 0)
 <section class="market-section py-14 bg-white">
     <div class="market-wrap">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">

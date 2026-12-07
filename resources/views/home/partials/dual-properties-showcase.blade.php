@@ -1,3 +1,9 @@
+@php
+    $rentOn = \App\Models\Setting::isRentEnabled();
+    $sellOn = \App\Models\Setting::isSellEnabled();
+    $defaultShowcaseTab = $rentOn ? 'rent' : 'sell';
+@endphp
+@if($rentOn || $sellOn)
 <section class="market-section py-14 bg-slate-50/70 border-y border-slate-200/80">
     <div class="market-wrap">
         <!-- Section Header with Interactive Purpose Switcher Tabs -->
@@ -13,6 +19,7 @@
             </div>
 
             <!-- Modern Segmented Tabs -->
+            @if($rentOn && $sellOn)
             <div class="flex items-center gap-1 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm self-start sm:self-auto">
                 <button type="button" onclick="switchShowcaseTab('rent')" id="tabBtnRent" class="px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
                     <i class="fas fa-key text-[11px]"></i>
@@ -25,9 +32,11 @@
                     <span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]">{{ $sellRooms->count() }}</span>
                 </button>
             </div>
+            @endif
         </div>
 
         <!-- Tab Panel 1: Rent Properties (Full-Width 4-Column Responsive Grid) -->
+        @if($rentOn)
         <div id="showcaseRentPanel" class="showcase-tab-content">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($rentRooms as $room)
@@ -110,9 +119,11 @@
                 </a>
             </div>
         </div>
+        @endif
 
         <!-- Tab Panel 2: Sell / Buy Properties (Full-Width 4-Column Responsive Grid) -->
-        <div id="showcaseSellPanel" class="showcase-tab-content hidden">
+        @if($sellOn)
+        <div id="showcaseSellPanel" class="showcase-tab-content {{ $defaultShowcaseTab === 'sell' ? '' : 'hidden' }}">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($sellRooms as $room)
                     @php
@@ -188,8 +199,10 @@
                 </a>
             </div>
         </div>
+        @endif
     </div>
 </section>
+@endif
 
 <script>
 function switchShowcaseTab(tab) {
@@ -197,6 +210,7 @@ function switchShowcaseTab(tab) {
     const sellPanel = document.getElementById('showcaseSellPanel');
     const tabBtnRent = document.getElementById('tabBtnRent');
     const tabBtnSell = document.getElementById('tabBtnSell');
+    if (!rentPanel || !sellPanel || !tabBtnRent || !tabBtnSell) return;
 
     if (tab === 'rent') {
         rentPanel.classList.remove('hidden');

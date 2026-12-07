@@ -97,7 +97,7 @@
                                 <i class="fas fa-building text-sky-500"></i> Property Type
                             </label>
                             <select id="property_type_id" name="property_type_id">
-                                <option value="">All Types (Flats, Houses, PGs)</option>
+                                <option value="">All Property Types</option>
                                 @foreach($propertyTypes as $type)
                                     <option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>
                                 @endforeach
@@ -127,7 +127,7 @@
                                 <i class="fas fa-users text-amber-500"></i> Suitable For
                             </label>
                             <select id="tenant_type" name="tenant_type[]" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
-                                <option value="">Any (Family / Bachelor / Girls / Boys)</option>
+                                <option value="">Any</option>
                                 @foreach(\App\Models\RoomOption::optionsFor('tenant_type') as $option)
                                     <option value="{{ $option->id }}">{{ $option->label }}</option>
                                 @endforeach
@@ -160,8 +160,8 @@
                 <!-- Quick Filter Tag Chips -->
                 @if($hOn('home_hero_popular_chips_enabled', '1'))
                 @php
-                    $rawChips = $hVal('home_hero_popular_chips', "2 BHK Flats | 2 BHK\nVerified Owners | ?purpose=rent&is_featured=1\nHouse For Sale | ?purpose=sell\nTownships & Plots | /colonies\nFurnished PGs | PG");
-                    $chipLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $rawChips))));
+                    $rawChips = trim((string) \App\Models\Setting::get('home_hero_popular_chips', ''));
+                    $chipLines = $rawChips !== '' ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $rawChips)))) : [];
                 @endphp
                 @if(count($chipLines))
                 <div class="hero-quick-chips">

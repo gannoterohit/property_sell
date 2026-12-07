@@ -1300,7 +1300,7 @@
                                         <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
                                     </span>
                                 </label>
-                                <textarea name="home_hero_popular_chips" rows="5" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 bg-gray-50 focus:bg-white text-xs font-mono text-gray-900">{{ $lVal('home_hero_popular_chips', "2 BHK Flats | 2 BHK\nVerified Owners | ?purpose=rent&is_featured=1\nHouse For Sale | ?purpose=sell\nTownships & Plots | /colonies\nFurnished PGs | PG") }}</textarea>
+                                <textarea name="home_hero_popular_chips" rows="5" placeholder="2 BHK Flats | 2 BHK&#10;House For Sale | ?purpose=sell&#10;Townships & Plots | /colonies" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 bg-gray-50 focus:bg-white text-xs font-mono text-gray-900">{{ $lVal('home_hero_popular_chips', '') }}</textarea>
                             </div>
                         </div>
                     </div>
