@@ -117,13 +117,28 @@ class AdminController extends Controller
         $propertyTypes = \App\Models\PropertyType::cachedActive();
         $propertyCategories = \App\Models\PropertyCategory::with('propertyType:id,name')->where('status', true)->orderBy('property_type_id')->orderBy('name')->get(['id', 'property_type_id', 'name']);
 
+        $commercialTypeIds = $propertyTypes->whereIn('slug', ['shop', 'office', 'showroom', 'warehouse'])->pluck('id')->all();
+        $plotTypeIds = $propertyTypes->filter(fn ($t) => str_contains((string) $t->slug, 'plot') || str_contains((string) $t->slug, 'land'))->pluck('id')->all();
+
+        $commercialSql = count($commercialTypeIds) ? 'property_type_id IN (' . implode(',', array_map('intval', $commercialTypeIds)) . ')' : '0 = 1';
+        $plotSql = count($plotTypeIds) ? 'property_type_id IN (' . implode(',', array_map('intval', $plotTypeIds)) . ')' : '0 = 1';
+
+        $agg = Room::selectRaw("
+            COUNT(*) as all_count,
+            SUM(CASE WHEN purpose = 'rent' THEN 1 ELSE 0 END) as rent_count,
+            SUM(CASE WHEN purpose = 'sell' THEN 1 ELSE 0 END) as sell_count,
+            SUM(CASE WHEN {$commercialSql} THEN 1 ELSE 0 END) as commercial_count,
+            SUM(CASE WHEN {$plotSql} THEN 1 ELSE 0 END) as plots_count,
+            SUM(CASE WHEN listing_status = 'pending' THEN 1 ELSE 0 END) as pending_count
+        ")->first();
+
         $counts = [
-            'all'        => Room::count(),
-            'rent'       => Room::where('purpose', 'rent')->count(),
-            'sell'       => Room::where('purpose', 'sell')->count(),
-            'commercial' => Room::whereHas('propertyType', fn ($q) => $q->whereIn('slug', ['shop', 'office', 'showroom', 'warehouse']))->count(),
-            'plots'      => Room::whereHas('propertyType', fn ($q) => $q->where('slug', 'like', '%plot%')->orWhere('slug', 'like', '%land%'))->count(),
-            'pending'    => Room::where('listing_status', 'pending')->count(),
+            'all'        => (int) ($agg->all_count ?? 0),
+            'rent'       => (int) ($agg->rent_count ?? 0),
+            'sell'       => (int) ($agg->sell_count ?? 0),
+            'commercial' => (int) ($agg->commercial_count ?? 0),
+            'plots'      => (int) ($agg->plots_count ?? 0),
+            'pending'    => (int) ($agg->pending_count ?? 0),
         ];
 
         return view('admin.rooms.index', compact('allrooms', 'rejectionReasons', 'cities', 'propertyTypes', 'propertyCategories', 'counts'));

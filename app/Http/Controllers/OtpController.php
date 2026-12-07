@@ -5,9 +5,6 @@ use Illuminate\Http\Request;
 use App\Models\Otp;
 use App\Models\User;
 use App\Models\Setting;
-use App\Mail\OtpMail;
-use App\Services\SmsService;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -73,7 +70,7 @@ class OtpController extends Controller
     }
 
     /**
-     * Verify OTP for login — accepts email OR phone identifier
+     * Verify OTP for login â€” accepts email OR phone identifier
      */
     public function verifyLoginOtp(Request $request)
     {

@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\PropertyType;
 use App\Models\Room;
-use App\Models\RoomDraft;
 use App\Models\RoomOption;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class BrokerRoomController extends Controller
 {

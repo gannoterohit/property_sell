@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\CmsPage;
 use App\Models\HowItWorksItem;
 use App\Models\Setting;

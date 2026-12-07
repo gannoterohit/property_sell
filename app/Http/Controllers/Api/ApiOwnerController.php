@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Room;
 use App\Models\Enquiry;
-use App\Models\Wishlist;
 use App\Http\Resources\RoomResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 class ApiOwnerController extends BaseApiController
 {
     /**
-     * Owner Dashboard — full stats + recent rooms
+     * Owner Dashboard â€” full stats + recent rooms
      */
     public function dashboard()
     {

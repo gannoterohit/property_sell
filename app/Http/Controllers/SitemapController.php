@@ -7,7 +7,6 @@ use App\Models\CmsPage;
 use App\Models\Blog;
 use App\Models\City;
 use App\Models\Setting;
-use Illuminate\Http\Request;
 
 class SitemapController extends Controller
 {

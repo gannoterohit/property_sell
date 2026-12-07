@@ -10,8 +10,6 @@ use App\Models\RoomOption;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class ColonyController extends Controller
 {

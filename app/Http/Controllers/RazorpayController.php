@@ -2,13 +2,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Razorpay\Api\Api;
 use App\Models\Payment;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Models\Enquiry;
 use App\Models\Room;
 use App\Models\Subscription;
 use App\Models\User;
@@ -102,7 +100,7 @@ class RazorpayController extends Controller
 
         \DB::beginTransaction();
         try {
-            // Update payment record — order ID must match the pending record
+            // Update payment record â€” order ID must match the pending record
             $payment = Payment::where('id', $dbPaymentId)
                 ->where('user_id', Auth::id())
                 ->lockForUpdate()

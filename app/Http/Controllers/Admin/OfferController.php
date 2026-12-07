@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\CouponUsage;
 use App\Models\Offer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class OfferController extends Controller
 {

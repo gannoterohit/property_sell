@@ -8,7 +8,6 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class SubscriptionController extends Controller
 {
@@ -135,7 +134,7 @@ class SubscriptionController extends Controller
                     'success'         => true,
                     'free_activated'  => true,
                     'subscription_id' => $subscription->id,
-                    'message'         => '🎉 100% Discount applied! Subscription activated immediately!'
+                    'message'         => 'ðŸŽ‰ 100% Discount applied! Subscription activated immediately!'
                 ]);
             }
 
@@ -145,7 +144,7 @@ class SubscriptionController extends Controller
                     DB::rollBack();
                     return response()->json([
                         'success' => false,
-                        'message' => 'Insufficient wallet balance. Payable amount: ₹' . $finalPrice . ', Balance: ₹' . $user->wallet_balance
+                        'message' => 'Insufficient wallet balance. Payable amount: â‚¹' . $finalPrice . ', Balance: â‚¹' . $user->wallet_balance
                     ], 400);
                 }
                 

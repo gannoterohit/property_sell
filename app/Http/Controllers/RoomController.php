@@ -8,7 +8,6 @@ use App\Models\RoomOption;
 use App\Models\PropertyCategory;
 use App\Models\PropertyType;
 use App\Models\Setting;
-use App\Models\SubscriptionUsage;
 use App\Services\CityOperations;
 use App\Services\RoomQueryService;
 use App\Services\RoomManagementService;
@@ -17,8 +16,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
 
 class RoomController extends Controller {
@@ -113,7 +110,7 @@ class RoomController extends Controller {
                     }
                 }
             } catch (\Exception $e) {
-                // Fail silently — don't break page if geo API is down
+                // Fail silently â€” don't break page if geo API is down
             }
         }
     }

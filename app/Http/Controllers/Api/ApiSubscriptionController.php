@@ -11,7 +11,6 @@ use App\Http\Resources\PlanResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class ApiSubscriptionController extends BaseApiController
 {
@@ -189,7 +188,7 @@ class ApiSubscriptionController extends BaseApiController
             if ($paymentMethod === 'wallet') {
                 if ($user->wallet_balance < $finalPrice) {
                     DB::rollBack();
-                    return $this->sendError('Insufficient wallet balance. Payable amount: ₹' . $finalPrice . ', Balance: ₹' . $user->wallet_balance, [], 400);
+                    return $this->sendError('Insufficient wallet balance. Payable amount: â‚¹' . $finalPrice . ', Balance: â‚¹' . $user->wallet_balance, [], 400);
                 }
 
                 $user->decrement('wallet_balance', $finalPrice);

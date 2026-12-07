@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BrokerSetting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 
 class AdminBrokerSettingsController extends Controller
 {

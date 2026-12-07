@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Setting;
-use Illuminate\Http\Request;
 
 class ApiSettingsController extends BaseApiController
 {
@@ -18,7 +17,7 @@ class ApiSettingsController extends BaseApiController
             'website_logo' => asset('storage/' . Setting::get('website_logo', 'logo.png')),
             'contact_email' => Setting::get('contact_email', ''),
             'contact_phone' => Setting::get('contact_phone', ''),
-            'currency_symbol' => '₹',
+            'currency_symbol' => 'â‚¹',
             'razorpay_key' => Setting::get('razorpay_key', ''),
             'app_download' => [
                 'play_store_url' => Setting::get('play_store_url', ''),

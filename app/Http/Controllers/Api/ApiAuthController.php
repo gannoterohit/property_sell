@@ -8,15 +8,10 @@ use App\Models\User;
 use App\Models\Otp;
 use App\Models\SocialAccount;
 use App\Http\Resources\UserResource;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use App\Models\Setting;
-use App\Mail\OtpMail;
-use App\Services\SmsService;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Auth\Events\PasswordReset;
@@ -68,7 +63,7 @@ class ApiAuthController extends BaseApiController
     }
 
     /**
-     * Send OTP — works for all 3 modes (email / phone / both)
+     * Send OTP â€” works for all 3 modes (email / phone / both)
      */
     public function sendOtp(Request $request)
     {
@@ -117,7 +112,7 @@ class ApiAuthController extends BaseApiController
     }
 
     /**
-     * Login using OTP — all 3 modes: email, phone, or both
+     * Login using OTP â€” all 3 modes: email, phone, or both
      */
     public function login(Request $request)
     {
@@ -277,7 +272,7 @@ class ApiAuthController extends BaseApiController
     }
 
     /**
-     * Social login — accepts provider + access_token/id_token
+     * Social login â€” accepts provider + access_token/id_token
      * and returns a Sanctum API token for the mobile app.
      */
     public function socialLogin(Request $request)
@@ -332,7 +327,7 @@ class ApiAuthController extends BaseApiController
         if ($socialAccount) {
             $user = $socialAccount->user;
             if (!$user) {
-                // Orphaned social account record — purge and proceed
+                // Orphaned social account record â€” purge and proceed
                 $socialAccount->delete();
                 $socialAccount = null;
             }
@@ -389,7 +384,7 @@ class ApiAuthController extends BaseApiController
     }
 
     /**
-     * Logout and revoke tokens — clears FCM token
+     * Logout and revoke tokens â€” clears FCM token
      */
     public function logout(Request $request)
     {

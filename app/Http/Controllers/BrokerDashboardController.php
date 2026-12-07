@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\BrokerListingCredit;
-use App\Models\BrokerPayment;
 use App\Models\BrokerTransaction;
 use App\Models\BrokerWallet;
 use App\Models\Payment;

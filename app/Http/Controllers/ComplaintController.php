@@ -7,7 +7,6 @@ use App\Models\ComplaintReply;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class ComplaintController extends Controller
 {
@@ -51,7 +50,7 @@ class ComplaintController extends Controller
         $complaint->activities()->create(['actor_id' => $request->user()->id, 'type' => 'created', 'status_to' => 'submitted', 'description' => 'Complaint submitted.']);
 
         // NotificationService handles: user bell, user Firebase push, user email,
-        // admin bell notification, and admin email — all in one place (no duplicates).
+        // admin bell notification, and admin email â€” all in one place (no duplicates).
         \App\Services\NotificationService::notifyComplaintSubmitted($request->user(), $complaint);
 
         return redirect()->route('complaints.show', $complaint)->with('success', 'Complaint submitted. Your ticket number is ' . $complaint->ticket_number . '.');
@@ -95,7 +94,7 @@ class ComplaintController extends Controller
             );
 
             \App\Services\FirebaseService::sendToAdmins(
-                "Reply on Ticket #{$complaint->ticket_number} 💬",
+                "Reply on Ticket #{$complaint->ticket_number} ðŸ’¬",
                 "{$request->user()->name} added a reply to complaint #{$complaint->ticket_number}",
                 ['type' => 'complaint_reply', 'ticket' => (string) $complaint->ticket_number],
                 route('admin.complaints.show', $complaint)

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Api\BaseApiController;
-use Illuminate\Http\Request;
 use App\Models\Wishlist;
 use App\Models\Room;
 use App\Http\Resources\RoomResource;

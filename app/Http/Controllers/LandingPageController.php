@@ -8,7 +8,6 @@ use App\Models\Room;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Services\CityOperations;
-use Illuminate\Cache\Cache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache as FacadesCache;
 use Illuminate\Support\Facades\DB;
@@ -181,7 +180,7 @@ class LandingPageController extends Controller
             return Testimonial::active()->orderBy('sort_order')->orderByDesc('created_at')->take(6)->get();
         });
 
-        // Hero room — cheapest featured/active room in current city
+        // Hero room â€” cheapest featured/active room in current city
         $heroRoom = FacadesCache::remember('home.hero_room.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
             return Room::publicVisible()
                 ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
