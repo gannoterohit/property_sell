@@ -1,50 +1,53 @@
 <!-- ===== MOBILE MODERN SEARCH & FILTER BAR ===== -->
-<div class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="px-3.5 py-2">
+<div class="lg:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="px-3 py-2">
         <!-- Row 1: Location Pill + Purpose / Colonies Switcher + Filter Button -->
-        <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center justify-between gap-1.5 mb-2 min-w-0">
             <!-- City selector -->
             <button type="button" 
                     onclick="document.getElementById('mobileCityModal').classList.remove('hidden')"
-                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-xs font-black text-slate-800 shrink-0 transition-colors">
-                <i class="fas fa-location-dot text-rose-500 text-[11px]"></i>
-                <span class="truncate max-w-[95px]">{{ $displayCity ?? 'City' }}</span>
-                <i class="fas fa-chevron-down text-[8px] text-slate-400"></i>
+                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-xs font-black text-slate-800 shrink-0 min-w-0 max-w-[115px] transition-colors">
+                <i class="fas fa-location-dot text-rose-500 text-[11px] shrink-0"></i>
+                <span class="truncate">{{ $displayCity ?? 'City' }}</span>
+                <i class="fas fa-chevron-down text-[8px] text-slate-400 shrink-0"></i>
             </button>
 
             <!-- Purpose & Colonies segmented control -->
-            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80 shrink-0">
+            @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled() || \App\Models\Setting::isColoniesEnabled())
+            <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 border border-slate-200/80 min-w-0 overflow-x-auto hide-scrollbar">
                 @if(\App\Models\Setting::isRentEnabled())
                     <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'rent'])) }}"
-                       class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all {{ request('purpose') !== 'sell' ? 'bg-white text-emerald-700 shadow-2xs font-black' : 'text-slate-500' }}">
+                       class="px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all {{ request('purpose') !== 'sell' ? 'bg-white text-emerald-700 shadow-sm font-black' : 'text-slate-500' }}">
                         Rent
                     </a>
                 @endif
                 @if(\App\Models\Setting::isSellEnabled())
                     <a href="{{ route('rooms.index', array_merge(request()->except(['purpose', 'page']), ['purpose' => 'sell'])) }}"
-                       class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all {{ request('purpose') === 'sell' ? 'bg-white text-purple-700 shadow-2xs font-black' : 'text-slate-500' }}">
+                       class="px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all {{ request('purpose') === 'sell' ? 'bg-white text-purple-700 shadow-sm font-black' : 'text-slate-500' }}">
                         Buy
                     </a>
                 @endif
                 @if(\App\Models\Setting::isColoniesEnabled())
                     <a href="{{ route('colonies.index', ['city' => $displayCity]) }}"
-                       class="px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-emerald-700 flex items-center gap-1">
+                       class="px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap text-slate-600 hover:text-emerald-700 flex items-center gap-1">
                         <span>Colonies</span>
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                     </a>
                 @endif
             </div>
+            @endif
 
             <!-- Filters button -->
             <button type="button" 
                     onclick="document.getElementById('moreFiltersModal').classList.remove('hidden')"
-                    class="relative w-8 h-8 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-700 shrink-0 flex items-center justify-center transition-colors">
+                    aria-label="Open all filters"
+                    class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-700 shrink-0 flex items-center justify-center transition-colors">
                 <i class="fas fa-sliders text-xs"></i>
                 @php
                     $mobileFilterCount = count(array_filter([request('min_rent'), request('max_rent'), request('min_price'), request('max_price'), request('property_type_id'), request('property_category_id'), request('tenant_type'), request('furnishing_type'), request('amenities')]));
                 @endphp
                 @if($mobileFilterCount > 0)
-                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
+                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] font-black flex items-center justify-center shadow-sm">
                         {{ $mobileFilterCount }}
                     </span>
                 @endif
@@ -81,7 +84,7 @@
 </div>
 
 <!-- Mobile City Modal -->
-<div id="mobileCityModal" class="hidden lg:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4">
+<div id="mobileCityModal" class="hidden lg:hidden fixed inset-0 z-[1200] flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl max-h-[85vh] flex flex-col">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
             <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
@@ -428,8 +431,8 @@
 </div>
 
 <!-- ===== MORE FILTERS MODAL (ALL ADVANCED FILTERS PRESERVED) ===== -->
-<div id="moreFiltersModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
+<div id="moreFiltersModal" class="hidden fixed inset-0 z-[1200] flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
         <!-- Modal Header -->
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
@@ -457,7 +460,7 @@
                 <!-- Listed By -->
                 <div>
                     <label class="text-xs font-black text-slate-800 uppercase tracking-wider block mb-2">Listed By</label>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold cursor-pointer transition-all {{ !request('listing_type') ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                             <input type="radio" name="listing_type" value="" {{ !request('listing_type') ? 'checked' : '' }} class="hidden">
                             <span>All</span>
@@ -491,7 +494,7 @@
                 <!-- Furnishing Type -->
                 <div>
                     <label class="text-xs font-black text-slate-800 uppercase tracking-wider block mb-2">Furnishing</label>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         @foreach(\App\Models\RoomOption::optionsFor('furnishing_type') as $fOpt)
                             @php $isFSelected = in_array((string)$fOpt->id, (array)request('furnishing_type', [])); @endphp
                             <label class="flex items-center gap-2 p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-all {{ $isFSelected ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">

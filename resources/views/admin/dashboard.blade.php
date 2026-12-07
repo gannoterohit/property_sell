@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 @section('title','Admin Dashboard')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-misc.css') }}">@endpush
+<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}?v={{ filemtime(public_path('css/admin-shared.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-misc.css') }}?v={{ filemtime(public_path('css/admin-misc.css')) }}">@endpush
 @section('admin-content')
 <div class="space-y-5 p-5 lg:p-6">
     <header><p class="text-[10px] font-extrabold uppercase tracking-[.2em] admin-theme-text">Your workspace</p><h1 class="mt-1 text-2xl font-extrabold text-slate-900">Good {{ now()->hour<12?'morning':(now()->hour<17?'afternoon':'evening') }}, {{ Auth::user()->name }}</h1><p class="text-sm text-slate-500">Only the modules assigned to your role are shown here.</p></header>

@@ -238,7 +238,7 @@
                         </div>
 
                         {{-- In-Feed Featured Townships & Colonies Spotlight (Between Row 2 & Row 3) --}}
-                        @if($loop->iteration == 6 && isset($colonies) && $colonies->count() > 0)
+                        @if(\App\Models\Setting::isColoniesEnabled() && $loop->iteration == 6 && isset($colonies) && $colonies->count() > 0)
                             <div class="w-full px-2 lg:px-2.5 my-2 mb-6">
                                 <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 p-5 sm:p-6 text-white shadow-xl border border-emerald-900/40">
                                     <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>

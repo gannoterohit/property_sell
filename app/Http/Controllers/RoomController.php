@@ -279,16 +279,7 @@ class RoomController extends Controller {
             return $counted->values()->all();
         }
 
-        // Smart popular defaults based on selected/active city
-        $cLower = strtolower(trim((string)$activeCityName));
-        if (str_contains($cLower, 'indore')) {
-            return ['Vijay Nagar', 'Bhawarkua', 'Palasia', 'Super Corridor', 'Rau', 'Mahalaxmi Nagar', 'Geeta Bhawan', 'Annapurna'];
-        } elseif (str_contains($cLower, 'bhopal')) {
-            return ['MP Nagar', 'Arera Colony', 'Hoshangabad Road', 'Kolar Road', 'Indrapuri', 'Ayodhya Bypass'];
-        } elseif (str_contains($cLower, 'pune')) {
-            return ['Hinjewadi', 'Kothrud', 'Wakad', 'Baner', 'Viman Nagar', 'Hadapsar'];
-        }
-        return ['Central', 'Market Area', 'Station Road', 'Civil Lines'];
+        return [];
     });
 
     $colonies = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::active()->orderBy('name')->get() : collect();

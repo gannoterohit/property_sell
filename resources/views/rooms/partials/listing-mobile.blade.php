@@ -1,8 +1,9 @@
 
 <!-- Mobile Layout (Split: Slider + List) -->
 <div class="md:hidden">
+    @if($rooms->count() > 5)
     <!-- Section Title -->
-    <div class="px-4 pt-4 pb-2 flex items-center justify-between">
+    <div class="pt-3 pb-2 flex items-center justify-between">
         <h2 class="text-base font-black text-slate-900 tracking-tight flex items-center gap-1.5">
             <i class="fas fa-fire text-amber-500 text-sm"></i> Featured Picks
         </h2>
@@ -10,7 +11,7 @@
     </div>
 
     <!-- 1. Horizontal Scroll Section (Top 5 Rooms) -->
-    <div class="flex overflow-x-auto gap-3.5 px-4 pb-4 snap-x snap-mandatory hide-scrollbar mb-2" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+    <div class="flex overflow-x-auto gap-3.5 pb-4 snap-x snap-mandatory hide-scrollbar mb-2" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
         @foreach($rooms->take(5) as $room)
             <div class="min-w-[240px] w-[240px] bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-slate-200/80 snap-center relative active:scale-[0.98] transition-all flex flex-col">
                 <a href="{{ route('rooms.show', $room) }}" class="block relative aspect-[16/11] bg-slate-100 overflow-hidden">
@@ -72,10 +73,11 @@
             </div>
         @endforeach
     </div>
+    @endif
 
     <!-- Mobile Colonies & Townships Spotlight Banner -->
-    @if(isset($colonies) && $colonies->count() > 0)
-        <div class="px-4 py-2 my-1">
+    @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
+        <div class="py-2 my-1">
             <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 p-4 text-white shadow-md border border-emerald-900/40">
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold border border-emerald-400/30">
@@ -93,22 +95,20 @@
     @endif
 
     <!-- Section Title -->
-    <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+    <div class="pt-2 pb-3 flex items-center justify-between">
         <h2 class="text-base font-black text-slate-900 tracking-tight">All Properties</h2>
         <p class="text-xs font-bold text-emerald-600">{{ $rooms->total() }} available</p>
     </div>
 
-
-
-        <!-- 2. Vertical List (Remaining Rooms) -->
-        <div id="mobile-room-list" class="px-3 pb-24">
-            @foreach($rooms->skip(5) as $room)
+        <!-- 2. Vertical List -->
+        <div id="mobile-room-list" class="pb-16">
+            @foreach(($rooms->count() > 5 ? $rooms->skip(5) : $rooms) as $room)
                 @include('partials.mobile-room-card', ['room' => $room])
             @endforeach
         </div>
 
         <!-- Infinite Scroll Loader -->
-        <div id="infinite-loader" class="px-3 pb-24 {{ $rooms->hasMorePages() ? '' : 'hidden' }}">
+        <div id="infinite-loader" class="pb-16 {{ $rooms->hasMorePages() ? '' : 'hidden' }}">
             @include('rooms.partials.skeleton')
         </div>
     </div>

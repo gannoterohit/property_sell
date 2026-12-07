@@ -326,6 +326,14 @@ class BusinessSettingsController extends Controller
 
             });
 
+            if (!empty($data['primary_color']) && file_exists(public_path('manifest.json'))) {
+                $manifest = json_decode((string) file_get_contents(public_path('manifest.json')), true);
+                if (is_array($manifest)) {
+                    $manifest['theme_color'] = $data['primary_color'];
+                    file_put_contents(public_path('manifest.json'), json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL);
+                }
+            }
+
             if ($activeTab === 'broker') {
                 $brokerToggles = [
                     'broker_module_enabled',

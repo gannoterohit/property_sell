@@ -119,7 +119,7 @@
     }
     .room-listing-card:hover {
         border-color: #a7f3d0 !important;
-        box-shadow: 0 20px 38px -8px rgba(15, 23, 42, .12), 0 0 0 1px rgba(16, 185, 129, 0.25) !important;
+        box-shadow: 0 20px 38px -8px rgba(15, 23, 42, .12), 0 0 0 1px rgba(var(--primary-rgb, 16, 185, 129), 0.25) !important;
     }
     .room-listing-card .room-image {
         height: 14rem;
@@ -225,8 +225,8 @@
     }
     .room-listing-card:hover{
         transform: translateY(-6px) !important;
-        box-shadow: 0 20px 35px -10px rgba(16, 185, 129, 0.12), 0 10px 20px -5px rgba(15, 23, 42, 0.08) !important;
-        border-color: #34d399 !important;
+        box-shadow: 0 20px 35px -10px rgba(var(--primary-rgb, 16, 185, 129), 0.12), 0 10px 20px -5px rgba(15, 23, 42, 0.08) !important;
+        border-color: var(--primary, #34d399) !important;
     }
     .room-listing-card .room-image{
         height: 14.5rem !important;
@@ -245,14 +245,14 @@
 
     /* Design 3 Badges */
     .badge-verified-luxury {
-        background: rgba(16, 185, 129, 0.95);
+        background: rgba(var(--primary-rgb, 16, 185, 129), 0.95);
         backdrop-filter: blur(8px);
         color: #ffffff;
         font-weight: 800;
         font-size: 11px;
         padding: 4px 10px;
         border-radius: 9999px;
-        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        box-shadow: 0 2px 8px rgba(var(--primary-rgb, 16, 185, 129), 0.3);
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -323,13 +323,13 @@
         white-space: nowrap;
     }
     .filter-pill-item:hover {
-        border-color: #6366f1;
-        color: #4f46e5;
+        border-color: var(--primary, #6366f1);
+        color: var(--primary, #4f46e5);
         background: #f8fafc;
     }
     .filter-pill-item.active {
-        background: #4f46e5;
-        border-color: #4f46e5;
+        background: var(--primary, #4f46e5);
+        border-color: var(--primary, #4f46e5);
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
     }
@@ -413,26 +413,26 @@
     color: #475569 !important; transition: all 0.2s ease !important;
     text-decoration: none !important; padding: 0 8px !important;
 }
-.pagination a:hover { background: #f0fdf4 !important; border-color: #10b981 !important; color: #059669 !important; }
+.pagination a:hover { background: rgba(var(--primary-rgb, 16, 185, 129), 0.08) !important; border-color: var(--primary, #10b981) !important; color: var(--primary, #059669) !important; }
 .pagination .active span,
 .pagination span[aria-current="page"] {
-    background: #059669 !important; border-color: #059669 !important;
-    color: #ffffff !important; box-shadow: 0 4px 10px rgba(5,150,105,0.3) !important;
+    background: var(--primary, #059669) !important; border-color: var(--primary, #059669) !important;
+    color: #ffffff !important; box-shadow: 0 4px 10px rgba(var(--primary-rgb, 5, 150, 105),0.3) !important;
 }
 .pagination [aria-disabled="true"] span,
 .pagination span.disabled { opacity: 0.4 !important; cursor: not-allowed !important; }
 
 /* Active filter pill gradient */
 .filter-pill-item.active {
-    background: linear-gradient(135deg, #059669, #10b981) !important;
+    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
     border-color: transparent !important;
-    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35) !important;
+    box-shadow: 0 4px 14px rgba(var(--primary-rgb, 5, 150, 105), 0.35) !important;
     color: #ffffff !important;
 }
 .filter-pill-item:hover {
-    border-color: #10b981 !important;
-    color: #059669 !important;
-    background: #f0fdf4 !important;
+    border-color: var(--primary, #10b981) !important;
+    color: var(--primary, #059669) !important;
+    background: rgba(var(--primary-rgb, 16, 185, 129), 0.08) !important;
 }
 
 /* Hide scrollbar utility */
@@ -446,7 +446,7 @@
 /* ── Page Background: Subtle warm grid pattern ───────────────────────────── */
 .rooms-main {
     background:
-        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(16, 185, 129, 0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(var(--primary-rgb, 16, 185, 129), 0.04) 0%, transparent 60%),
         #f8fafc !important;
 }
 
@@ -480,9 +480,9 @@
 /* ── Card "Details" / "Deal" CTA button: emerald hover ───────────────────── */
 .room-listing-card a[href*="rooms"]:last-of-type:hover,
 .room-card-body a.inline-flex:not([class*="edit"]):hover {
-    background: #059669 !important;
+    background: var(--primary, #059669) !important;
     color: #ffffff !important;
-    border-color: #059669 !important;
+    border-color: var(--primary, #059669) !important;
 }
 
 /* ── Results header: cleaner, bigger count ───────────────────────────────── */
@@ -496,15 +496,15 @@
 /* ── Pagination: Emerald brand ───────────────────────────────────────────── */
 .pagination span[aria-current="page"],
 .pagination .active span {
-    background: linear-gradient(135deg, #059669, #10b981) !important;
-    border-color: #059669 !important;
+    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
+    border-color: var(--primary, #059669) !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb, 5, 150, 105), 0.35) !important;
 }
 .pagination a:hover {
-    background: #f0fdf4 !important;
-    border-color: #10b981 !important;
-    color: #059669 !important;
+    background: rgba(var(--primary-rgb, 16, 185, 129), 0.08) !important;
+    border-color: var(--primary, #10b981) !important;
+    color: var(--primary, #059669) !important;
 }
 
 /* ── Trust strip: refined ────────────────────────────────────────────────── */
@@ -515,23 +515,23 @@
 
 /* ── Filter sidebar header accent line ───────────────────────────────────── */
 .rooms-filter-panel {
-    border-top: 3px solid #10b981 !important;
+    border-top: 3px solid var(--primary, #10b981) !important;
 }
 
 /* ── Search bar submit button: emerald ───────────────────────────────────── */
 .rooms-search-panel button[type="submit"],
 .rooms-filter-panel button[type="submit"] {
-    background: linear-gradient(135deg, #059669, #10b981) !important;
+    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
     color: #fff !important;
     border: 0 !important;
-    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+    box-shadow: 0 4px 14px rgba(var(--primary-rgb, 5, 150, 105), 0.3) !important;
     transition: all 0.2s ease !important;
 }
 .rooms-search-panel button[type="submit"]:hover,
 .rooms-filter-panel button[type="submit"]:hover {
-    background: linear-gradient(135deg, #047857, #059669) !important;
+    background: linear-gradient(135deg, var(--primary-dark, #047857), var(--primary, #059669)) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.4) !important;
+    box-shadow: 0 6px 18px rgba(var(--primary-rgb, 5, 150, 105), 0.4) !important;
 }
 
 /* ── Focus ring: emerald ─────────────────────────────────────────────────── */
@@ -539,33 +539,33 @@
 .rooms-filter-panel select:focus,
 .rooms-search-panel input:focus,
 .rooms-search-panel select:focus {
-    border-color: #10b981 !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+    border-color: var(--primary, #10b981) !important;
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb, 16, 185, 129), 0.15) !important;
     outline: none !important;
 }
 .rooms-filter-panel input[type="checkbox"],
 .rooms-filter-panel input[type="radio"] {
-    accent-color: #059669 !important;
+    accent-color: var(--primary, #059669) !important;
 }
 
 /* ── Breadcrumb hover: emerald ───────────────────────────────────────────── */
 .rooms-breadcrumb-link:hover,
 .rooms-theme-link {
-    color: #059669 !important;
+    color: var(--primary, #059669) !important;
 }
 
 /* ── Empty state: polish ─────────────────────────────────────────────────── */
 .room-theme-primary-soft {
-    background: rgba(16, 185, 129, 0.1) !important;
-    color: #059669 !important;
+    background: rgba(var(--primary-rgb, 16, 185, 129), 0.1) !important;
+    color: var(--primary, #059669) !important;
 }
 .room-theme-primary-button {
-    background: linear-gradient(135deg, #059669, #10b981) !important;
+    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
     color: #fff !important;
-    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+    box-shadow: 0 4px 14px rgba(var(--primary-rgb, 5, 150, 105), 0.3) !important;
 }
 .room-theme-primary-button:hover {
-    background: linear-gradient(135deg, #047857, #059669) !important;
+    background: linear-gradient(135deg, var(--primary-dark, #047857), var(--primary, #059669)) !important;
     transform: translateY(-1px) !important;
 }
 

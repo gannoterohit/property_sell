@@ -363,11 +363,9 @@
                                 </div>
                              </div>
                              
-                              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                 <div>
-                                     <label class="block text-sm font-semibold text-gray-700 mb-2">Website Name</label>
-                                     <input type="text" name="website_name" value="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0  transition-colors bg-gray-50 focus:bg-white sm:text-sm">
-                                 </div>
+                             <div class="col-span-full">
+                                 <label class="block text-sm font-semibold text-gray-700 mb-2">Website Name</label>
+                                 <input type="text" name="website_name" value="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" class="block w-full max-w-md px-4 py-3 border-gray-200 rounded-lg focus:ring-0 transition-colors bg-gray-50 focus:bg-white sm:text-sm font-medium text-gray-900">
                              </div>
                          </div>
 

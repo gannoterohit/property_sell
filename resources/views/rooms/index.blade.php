@@ -12,7 +12,7 @@
 
 @push('styles')
 @include('partials.listings-ld')
-<link rel="stylesheet" href="{{ asset('css/rooms.css') }}">
+<link rel="stylesheet" href="{{ asset('css/rooms.css') }}?v={{ filemtime(public_path('css/rooms.css')) }}">
 @endpush
 
 @section('content')

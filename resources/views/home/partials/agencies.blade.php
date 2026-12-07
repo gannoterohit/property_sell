@@ -25,7 +25,7 @@
             </a>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 28px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-top: 28px;">
             @foreach($topAgencies as $agency)
                 @php
                     $agencyDisplayName = $agency->agency_name ?: ($agency->name . ' Real Estate');

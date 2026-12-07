@@ -34,7 +34,7 @@
             @if($showRent)
             <!-- 1. Rent Card -->
             <a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="cat-feature-card group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center">
+                <div class="relative aspect-[16/10] overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);">
                     <i class="fas fa-house-chimney text-5xl text-white/30 group-hover:scale-110 transition-transform duration-500"></i>
                     <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider shadow">
                         <i class="fas fa-key mr-1"></i> For Rent
@@ -90,7 +90,7 @@
 
             <!-- 4. Commercial / Featured Card -->
             <a href="{{ route('rooms.index', ['is_featured' => 1]) }}" class="cat-feature-card group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-amber-600 to-slate-900 flex items-center justify-center">
+                <div class="relative aspect-[16/10] overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, var(--secondary) 0%, #0f172a 100%);">
                     <i class="fas fa-city text-5xl text-white/30 group-hover:scale-110 transition-transform duration-500"></i>
                     <span class="absolute top-3 left-3 bg-amber-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider shadow">
                         <i class="fas fa-star mr-1"></i> Featured

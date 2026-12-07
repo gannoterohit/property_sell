@@ -1,12 +1,11 @@
-<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-misc.css') }}">
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} Report</title>
-
+    <link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}?v={{ filemtime(public_path('css/admin-shared.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-misc.css') }}?v={{ filemtime(public_path('css/admin-misc.css')) }}">
 </head>
 <body>
     <main class="report">

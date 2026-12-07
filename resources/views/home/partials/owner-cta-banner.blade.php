@@ -66,7 +66,7 @@
                         @if($ownerCtaImageUrl)
                             <img src="{{ $ownerCtaImageUrl }}" alt="Property Owner" width="600" height="380" loading="lazy" decoding="async" class="owner-visual-img" onerror="this.style.display='none';">
                         @else
-                            <div class="owner-visual-img flex items-center justify-center bg-gradient-to-br from-emerald-900 via-slate-900 to-teal-950">
+                            <div class="owner-visual-img flex items-center justify-center" style="background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, #0f172a) 0%, #0f172a 100%);">
                                 <i class="fas fa-house-user text-6xl text-emerald-400/35"></i>
                             </div>
                         @endif

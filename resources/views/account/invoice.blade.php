@@ -187,7 +187,8 @@
             width: 100%;
             border: 1px solid var(--slate-200);
             border-radius: 0.75rem;
-            overflow: hidden;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             margin-bottom: 2rem;
         }
 
