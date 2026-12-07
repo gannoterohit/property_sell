@@ -1,7 +1,12 @@
 @php
+    $oVal = fn (string $k, string $d = '') => ($v = trim((string) \App\Models\Setting::get($k))) !== '' ? $v : $d;
+    $ownerCtaEnabled = (string) \App\Models\Setting::get('home_owner_cta_enabled', '1') === '1';
     $ownerCtaImage = \App\Models\Setting::get('owner_cta_image');
     $ownerCtaImageUrl = $ownerCtaImage ? \App\Models\Setting::mediaUrl($ownerCtaImage) : null;
+    $ownerPerksRaw = $oVal('home_owner_cta_perks', "Free Listing Under 2 Mins\nDirect Calls & WhatsApp\n100% Privacy Protected");
+    $ownerPerks = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $ownerPerksRaw))));
 @endphp
+@if($ownerCtaEnabled)
 <section class="market-section py-6">
     <div class="market-wrap">
         <div class="market-owner-banner">
@@ -13,27 +18,23 @@
                 <!-- Left Column: Content & Buttons -->
                 <div class="owner-banner-content">
                     <span class="owner-badge">
-                        <i class="fas fa-tag"></i> 100% Free &amp; Zero Brokerage
+                        <i class="fas fa-tag"></i> {{ $oVal('home_owner_cta_badge', '100% Free & Zero Brokerage') }}
                     </span>
                     
                     <h2 class="owner-title">
-                        Are You a Property Owner @if(!empty($displayCity))in {{ $displayCity }}@endif?
+                        {{ $oVal('home_owner_cta_title', 'Are You a Property Owner') }} @if(!empty($displayCity))in {{ $displayCity }}@endif?
                     </h2>
                     
                     <p class="owner-subtitle">
-                        List your Flat, Room, PG, House or Plot for <strong class="text-white">FREE</strong> and connect with thousands of verified tenants &amp; buyers directly. No middlemen, no commission delays.
+                        {{ $oVal('home_owner_cta_subtitle', 'List your Flat, Room, PG, House or Plot for FREE and connect with thousands of verified tenants & buyers directly. No middlemen, no commission delays.') }}
                     </p>
 
                     <div class="owner-perks">
-                        <span class="owner-perk-item">
-                            <i class="fas fa-circle-check"></i> Free Listing Under 2 Mins
-                        </span>
-                        <span class="owner-perk-item">
-                            <i class="fas fa-circle-check"></i> Direct Calls &amp; WhatsApp
-                        </span>
-                        <span class="owner-perk-item">
-                            <i class="fas fa-circle-check"></i> 100% Privacy Protected
-                        </span>
+                        @foreach($ownerPerks as $perk)
+                            <span class="owner-perk-item">
+                                <i class="fas fa-circle-check"></i> {{ $perk }}
+                            </span>
+                        @endforeach
                     </div>
 
                     <div class="owner-actions">
@@ -76,13 +77,13 @@
                                 <i class="fas fa-bolt"></i>
                             </div>
                             <div>
-                                <strong>Instant Inquiries</strong>
-                                <small>Direct calls on your phone</small>
+                                <strong>{{ $oVal('home_owner_cta_float_title', 'Instant Inquiries') }}</strong>
+                                <small>{{ $oVal('home_owner_cta_float_subtitle', 'Direct calls on your phone') }}</small>
                             </div>
                         </div>
 
                         <div class="owner-visual-verified-badge">
-                            <i class="fas fa-shield-halved"></i> 100% Verified Owners
+                            <i class="fas fa-shield-halved"></i> {{ $oVal('home_owner_cta_verified_badge', '100% Verified Owners') }}
                         </div>
                     </div>
                 </div>
@@ -90,3 +91,4 @@
         </div>
     </div>
 </section>
+@endif

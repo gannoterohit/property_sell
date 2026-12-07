@@ -1,3 +1,7 @@
+@php
+    $hVal = fn (string $k, string $d = '') => ($v = trim((string) \App\Models\Setting::get($k))) !== '' ? $v : $d;
+    $hOn = fn (string $k, string $d = '1') => (string) \App\Models\Setting::get($k, $d) === '1';
+@endphp
 <section class="market-hero">
     <div class="market-hero-box">
         <div class="market-hero-slider" id="marketHeroSlider">
@@ -14,16 +18,16 @@
                 <div class="market-hero-copy">
                     <div class="hero-badge-pill">
                         <i class="fas fa-shield-halved text-emerald-400"></i>
-                        <span>100% Verified Properties · Direct Owners &amp; Zero Brokerage</span>
+                        <span>{{ $hVal('home_hero_badge', '100% Verified Properties · Direct Owners & Zero Brokerage') }}</span>
                     </div>
 
                     <h1 class="hero-main-title">
-                        Find Your Perfect Property 
+                        {{ $hVal('home_hero_title', 'Find Your Perfect Property') }}
                         <span class="hero-city-highlight">@if($displayCity)in {{ $displayCity }}@else Near You @endif</span>
                     </h1>
 
                     <p class="hero-subtext">
-                        {{ $heroDescription ?: 'Discover verified rooms, flats, PGs and luxury villas for rent & sale. Connect directly with genuine property owners.' }}
+                        {{ $hVal('home_hero_description', $heroDescription ?: 'Discover verified rooms, flats, PGs and luxury villas for rent & sale. Connect directly with genuine property owners.') }}
                     </p>
                 </div>
 
@@ -154,14 +158,35 @@
                 </form>
 
                 <!-- Quick Filter Tag Chips -->
+                @if($hOn('home_hero_popular_chips_enabled', '1'))
+                @php
+                    $rawChips = $hVal('home_hero_popular_chips', "2 BHK Flats | 2 BHK\nVerified Owners | ?purpose=rent&is_featured=1\nHouse For Sale | ?purpose=sell\nTownships & Plots | /colonies\nFurnished PGs | PG");
+                    $chipLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $rawChips))));
+                @endphp
+                @if(count($chipLines))
                 <div class="hero-quick-chips">
                     <span class="quick-chip-label"><i class="fas fa-fire text-amber-400"></i> Popular:</span>
-                    <a href="{{ route('rooms.index', ['search' => '2 BHK']) }}" class="hero-chip">2 BHK Flats</a>
-                    <a href="{{ route('rooms.index', ['purpose' => 'rent', 'is_featured' => 1]) }}" class="hero-chip">Verified Owners</a>
-                    <a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="hero-chip">House For Sale</a>
-                    <a href="{{ route('colonies.index') }}" class="hero-chip">Townships &amp; Plots</a>
-                    <a href="{{ route('rooms.index', ['search' => 'PG']) }}" class="hero-chip">Furnished PGs</a>
+                    @foreach($chipLines as $line)
+                        @php
+                            $parts = array_map('trim', explode('|', $line, 2));
+                            $chipLabel = $parts[0] ?? '';
+                            $chipTarget = $parts[1] ?? $chipLabel;
+                            if ($chipLabel === '') continue;
+                            if (str_starts_with($chipTarget, 'http://') || str_starts_with($chipTarget, 'https://')) {
+                                $chipHref = $chipTarget;
+                            } elseif (str_starts_with($chipTarget, '/')) {
+                                $chipHref = url($chipTarget);
+                            } elseif (str_starts_with($chipTarget, '?')) {
+                                $chipHref = route('rooms.index') . $chipTarget;
+                            } else {
+                                $chipHref = route('rooms.index', ['search' => $chipTarget]);
+                            }
+                        @endphp
+                        <a href="{{ $chipHref }}" class="hero-chip">{{ $chipLabel }}</a>
+                    @endforeach
                 </div>
+                @endif
+                @endif
             </div>
         </div>
     </div>
@@ -170,47 +195,29 @@
     <div class="market-wrap">
         @include('partials.adsense-slot', ['placement' => 'home_top'])
         
+        @if($hOn('home_trust_strip_enabled', '1'))
+        @php
+            $trustCards = [
+                [1, 'fa-shield-halved', 'bg-emerald-50 text-emerald-600 border border-emerald-200', '100% Verified Listings', 'Audited by our local ground team'],
+                [2, 'fa-handshake-slash', 'bg-teal-50 text-teal-600 border border-teal-200', 'Zero Brokerage Options', 'Connect directly with owners'],
+                [3, 'fa-building-circle-check', 'bg-purple-50 text-purple-600 border border-purple-200', 'RERA Approved Colonies', 'Verified plots & townships'],
+                [4, 'fa-comments text-blue-600', 'bg-blue-50 text-blue-600 border border-blue-200', 'Direct Instant Chat & Call', 'No middlemen, no hidden fees'],
+            ];
+        @endphp
         <div class="hero-trust-strip">
-            <div class="trust-strip-item">
-                <div class="trust-icon bg-emerald-50 text-emerald-600 border border-emerald-200">
-                    <i class="fas fa-shield-halved"></i>
+            @foreach($trustCards as [$tIdx, $tIcon, $tIconCls, $tDefTitle, $tDefDesc])
+                <div class="trust-strip-item">
+                    <div class="trust-icon {{ $tIconCls }}">
+                        <i class="fas {{ $tIcon }}"></i>
+                    </div>
+                    <div>
+                        <strong>{{ $hVal("home_trust_{$tIdx}_title", $tDefTitle) }}</strong>
+                        <p>{{ $hVal("home_trust_{$tIdx}_desc", $tDefDesc) }}</p>
+                    </div>
                 </div>
-                <div>
-                    <strong>100% Verified Listings</strong>
-                    <p>Audited by our local ground team</p>
-                </div>
-            </div>
-
-            <div class="trust-strip-item">
-                <div class="trust-icon bg-teal-50 text-teal-600 border border-teal-200">
-                    <i class="fas fa-handshake-slash"></i>
-                </div>
-                <div>
-                    <strong>Zero Brokerage Options</strong>
-                    <p>Connect directly with owners</p>
-                </div>
-            </div>
-
-            <div class="trust-strip-item">
-                <div class="trust-icon bg-purple-50 text-purple-600 border border-purple-200">
-                    <i class="fas fa-building-circle-check"></i>
-                </div>
-                <div>
-                    <strong>RERA Approved Colonies</strong>
-                    <p>Verified plots &amp; townships</p>
-                </div>
-            </div>
-
-            <div class="trust-strip-item">
-                <div class="trust-icon bg-blue-50 text-blue-600 border border-blue-200">
-                    <i class="fas fa-comments text-blue-600"></i>
-                </div>
-                <div>
-                    <strong>Direct Instant Chat &amp; Call</strong>
-                    <p>No middlemen, no hidden fees</p>
-                </div>
-            </div>
+            @endforeach
         </div>
+        @endif
 
         @if($cityContext['isFallback'])
             <div class="launch-banner">

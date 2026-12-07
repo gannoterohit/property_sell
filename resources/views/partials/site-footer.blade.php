@@ -57,7 +57,7 @@
                     @endif
                 </a>
                 <p class="text-sm leading-relaxed">
-                    India's most trusted real estate platform to rent and buy verified properties. Connect directly with verified owners and trusted agents with zero hassle.
+                    {{ trim((string) \App\Models\Setting::get('footer_description')) ?: "India's most trusted real estate platform to rent and buy verified properties. Connect directly with verified owners and trusted agents with zero hassle." }}
                 </p>
                 @if(count($social))
                 <div class="flex gap-3">

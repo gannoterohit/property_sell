@@ -42,6 +42,7 @@
                 ['mail', 'fa-envelope', 'Mail Server'],
                 ['referral', 'fa-toggle-on', 'Feature Toggles'],
                 ['modal', 'fa-window-restore text-blue-500', 'Promo Popup Modal'],
+                ['landing', 'fa-home text-emerald-600', 'Landing Page'],
             ] as [$tabKey, $tabIcon, $tabLabel])
                 <button type="button" data-settings-tab="{{ $tabKey }}" class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-slate-50 px-4 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" role="tab" aria-selected="false">
                     <i class="fas {{ $tabIcon }} text-[11px]"></i><span>{{ $tabLabel }}</span>
@@ -1251,6 +1252,251 @@
                                 <p class="mt-1 text-xs text-gray-400">Once dismissed, how many hours to wait before showing again (Default: 24h). Set 0 for every session.</p>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Landing Page Content Section -->
+                <div data-settings-panel="landing" class="space-y-6" hidden>
+                    @php
+                        $lVal = fn (string $k, string $d = '') => ($v = \App\Models\Setting::get($k)) !== null && $v !== '' ? $v : $d;
+                        $lOn = fn (string $k, string $d = '1') => (string) \App\Models\Setting::get($k, $d) === '1';
+                    @endphp
+
+                    <!-- 1. Hero Section & Popular Chips -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
+                            <div class="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mr-4">
+                                <i class="fas fa-star text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Hero Section &amp; Popular Filter Chips</h2>
+                                <p class="text-sm text-gray-500">Manage the top banner badge, heading, subtitle, and quick-search chips.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Hero Top Badge</label>
+                                <input type="text" name="home_hero_badge" value="{{ $lVal('home_hero_badge', '100% Verified Properties · Direct Owners & Zero Brokerage') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Hero Main Heading (City appends automatically)</label>
+                                <input type="text" name="home_hero_title" value="{{ $lVal('home_hero_title', 'Find Your Perfect Property') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Hero Subtitle</label>
+                                <textarea name="home_hero_description" rows="2" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">{{ $lVal('home_hero_description', 'Discover verified rooms, PGs and flats for rent. Connect directly with genuine property owners.') }}</textarea>
+                            </div>
+                            <div class="md:col-span-2 border-t border-gray-100 pt-5">
+                                <label class="mb-3 flex items-center justify-between gap-4">
+                                    <span>
+                                        <span class="block text-sm font-bold text-gray-800">Show Popular Filter Chips</span>
+                                        <span class="block text-xs text-gray-500">One per line: <code>Label | search_keyword_or_url</code></span>
+                                    </span>
+                                    <span class="relative inline-flex shrink-0 items-center">
+                                        <input type="checkbox" name="home_hero_popular_chips_enabled" value="1" class="peer sr-only" @checked($lOn('home_hero_popular_chips_enabled', '1'))>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                                <textarea name="home_hero_popular_chips" rows="5" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 bg-gray-50 focus:bg-white text-xs font-mono text-gray-900">{{ $lVal('home_hero_popular_chips', "2 BHK Flats | 2 BHK\nVerified Owners | ?purpose=rent&is_featured=1\nHouse For Sale | ?purpose=sell\nTownships & Plots | /colonies\nFurnished PGs | PG") }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Trust Strip Cards (4 Cards) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                            <div class="flex items-center">
+                                <div class="h-10 w-10 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center mr-4">
+                                    <i class="fas fa-shield-halved text-xl"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-800">Trust Proof Bar (4 Cards)</h2>
+                                    <p class="text-sm text-gray-500">Shown directly below the Hero search console.</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex shrink-0 items-center cursor-pointer">
+                                <input type="checkbox" name="home_trust_strip_enabled" value="1" class="peer sr-only" @checked($lOn('home_trust_strip_enabled', '1'))>
+                                <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            @foreach([
+                                [1, '100% Verified Listings', 'Audited by our local ground team'],
+                                [2, 'Zero Brokerage Options', 'Connect directly with owners'],
+                                [3, 'RERA Approved Colonies', 'Verified plots & townships'],
+                                [4, 'Direct Instant Chat & Call', 'No middlemen, no hidden fees'],
+                            ] as [$tIdx, $tDefTitle, $tDefDesc])
+                                <div class="rounded-xl border border-gray-200 p-4 bg-slate-50/50 space-y-3">
+                                    <div class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Card {{ $tIdx }}</div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Title</label>
+                                        <input type="text" name="home_trust_{{ $tIdx }}_title" value="{{ $lVal("home_trust_{$tIdx}_title", $tDefTitle) }}" class="block w-full px-3 py-2 border-gray-200 rounded-lg bg-white text-sm font-semibold text-gray-900">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Subtitle</label>
+                                        <input type="text" name="home_trust_{{ $tIdx }}_desc" value="{{ $lVal("home_trust_{$tIdx}_desc", $tDefDesc) }}" class="block w-full px-3 py-2 border-gray-200 rounded-lg bg-white text-sm text-gray-800">
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <!-- 3. Property Owner CTA Banner -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                            <div class="flex items-center">
+                                <div class="h-10 w-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-4">
+                                    <i class="fas fa-bullhorn text-xl"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-800">Property Owner CTA Banner</h2>
+                                    <p class="text-sm text-gray-500">Customize the "Are You a Property Owner?" section (upload image under Appearance &gt; Images).</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex shrink-0 items-center cursor-pointer">
+                                <input type="checkbox" name="home_owner_cta_enabled" value="1" class="peer sr-only" @checked($lOn('home_owner_cta_enabled', '1'))>
+                                <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Top Badge</label>
+                                <input type="text" name="home_owner_cta_badge" value="{{ $lVal('home_owner_cta_badge', '100% Free & Zero Brokerage') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Heading (City appends automatically)</label>
+                                <input type="text" name="home_owner_cta_title" value="{{ $lVal('home_owner_cta_title', 'Are You a Property Owner') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Subtitle</label>
+                                <textarea name="home_owner_cta_subtitle" rows="2" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">{{ $lVal('home_owner_cta_subtitle', 'List your Flat, Room, PG, House or Plot for FREE and connect with thousands of verified tenants & buyers directly. No middlemen, no commission delays.') }}</textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Perks List (One per line)</label>
+                                <textarea name="home_owner_cta_perks" rows="3" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">{{ $lVal('home_owner_cta_perks', "Free Listing Under 2 Mins\nDirect Calls & WhatsApp\n100% Privacy Protected") }}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Floating Card Title</label>
+                                <input type="text" name="home_owner_cta_float_title" value="{{ $lVal('home_owner_cta_float_title', 'Instant Inquiries') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Floating Card Subtitle</label>
+                                <input type="text" name="home_owner_cta_float_subtitle" value="{{ $lVal('home_owner_cta_float_subtitle', 'Direct calls on your phone') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Verified Pill Text</label>
+                                <input type="text" name="home_owner_cta_verified_badge" value="{{ $lVal('home_owner_cta_verified_badge', '100% Verified Owners') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Localities Guide (Left Column) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
+                            <div class="h-10 w-10 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center mr-4">
+                                <i class="fas fa-location-crosshairs text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Localities Guide Section</h2>
+                                <p class="text-sm text-gray-500">Manage the left-side text and feature highlights (Trending localities come from database).</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Badge</label>
+                                <input type="text" name="home_localities_badge" value="{{ $lVal('home_localities_badge', 'Prime Neighborhoods') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Heading (City appends automatically)</label>
+                                <input type="text" name="home_localities_title" value="{{ $lVal('home_localities_title', 'Discover the Best Localities') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+                                <textarea name="home_localities_desc" rows="2" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">{{ $lVal('home_localities_desc', 'From top commercial centers to student-friendly PG zones and peaceful family colonies — find verified properties with zero brokerage.') }}</textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Feature Highlights (One per line)</label>
+                                <textarea name="home_localities_features" rows="3" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">{{ $lVal('home_localities_features', "Great Transit & City Connectivity\nNear Top Colleges & Work Hubs\nSafe & Verified Neighborhoods") }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Why Choose Us Section -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                            <div class="flex items-center">
+                                <div class="h-10 w-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mr-4">
+                                    <i class="fas fa-award text-xl"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-800">Why Choose Us (5 Cards)</h2>
+                                    <p class="text-sm text-gray-500">Manage heading, subtitle, and all 5 value proposition cards.</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex shrink-0 items-center cursor-pointer">
+                                <input type="checkbox" name="home_why_enabled" value="1" class="peer sr-only" @checked($lOn('home_why_enabled', '1'))>
+                                <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Badge</label>
+                                <input type="text" name="home_why_badge" value="{{ $lVal('home_why_badge', 'Why Choose Us') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Heading (City appends automatically)</label>
+                                <input type="text" name="home_why_title" value="{{ $lVal('home_why_title', 'Your Trusted Real Estate Partner') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Subtitle</label>
+                                <input type="text" name="home_why_subtitle" value="{{ $lVal('home_why_subtitle', 'We make finding, renting and buying property simple, transparent and zero-hassle.') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            @foreach([
+                                [1, '100% Verified', 'Authentic listings audited with genuine photos & real location checks.'],
+                                [2, 'Zero Brokerage', 'Connect directly with property owners and save heavy commission fees.'],
+                                [3, 'Secure & Safe', 'Direct verified WhatsApp & phone contacts with zero spam or privacy leaks.'],
+                                [4, '24/7 Assistance', 'Our local support team is always ready to assist your rental search.'],
+                                [5, 'Wide Portfolio', 'Flats, Independent Houses, Student PGs, Hostels & RERA Plots.'],
+                            ] as [$wIdx, $wDefTitle, $wDefDesc])
+                                <div class="rounded-xl border border-gray-200 p-4 bg-slate-50/50 space-y-3">
+                                    <div class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Card {{ $wIdx }}</div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Title</label>
+                                        <input type="text" name="home_why_{{ $wIdx }}_title" value="{{ $lVal("home_why_{$wIdx}_title", $wDefTitle) }}" class="block w-full px-3 py-2 border-gray-200 rounded-lg bg-white text-sm font-semibold text-gray-900">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 mb-1">Description</label>
+                                        <textarea name="home_why_{{ $wIdx }}_desc" rows="2" class="block w-full px-3 py-2 border-gray-200 rounded-lg bg-white text-sm text-gray-800">{{ $lVal("home_why_{$wIdx}_desc", $wDefDesc) }}</textarea>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <!-- 6. Footer Tagline -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center mb-4 pb-4 border-b border-gray-100">
+                            <div class="h-10 w-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mr-4">
+                                <i class="fas fa-align-left text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Footer Description</h2>
+                                <p class="text-sm text-gray-500">Short tagline shown under the logo in the site footer.</p>
+                            </div>
+                        </div>
+                        <textarea name="footer_description" rows="2" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-gray-50 focus:bg-white text-sm font-medium text-gray-900">{{ $lVal('footer_description', "India's most trusted real estate platform to rent and buy verified properties. Connect directly with verified owners and trusted agents with zero hassle.") }}</textarea>
                     </div>
                 </div>
 

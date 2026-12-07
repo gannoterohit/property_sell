@@ -1,3 +1,9 @@
+@php
+    $locVal = fn (string $k, string $d = '') => ($v = trim((string) \App\Models\Setting::get($k))) !== '' ? $v : $d;
+    $locFeaturesRaw = $locVal('home_localities_features', "Great Transit & City Connectivity\nNear Top Colleges & Work Hubs\nSafe & Verified Neighborhoods");
+    $locFeatures = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $locFeaturesRaw))));
+    $locIcons = ['fas fa-bus-simple text-blue-500', 'fas fa-graduation-cap text-emerald-500', 'fas fa-shield-halved text-emerald-600'];
+@endphp
 <section class="market-section py-14 bg-white">
     <div class="market-wrap">
         <div class="localities-guide-card">
@@ -7,31 +13,25 @@
                 <div class="localities-guide-info">
                     <div>
                         <span class="localities-badge">
-                            <i class="fas fa-location-crosshairs"></i> Prime Neighborhoods
+                            <i class="fas fa-location-crosshairs"></i> {{ $locVal('home_localities_badge', 'Prime Neighborhoods') }}
                         </span>
                         
                         <h2 class="localities-title">
-                            Discover the Best Localities @if(!empty($displayCity))in {{ $displayCity }}@endif
+                            {{ $locVal('home_localities_title', 'Discover the Best Localities') }} @if(!empty($displayCity))in {{ $displayCity }}@endif
                         </h2>
                         
                         <p class="localities-desc">
-                            From top commercial centers to student-friendly PG zones and peaceful family colonies — find verified properties with zero brokerage.
+                            {{ $locVal('home_localities_desc', 'From top commercial centers to student-friendly PG zones and peaceful family colonies — find verified properties with zero brokerage.') }}
                         </p>
                     </div>
 
                     <div class="localities-features-list">
-                        <div class="loc-feature-item">
-                            <i class="fas fa-bus-simple text-blue-500"></i>
-                            <span>Great Transit &amp; City Connectivity</span>
-                        </div>
-                        <div class="loc-feature-item">
-                            <i class="fas fa-graduation-cap text-emerald-500"></i>
-                            <span>Near Top Colleges &amp; Work Hubs</span>
-                        </div>
-                        <div class="loc-feature-item">
-                            <i class="fas fa-shield-halved text-emerald-600"></i>
-                            <span>Safe &amp; Verified Neighborhoods</span>
-                        </div>
+                        @foreach($locFeatures as $fIdx => $featureText)
+                            <div class="loc-feature-item">
+                                <i class="{{ $locIcons[$fIdx % count($locIcons)] }}"></i>
+                                <span>{{ $featureText }}</span>
+                            </div>
+                        @endforeach
                     </div>
 
                     <div class="mt-6">
