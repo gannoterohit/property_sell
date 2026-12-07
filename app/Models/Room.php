@@ -544,20 +544,7 @@ class Room extends Model
             $url = $this->photo;
         }
 
-        $finalUrl = $this->resolvePublicMediaUrl($url);
-
-        // Optimize Unsplash URLs
-        if (str_contains($finalUrl, 'images.unsplash.com')) {
-            if (!str_contains($finalUrl, '?') && !str_contains($finalUrl, '&')) {
-                $finalUrl .= '?auto=format&fit=crop&w=400&q=60&fm=webp';
-            } elseif (str_contains($finalUrl, 'w=800')) {
-                $finalUrl = str_replace('w=800', 'w=400', $finalUrl);
-                if (!str_contains($finalUrl, 'fm=')) $finalUrl .= '&fm=webp';
-                if (!str_contains($finalUrl, 'q=')) $finalUrl .= '&q=60';
-            }
-        }
-
-        return $finalUrl;
+        return $this->resolvePublicMediaUrl($url);
     }
 
     public function displayPhotoUrl(): string

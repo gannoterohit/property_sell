@@ -1,8 +1,12 @@
 @php
-    $appPlayStore = \App\Models\Setting::get('play_store_url', '#');
-    $appAppStore = \App\Models\Setting::get('app_store_url', '#');
+    $appPlayStore = trim((string) \App\Models\Setting::get('play_store_url'));
+    $appAppStore = trim((string) \App\Models\Setting::get('app_store_url'));
+    $hasPlayStore = $appPlayStore !== '' && $appPlayStore !== '#';
+    $hasAppStore = $appAppStore !== '' && $appAppStore !== '#';
     $websiteName = \App\Models\Setting::get('website_name', 'ApnaNest');
+    $qrTargetUrl = $hasPlayStore ? $appPlayStore : $appAppStore;
 @endphp
+@if($hasPlayStore || $hasAppStore)
 <section class="market-section py-10 bg-slate-50 border-t border-slate-200/80">
     <div class="market-wrap">
         <div class="app-download-banner">
@@ -23,28 +27,33 @@
 
             <div class="app-download-actions">
                 <div class="app-qr-card">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode(url()->current()) }}" alt="Scan QR Code" width="100" height="100" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer">
-                    <span>Scan to Open</span>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($qrTargetUrl) }}" alt="Scan QR Code to Download App" width="100" height="100" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer">
+                    <span>Scan to Download</span>
                 </div>
                 
                 <div class="app-store-btns">
-                    <a href="{{ $appPlayStore && $appPlayStore !== '#' ? $appPlayStore : '#' }}" class="store-badge-btn">
+                    @if($hasPlayStore)
+                    <a href="{{ $appPlayStore }}" target="_blank" rel="noopener noreferrer" class="store-badge-btn">
                         <i class="fab fa-google-play text-emerald-400"></i>
                         <div>
                             <small>GET IT ON</small>
                             <strong>Google Play</strong>
                         </div>
                     </a>
+                    @endif
                     
-                    <a href="{{ $appAppStore && $appAppStore !== '#' ? $appAppStore : '#' }}" class="store-badge-btn">
+                    @if($hasAppStore)
+                    <a href="{{ $appAppStore }}" target="_blank" rel="noopener noreferrer" class="store-badge-btn">
                         <i class="fab fa-apple text-white"></i>
                         <div>
                             <small>Download on the</small>
                             <strong>App Store</strong>
                         </div>
                     </a>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 </section>
+@endif

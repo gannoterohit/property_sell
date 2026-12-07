@@ -36,7 +36,6 @@
     @yield('layout-structured-data')
     @yield('layout-tracking')
 
-    <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <!-- Resource Hints for Mobile Performance -->

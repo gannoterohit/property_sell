@@ -15,22 +15,16 @@
             <div class="min-w-[240px] w-[240px] bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-slate-200/80 snap-center relative active:scale-[0.98] transition-all flex flex-col">
                 <a href="{{ route('rooms.show', $room) }}" class="block relative aspect-[16/11] bg-slate-100 overflow-hidden">
                     @php
-                        $photoUrl = $room->photo_url ?? asset('assets/images/placeholder.jpg');
-                        if (str_contains($photoUrl, 'unsplash.com')) {
-                            $baseUrl = strtok($photoUrl, '?');
-                            $tinyUrl = $baseUrl . '?w=300&h=200&fm=webp&q=75&fit=crop';
-                        } else {
-                            $tinyUrl = $photoUrl;
-                        }
+                        $photoUrl = $room->photo_url ?? asset('assets/images/default-room.svg');
                     @endphp
-                    <img src="{{ $tinyUrl }}" 
+                    <img src="{{ $photoUrl }}" 
                          class="w-full h-full object-cover"
                          alt="{{ $room->title }}"
                          width="240" height="165"
                          loading="{{ $loop->first ? 'eager' : 'lazy' }}"
                          fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"
                          decoding="async"
-                         onerror="this.onerror=null; this.src='https://placehold.co/240x165?text=Room';">
+                         onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
 
                     <!-- Badges -->

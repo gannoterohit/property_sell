@@ -1,8 +1,6 @@
 @php
     $ownerCtaImage = \App\Models\Setting::get('owner_cta_image');
-    $ownerCtaImageUrl = $ownerCtaImage 
-        ? \App\Models\Setting::mediaUrl($ownerCtaImage) 
-        : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80';
+    $ownerCtaImageUrl = $ownerCtaImage ? \App\Models\Setting::mediaUrl($ownerCtaImage) : null;
 @endphp
 <section class="market-section py-6">
     <div class="market-wrap">
@@ -64,7 +62,13 @@
                 <!-- Right Column: Dynamic Admin Image Display -->
                 <div class="owner-banner-visual">
                     <div class="owner-visual-card">
-                        <img src="{{ $ownerCtaImageUrl }}" alt="Property Owner" width="600" height="380" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer" class="owner-visual-img" onerror="this.src='https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80'">
+                        @if($ownerCtaImageUrl)
+                            <img src="{{ $ownerCtaImageUrl }}" alt="Property Owner" width="600" height="380" loading="lazy" decoding="async" class="owner-visual-img" onerror="this.style.display='none';">
+                        @else
+                            <div class="owner-visual-img flex items-center justify-center bg-gradient-to-br from-emerald-900 via-slate-900 to-teal-950">
+                                <i class="fas fa-house-user text-6xl text-emerald-400/35"></i>
+                            </div>
+                        @endif
                         
                         <!-- Floating Glassmorphic Feature Pill -->
                         <div class="owner-visual-float-badge">

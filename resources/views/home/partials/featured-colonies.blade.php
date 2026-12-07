@@ -24,7 +24,7 @@
         <div class="{{ $gridClass }}">
             @foreach($featuredColonies->take(4) as $colony)
                 @php
-                    $colonyFallbackImg = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80';
+                    $colonyFallbackImg = asset('assets/images/default-room.svg');
                     $coverImg = !empty($colony->images) && is_array($colony->images) && count($colony->images) > 0 ? \App\Models\Setting::mediaUrl($colony->images[0]) : $colonyFallbackImg;
                 @endphp
                 <a href="{{ route('colonies.show', $colony->slug) }}" class="colony-feature-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">

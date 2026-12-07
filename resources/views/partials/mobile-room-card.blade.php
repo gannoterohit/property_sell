@@ -3,21 +3,12 @@
     <!-- Image Section -->
     <a href="{{ route('rooms.show', $room) }}" class="block relative h-52 w-full bg-slate-100" aria-label="View details for {{ $room->title }}">
         @if($room->photo_url)
-            @php
-                $photoUrl = $room->photo_url;
-                if (str_contains($photoUrl, 'unsplash.com')) {
-                    $baseUrl = strtok($photoUrl, '?');
-                    $tinyUrl = $baseUrl . '?w=400&h=300&fit=crop&fm=webp&q=75';
-                } else {
-                    $tinyUrl = $photoUrl;
-                }
-            @endphp
-            <img src="{{ $tinyUrl }}" 
+            <img src="{{ $room->photo_url }}" 
                  class="w-full h-full object-cover" 
                  alt="Photo of {{ $room->title }} in {{ $room->city }}"
                  loading="lazy"
                  decoding="async"
-                 onerror="this.onerror=null; this.src='https://placehold.co/400x300?text=Room+Image';">
+                 onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
         @else
             <div class="w-full h-full flex flex-col items-center justify-center bg-slate-50">
                 <i class="fas fa-house-chimney text-4xl text-slate-300 mb-2"></i>
