@@ -1,5 +1,8 @@
 /* admin-rooms-index.css */
-.room-filter-main{display:grid!important;grid-template-columns:minmax(200px,1.5fr) repeat(auto-fit,minmax(130px,1fr)) auto!important;gap:10px;align-items:center}
+.room-filter-main{display:flex!important;flex-wrap:wrap;gap:10px;align-items:center}
+.room-filter-main>input{flex:1.5 1 200px;min-width:0}
+.room-filter-main>select{flex:1 1 130px;min-width:0}
+.room-filter-main>.flex{flex:0 0 auto}
 .room-filter-advanced{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;gap:10px}
 .room-table{min-width:1180px;width:100%;table-layout:auto!important}
 .room-table th,.room-table td{padding:12px 14px!important;box-sizing:border-box!important}
@@ -159,7 +162,9 @@
 @media(max-width:639px){.member-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.member-search-row{grid-template-columns:1fr}#memberSearchButton{width:100%;min-width:0}}
 
 /* admin-staff-index.css */
-.staff-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr)) auto auto;gap:10px;align-items:center}
+.staff-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.staff-filters>input,.staff-filters>select{flex:1 1 180px;min-width:0}
+.staff-filters>button,.staff-filters>a{flex:0 0 auto}
 .staff-table{min-width:1100px;width:100%;table-layout:auto!important}
 .staff-table th,.staff-table td{padding:12px 14px!important;box-sizing:border-box!important;vertical-align:middle!important}
 .staff-table th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#64748b;white-space:nowrap}

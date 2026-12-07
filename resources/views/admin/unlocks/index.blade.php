@@ -165,7 +165,7 @@
                                             @endif
                                         </div>
                                         <div class="flex items-center gap-2 mt-0.5">
-                                            <span class="text-[10px] px-1.5 py-0.2 rounded font-bold uppercase {{ $room?->listing_type === 'broker' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700' }}">
+                                            <span class="text-[10px] px-1.5 py-0.5 rounded font-bold uppercase {{ $room?->listing_type === 'broker' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700' }}">
                                                 {{ $room?->listing_type === 'broker' ? 'Broker' : 'Owner' }}
                                             </span>
                                             <span class="text-[11px] text-slate-500 font-mono">{{ $host->phone ?: 'No phone' }}</span>

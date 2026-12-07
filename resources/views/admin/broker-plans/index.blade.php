@@ -10,9 +10,7 @@
             <h1 class="mt-1 text-2xl font-extrabold text-slate-900">Broker Plans</h1>
             <p class="mt-1 text-sm text-slate-500">Create and manage subscription packages for brokers.</p>
         </div>
-        <a href="{{ route('admin.broker-plans.create') }}" class="admin-theme-bg inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm">
-            <i class="fas fa-plus text-xs"></i> Create Plan
-        </a>
+        <x-admin.button variant="primary" icon="fa-plus" :href="route('admin.broker-plans.create')">Create Plan</x-admin.button>
     </header>
 
     @if(session('success'))
@@ -24,11 +22,11 @@
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div class="hidden lg:block overflow-x-auto">
             <table class="w-full min-w-[900px]">
-                <thead><tr><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Plan</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Type</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Price</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Listings</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Duration</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Featured</th><th class="px-5 text-left text-[10px] font-bold uppercase text-slate-500">Status</th><th class="px-5 text-right text-[10px] font-bold uppercase text-slate-500">Actions</th></tr></thead>
+                <thead class="bg-slate-50 border-b border-slate-200"><tr><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Plan</th><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Type</th><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Price</th><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Listings</th><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Duration</th><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Featured</th><th class="px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Status</th><th class="px-5 py-3.5 text-right text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Actions</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($plans as $plan)
-                        <tr class="hover:bg-slate-50/70">
-                            <td class="px-5">
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                                         <i class="fas fa-handshake text-xs"></i>
@@ -52,10 +50,10 @@
                                     </button>
                                 </form>
                             </td>
-                            <td class="px-5">
+                            <td class="px-5 py-3.5">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{{ route('admin.broker-plans.edit', $plan) }}" class="rounded-lg bg-slate-100 p-2 text-xs font-bold text-slate-700 hover:bg-slate-200" title="Edit"><i class="fas fa-pen"></i></a>
-                                    <form action="{{ route('admin.broker-plans.destroy', $plan) }}" method="POST" class="admin-confirm" data-confirm-title="Delete plan?" data-confirm-button="Yes, delete">@csrf @method('DELETE')<button type="submit" class="rounded-lg bg-red-100 p-2 text-xs font-bold text-red-700 hover:bg-red-200" title="Delete"><i class="fas fa-trash"></i></button></form>
+                                    <x-admin.action-icon variant="edit" :href="route('admin.broker-plans.edit', $plan)" />
+                                    <form action="{{ route('admin.broker-plans.destroy', $plan) }}" method="POST" class="admin-confirm" data-confirm-title="Delete plan?" data-confirm-button="Yes, delete">@csrf @method('DELETE')<x-admin.action-icon variant="delete" type="submit" /></form>
                                 </div>
                             </td>
                         </tr>

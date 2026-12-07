@@ -10,15 +10,16 @@ class AdminRoleSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (config('admin_permissions.roles', []) as $slug => $role) {
-            $name = $role['name'] ?? ($role[0] ?? ucfirst(str_replace('_', ' ', $slug)));
-            $description = $role['desc'] ?? ($role['description'] ?? ($role[1] ?? ''));
-            $permissions = $role['permissions'] ?? ($role[2] ?? []);
-
-            AdminRole::updateOrCreate(['slug' => $slug], compact('name', 'description', 'permissions') + ['is_system' => true]);
-        }
-
-        $superAdmin = AdminRole::where('slug', 'super_admin')->firstOrFail();
+        $superAdminConfig = config('admin_permissions.roles.super_admin', []);
+        $superAdmin = AdminRole::updateOrCreate(
+            ['slug' => 'super_admin'],
+            [
+                'name' => $superAdminConfig['name'] ?? 'Super Admin',
+                'description' => $superAdminConfig['desc'] ?? 'Full administrative access across entire platform and settings',
+                'permissions' => $superAdminConfig['permissions'] ?? ['*'],
+                'is_system' => true,
+            ]
+        );
         User::where('role', 'admin')->whereNull('admin_role_id')->update([
             'admin_role_id' => $superAdmin->id,
             'is_staff_active' => true,

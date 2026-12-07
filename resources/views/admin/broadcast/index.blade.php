@@ -55,17 +55,17 @@
     @endif
 
     <!-- Navigation Tabs -->
-    <div class="flex border-b border-slate-200 gap-6">
-        <button @click="activeTab = 'compose'"
-                :aria-selected="activeTab === 'compose'"
-                class="tab-btn pb-3 text-xs font-bold text-slate-500 hover:text-slate-900 transition flex items-center gap-2">
-            <i class="fas fa-paper-plane text-sm"></i> Send New Announcement
+    <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+        <button type="button" @click="activeTab = 'compose'"
+                :class="activeTab === 'compose' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+            <i class="fas fa-paper-plane text-xs"></i> Send New Announcement
         </button>
-        <button @click="activeTab = 'history'"
-                :aria-selected="activeTab === 'history'"
-                class="tab-btn pb-3 text-xs font-bold text-slate-500 hover:text-slate-900 transition flex items-center gap-2 relative">
-            <i class="fas fa-history text-sm"></i> Broadcast Logs & History
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600">{{ $pastBroadcasts->total() }}</span>
+        <button type="button" @click="activeTab = 'history'"
+                :class="activeTab === 'history' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+            <i class="fas fa-history text-xs"></i> Sent History
+            <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-700">{{ $pastBroadcasts->total() }}</span>
         </button>
     </div>
 
@@ -79,8 +79,8 @@
 
                 <!-- Target Audience -->
                 <div class="space-y-3">
-                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Select Target Audience & Location</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Select Target Audience &amp; City</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <label class="audience-card active relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
                             <input type="radio" name="target_audience" value="all" checked class="peer sr-only">
                             <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
@@ -239,7 +239,7 @@
     </div>
 
     <!-- TAB 2: BROADCAST LOGS & HISTORY TABLE -->
-    <div x-show="activeTab === 'history'" class="space-y-4">
+    <div x-show="activeTab === 'history'" x-cloak class="space-y-4">
         <div class="rounded-2xl border bg-white shadow-sm overflow-hidden">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b p-5 gap-3">
                 <div>

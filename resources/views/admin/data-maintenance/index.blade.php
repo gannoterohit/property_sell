@@ -61,15 +61,33 @@
     <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5"><div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-sm font-extrabold text-emerald-900"><i class="fas fa-clock-rotate-left mr-2"></i>Last cleanup result</h2><p class="mt-1 text-xs text-emerald-700">{{ $summary['last_run_at'] ? \Carbon\Carbon::parse($summary['last_run_at'])->format('d M Y, h:i A') : '' }}</p></div><div class="flex flex-wrap gap-2">@foreach($summary['last_result'] as $key=>$count)@continue($key === 'orphan_media_bytes' || !$count)<span class="rounded-lg bg-white px-3 py-2 text-[10px] font-bold text-emerald-800">{{ ucfirst(str_replace('_',' ',$key)) }}: {{ number_format($count) }}</span>@endforeach</div></div></section>
     @endif
 
-    <div class="grid gap-6 xl:grid-cols-[1.1fr_.9fr]">
+    <div class="grid gap-6 grid-cols-1 xl:grid-cols-2">
         <form action="{{ route('admin.data-maintenance.update') }}" method="POST" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">@csrf @method('PUT')
             <div><h2 class="font-extrabold text-slate-900">Retention settings</h2><p class="mt-1 text-sm text-slate-500">Choose how long temporary operational data should remain.</p></div>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2">@foreach($retentionFields as $key => [$label,$help])<label class="rounded-xl border border-slate-200 p-4"><span class="text-xs font-bold text-slate-800">{{ $label }}</span><span class="mt-1 block min-h-8 text-[11px] leading-4 text-slate-500">{{ $help }}</span><span class="mt-3 flex items-center gap-2"><input type="number" name="{{ $key }}" min="1" max="3650" required value="{{ old($key,$retention[$key]) }}" class="h-10 w-full rounded-xl border-slate-200 text-sm"><em class="text-xs not-italic text-slate-500">days</em></span></label>@endforeach</div>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">@foreach($retentionFields as $key => [$label,$help])<label class="rounded-xl border border-slate-200 p-4"><span class="text-xs font-bold text-slate-800">{{ $label }}</span><span class="mt-1 block min-h-[2rem] text-[11px] leading-4 text-slate-500">{{ $help }}</span><span class="mt-3 flex items-center gap-2"><input type="number" name="{{ $key }}" min="1" max="3650" required value="{{ old($key,$retention[$key]) }}" class="h-10 w-full rounded-xl border-slate-200 text-sm"><em class="text-xs not-italic text-slate-500">days</em></span></label>@endforeach</div>
             <button class="mt-5 rounded-xl admin-theme-bg px-5 py-3 text-sm font-bold text-white "><i class="fas fa-floppy-disk mr-2"></i>Save retention settings</button>
         </form>
 
         <div class="space-y-6">
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6"><div class="flex items-start justify-between gap-4"><div><h2 class="font-extrabold text-slate-900">Cleanup preview</h2><p class="mt-1 text-sm text-slate-500">These records currently match your retention rules.</p></div><span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{{ number_format($totalEligible) }} total</span></div>@if(count($orphanMedia))<div class="mt-4 max-h-44 space-y-2 overflow-y-auto">@foreach(array_slice($orphanMedia,0,20) as $file)<div class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="truncate text-slate-600" title="{{ $file['path'] }}">{{ $file['path'] }}</span><strong class="shrink-0 text-slate-500">{{ $formatBytes($file['bytes']) }}</strong></div>@endforeach</div>@else<div class="mt-4 rounded-xl bg-emerald-50 p-4 text-xs font-semibold text-emerald-700"><i class="fas fa-circle-check mr-2"></i>No orphan property media found.</div>@endif</section>
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div><h2 class="font-extrabold text-slate-900">Cleanup preview</h2><p class="mt-1 text-sm text-slate-500">Records matching your retention rules.</p></div>
+                    <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 shrink-0">{{ number_format($totalEligible) }} total</span>
+                </div>
+                <div class="mt-4 grid gap-2 sm:grid-cols-2">
+                    @foreach($eligibleLabels as $eKey => $eLabel)
+                        <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs">
+                            <span class="font-medium text-slate-600">{{ $eLabel }}</span>
+                            <strong class="font-extrabold text-slate-900">{{ number_format($eligible[$eKey] ?? 0) }}</strong>
+                        </div>
+                    @endforeach
+                </div>
+                @if(count($orphanMedia))
+                    <div class="mt-4 max-h-44 space-y-2 overflow-y-auto">@foreach(array_slice($orphanMedia,0,20) as $file)<div class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-[11px]"><span class="truncate text-slate-600" title="{{ $file['path'] }}">{{ $file['path'] }}</span><strong class="shrink-0 text-slate-500">{{ $formatBytes($file['bytes']) }}</strong></div>@endforeach</div>
+                @else
+                    <div class="mt-4 rounded-xl bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-700"><i class="fas fa-circle-check mr-2"></i>No orphan property media found.</div>
+                @endif
+            </section>
         </div>
     </div>
 

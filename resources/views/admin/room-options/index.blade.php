@@ -22,21 +22,22 @@
     ];
 @endphp
 
-<div class="room-options-page space-y-4" x-data="{ filter: 'all' }">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div class="room-options-page space-y-4 p-5 lg:p-6" x-data="{ filter: 'all' }">
+    <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h2 class="text-xl font-bold text-slate-900">Property option manager</h2>
-            <p class="text-sm text-slate-500 mt-1">Manage property type, furnishing, tenant and facility options from one place.</p>
+            <p class="admin-theme-text text-[10px] font-extrabold uppercase tracking-[.2em]">Property management</p>
+            <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Property Options</h1>
+            <p class="text-sm text-slate-500">Manage property type, furnishing, tenant and facility options from one place.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <x-admin.data-actions dataset="room-options" importable />
-            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm">
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                 <span class="text-xs font-bold text-slate-600">{{ $allOptions->where('is_active', true)->count() }} active</span>
             </div>
-            <a href="{{ route('admin.room-options.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl admin-theme-bg text-xs font-bold shadow-sm transition"><i class="fas fa-plus"></i>Add new option</a>
+            <x-admin.button variant="primary" icon="fa-plus" :href="route('admin.room-options.create')">Add new option</x-admin.button>
         </div>
-    </div>
+    </header>
 
     @if($errors->any())
         <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -81,7 +82,7 @@
                             <td class="px-4">
                                 <div class="flex items-center gap-2">
                                     @if($option->icon)
-                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-indigo-600 text-xs shadow-2xs shrink-0"><i class="fas {{ $option->icon }}"></i></span>
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-indigo-600 text-xs shadow-sm shrink-0"><i class="fas {{ $option->icon }}"></i></span>
                                     @endif
                                     <span class="text-sm font-bold text-slate-800">{{ $option->label }}</span>
                                 </div>

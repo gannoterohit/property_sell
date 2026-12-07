@@ -28,5 +28,6 @@
     @media(max-width:1199px){.cms-editor-grid{grid-template-columns:1fr}.cms-publish{position:static}}
 
 /* admin-blogs-form.css */
-.blog-publish{position:sticky;top:86px}.ck-editor__editable{min-height:420px}@media(max-width:1199px){.blog-editor-grid{grid-template-columns:1fr!important}.blog-publish{position:static}}
+.blog-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.blog-publish{position:sticky;top:86px}.ck-editor__editable{min-height:220px;max-height:360px}@media(max-width:1199px){.blog-editor-grid{grid-template-columns:1fr!important}.blog-publish{position:static}}
 

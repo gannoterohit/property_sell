@@ -4,8 +4,8 @@
 
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-list.css') }}">
+<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}?v={{ filemtime(public_path('css/admin-shared.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-list.css') }}?v={{ filemtime(public_path('css/admin-list.css')) }}">
 
 @endpush
 
@@ -29,32 +29,32 @@
         <a href="{{ route('admin.all-rooms') }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ !request('tab') ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}">
             <i class="fa-solid fa-layer-group text-[10px]"></i>
             <span>All</span>
-            <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ !request('tab') ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $counts['all'] ?? 0 }}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ !request('tab') ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $counts['all'] ?? 0 }}</span>
         </a>
         <a href="{{ route('admin.all-rooms', ['tab' => 'rent']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'rent' ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50/70 text-blue-700 hover:bg-blue-100/70' }}">
             <i class="fa-solid fa-key text-[10px]"></i>
             <span>For Rent</span>
-            <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ request('tab') === 'rent' ? 'bg-blue-800 text-white' : 'bg-blue-200/60 text-blue-800' }}">{{ $counts['rent'] ?? 0 }}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'rent' ? 'bg-blue-800 text-white' : 'bg-blue-200/60 text-blue-800' }}">{{ $counts['rent'] ?? 0 }}</span>
         </a>
         <a href="{{ route('admin.all-rooms', ['tab' => 'sell']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'sell' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/70' }}">
             <i class="fa-solid fa-tag text-[10px]"></i>
             <span>For Sale</span>
-            <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ request('tab') === 'sell' ? 'bg-emerald-800 text-white' : 'bg-emerald-200/60 text-emerald-800' }}">{{ $counts['sell'] ?? 0 }}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'sell' ? 'bg-emerald-800 text-white' : 'bg-emerald-200/60 text-emerald-800' }}">{{ $counts['sell'] ?? 0 }}</span>
         </a>
         <a href="{{ route('admin.all-rooms', ['tab' => 'commercial']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'commercial' ? 'bg-purple-600 text-white shadow-sm' : 'bg-purple-50/70 text-purple-700 hover:bg-purple-100/70' }}">
             <i class="fa-solid fa-building text-[10px]"></i>
             <span>Commercial</span>
-            <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ request('tab') === 'commercial' ? 'bg-purple-800 text-white' : 'bg-purple-200/60 text-purple-800' }}">{{ $counts['commercial'] ?? 0 }}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'commercial' ? 'bg-purple-800 text-white' : 'bg-purple-200/60 text-purple-800' }}">{{ $counts['commercial'] ?? 0 }}</span>
         </a>
         <a href="{{ route('admin.all-rooms', ['tab' => 'plots']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'plots' ? 'bg-amber-600 text-white shadow-sm' : 'bg-amber-50/70 text-amber-700 hover:bg-amber-100/70' }}">
             <i class="fa-solid fa-vector-square text-[10px]"></i>
             <span>Plots / Land</span>
-            <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ request('tab') === 'plots' ? 'bg-amber-800 text-white' : 'bg-amber-200/60 text-amber-800' }}">{{ $counts['plots'] ?? 0 }}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'plots' ? 'bg-amber-800 text-white' : 'bg-amber-200/60 text-amber-800' }}">{{ $counts['plots'] ?? 0 }}</span>
         </a>
         <a href="{{ route('admin.all-rooms', ['tab' => 'pending']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'pending' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50/70 text-rose-700 hover:bg-rose-100/70' }}">
             <i class="fa-solid fa-clock text-[10px]"></i>
             <span>Pending Review</span>
-            <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ request('tab') === 'pending' ? 'bg-rose-800 text-white' : 'bg-rose-200/60 text-rose-800' }}">{{ $counts['pending'] ?? 0 }}</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'pending' ? 'bg-rose-800 text-white' : 'bg-rose-200/60 text-rose-800' }}">{{ $counts['pending'] ?? 0 }}</span>
         </a>
     </div>
 

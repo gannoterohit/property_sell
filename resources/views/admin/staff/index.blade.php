@@ -292,7 +292,7 @@
 @endsection
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-list.css') }}">
+<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}?v={{ filemtime(public_path('css/admin-shared.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-list.css') }}?v={{ filemtime(public_path('css/admin-list.css')) }}">
 
 @endpush

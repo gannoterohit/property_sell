@@ -2,62 +2,63 @@
 
 @section('title', 'Business Settings')
 
-@section('admin-content')
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin-settings.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/status-toggle.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-settings.css') }}?v={{ filemtime(public_path('css/admin-settings.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/status-toggle.css') }}?v={{ filemtime(public_path('css/status-toggle.css')) }}">
 @endpush
-<div id="business-settings-tabs" class="flex flex-col min-h-0 bg-gray-50">
-    
+
+@section('admin-content')
+<div id="business-settings-tabs" class="space-y-5 p-5 lg:p-6">
     <!-- Header -->
-    <div class="bg-white border-b border-gray-200 shadow-sm z-10 w-full">
-        <div class="max-w-7xl mx-auto px-8 py-4 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-800 tracking-tight">Business Settings</h1>
-                <p class="text-gray-500 text-sm mt-1">Manage global configurations for your platform</p>
-            </div>
-             <div class="flex gap-3">
-                 <form action="{{ route('admin.settings.ping') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="admin-theme-text admin-theme-hover-text font-medium text-sm flex items-center px-4 py-2 rounded-lg hover:bg-slate-50 transition border border-transparent hover:border-slate-200" title="Notify Google/Bing about new content">
-                        <i class="fas fa-satellite-dish mr-2"></i> Ping Search Engines
-                    </button>
-                </form>
-                      </div>
-     </div>
-
-
-    <!-- Horizontal Settings Navigation -->
-    <div class="sticky top-16 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-6">
-        <div class="mx-auto flex max-w-7xl gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Business settings sections">
-            @foreach([
-                ['general', 'fa-sliders-h', 'General & Fees'],
-                ['broker', 'fa-handshake text-emerald-600', 'Broker & Agent'],
-                ['appearance', 'fa-paint-brush', 'Appearance'],
-                ['payment', 'fa-credit-card', 'Payment'],
-                ['integrations', 'fa-plug', 'Integrations'],
-                ['firebase', 'fa-fire text-amber-500', 'Firebase Push'],
-                ['sms', 'fa-comment-sms text-indigo-500', 'SMS & OTP'],
-                ['seo', 'fa-search', 'SEO & Analytics'],
-                ['mail', 'fa-envelope', 'Mail Server'],
-                ['referral', 'fa-toggle-on', 'Feature Toggles'],
-                ['modal', 'fa-window-restore text-blue-500', 'Promo Popup Modal'],
-                ['landing', 'fa-home text-emerald-600', 'Landing Page'],
-            ] as [$tabKey, $tabIcon, $tabLabel])
-                <button type="button" data-settings-tab="{{ $tabKey }}" class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-slate-50 px-4 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" role="tab" aria-selected="false">
-                    <i class="fas {{ $tabIcon }} text-[11px]"></i><span>{{ $tabLabel }}</span>
-                </button>
-            @endforeach
+    <header class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <p class="admin-theme-text text-[10px] font-extrabold uppercase tracking-[.2em]">System configuration</p>
+            <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Business Settings</h1>
+            <p class="text-sm text-slate-500">Manage global configurations, fees, integrations, and landing page content.</p>
         </div>
-    </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('admin.settings.ping') }}" method="POST">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition" title="Notify Google/Bing about new content">
+                    <i class="fas fa-satellite-dish admin-theme-text"></i> Ping Search Engines
+                </button>
+            </form>
+        </div>
+    </header>
 
-    <!-- Layout Container -->
-    <div class="flex flex-1 items-start">
+    <!-- 2-Column Settings Workspace (Left Vertical Menu + Right Content) -->
+    <div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6 items-start">
+
+        <!-- Left Settings Navigation -->
+        <aside class="rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm lg:sticky lg:top-20">
+            <p class="px-3 pt-1 pb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sections</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-1" role="tablist" aria-label="Business settings sections">
+                @foreach([
+                    ['general', 'fa-sliders-h', 'General & Fees'],
+                    ['broker', 'fa-handshake text-emerald-600', 'Broker & Agent'],
+                    ['appearance', 'fa-paint-brush', 'Appearance'],
+                    ['payment', 'fa-credit-card', 'Payment'],
+                    ['integrations', 'fa-plug', 'Integrations'],
+                    ['firebase', 'fa-fire text-amber-500', 'Firebase Push'],
+                    ['sms', 'fa-comment-sms text-indigo-500', 'SMS & OTP'],
+                    ['seo', 'fa-search', 'SEO & Analytics'],
+                    ['mail', 'fa-envelope', 'Mail Server'],
+                    ['referral', 'fa-toggle-on', 'Feature Toggles'],
+                    ['modal', 'fa-window-restore text-blue-500', 'Promo Popup Modal'],
+                    ['landing', 'fa-home text-emerald-600', 'Landing Page'],
+                ] as [$tabKey, $tabIcon, $tabLabel])
+                    <button type="button" data-settings-tab="{{ $tabKey }}" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900" role="tab" aria-selected="false">
+                        <i class="fas {{ $tabIcon }} w-4 text-center text-[11px] shrink-0"></i>
+                        <span class="truncate">{{ $tabLabel }}</span>
+                    </button>
+                @endforeach
+            </div>
+        </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 min-w-0 bg-gray-50 p-4 md:p-6 flex flex-col items-center">
+        <div class="min-w-0 w-full">
 
-            <form id="settings-form" action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="w-full max-w-5xl space-y-8 pb-12">
+            <form id="settings-form" action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="w-full space-y-6 pb-12">
                 @csrf
                 {{-- Active tab tracker: JS sets this before submit so controller can redirect back to same tab --}}
                 <input type="hidden" name="_active_tab" id="active_tab_input" value="general">
@@ -76,7 +77,7 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <!-- Rent Module Switch -->
                             <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-blue-50/30">
                                 <label class="flex items-start justify-between gap-4 cursor-pointer">
