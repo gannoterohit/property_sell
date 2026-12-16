@@ -19,12 +19,23 @@ class BrokerDashboardController extends Controller
         $broker = Auth::user();
         abort_if($broker->role !== 'broker', 403);
 
+        $baseRooms = Room::where('broker_id', $broker->id);
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        if (!$rentEnabled && !$sellEnabled) {
+            $baseRooms->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $baseRooms->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $baseRooms->where('purpose', 'rent');
+        }
+
         $stats = [
-            'total_properties' => Room::where('broker_id', $broker->id)->count(),
-            'active_properties' => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending_properties' => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
-            'expired_properties' => Room::where('broker_id', $broker->id)->where('expires_at', '<', now())->count(),
-            'featured_properties' => Room::where('broker_id', $broker->id)->where('is_featured', true)->count(),
+            'total_properties' => (clone $baseRooms)->count(),
+            'active_properties' => (clone $baseRooms)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending_properties' => (clone $baseRooms)->where('listing_status', 'pending')->count(),
+            'expired_properties' => (clone $baseRooms)->where('expires_at', '<', now())->count(),
+            'featured_properties' => (clone $baseRooms)->where('is_featured', true)->count(),
         ];
 
         $wallet = $broker->brokerWallet;
@@ -35,7 +46,7 @@ class BrokerDashboardController extends Controller
             })
             ->get();
 
-        $recentProperties = Room::where('broker_id', $broker->id)->latest()->limit(5)->get();
+        $recentProperties = (clone $baseRooms)->latest()->limit(5)->get();
         $recentTransactions = BrokerTransaction::where('broker_id', $broker->id)->latest()->limit(5)->get();
         // FIX BUG-BIZ-02: Gateway payments are logged to Payment table under user_id
         $recentPayments = Payment::where('user_id', $broker->id)->latest()->limit(5)->get();
@@ -59,6 +70,15 @@ class BrokerDashboardController extends Controller
         $broker = Auth::user();
 
         $query = Room::where('broker_id', $broker->id);
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        if (!$rentEnabled && !$sellEnabled) {
+            $query->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $query->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $query->where('purpose', 'rent');
+        }
 
         if ($status = $request->get('status')) {
             if ($status === 'booked') {
@@ -81,12 +101,20 @@ class BrokerDashboardController extends Controller
 
         $properties = $query->with('rejectionReasons')->latest()->paginate(20)->withQueryString();
 
+        $countBase = Room::where('broker_id', $broker->id);
+        if (!$rentEnabled && !$sellEnabled) {
+            $countBase->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $countBase->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $countBase->where('purpose', 'rent');
+        }
         $roomCounts = [
-            'all'      => Room::where('broker_id', $broker->id)->count(),
-            'active'   => Room::where('broker_id', $broker->id)->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending'  => Room::where('broker_id', $broker->id)->where('listing_status', 'pending')->count(),
-            'rejected' => Room::where('broker_id', $broker->id)->where('listing_status', 'rejected')->count(),
-            'booked'   => Room::where('broker_id', $broker->id)->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count(),
+            'all'      => (clone $countBase)->count(),
+            'active'   => (clone $countBase)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => (clone $countBase)->where('listing_status', 'pending')->count(),
+            'rejected' => (clone $countBase)->where('listing_status', 'rejected')->count(),
+            'booked'   => (clone $countBase)->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count(),
         ];
 
         return view('broker.properties.index', compact('properties', 'roomCounts'));

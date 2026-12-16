@@ -185,9 +185,9 @@ class AgencyController extends Controller
 
         // Sorting
         $sortBy = $request->get('sort_by', 'featured');
-        if ($sortBy === 'rent_asc') {
+        if ($sortBy === 'rent_asc' && \App\Models\Setting::isRentEnabled()) {
             $query->orderBy('rent', 'asc');
-        } elseif ($sortBy === 'rent_desc') {
+        } elseif ($sortBy === 'rent_desc' && \App\Models\Setting::isRentEnabled()) {
             $query->orderBy('rent', 'desc');
         } elseif ($sortBy === 'newest') {
             $query->latest();

@@ -1055,6 +1055,7 @@
                    class="ag-tab-pill {{ !request('sort_by') ? 'active' : '' }}">
                     ⚡ Featured
                 </a>
+                @if(\App\Models\Setting::isRentEnabled())
                 <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'rent_asc']) }}"
                    class="ag-tab-pill {{ request('sort_by') === 'rent_asc' ? 'active' : '' }}">
                     Price: Low to High
@@ -1063,6 +1064,7 @@
                    class="ag-tab-pill {{ request('sort_by') === 'rent_desc' ? 'active' : '' }}">
                     Price: High to Low
                 </a>
+                @endif
                 <a href="{{ route('agency.show', ['user' => $user->id, 'sort_by' => 'newest']) }}"
                    class="ag-tab-pill {{ request('sort_by') === 'newest' ? 'active' : '' }}">
                     ✨ Newest

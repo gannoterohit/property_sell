@@ -13,6 +13,22 @@ class PlatformAvailability
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+        $disabledRentRoute = !$this->enabled('module_rent_enabled', true)
+            && ($request->routeIs('rooms.rent', 'seo.city.rent')
+                || $request->is('rent', 'properties-for-rent'));
+        $disabledAdminPropertyMutation = !$this->enabled('module_rent_enabled', true)
+            && !$this->enabled('module_sell_enabled', true)
+            && $request->routeIs(
+                'admin.rooms.create',
+                'admin.rooms.store',
+                'admin.rooms.edit',
+                'admin.rooms.update'
+            );
+        $disabledSellRoute = !$this->enabled('module_sell_enabled', true)
+            && ($request->routeIs('rooms.buy', 'seo.city.sell', 'seo.city.flats-sale', 'seo.city.plots-sale')
+                || $request->is('buy', 'properties-for-sale'));
+        $disabledColoniesRoute = !$this->enabled('module_colonies_enabled', true)
+            && $this->isColonyRoute($request);
 
         if (!$this->enabled('login_enabled', true)
             && ($request->is('login', 'verify-login-otp', 'api/v1/auth/login')
@@ -27,11 +43,20 @@ class PlatformAvailability
             && !Setting::isBrokerModuleEnabled()
             && $request->is('payment/razorpay/verify', 'api/v1/payments/verify');
 
-        if ($this->alwaysAllowed($request) && !$disabledBrokerPaymentVerification) {
+        if ($this->alwaysAllowed($request)
+            && !$disabledBrokerPaymentVerification
+            && !$disabledColoniesRoute
+            && !$disabledSellRoute
+            && !$disabledRentRoute
+            && !$disabledAdminPropertyMutation) {
             return $next($request);
         }
 
-        if ($user?->role === 'admin') {
+        if ($user?->role === 'admin'
+            && !$disabledColoniesRoute
+            && !$disabledSellRoute
+            && !$disabledRentRoute
+            && !$disabledAdminPropertyMutation) {
             return $next($request);
         }
 
@@ -131,9 +156,16 @@ class PlatformAvailability
             return $this->unavailable($request, 'broker_module');
         }
 
-        // Feature Toggle: Colonies & Townships Module hard block
-        if (!$this->enabled('module_colonies_enabled', true) && ($request->routeIs('colonies.*', 'colony.*', 'agent.colonies.*') || $request->is('colonies', 'colonies/*', 'agent/colonies', 'agent/colonies/*', 'api/v1/colonies*', 'api/v1/broker/colonies*'))) {
+        if ($disabledColoniesRoute) {
             return $this->unavailable($request, 'colonies');
+        }
+
+        if ($disabledAdminPropertyMutation) {
+            return $this->unavailable($request, 'listings');
+        }
+
+        if ($disabledRentRoute) {
+            return $this->unavailable($request, 'rent');
         }
 
         if (!$this->enabled('module_rent_enabled', true)
@@ -166,6 +198,17 @@ class PlatformAvailability
         }
 
         return $next($request);
+    }
+
+    private function isColonyRoute(Request $request): bool
+    {
+        return $request->routeIs('colonies.*', 'colony.*', 'agent.colonies.*', 'admin.colonies.*')
+            || $request->is(
+                'colonies', 'colonies/*', 'colony/*',
+                'agent/colonies', 'agent/colonies/*',
+                'admin/colonies', 'admin/colonies/*',
+                'api/v1/colonies*', 'api/v1/broker/colonies*'
+            );
     }
 
     private function alwaysAllowed(Request $request): bool

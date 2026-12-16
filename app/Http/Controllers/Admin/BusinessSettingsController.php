@@ -7,6 +7,7 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 
 class BusinessSettingsController extends Controller
 {
@@ -138,6 +139,9 @@ class BusinessSettingsController extends Controller
             \App\Models\BrokerSetting::set('broker_verification_enabled', $request->boolean('broker_verification_enabled') ? '1' : '0');
         }
         Setting::clearCache();
+        Cache::forget('home.rent_rooms');
+        Cache::forget('home.sell_rooms');
+        Cache::forget('home.other_rooms');
 
         if ($request->expectsJson()) {
             return response()->json([

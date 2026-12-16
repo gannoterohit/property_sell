@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\BrokerSetting;
 use App\Models\User;
+use App\Models\Room;
 use App\Http\Middleware\BrokerActive;
+use App\Http\Middleware\PlatformAvailability;
+use App\Http\Resources\RoomResource;
 use App\Services\OtpAuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -13,6 +16,246 @@ use Tests\TestCase;
 
 class ModuleAvailabilityTest extends TestCase
 {
+    public function test_rent_module_off_blocks_rent_route_for_admin(): void
+    {
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '0',
+            'module_sell_enabled' => '1',
+        ]);
+
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+        $request = Request::create('/rent', 'GET');
+        $request->setUserResolver(fn () => $admin);
+
+        $response = app(PlatformAvailability::class)->handle(
+            $request,
+            fn () => response('Rent route continued')
+        );
+
+        $this->assertSame(503, $response->getStatusCode());
+    }
+
+    public function test_rent_module_off_filters_member_rent_queries(): void
+    {
+        Cache::put('active_property_type_ids', [1], 300);
+        Cache::put('public_property_category_ids', [1], 300);
+        Cache::put('active_room_type_option_ids', [1], 300);
+        Cache::put('active_furnishing_option_ids', [1], 300);
+        Cache::put('active_tenant_option_ids', [1], 300);
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '0',
+            'module_sell_enabled' => '1',
+        ]);
+
+        $sql = \App\Models\Room::query()->publicVisible()->toSql();
+        $this->assertStringContainsString('purpose', $sql);
+    }
+
+    public function test_rent_module_off_blocks_rent_listing_service_create(): void
+    {
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '0',
+            'module_sell_enabled' => '1',
+        ]);
+
+        $owner = new User();
+        $owner->role = 'owner';
+        $request = \Illuminate\Http\Request::create('/rooms', 'POST', ['purpose' => 'rent']);
+
+        try {
+            app(\App\Services\RoomManagementService::class)->createRoom(
+                $owner,
+                ['purpose' => 'rent'],
+                $request
+            );
+            $this->fail('A rental listing was created while Rent module was disabled.');
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->assertArrayHasKey('purpose', $exception->errors());
+        }
+    }
+
+    public function test_admin_create_room_is_blocked_when_both_property_modules_are_off(): void
+    {
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '0',
+            'module_sell_enabled' => '0',
+        ]);
+
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        app(\App\Http\Controllers\AdminController::class)->createRoom();
+    }
+
+    public function test_admin_edit_is_blocked_for_disabled_property_purpose(): void
+    {
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '1',
+            'module_sell_enabled' => '0',
+        ]);
+
+        $sale = new Room();
+        $sale->purpose = 'sell';
+
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        app(\App\Http\Controllers\AdminController::class)->editRoom($sale);
+    }
+
+    public function test_sell_module_off_blocks_sell_listing_creation_in_service(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['module_sell_enabled' => '0']);
+
+        $owner = new User();
+        $owner->role = 'owner';
+        $request = \Illuminate\Http\Request::create('/rooms', 'POST', ['purpose' => 'sell']);
+        $service = app(\App\Services\RoomManagementService::class);
+
+        try {
+            $service->createRoom($owner, ['purpose' => 'sell'], $request);
+            $this->fail('A sale listing was created while the Sell module was disabled.');
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->assertArrayHasKey('purpose', $exception->errors());
+        }
+    }
+
+    public function test_sell_module_off_blocks_admin_buy_route(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['module_sell_enabled' => '0']);
+
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+        $request = Request::create('/buy', 'GET');
+        $request->setUserResolver(fn () => $admin);
+
+        $response = app(PlatformAvailability::class)->handle(
+            $request,
+            fn () => response('Sell route continued')
+        );
+
+        $this->assertSame(503, $response->getStatusCode());
+    }
+
+    public function test_sell_public_visibility_is_independent_of_rent_setting(): void
+    {
+        Cache::put('active_property_type_ids', [1], 300);
+        Cache::put('public_property_category_ids', [1], 300);
+        Cache::put('active_room_type_option_ids', [1], 300);
+        Cache::put('active_furnishing_option_ids', [1], 300);
+        Cache::put('active_tenant_option_ids', [1], 300);
+
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '1',
+            'module_sell_enabled' => '0',
+        ]);
+        $rentOnlySql = \App\Models\Room::query()->publicVisible()->toSql();
+        $this->assertStringContainsString('purpose', $rentOnlySql);
+
+        Cache::put(Setting::CACHE_KEY, [
+            'module_rent_enabled' => '0',
+            'module_sell_enabled' => '1',
+        ]);
+        $sellOnlySql = \App\Models\Room::query()->publicVisible()->toSql();
+        $this->assertStringContainsString('purpose', $sellOnlySql);
+    }
+
+    public function test_colonies_module_off_blocks_admin_and_colony_api_routes(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['module_colonies_enabled' => '0']);
+
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+
+        foreach (['/admin/colonies', '/api/v1/colonies/1/brochure'] as $path) {
+            $request = Request::create($path, 'GET');
+            $request->setUserResolver(fn () => $admin);
+
+            $response = app(PlatformAvailability::class)->handle(
+                $request,
+                fn () => response('Colony route continued')
+            );
+
+            $this->assertSame(503, $response->getStatusCode(), $path);
+        }
+    }
+
+    public function test_colonies_module_on_keeps_admin_colony_routes_available(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['module_colonies_enabled' => '1']);
+
+        $admin = new User();
+        $admin->id = 1;
+        $admin->role = 'admin';
+        $request = Request::create('/admin/colonies', 'GET');
+        $request->setUserResolver(fn () => $admin);
+
+        $response = app(PlatformAvailability::class)->handle(
+            $request,
+            fn () => response('Admin Colony route continued')
+        );
+
+        $this->assertSame('Admin Colony route continued', $response->getContent());
+    }
+
+    public function test_public_room_resource_hides_colony_fields_when_module_is_off(): void
+    {
+        Cache::put(Setting::CACHE_KEY, [
+            'module_colonies_enabled' => '0',
+            'broker_module_enabled' => '0',
+        ]);
+
+        $room = new class extends Room {
+            public function roomTypeLabel(): string
+            {
+                return 'Property';
+            }
+
+            public function furnishingTypeLabel(): string
+            {
+                return 'Unfurnished';
+            }
+
+            public function tenantTypeLabel(): string
+            {
+                return 'All';
+            }
+
+            public function publicAmenities(): array
+            {
+                return [];
+            }
+
+            public function isForSell(): bool
+            {
+                return false;
+            }
+
+            public function displayPrice(): string
+            {
+                return '₹0/mo';
+            }
+
+            public function possessionLabel(): string
+            {
+                return 'N/A';
+            }
+        };
+
+        $data = (new RoomResource($room))->toArray(Request::create('/api/v1/rooms/1', 'GET'));
+
+        $this->assertArrayNotHasKey('colony_id', $data);
+        $this->assertArrayNotHasKey('colony', $data);
+    }
+
+    public function test_colony_city_routes_redirect_home_when_module_is_off(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['module_colonies_enabled' => '0']);
+
+        $this->get('/bhopal/colonies')->assertRedirect(route('home'));
+        $this->get('/bhopal/townships-and-plots')->assertRedirect(route('home'));
+    }
+
     public function test_rent_route_is_unavailable_when_rent_is_disabled(): void
     {
         Cache::put(Setting::CACHE_KEY, ['module_rent_enabled' => '0']);

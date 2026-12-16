@@ -132,6 +132,23 @@ class RoomManagementService
         }
     }
 
+    private function assertPurposeListingEnabled(array $data, ?Room $existingRoom = null): void
+    {
+        $purpose = $data['purpose'] ?? $existingRoom?->purpose ?? 'rent';
+
+        if ($purpose === 'sell' && !Setting::isSellEnabled()) {
+            throw ValidationException::withMessages([
+                'purpose' => 'Property sale module is currently disabled.',
+            ]);
+        }
+
+        if ($purpose === 'rent' && !Setting::isRentEnabled()) {
+            throw ValidationException::withMessages([
+                'purpose' => 'Property rental module is currently disabled.',
+            ]);
+        }
+    }
+
     /**
      * Create a new room with transactional media handling and post-save triggers.
      */
@@ -142,6 +159,7 @@ class RoomManagementService
             $targetUser->role === 'broker' || $request->input('listing_type') === 'broker'
         );
         $this->assertNoDirectContactInfo($data);
+        $this->assertPurposeListingEnabled($data);
         $data = $this->extractFeaturesAndNormalize($request, $data);
 
         $newPhotoPaths = [];
@@ -264,6 +282,7 @@ class RoomManagementService
             $creator->role === 'broker' || $request->input('listing_type') === 'broker'
         );
         $this->assertNoDirectContactInfo($data);
+        $this->assertPurposeListingEnabled($data);
         $data = $this->extractFeaturesAndNormalize($request, $data);
 
         $newPhotoPaths = [];
@@ -405,6 +424,7 @@ class RoomManagementService
             unset($data['broker_id'], $data['listed_by'], $data['listing_type'], $data['broker_fee']);
         }
         $this->assertNoDirectContactInfo($data);
+        $this->assertPurposeListingEnabled($data, $room);
         $data = $this->extractFeaturesAndNormalize($request, $data, $room);
 
         $newPhotoPaths = [];

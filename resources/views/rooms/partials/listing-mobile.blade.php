@@ -57,7 +57,7 @@
                 <div class="p-3 flex flex-col flex-1">
                     <div class="flex items-center gap-1 text-[10px] font-bold text-slate-400 mb-1">
                         <span class="text-indigo-600">{{ $room->roomTypeLabel() ?: 'Property' }}</span>
-                        @if($room->colony)
+                        @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
                             <span>•</span>
                             <span class="text-amber-700 truncate max-w-[100px]">{{ $room->colony->name }}</span>
                         @endif

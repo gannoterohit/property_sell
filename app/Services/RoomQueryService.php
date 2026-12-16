@@ -104,18 +104,18 @@ class RoomQueryService
         }
 
         // Rent range filter
-        if ($request->filled('min_rent')) {
+        if (Setting::isRentEnabled() && $request->filled('min_rent')) {
             $query->where('rent', '>=', (float) $request->min_rent);
         }
-        if ($request->filled('max_rent')) {
+        if (Setting::isRentEnabled() && $request->filled('max_rent')) {
             $query->where('rent', '<=', (float) $request->max_rent);
         }
 
         // Price range filter
-        if ($request->filled('min_price')) {
+        if (Setting::isSellEnabled() && $request->filled('min_price')) {
             $query->where('price', '>=', (float) $request->min_price);
         }
-        if ($request->filled('max_price')) {
+        if (Setting::isSellEnabled() && $request->filled('max_price')) {
             $query->where('price', '<=', (float) $request->max_price);
         }
 
@@ -206,6 +206,17 @@ class RoomQueryService
 
         if ($hasDistance) {
             $query->orderBy('distance', 'asc');
+        }
+
+        if ($sortBy === 'rent_asc' || $sortBy === 'rent_desc') {
+            if (!Setting::isRentEnabled()) {
+                $sortBy = null;
+            }
+        }
+        if ($sortBy === 'price_asc' || $sortBy === 'price_desc') {
+            if (!Setting::isSellEnabled()) {
+                $sortBy = null;
+            }
         }
 
         return match ($sortBy) {

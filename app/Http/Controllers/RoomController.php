@@ -820,6 +820,12 @@ class RoomController extends Controller {
         if ((!$isBroker && !$isOwner) || ($room->user_id !== $user->id && $room->broker_id !== $user->id)) {
             abort(403, 'Unauthorized');
         }
+        if ($room->isForSell() && !Setting::isSellEnabled()) {
+            abort(403, 'Property sale module is currently disabled.');
+        }
+        if ($room->isForRent() && !Setting::isRentEnabled()) {
+            abort(403, 'Property rental module is currently disabled.');
+        }
 
         $propertyTypes = \App\Models\PropertyType::with(['categories' => function($q) {
             $q->where('status', true)->orderBy('name');

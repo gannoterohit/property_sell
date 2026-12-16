@@ -16,7 +16,7 @@
             'controls' => [
                 ['module_rent_enabled', 'Enable Rent Module', 'Enables room & flat rentals, monthly rent searches, and tenant filters across the site.', 'fa-key', '1'],
                 ['module_sell_enabled', 'Enable Sell Module', 'ON shows Buy / Sell property options across the portal. OFF hides all sale features.', 'fa-tag', '0'],
-                ['module_colonies_enabled', 'Enable Colonies Module', 'ON shows Colonies & Townships pages and navbar tabs. OFF hides all colony features.', 'fa-city', '0'],
+                ['module_colonies_enabled', 'Enable Colonies Module', 'ON shows Colonies & Townships pages and navbar tabs. OFF hides all colony features.', 'fa-city', '1'],
                 ['auto_approve_listings', 'Auto-Approve Listings', 'ON approves verified owner listings instantly. OFF keeps listings pending for manual Admin review.', 'fa-check-double', '0'],
                 ['dual_approval_enabled', 'Dual-Approval (Four-Eyes)', 'Requires 2 distinct team members (Verifier + Approver) before a listing goes live.', 'fa-user-shield', '0'],
             ],
@@ -79,7 +79,7 @@
     mobile_api_enabled: {{ $on('mobile_api_enabled', '1') ? 'true' : 'false' }},
     module_rent_enabled: {{ $on('module_rent_enabled', '1') ? 'true' : 'false' }},
     module_sell_enabled: {{ $on('module_sell_enabled', '0') ? 'true' : 'false' }},
-    module_colonies_enabled: {{ $on('module_colonies_enabled', '0') ? 'true' : 'false' }},
+    module_colonies_enabled: {{ $on('module_colonies_enabled', '1') ? 'true' : 'false' }},
     auto_approve_listings: {{ $on('auto_approve_listings', '0') ? 'true' : 'false' }},
     dual_approval_enabled: {{ $on('dual_approval_enabled', '0') ? 'true' : 'false' }},
     referral_enabled: {{ $on('referral_enabled', '1') ? 'true' : 'false' }},

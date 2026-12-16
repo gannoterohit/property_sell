@@ -138,6 +138,7 @@
                                 @endif
 
                                 {{-- RENT PRICING FIELDS --}}
+                                @if($editRentEnabled)
                                 <div id="editRentSection" class="{{ ($room->purpose ?? 'rent') === 'sell' ? 'hidden' : '' }} space-y-4 p-4 rounded-2xl bg-indigo-50/30 border border-indigo-100">
                                     <div class="text-xs font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fas fa-indian-rupee-sign"></i> Rental Terms
@@ -187,8 +188,10 @@
                                                class="w-full px-4 py-3 bg-white border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition text-sm font-medium">
                                     </div>
                                 </div>
+                                @endif
 
                                 {{-- SELL PRICING FIELDS --}}
+                                @if($editSellEnabled)
                                 <div id="editSellSection" class="{{ ($room->purpose ?? 'rent') === 'sell' ? '' : 'hidden' }} space-y-4 p-4 rounded-2xl bg-emerald-50/40 border border-emerald-100">
                                     <div class="text-xs font-black text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
                                         <i class="fas fa-hand-holding-dollar"></i> Sale Pricing & Legal Details
@@ -431,6 +434,7 @@
                                         </div>
                                     </div>
                                 </div>
+                                @endif
 
                                 <script>
                                 function syncEditPropertyTypeUI() {
@@ -481,6 +485,7 @@
                                 });
                                 </script>
 
+                                @if($editRentEnabled)
                                 <div id="editTenantGroup" class="{{ ($room->purpose ?? 'rent') === 'sell' ? 'hidden' : '' }}">
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Preferred Tenant</label>
                                     <select name="tenant_type" class="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition text-sm font-medium">
@@ -490,6 +495,7 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                @endif
 
                                 @if(\App\Models\Setting::isBrokerModuleEnabled())
                                 <div>

@@ -105,7 +105,7 @@
                                 <i class="fas fa-key text-[10px]"></i> For Rent
                             </span>
                         @endif
-                        @if($room->colony)
+                        @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
                             <a href="{{ route('colonies.show', $room->colony->slug) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition shadow-xs">
                                 <i class="fas fa-city text-[10px] text-indigo-600"></i>
                                 <span>{{ $room->colony->name }}</span>
@@ -689,7 +689,7 @@
                      @include('partials.adsense-slot', ['placement' => 'room_content'])
                 </div>
 
-                @if($room->colony_id && $room->colony)
+                @if(\App\Models\Setting::isColoniesEnabled() && $room->colony_id && $room->colony)
                     <div class="bg-gradient-to-r from-indigo-50/90 via-sky-50/70 to-white rounded-2xl p-5 border border-indigo-200/80 shadow-xs mb-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-start gap-3.5">

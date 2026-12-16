@@ -395,8 +395,10 @@
                         <select onchange="const url = new URL(window.location.href); url.searchParams.set('sort_by', this.value); window.location.href = url.toString();"
                                 class="py-1.5 pl-3 pr-7 bg-white border border-slate-200 text-slate-700 rounded-full text-xs font-bold focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none appearance-none cursor-pointer hover:border-slate-300 transition-colors shadow-2xs">
                             <option value="newest" {{ request('sort_by') == 'newest' ? 'selected' : '' }}>Newest</option>
+                            @if(\App\Models\Setting::isRentEnabled())
                             <option value="rent_asc" {{ request('sort_by') == 'rent_asc' ? 'selected' : '' }}>Price: Low</option>
                             <option value="rent_desc" {{ request('sort_by') == 'rent_desc' ? 'selected' : '' }}>Price: High</option>
+                            @endif
                         </select>
                     </div>
 
@@ -451,8 +453,8 @@
             <!-- Hidden inputs to preserve existing filters -->
             <input type="hidden" name="city" value="{{ request('city') }}">
             <input type="hidden" name="purpose" value="{{ request('purpose') }}">
-            @if(request('min_rent')) <input type="hidden" name="min_rent" value="{{ request('min_rent') }}"> @endif
-            @if(request('max_rent')) <input type="hidden" name="max_rent" value="{{ request('max_rent') }}"> @endif
+            @if(\App\Models\Setting::isRentEnabled() && request('min_rent')) <input type="hidden" name="min_rent" value="{{ request('min_rent') }}"> @endif
+            @if(\App\Models\Setting::isRentEnabled() && request('max_rent')) <input type="hidden" name="max_rent" value="{{ request('max_rent') }}"> @endif
             @if(request('min_price')) <input type="hidden" name="min_price" value="{{ request('min_price') }}"> @endif
             @if(request('max_price')) <input type="hidden" name="max_price" value="{{ request('max_price') }}"> @endif
 

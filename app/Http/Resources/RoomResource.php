@@ -15,7 +15,8 @@ class RoomResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
+        $coloniesEnabled = Setting::isColoniesEnabled();
+        $data = [
             'id' => $this->id,
             'slug' => $this->slug,
             'title' => $this->title,
@@ -88,31 +89,30 @@ class RoomResource extends JsonResource
             'landmarks' => $this->landmarks ?? [],
             'listing_type' => $this->when(Setting::isBrokerModuleEnabled(), $this->listing_type),
             'broker_fee' => $this->when(Setting::isBrokerModuleEnabled(), (float) ($this->broker_fee ?? 0)),
-            'colony_id' => $this->colony_id,
-            'colony' => $this->whenLoaded('colony', fn () => $this->colony ? [
-                'id' => $this->colony->id,
-                'name' => $this->colony->name,
-                'slug' => $this->colony->slug,
-                'tagline' => $this->colony->tagline,
-                'project_type' => $this->colony->project_type,
-                'project_type_label' => $this->colony->type_label,
-                'is_verified' => (bool) $this->colony->is_verified,
-                'cover_image_url' => $this->colony->cover_image_url,
-                'city' => $this->colony->city,
-                'locality' => $this->colony->locality,
-            ] : null, $this->colony ? [
-                'id' => $this->colony->id,
-                'name' => $this->colony->name,
-                'slug' => $this->colony->slug,
-                'tagline' => $this->colony->tagline,
-                'project_type' => $this->colony->project_type,
-                'project_type_label' => $this->colony->type_label,
-                'is_verified' => (bool) $this->colony->is_verified,
-                'cover_image_url' => $this->colony->cover_image_url,
-                'city' => $this->colony->city,
-                'locality' => $this->colony->locality,
-            ] : null),
+            'colony_id' => $this->when($coloniesEnabled, fn () => $this->colony_id),
+            'colony' => $this->when($coloniesEnabled, function () {
+                $colony = $this->colony;
+
+                return $colony ? [
+                    'id' => $colony->id,
+                    'name' => $colony->name,
+                    'slug' => $colony->slug,
+                    'tagline' => $colony->tagline,
+                    'project_type' => $colony->project_type,
+                    'project_type_label' => $colony->type_label,
+                    'is_verified' => (bool) $colony->is_verified,
+                    'cover_image_url' => $colony->cover_image_url,
+                    'city' => $colony->city,
+                    'locality' => $colony->locality,
+                ] : null;
+            }),
             'created_at' => $this->created_at,
         ];
+
+        if (!$coloniesEnabled) {
+            unset($data['colony_id'], $data['colony']);
+        }
+
+        return $data;
     }
 }

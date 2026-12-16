@@ -189,14 +189,14 @@ Route::get('/{citySlug}/plots-for-sale', function ($citySlug) {
 })->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.plots-sale');
 
 Route::get('/{citySlug}/colonies', function ($citySlug) {
-    if (!\App\Models\Setting::isColoniesEnabled()) return redirect()->route('colonies.index');
+    if (!\App\Models\Setting::isColoniesEnabled()) return redirect()->route('home');
     $city = \App\Models\City::where('slug', $citySlug)->first();
     $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
     return redirect()->route('colonies.index', ['city' => $cityName]);
 })->where('citySlug', '[A-Za-z0-9\-_]+')->name('seo.city.colonies');
 
 Route::get('/{citySlug}/townships-and-plots', function ($citySlug) {
-    if (!\App\Models\Setting::isColoniesEnabled()) return redirect()->route('colonies.index');
+    if (!\App\Models\Setting::isColoniesEnabled()) return redirect()->route('home');
     $city = \App\Models\City::where('slug', $citySlug)->first();
     $cityName = $city ? $city->name : ucfirst(str_replace('-', ' ', $citySlug));
     return redirect()->route('colonies.index', ['city' => $cityName]);

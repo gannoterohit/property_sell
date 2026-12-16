@@ -144,6 +144,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Listing Purpose *</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @if(\App\Models\Setting::isRentEnabled())
                         <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 {{ $initialPurpose === 'rent' ? 'border-indigo-600 bg-indigo-50/40 selected' : 'border-slate-200 bg-white' }} cursor-pointer transition select-none" id="purposeCard_rent">
                             <input type="radio" name="purpose" value="rent" @checked($initialPurpose === 'rent') class="purpose-radio sr-only" onchange="handlePurposeChange('rent')">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -157,7 +158,9 @@
                                 <i class="fas fa-circle-check"></i>
                             </div>
                         </label>
+                        @endif
 
+                        @if(\App\Models\Setting::isSellEnabled())
                         <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 {{ $initialPurpose === 'sell' ? 'border-indigo-600 bg-indigo-50/40 selected' : 'border-slate-200 bg-white' }} cursor-pointer transition select-none" id="purposeCard_sell">
                             <input type="radio" name="purpose" value="sell" @checked($initialPurpose === 'sell') class="purpose-radio sr-only" onchange="handlePurposeChange('sell')">
                             <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
@@ -171,6 +174,7 @@
                                 <i class="fas fa-circle-check"></i>
                             </div>
                         </label>
+                        @endif
                     </div>
                 </div>
 
@@ -239,20 +243,22 @@
                     <input type="text" name="address" id="adminAddressInput" value="{{ old('address', $room->address) }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-medium" placeholder="Flat No / Unit, Building Name, Street & Colony">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Colony / Gated Township (Optional Society Grouping)
-                    </label>
-                    <select name="colony_id" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
-                        <option value="">-- Standalone / None --</option>
-                        @foreach(\App\Models\Colony::active()->orderBy('name')->get() as $colonyOption)
-                            <option value="{{ $colonyOption->id }}" @selected(old('colony_id', $room->colony_id) == $colonyOption->id)>
-                                {{ $colonyOption->name }} ({{ $colonyOption->city }})
-                            </option>
-                        @endforeach
-                    </select>
-                    <p class="text-[11px] text-slate-400 mt-1">If this flat or plot is inside a registered colony/township, link it here to showcase on the colony microsite.</p>
-                </div>
+                @if(\App\Models\Setting::isColoniesEnabled())
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Colony / Gated Township (Optional Society Grouping)
+                        </label>
+                        <select name="colony_id" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+                            <option value="">-- Standalone / None --</option>
+                            @foreach(\App\Models\Colony::active()->orderBy('name')->get() as $colonyOption)
+                                <option value="{{ $colonyOption->id }}" @selected(old('colony_id', $room->colony_id) == $colonyOption->id)>
+                                    {{ $colonyOption->name }} ({{ $colonyOption->city }})
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="text-[11px] text-slate-400 mt-1">If this flat or plot is inside a registered colony/township, link it here to showcase on the colony microsite.</p>
+                    </div>
+                @endif
 
                 {{-- Interactive Map Location Picker --}}
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
@@ -433,6 +439,7 @@
 
             <div class="space-y-6">
                 {{-- SELL PRICING SECTION --}}
+                @if(\App\Models\Setting::isSellEnabled())
                 <div id="stepSellPricing" class="space-y-4 p-4 rounded-2xl bg-purple-50/60 border border-purple-200 {{ $initialPurpose === 'sell' ? '' : 'hidden' }}">
                     <div class="text-xs font-black text-purple-950 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fas fa-tag text-purple-600"></i> Sale Pricing & Ownership Attributes
@@ -535,8 +542,10 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 {{-- RENT PRICING SECTION --}}
+                @if(\App\Models\Setting::isRentEnabled())
                 <div id="stepRentPricing" class="space-y-4 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 {{ $initialPurpose === 'sell' ? 'hidden' : '' }}">
                     <div class="text-xs font-black text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fas fa-key text-emerald-600"></i> Monthly Rental & Security Deposit
@@ -573,6 +582,7 @@
                             <input type="date" name="available_from" value="{{ old('available_from', $room->feature('available_from') ?: $room->availability_from) }}" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
                         </div>
                     </div>
+                    @endif
                 </div>
 
                 {{-- BROKERAGE SECTION --}}
@@ -859,15 +869,20 @@ document.querySelectorAll('.step-btn').forEach(btn => {
 // Purpose switch
 function handlePurposeChange(val) {
     const isSell = val === 'sell';
-    document.getElementById('purposeCard_rent').classList.toggle('selected', !isSell);
-    document.getElementById('purposeCard_rent').classList.toggle('border-indigo-600', !isSell);
-    document.getElementById('purposeCard_rent').classList.toggle('bg-indigo-50/40', !isSell);
-    document.getElementById('purposeCard_rent').querySelector('input').checked = !isSell;
-
-    document.getElementById('purposeCard_sell').classList.toggle('selected', isSell);
-    document.getElementById('purposeCard_sell').classList.toggle('border-indigo-600', isSell);
-    document.getElementById('purposeCard_sell').classList.toggle('bg-indigo-50/40', isSell);
-    document.getElementById('purposeCard_sell').querySelector('input').checked = isSell;
+    const rentCard = document.getElementById('purposeCard_rent');
+    const sellCard = document.getElementById('purposeCard_sell');
+    if (rentCard) {
+        rentCard.classList.toggle('selected', !isSell);
+        rentCard.classList.toggle('border-indigo-600', !isSell);
+        rentCard.classList.toggle('bg-indigo-50/40', !isSell);
+        rentCard.querySelector('input').checked = !isSell;
+    }
+    if (sellCard) {
+        sellCard.classList.toggle('selected', isSell);
+        sellCard.classList.toggle('border-indigo-600', isSell);
+        sellCard.classList.toggle('bg-indigo-50/40', isSell);
+        sellCard.querySelector('input').checked = isSell;
+    }
 
     const rentSection = document.getElementById('stepRentPricing');
     const sellSection = document.getElementById('stepSellPricing');

@@ -62,7 +62,7 @@
                     <i class="fas fa-building text-[10px] text-slate-400 shrink-0"></i>
                     <span class="truncate">{{ $room->roomTypeLabel() ?: ($room->propertyCategory?->name ?: ($room->propertyType?->name ?? 'Property')) }}</span>
                 </span>
-                @if($room->colony)
+                @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0 truncate max-w-[130px]" title="Located in {{ $room->colony->name }}">
                         <i class="fas fa-city text-[8px] text-amber-500 shrink-0"></i>
                         <span class="truncate">{{ $room->colony->name }}</span>

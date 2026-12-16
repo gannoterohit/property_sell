@@ -31,16 +31,20 @@
             <span>All</span>
             <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ !request('tab') ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $counts['all'] ?? 0 }}</span>
         </a>
+        @if(\App\Models\Setting::isRentEnabled())
         <a href="{{ route('admin.all-rooms', ['tab' => 'rent']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'rent' ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50/70 text-blue-700 hover:bg-blue-100/70' }}">
             <i class="fa-solid fa-key text-[10px]"></i>
             <span>For Rent</span>
             <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'rent' ? 'bg-blue-800 text-white' : 'bg-blue-200/60 text-blue-800' }}">{{ $counts['rent'] ?? 0 }}</span>
         </a>
+        @endif
+        @if(\App\Models\Setting::isSellEnabled())
         <a href="{{ route('admin.all-rooms', ['tab' => 'sell']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'sell' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/70' }}">
             <i class="fa-solid fa-tag text-[10px]"></i>
             <span>For Sale</span>
             <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'sell' ? 'bg-emerald-800 text-white' : 'bg-emerald-200/60 text-emerald-800' }}">{{ $counts['sell'] ?? 0 }}</span>
         </a>
+        @endif
         <a href="{{ route('admin.all-rooms', ['tab' => 'commercial']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'commercial' ? 'bg-purple-600 text-white shadow-sm' : 'bg-purple-50/70 text-purple-700 hover:bg-purple-100/70' }}">
             <i class="fa-solid fa-building text-[10px]"></i>
             <span>Commercial</span>
@@ -81,8 +85,12 @@
             </select>
             <select name="purpose" class="h-10 rounded-xl text-xs font-semibold">
                 <option value="">All Purposes</option>
+                @if(\App\Models\Setting::isRentEnabled())
                 <option value="rent" @selected(request('purpose')==='rent')>Rent</option>
+                @endif
+                @if(\App\Models\Setting::isSellEnabled())
                 <option value="sell" @selected(request('purpose')==='sell')>Sell</option>
+                @endif
             </select>
             <select name="city" class="h-10 rounded-xl text-xs">
                 <option value="">City</option>

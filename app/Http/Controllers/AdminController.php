@@ -38,11 +38,21 @@ class AdminController extends Controller
             ->whereHas('owner')
             ->forStaff();
 
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        if (!$rentEnabled && !$sellEnabled) {
+            $query->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $query->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $query->where('purpose', 'rent');
+        }
+
         // Quick Tab Filters
         $tab = $request->input('tab');
-        if ($tab === 'rent') {
+        if ($tab === 'rent' && $rentEnabled) {
             $query->where('purpose', 'rent');
-        } elseif ($tab === 'sell') {
+        } elseif ($tab === 'sell' && $sellEnabled) {
             $query->where('purpose', 'sell');
         } elseif ($tab === 'commercial') {
             $query->whereHas('propertyType', fn ($q) => $q->whereIn('slug', ['shop', 'office', 'showroom', 'warehouse']));
@@ -123,7 +133,15 @@ class AdminController extends Controller
         $commercialSql = count($commercialTypeIds) ? 'property_type_id IN (' . implode(',', array_map('intval', $commercialTypeIds)) . ')' : '0 = 1';
         $plotSql = count($plotTypeIds) ? 'property_type_id IN (' . implode(',', array_map('intval', $plotTypeIds)) . ')' : '0 = 1';
 
-        $agg = Room::selectRaw("
+        $aggQuery = Room::query();
+        if (!\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
+            $aggQuery->whereRaw('1 = 0');
+        } elseif (!\App\Models\Setting::isRentEnabled()) {
+            $aggQuery->where('purpose', 'sell');
+        } elseif (!\App\Models\Setting::isSellEnabled()) {
+            $aggQuery->where('purpose', 'rent');
+        }
+        $agg = $aggQuery->selectRaw("
             COUNT(*) as all_count,
             SUM(CASE WHEN purpose = 'rent' THEN 1 ELSE 0 END) as rent_count,
             SUM(CASE WHEN purpose = 'sell' THEN 1 ELSE 0 END) as sell_count,
@@ -135,7 +153,7 @@ class AdminController extends Controller
         $counts = [
             'all'        => (int) ($agg->all_count ?? 0),
             'rent'       => (int) ($agg->rent_count ?? 0),
-            'sell'       => (int) ($agg->sell_count ?? 0),
+            'sell'       => \App\Models\Setting::isSellEnabled() ? (int) ($agg->sell_count ?? 0) : 0,
             'commercial' => (int) ($agg->commercial_count ?? 0),
             'plots'      => (int) ($agg->plots_count ?? 0),
             'pending'    => (int) ($agg->pending_count ?? 0),
@@ -833,6 +851,9 @@ class AdminController extends Controller
     // Room Management by Admin
     public function createRoom()
     {
+        if (!\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
+            abort(503, 'Property listing modules are currently disabled.');
+        }
         $owners = User::whereIn('role', ['owner', 'broker'])->orderBy('role')->orderBy('name')->get();
         $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
@@ -841,6 +862,13 @@ class AdminController extends Controller
 
     public function storeRoom(Request $request)
     {
+        $allowedPurposes = [];
+        if (\App\Models\Setting::isRentEnabled()) $allowedPurposes[] = 'rent';
+        if (\App\Models\Setting::isSellEnabled()) $allowedPurposes[] = 'sell';
+        if (empty($allowedPurposes)) {
+            abort(503, 'No property purpose module is currently enabled.');
+        }
+
         $data = $request->validate([
             'owner_id' => ['required', Rule::exists('users', 'id')->whereIn('role', ['owner', 'broker'])],
             'title' => 'required|string|max:255',
@@ -851,7 +879,7 @@ class AdminController extends Controller
                 'integer',
                 Rule::exists('property_categories', 'id')->where(fn ($query) => $query->where('status', true)->where('property_type_id', $request->property_type_id)),
             ],
-            'purpose' => 'nullable|in:rent,sell',
+            'purpose' => 'required|in:' . implode(',', $allowedPurposes),
             'rent' => 'required_if:purpose,rent|nullable|numeric|min:0',
             'price' => 'required_if:purpose,sell|nullable|numeric|min:0',
             'possession_status' => 'nullable|in:ready_to_move,under_construction',
@@ -896,6 +924,12 @@ class AdminController extends Controller
 
     public function editRoom(Room $room)
     {
+        if ($room->isForSell() && !\App\Models\Setting::isSellEnabled()) {
+            abort(403, 'Property sale module is currently disabled.');
+        }
+        if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
+            abort(403, 'Property rental module is currently disabled.');
+        }
         $owners = User::whereIn('role', ['owner', 'broker'])->orderBy('role')->orderBy('name')->get();
         $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
@@ -904,6 +938,14 @@ class AdminController extends Controller
 
     public function updateRoom(Request $request, Room $room)
     {
+        $targetPurpose = $request->input('purpose', $room->purpose ?? 'rent');
+        if (($targetPurpose === 'sell' || $room->isForSell()) && !\App\Models\Setting::isSellEnabled()) {
+            abort(403, 'Property sale module is currently disabled.');
+        }
+        if (($targetPurpose === 'rent' || $room->isForRent()) && !\App\Models\Setting::isRentEnabled()) {
+            abort(403, 'Property rental module is currently disabled.');
+        }
+
         $data = $request->validate([
             'owner_id' => ['required', Rule::exists('users', 'id')->whereIn('role', ['owner', 'broker'])],
             'title' => 'required|string|max:255',

@@ -10,21 +10,32 @@ class OwnerController extends Controller
 {
     public function dashboard()
     {
-        $rooms = Room::where('user_id', Auth::id())->count();
+        $baseRooms = Room::where('user_id', Auth::id());
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        if (!$rentEnabled && !$sellEnabled) {
+            $baseRooms->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $baseRooms->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $baseRooms->where('purpose', 'rent');
+        }
+
+        $rooms = (clone $baseRooms)->count();
         $contactUnlocks = \App\Models\Enquiry::where('unlocked', true)->whereHas('room', function ($q) {
             $q->where('user_id', Auth::id());
         })->count();
-        $featuredRooms = Room::where('user_id', Auth::id())
+        $featuredRooms = (clone $baseRooms)
             ->where('is_featured', true)
             ->count();
-        $activeRooms = Room::where('user_id', Auth::id())
+        $activeRooms = (clone $baseRooms)
             ->where('status', 'active')
             ->where('listing_status', 'approved')
             ->count();
-        $pendingRooms = Room::where('user_id', Auth::id())
+        $pendingRooms = (clone $baseRooms)
             ->where('listing_status', 'pending')
             ->count();
-        $recentRooms = Room::where('user_id', Auth::id())
+        $recentRooms = (clone $baseRooms)
             ->with('rejectionReasons')
             ->latest()
             ->take(3)
@@ -43,6 +54,15 @@ class OwnerController extends Controller
     public function rooms(Request $request)
     {
         $query = Room::where('user_id', Auth::id());
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        if (!$rentEnabled && !$sellEnabled) {
+            $query->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $query->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $query->where('purpose', 'rent');
+        }
 
         if ($filter = $request->get('status')) {
             if ($filter === 'active') {
@@ -61,12 +81,20 @@ class OwnerController extends Controller
             ->paginate(9)
             ->withQueryString();
 
+        $countBase = Room::where('user_id', Auth::id());
+        if (!$rentEnabled && !$sellEnabled) {
+            $countBase->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $countBase->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $countBase->where('purpose', 'rent');
+        }
         $roomCounts = [
-            'all'      => Room::where('user_id', Auth::id())->count(),
-            'active'   => Room::where('user_id', Auth::id())->where('status', 'active')->where('listing_status', 'approved')->count(),
-            'pending'  => Room::where('user_id', Auth::id())->where('listing_status', 'pending')->count(),
-            'rejected' => Room::where('user_id', Auth::id())->where('listing_status', 'rejected')->count(),
-            'booked'   => Room::where('user_id', Auth::id())->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count(),
+            'all'      => (clone $countBase)->count(),
+            'active'   => (clone $countBase)->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending'  => (clone $countBase)->where('listing_status', 'pending')->count(),
+            'rejected' => (clone $countBase)->where('listing_status', 'rejected')->count(),
+            'booked'   => (clone $countBase)->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count(),
         ];
 
         return view('owner.rooms.index', compact('myRooms', 'roomCounts'));

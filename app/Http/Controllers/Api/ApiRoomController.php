@@ -213,6 +213,16 @@ class ApiRoomController extends BaseApiController
             ? Room::where('broker_id', $userId)
             : Room::where('user_id', $userId);
 
+        $rentEnabled = \App\Models\Setting::isRentEnabled();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        if (!$rentEnabled && !$sellEnabled) {
+            $query->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $query->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $query->where('purpose', 'rent');
+        }
+
         $query->with(['rejectionReasons']);
 
         // Status filter (matches web OwnerController & BrokerDashboardController filtering)
@@ -249,6 +259,13 @@ class ApiRoomController extends BaseApiController
         $baseQ = $isBroker
             ? Room::where('broker_id', $userId)
             : Room::where('user_id', $userId);
+        if (!$rentEnabled && !$sellEnabled) {
+            $baseQ->whereRaw('1 = 0');
+        } elseif (!$rentEnabled) {
+            $baseQ->where('purpose', 'sell');
+        } elseif (!$sellEnabled) {
+            $baseQ->where('purpose', 'rent');
+        }
 
         $counts = [
             'all'      => (clone $baseQ)->count(),
@@ -858,10 +875,10 @@ class ApiRoomController extends BaseApiController
         if ($request->filled('city')) {
             $query->where('city', 'like', '%' . $request->city . '%');
         }
-        if ($request->filled('min_rent')) {
+        if (\App\Models\Setting::isRentEnabled() && $request->filled('min_rent')) {
             $query->where('rent', '>=', $request->min_rent);
         }
-        if ($request->filled('max_rent')) {
+        if (\App\Models\Setting::isRentEnabled() && $request->filled('max_rent')) {
             $query->where('rent', '<=', $request->max_rent);
         }
         if ($request->filled('property_type_id')) {

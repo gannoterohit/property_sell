@@ -100,7 +100,8 @@ class LandingPageController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        $otherRooms = FacadesCache::remember('home.other_rooms.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+        $moduleKey = (\App\Models\Setting::isRentEnabled() ? 'r1' : 'r0') . (\App\Models\Setting::isSellEnabled() ? 's1' : 's0');
+        $otherRooms = FacadesCache::remember('home.other_rooms.' . md5(($cityContext['activeCityName'] ?? 'all') . $moduleKey), 600, function () use ($cityContext) {
             return Room::publicVisible()
                 ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
                 ->with(['user:id,name,avatar', 'broker:id,name,phone,avatar,agency_name,broker_license,broker_rating', 'propertyType', 'propertyCategory'])
@@ -330,7 +331,7 @@ class LandingPageController extends Controller
                 ->get();
         });
 
-        $rentRooms = FacadesCache::remember('home.rent_rooms.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+        $rentRooms = FacadesCache::remember('home.rent_rooms.' . md5(($cityContext['activeCityName'] ?? 'all') . $moduleKey), 600, function () use ($cityContext) {
             return Room::publicVisible()
                 ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
                 ->where(function($q) {
@@ -343,7 +344,7 @@ class LandingPageController extends Controller
                 ->get();
         });
 
-        $sellRooms = FacadesCache::remember('home.sell_rooms.' . md5($cityContext['activeCityName'] ?? 'all'), 600, function () use ($cityContext) {
+        $sellRooms = FacadesCache::remember('home.sell_rooms.' . md5(($cityContext['activeCityName'] ?? 'all') . $moduleKey), 600, function () use ($cityContext) {
             return Room::publicVisible()
                 ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
                 ->where(function($q) {
