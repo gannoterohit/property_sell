@@ -34,9 +34,10 @@ class ApiGeneralController extends BaseApiController
     public function home(Request $request)
     {
         $city = $request->input('city');
-        $cacheKey = 'api.home_feed.' . md5((string)$city);
+        $promoCodesEnabled = Setting::isEnabled('promo_enabled', true);
+        $cacheKey = 'api.home_feed.' . md5((string) $city . '|promo-codes:' . (int) $promoCodesEnabled);
 
-        $data = Cache::remember($cacheKey, 300, function () use ($city) {
+        $data = Cache::remember($cacheKey, 300, function () use ($city, $promoCodesEnabled) {
             // 1. App Promo Banners / Modal
             $promoModal = [
                 'enabled'     => filter_var(Setting::get('promo_modal_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
@@ -103,7 +104,7 @@ class ApiGeneralController extends BaseApiController
             }
 
             // 7. Active Offers & Deals
-            $activeOffers = Offer::active()->latest()->take(4)->get();
+            $activeOffers = $promoCodesEnabled ? Offer::active()->latest()->take(4)->get() : collect();
 
             // 8. Stats Overview
             $stats = [
@@ -134,6 +135,10 @@ class ApiGeneralController extends BaseApiController
 
     public function offers(Request $request)
     {
+        if (!Setting::isEnabled('promo_enabled', true)) {
+            return $this->sendSuccess([]);
+        }
+
         $audience = $request->user()?->role ?? 'user';
         return $this->sendSuccess(\App\Models\Offer::active()->forAudience($audience)->latest()->get());
     }
@@ -307,6 +312,10 @@ class ApiGeneralController extends BaseApiController
      */
     public function validateReferral(string $code)
     {
+        if (!Setting::isEnabled('referral_enabled', true)) {
+            return $this->sendError('Referral program is currently disabled.', [], 503);
+        }
+
         $referrer = User::where('referral_code', $code)->where('is_blocked', false)->first();
 
         if (!$referrer) {

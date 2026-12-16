@@ -113,6 +113,10 @@ class Offer extends Model
      */
     public function canBeUsedBy(int $userId, string $context = 'all', float $amount = 0): array
     {
+        if (!Setting::isEnabled('promo_enabled', true)) {
+            return ['valid' => false, 'message' => 'Coupons and promo codes are currently disabled.'];
+        }
+
         if (!$this->isCurrentlyActive()) {
             return ['valid' => false, 'message' => 'This coupon is no longer active.'];
         }

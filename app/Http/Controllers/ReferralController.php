@@ -10,6 +10,11 @@ class ReferralController extends Controller
 {
     public function track(Request $request, $code)
     {
+        if (!\App\Models\Setting::isEnabled('referral_enabled', true)) {
+            session()->forget('referral_code');
+            return redirect()->route('home')->with('error', 'Referral program is currently inactive.');
+        }
+
         // Store the referral code in the session for 30 days
         session(['referral_code' => $code]);
 

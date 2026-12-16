@@ -10,14 +10,19 @@
 @php $user = Auth::user(); @endphp
 <div class="owner-dashboard-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-6" aria-label="Dashboard statistics">
-                @foreach([
+            @php
+                $dashboardStats = [
                     ['Total properties', $rooms ?? 0, 'fa-building', 'bg-indigo-50 text-indigo-600', route('owner.rooms')],
                     ['Live listings', $activeRooms ?? 0, 'fa-check-circle', 'bg-emerald-50 text-emerald-600', route('owner.rooms', ['status' => 'active'])],
                     ['Pending review', $pendingRooms ?? 0, 'fa-clock', 'bg-amber-50 text-amber-600', route('owner.rooms', ['status' => 'pending'])],
                     ['Featured', $featuredRooms ?? 0, 'fa-star', 'bg-purple-50 text-purple-600', route('owner.rooms')],
-                    ['Wallet points', number_format($user->wallet ?? 0), 'fa-wallet', 'bg-sky-50 text-sky-600', route('wallet')],
-                ] as $stat)
+                ];
+                if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
+                    $dashboardStats[] = ['Wallet points', number_format($user->wallet ?? 0), 'fa-wallet', 'bg-sky-50 text-sky-600', route('wallet')];
+                }
+            @endphp
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-6" aria-label="Dashboard statistics">
+                @foreach($dashboardStats as $stat)
                     <a href="{{ $stat[4] }}" class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
                         <div class="flex items-start justify-between gap-2">
                             <div>

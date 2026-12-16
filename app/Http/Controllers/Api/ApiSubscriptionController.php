@@ -8,6 +8,7 @@ use App\Models\Subscription;
 use App\Models\Payment;
 use App\Models\Offer;
 use App\Http\Resources\PlanResource;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -34,22 +35,25 @@ class ApiSubscriptionController extends BaseApiController
             ->with('plan')
             ->first();
 
-        $applicableCoupons = Offer::where('is_active', true)
-            ->where(function ($q) use ($user) {
-                $q->where('applicable_for', 'all')
-                  ->orWhere('applicable_for', match ($user->role) {
-                      'owner' => 'owner_plans',
-                      'broker' => 'broker_plans',
-                      default => 'user_plans',
-                  });
-            })
-            ->where(function ($q) {
-                $q->whereNull('start_date')->orWhereDate('start_date', '<=', today());
-            })
-            ->where(function ($q) {
-                $q->whereNull('end_date')->orWhereDate('end_date', '>=', today());
-            })
-            ->get();
+        $applicableCoupons = collect();
+        if (Setting::isEnabled('promo_enabled', true)) {
+            $applicableCoupons = Offer::where('is_active', true)
+                ->where(function ($q) use ($user) {
+                    $q->where('applicable_for', 'all')
+                      ->orWhere('applicable_for', match ($user->role) {
+                          'owner' => 'owner_plans',
+                          'broker' => 'broker_plans',
+                          default => 'user_plans',
+                      });
+                })
+                ->where(function ($q) {
+                    $q->whereNull('start_date')->orWhereDate('start_date', '<=', today());
+                })
+                ->where(function ($q) {
+                    $q->whereNull('end_date')->orWhereDate('end_date', '>=', today());
+                })
+                ->get();
+        }
 
         return $this->sendSuccess([
             'plans' => PlanResource::collection($plans),
@@ -131,6 +135,10 @@ class ApiSubscriptionController extends BaseApiController
         $finalPrice = $originalPrice;
 
         if ($request->filled('coupon_code')) {
+            if (!Setting::isEnabled('promo_enabled', true)) {
+                return $this->sendError('Coupons and promo codes are currently disabled.', [], 422);
+            }
+
             $code = strtoupper(trim($request->input('coupon_code')));
             $offer = Offer::where('code', $code)->first();
             if (!$offer) {
@@ -151,7 +159,6 @@ class ApiSubscriptionController extends BaseApiController
         }
 
         $paymentMethod = $request->input('payment_method', 'online');
-
         DB::beginTransaction();
         try {
             $user = Auth::user()->newQuery()->whereKey(Auth::id())->lockForUpdate()->firstOrFail();
@@ -194,6 +201,11 @@ class ApiSubscriptionController extends BaseApiController
             }
 
             if ($paymentMethod === 'wallet') {
+                if (!Setting::isEnabled('wallet_enabled', true)) {
+                    DB::rollBack();
+                    return $this->sendError('Wallet payments are currently disabled.', [], 503);
+                }
+
                 if ($user->wallet_balance < $finalPrice) {
                     DB::rollBack();
                     return $this->sendError('Insufficient wallet balance. Payable amount: â‚¹' . $finalPrice . ', Balance: â‚¹' . $user->wallet_balance, [], 400);

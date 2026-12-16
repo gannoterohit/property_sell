@@ -125,7 +125,9 @@
                         </div>
                     </div>
                     @endif
-                    <div class="auth-field-group"><label class="auth-label" for="referral_code_input">Referral code <span style="font-weight:500;color:#94a3b8">(optional)</span></label><input class="auth-field" type="text" id="referral_code_input" name="referral_code" autocomplete="off" value="{{ old('referral_code', session('referral_code')) }}" placeholder="Enter referral code"></div>
+                    @if(\App\Models\Setting::isEnabled('referral_enabled', true))
+                        <div class="auth-field-group"><label class="auth-label" for="referral_code_input">Referral code <span style="font-weight:500;color:#94a3b8">(optional)</span></label><input class="auth-field" type="text" id="referral_code_input" name="referral_code" autocomplete="off" value="{{ old('referral_code', session('referral_code')) }}" placeholder="Enter referral code"></div>
+                    @endif
                     <label class="terms-row">
                         <input type="checkbox" id="terms_checkbox" required>
                         <span>

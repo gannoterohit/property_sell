@@ -144,6 +144,11 @@ class SubscriptionController extends Controller
 
             // Wallet payment
             if ($paymentMethod === 'wallet') {
+                if (!\App\Models\Setting::isEnabled('wallet_enabled', true)) {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Wallet payments are currently disabled.'], 503);
+                }
+
                 if ($user->wallet_balance < $finalPrice) {
                     DB::rollBack();
                     return response()->json([

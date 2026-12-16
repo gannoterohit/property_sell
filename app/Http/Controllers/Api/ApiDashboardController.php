@@ -17,10 +17,11 @@ class ApiDashboardController extends BaseApiController
     public function index(Request $request)
     {
         $user = Auth::user();
-        $stats = [
-            'wallet_points' => (float) ($user->wallet ?? 0),
-            'wallet_balance' => (float) ($user->wallet_balance ?? 0),
-        ];
+        $stats = [];
+        if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
+            $stats['wallet_points'] = (float) ($user->wallet ?? 0);
+            $stats['wallet_balance'] = (float) ($user->wallet_balance ?? 0);
+        }
 
         if ($user->role === 'owner') {
             $stats['role_stats'] = [
@@ -57,6 +58,10 @@ class ApiDashboardController extends BaseApiController
      */
     public function referralStats()
     {
+        if (!\App\Models\Setting::isEnabled('referral_enabled', true)) {
+            return $this->sendError('Referral program is currently disabled.', [], 503);
+        }
+
         $user = Auth::user();
         
         $referrals = \App\Models\User::where('referred_by_id', $user->id)

@@ -105,7 +105,7 @@
             </div>
             <div>
                 <div class="wallet-card-amount">{{ number_format((int)($user->free_unlocks ?? 0)) }}</div>
-                <div class="wallet-card-note">Referral credits to view owner numbers for free.</div>
+                <div class="wallet-card-note">Credits can be used to unlock owner contact details.</div>
             </div>
         </div>
     </div>
@@ -121,6 +121,7 @@
                 </div>
             </div>
             <div class="p-6 space-y-4 text-sm text-slate-600 leading-relaxed">
+                @if(\App\Models\Setting::isEnabled('wallet_enabled', true))
                 <div class="flex gap-3">
                     <span class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><i class="fas fa-wallet text-xs"></i></span>
                     <div>
@@ -128,6 +129,7 @@
                         <p class="text-xs text-slate-500 mt-0.5">Can be used as direct currency. Top it up or earn promotional credits. Selected during checkout as "Wallet Balance" payment option.</p>
                     </div>
                 </div>
+                @endif
                 <div class="flex gap-3">
                     <span class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fas fa-key text-xs"></i></span>
                     <div>
@@ -138,6 +140,7 @@
             </div>
         </div>
 
+        @if(\App\Models\Setting::isEnabled('referral_enabled', true))
         {{-- Referral steps --}}
         <div class="owner-dashboard-panel rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div class="panel-header">
@@ -166,6 +169,7 @@
                 <i class="fas fa-arrow-right text-xs"></i>
             </a>
         </div>
+        @endif
     </div>
 </div>
 @endsection

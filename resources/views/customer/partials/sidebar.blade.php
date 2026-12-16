@@ -17,9 +17,11 @@
         ]],
     ];
 
-    $financialGroup = $navGroups['account']['items'];
     if (!\App\Models\Setting::isEnabled('wallet_enabled', true)) {
-        $navGroups['account'] = ['label' => 'Account', 'icon' => 'fa-user', 'items' => []];
+        $navGroups['account']['items'] = array_values(array_filter(
+            $navGroups['account']['items'],
+            fn ($item) => $item['route'] !== 'wallet'
+        ));
     }
     if (!\App\Models\Setting::isEnabled('referral_enabled', true)) {
         $navGroups['more']['items'] = array_values(array_filter($navGroups['more']['items'], fn($i) => $i['route'] !== 'referral.index'));

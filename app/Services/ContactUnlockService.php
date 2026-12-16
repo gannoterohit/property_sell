@@ -229,6 +229,17 @@ class ContactUnlockService
             $finalUnlockFee = $unlockFee;
 
             if (!empty($couponCode)) {
+                if (!Setting::isEnabled('promo_enabled', true)) {
+                    DB::rollBack();
+                    return [
+                        'success' => false,
+                        'status'  => 'error',
+                        'code'    => 422,
+                        'message' => 'Coupons and promo codes are currently disabled.',
+                        'data'    => [],
+                    ];
+                }
+
                 $code = strtoupper(trim($couponCode));
                 $offer = Offer::where('code', $code)->first();
                 if ($offer) {
@@ -278,6 +289,17 @@ class ContactUnlockService
 
             // 10. Wallet balance deduction
             if ($paymentMethod === 'wallet') {
+                if (!Setting::isEnabled('wallet_enabled', true)) {
+                    DB::rollBack();
+                    return [
+                        'success' => false,
+                        'status'  => 'error',
+                        'code'    => 503,
+                        'message' => 'Wallet payments are currently disabled.',
+                        'data'    => [],
+                    ];
+                }
+
                 // $lockedUser is guaranteed non-null here (fetched via firstOrFail in Step 7);
                 // this guard is defensive-only in case of future code restructuring.
                 if ($lockedUser && $lockedUser->wallet_balance >= $finalUnlockFee) {

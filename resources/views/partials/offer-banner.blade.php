@@ -6,6 +6,7 @@
      */
     $placement = $placement ?? 'top_nav';
     if ($placement !== 'top_nav') return;
+    if (!\App\Models\Setting::isEnabled('promo_enabled', true)) return;
 
     $bannerOffer = null;
     try {

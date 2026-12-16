@@ -14,16 +14,13 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
+        $data = [
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
             'role' => $this->role,
             'avatar' => $this->avatar ? asset('storage/' . $this->avatar) : null,
-            'wallet_points' => (float) ($this->wallet ?? 0),
-            'wallet_balance' => (float) ($this->wallet_balance ?? 0),
-            'referral_code' => $this->referral_code,
             'is_blocked' => (bool) $this->is_blocked,
             'is_verified' => (bool) $this->is_verified,
             'verification_status' => $this->verification_status,
@@ -34,5 +31,16 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
         ];
+
+        if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
+            $data['wallet_points'] = (float) ($this->wallet ?? 0);
+            $data['wallet_balance'] = (float) ($this->wallet_balance ?? 0);
+        }
+
+        if (\App\Models\Setting::isEnabled('referral_enabled', true)) {
+            $data['referral_code'] = $this->referral_code;
+        }
+
+        return $data;
     }
 }

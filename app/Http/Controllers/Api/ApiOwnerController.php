@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Room;
 use App\Models\Enquiry;
+use App\Models\Setting;
 use App\Http\Resources\RoomResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,7 +38,7 @@ class ApiOwnerController extends BaseApiController
 
         $recentRooms = Room::where('user_id', $user->id)->with('rejectionReasons')->latest()->limit(5)->get();
 
-        return $this->sendSuccess([
+        $data = [
             'stats' => [
                 'total_rooms'     => $totalRooms,
                 'active_rooms'    => $activeRooms,
@@ -47,10 +48,6 @@ class ApiOwnerController extends BaseApiController
                 'featured_rooms'  => $featuredRooms,
                 'total_enquiries' => $totalEnquiries,
             ],
-            'wallet' => [
-                'points'          => (float) ($user->wallet ?? 0),
-                'balance'         => (float) ($user->wallet_balance ?? 0),
-            ],
             'active_subscription' => $activeSubscription ? [
                 'id'              => $activeSubscription->id,
                 'plan_name'       => $activeSubscription->plan->name,
@@ -58,7 +55,16 @@ class ApiOwnerController extends BaseApiController
                 'used_listings'   => $activeSubscription->usages()->where('usage_type', 'listing')->count(),
             ] : null,
             'recent_rooms' => RoomResource::collection($recentRooms),
-        ]);
+        ];
+
+        if (Setting::isEnabled('wallet_enabled', true)) {
+            $data['wallet'] = [
+                'points'          => (float) ($user->wallet ?? 0),
+                'balance'         => (float) ($user->wallet_balance ?? 0),
+            ];
+        }
+
+        return $this->sendSuccess($data);
     }
 
 

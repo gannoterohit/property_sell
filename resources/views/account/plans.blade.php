@@ -17,6 +17,8 @@
     $usageType = ($isOwner || $isBroker) ? 'listing' : 'contact';
     $feeEnabledKey = ($isOwner || $isBroker) ? 'listing_fee_enabled' : 'unlock_fee_enabled';
     $feeEnabled = filter_var(\App\Models\Setting::get($feeEnabledKey, '0'), FILTER_VALIDATE_BOOLEAN);
+    $promoEnabled = \App\Models\Setting::isEnabled('promo_enabled', true);
+    $walletEnabled = \App\Models\Setting::isEnabled('wallet_enabled', true);
     $singleFee = $feeEnabled
         ? (float) \App\Models\Setting::get(($isOwner || $isBroker) ? 'listing_fee' : 'unlock_fee', ($isOwner || $isBroker) ? 199 : 49)
         : 0;
@@ -144,6 +146,7 @@
             </button>
         </div>
 
+        @if($promoEnabled)
         {{-- Promo Code Section --}}
         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
             <label class="block text-xs font-bold text-slate-700 mb-1">Have a Promo Code?</label>
@@ -182,6 +185,7 @@
                 <i class="fas fa-circle-exclamation text-[10px]"></i> <span id="couponErrorText"></span>
             </p>
         </div>
+        @endif
 
         {{-- Payment Options --}}
         <div class="space-y-2.5 pt-1">
@@ -195,6 +199,7 @@
                 </span>
                 <i class="fas fa-arrow-right text-xs"></i>
             </button>
+            @if($walletEnabled)
             <button onclick="purchasePlan('wallet')" id="payWalletBtn" class="flex w-full items-center justify-between rounded-xl border border-slate-200 p-4 text-left text-slate-900 hover:bg-slate-50">
                 <span class="flex items-center gap-3">
                     <i class="fas fa-wallet plan-trust-icon"></i>
@@ -205,6 +210,7 @@
                 </span>
                 <i class="fas fa-arrow-right text-xs text-slate-400"></i>
             </button>
+            @endif
         </div>
     </div>
 </div>
@@ -235,7 +241,10 @@ function closePlanPayment() {
 }
 
 function resetCouponUI() {
-    document.getElementById('couponCodeInput').value = '';
+    const couponCodeInput = document.getElementById('couponCodeInput');
+    if (!couponCodeInput) return;
+
+    couponCodeInput.value = '';
     document.getElementById('couponInputGroup').classList.remove('hidden');
     document.getElementById('appliedCouponInfo').classList.add('hidden');
     document.getElementById('appliedCouponInfo').classList.remove('flex');
@@ -245,23 +254,29 @@ function resetCouponUI() {
 
 function updatePriceDisplay() {
     if (!selectedPlan) return;
+    const couponDiscountBadge = document.getElementById('couponDiscountBadge');
     const finalAmount = Math.max(0, selectedPlan.price - currentDiscount);
     if (currentDiscount > 0) {
         document.getElementById('selectedPlanPrice').innerHTML = `<span class="line-through text-slate-400">&#8377;${selectedPlan.price.toLocaleString('en-IN')}</span> <strong class="text-emerald-700 text-base">&#8377;${finalAmount.toLocaleString('en-IN')}</strong>`;
-        document.getElementById('couponDiscountBadge').textContent = `SAVED ₹${currentDiscount.toLocaleString('en-IN')}`;
-        document.getElementById('couponDiscountBadge').classList.remove('hidden');
+        if (couponDiscountBadge) {
+            couponDiscountBadge.textContent = `SAVED ₹${currentDiscount.toLocaleString('en-IN')}`;
+            couponDiscountBadge.classList.remove('hidden');
+        }
         document.getElementById('payOnlineText').textContent = finalAmount === 0 ? 'Activate Plan (FREE)' : `Pay ₹${finalAmount.toLocaleString('en-IN')} Online`;
     } else {
         document.getElementById('selectedPlanPrice').textContent = `₹${selectedPlan.price.toLocaleString('en-IN')} · one-time payment`;
-        document.getElementById('couponDiscountBadge').classList.add('hidden');
+        if (couponDiscountBadge) couponDiscountBadge.classList.add('hidden');
         document.getElementById('payOnlineText').textContent = 'Pay online';
     }
 }
 
 async function applyCoupon() {
-    const code = document.getElementById('couponCodeInput').value.trim();
-    if (!code || !selectedPlan) return;
+    const couponCodeInput = document.getElementById('couponCodeInput');
     const btn = document.getElementById('applyCouponBtn');
+    if (!couponCodeInput || !btn) return;
+
+    const code = couponCodeInput.value.trim();
+    if (!code || !selectedPlan) return;
     btn.disabled = true; btn.textContent = '...';
     document.getElementById('couponErrorMsg').classList.add('hidden');
 
@@ -303,7 +318,9 @@ function removeCoupon() {
 }
 
 function applySpecificCode(code) {
-    document.getElementById('couponCodeInput').value = code;
+    const couponCodeInput = document.getElementById('couponCodeInput');
+    if (!couponCodeInput) return;
+    couponCodeInput.value = code;
     applyCoupon();
 }
 
