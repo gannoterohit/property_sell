@@ -214,6 +214,8 @@
 
 @section('content')
 @php
+    $brokerModuleEnabled = \App\Models\Setting::isBrokerModuleEnabled();
+
     // Dynamic Video Embed URL
     $hasVideo = !empty($colony->video_url);
     $videoEmbedUrl = '';
@@ -1160,7 +1162,7 @@
         {{-- ========================================================================= --}}
         {{-- 5.5 Authorized Channel Partners & Multiple Brokers ($colony->activeBrokers) --}}
         {{-- ========================================================================= --}}
-        @if($colony->activeBrokers && $colony->activeBrokers->count() > 0)
+        @if($brokerModuleEnabled && $colony->activeBrokers && $colony->activeBrokers->count() > 0)
             <div class="c-card p-6 mt-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
                     <div>
@@ -1266,7 +1268,7 @@
                         </span>
                         <h2 class="text-base sm:text-lg font-black text-slate-900">Live Properties in {{ $colony->name }}</h2>
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 ml-10">Real-world verified resale plots, apartments, villas, and rentals listed by verified owners & channel partners.</p>
+                    <p class="text-xs text-slate-500 mt-1 ml-10">Real-world verified resale plots, apartments, villas, and rentals listed by verified owners{{ $brokerModuleEnabled ? ' and channel partners' : '' }}.</p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     @auth
@@ -1351,7 +1353,7 @@
                             </div>
                             <div class="px-3.5 pb-3 pt-1 border-t border-slate-100 flex items-center justify-between">
                                 <span class="text-[10px] font-bold text-slate-500">
-                                    {{ $sRoom->listing_type === 'broker' ? 'Channel Partner' : 'Direct Owner' }}
+                                    {{ $brokerModuleEnabled && $sRoom->listing_type === 'broker' ? 'Channel Partner' : 'Direct Owner' }}
                                 </span>
                                 <a href="{{ route('rooms.show', $sRoom->slug ?: $sRoom->id) }}" class="inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 hover:text-emerald-700">
                                     <span>View Details</span>
@@ -1368,7 +1370,7 @@
                         <i class="fas fa-house-chimney-medical"></i>
                     </div>
                     <h3 class="text-sm font-black text-slate-800">Be the first to list a property in {{ $colony->name }}!</h3>
-                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Are you a property owner, investor or authorized broker with plots or flats here? Connect your property to this township to gain verified visibility.</p>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Are you a property owner or investor{{ $brokerModuleEnabled ? ' or authorized broker' : '' }} with plots or flats here? Connect your property to this township to gain verified visibility.</p>
                     <div class="mt-4">
                         @auth
                             @if(auth()->user()->isBroker())
@@ -1557,7 +1559,7 @@
             @csrf
             <input type="hidden" name="intent" id="leadIntent" value="brochure">
             <input type="hidden" name="preferred_unit" id="leadPreferredUnit" value="">
-            <input type="hidden" name="broker_id" id="leadBrokerId" value="">
+            @if($brokerModuleEnabled)<input type="hidden" name="broker_id" id="leadBrokerId" value="">@endif
 
             <div class="space-y-3 text-left text-xs font-bold">
                 <div>
@@ -1716,7 +1718,8 @@ function closeImageLightbox() {
 function openBrochureModal(intent = 'brochure', preferredUnit = '', brokerId = '', brokerName = '') {
     document.getElementById('leadIntent').value = intent;
     document.getElementById('leadPreferredUnit').value = preferredUnit;
-    document.getElementById('leadBrokerId').value = brokerId || '';
+    const brokerInput = document.getElementById('leadBrokerId');
+    if (brokerInput) brokerInput.value = brokerId || '';
     if (preferredUnit) {
         document.getElementById('leadUnitDisplay').value = preferredUnit;
     }

@@ -678,7 +678,8 @@ class Room extends Model
                 $brokerFilter->where(function ($listingFilter) {
                     $listingFilter->whereNull('listing_type')
                         ->orWhere('listing_type', '!=', 'broker');
-                })->whereNull('broker_id');
+                })->whereNull('broker_id')
+                    ->whereDoesntHave('owner', fn ($owner) => $owner->where('role', 'broker'));
             });
         }
 

@@ -193,7 +193,7 @@ async function submitLeadEnquiry(e) {
                 Swal.fire({
                     icon: 'success',
                     title: 'Enquiry Sent!',
-                    text: data.message || 'The owner/broker has been notified and will contact you soon.',
+                    text: data.message || '{{ \App\Models\Setting::isBrokerModuleEnabled() ? "The owner or agent has been notified and will contact you soon." : "The owner has been notified and will contact you soon." }}',
                     confirmButtonColor: '#4f46e5'
                 });
             } else {

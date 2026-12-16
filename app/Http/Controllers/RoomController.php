@@ -600,7 +600,9 @@ class RoomController extends Controller {
         $isOwner = false;
         $isAdmin = false;
         if (Auth::check()) {
-            $isOwner = Auth::id() === $room->user_id && in_array(Auth::user()->role, ['owner', 'broker']);
+            $isOwner = Auth::id() === $room->user_id
+                && (Auth::user()->role === 'owner'
+                    || (Auth::user()->role === 'broker' && Setting::isBrokerModuleEnabled()));
             $isAdmin = Auth::user()->role === 'admin';
         }
 
@@ -651,7 +653,9 @@ class RoomController extends Controller {
         $isOwner = false;
         $isAdmin = false;
         if (Auth::check()) {
-            $isOwner = Auth::id() === $room->user_id && in_array(Auth::user()->role, ['owner', 'broker']);
+            $isOwner = Auth::id() === $room->user_id
+                && (Auth::user()->role === 'owner'
+                    || (Auth::user()->role === 'broker' && Setting::isBrokerModuleEnabled()));
             $isAdmin = Auth::user()->role === 'admin';
         }
 
@@ -673,13 +677,7 @@ class RoomController extends Controller {
         
         if (Auth::check()) {
             // Check if user is the owner of this room
-            if (
-                Auth::check() &&
-                (
-                    (Auth::id() === $room->user_id && in_array(Auth::user()->role, ['owner', 'broker']))
-                    || Auth::user()->role === 'admin'
-                )
-            ) {
+            if ($isOwner || $isAdmin) {
                 $isOwner = true;
                 $isUnlocked = true; // Owner/broker can see their own room contact
             } else {

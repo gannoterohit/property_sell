@@ -23,7 +23,11 @@ class PlatformAvailability
             }
         }
 
-        if ($this->alwaysAllowed($request)) {
+        $disabledBrokerPaymentVerification = $user?->role === 'broker'
+            && !Setting::isBrokerModuleEnabled()
+            && $request->is('payment/razorpay/verify', 'api/v1/payments/verify');
+
+        if ($this->alwaysAllowed($request) && !$disabledBrokerPaymentVerification) {
             return $next($request);
         }
 
@@ -53,8 +57,8 @@ class PlatformAvailability
         }
 
         if (!Setting::isBrokerModuleEnabled()
-            && ($request->routeIs('register.broker')
-                || ($request->routeIs('register') && $request->query('role') === 'broker'))) {
+            && ($request->is('register/broker')
+                || ($request->is('register') && $request->query('role') === 'broker'))) {
             return $this->unavailable($request, 'broker_module');
         }
 
@@ -174,7 +178,8 @@ class PlatformAvailability
                 'api/v1/payments/verify',
                 'api/v1/settings',
                 'api/v1/auth/send-otp',
-                'api/v1/auth/login'
+                'api/v1/auth/login',
+                'api/v1/auth/logout'
             );
     }
 
@@ -218,30 +223,62 @@ class PlatformAvailability
 
     private function isUserWorkspace(Request $request): bool
     {
-        return $request->is('profile', 'profile/*', 'wishlist', 'wishlist/*', 'complaints', 'complaints/*')
+        return $request->is(
+            'dashboard', 'profile', 'profile/*', 'wishlist', 'wishlist/*', 'complaints', 'complaints/*',
+            'notifications', 'notifications/*', 'unlocked-contacts', 'coupon/*', 'plans',
+            'subscription/purchase', 'subscribe', 'wallet', 'wallet/*', 'refer-and-earn',
+            'city-alerts', 'city-alerts/*', 'unlock/*', 'payment/*', 'push-token',
+            'rooms/*/enquire'
+        )
             || $request->routeIs(
             'dashboard', 'profile.*', 'plans', 'subscription.purchase', 'subscribe',
             'wallet', 'wallet.*', 'referral.*', 'wishlist.*', 'complaints.*',
-            'city-alerts.*', 'unlock.contact'
+            'city-alerts.*', 'unlock.contact', 'user.notifications.*', 'unlocks.index'
         ) || $request->is('api/v1/dashboard', 'api/v1/profile*', 'api/v1/wallet*', 'api/v1/wishlist*',
             'api/v1/city-alerts*', 'api/v1/unlock*', 'api/v1/payments*', 'api/v1/subscriptions*',
             'api/v1/referral-stats', 'api/v1/complaints*', 'api/v1/complaint-options',
-            'api/v1/auth/me', 'api/v1/auth/logout', 'api/v1/notifications*',
-            'api/v1/fcm-token', 'api/v1/agency/*/reviews');
+            'api/v1/auth/me', 'api/v1/notifications*', 'api/v1/fcm-token',
+            'api/v1/agency/*/reviews', 'api/v1/plans', 'api/v1/coupon*',
+            'api/v1/rooms/set-city', 'api/v1/rooms/*/enquire', 'api/v1/rooms/*/report');
     }
 
     private function isBrokerWorkspace(Request $request): bool
     {
-        return $request->is('agent', 'agent/*', 'api/v1/broker*')
-            || $request->routeIs(
-            'agent.*', 'register.broker'
-        ) || $request->is('api/v1/broker*');
+        if ($request->is('rooms') && $request->query('view') === 'mine') {
+            return true;
+        }
+
+        if ($request->is('agent', 'agent/*', 'api/v1/broker*')
+            || $request->routeIs('agent.*', 'register.broker')
+            || $this->isUserWorkspace($request)) {
+            return true;
+        }
+
+        $segments = explode('/', trim($request->path(), '/'));
+        if ($request->method() !== 'GET'
+            || $segments[0] !== 'rooms'
+            || (count($segments) !== 2 && !(count($segments) === 3 && $segments[2] === 'brochure'))
+            || in_array($segments[1] ?? '', ['compare', 'create', 'map'], true)) {
+            return false;
+        }
+
+        $identifier = $segments[1];
+
+        return \App\Models\Room::where(function ($query) use ($request) {
+            $query->where('user_id', $request->user()->id)
+                ->orWhere('broker_id', $request->user()->id);
+        })->where(function ($query) use ($identifier) {
+            $query->where('slug', $identifier);
+            if (is_numeric($identifier)) {
+                $query->orWhere('id', $identifier);
+            }
+        })->exists();
     }
 
     private function isBrokerPublicRoute(Request $request): bool
     {
         return $request->routeIs('register.broker', 'agencies.index', 'agency.*')
-            || $request->is('agencies', 'agencies-list', 'agency/*');
+            || $request->is('register/broker', 'agencies', 'agencies-list', 'agency/*');
     }
 
     private function unavailable(Request $request, string $reason): Response

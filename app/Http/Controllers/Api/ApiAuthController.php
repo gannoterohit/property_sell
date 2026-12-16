@@ -70,6 +70,7 @@ class ApiAuthController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'email' => 'nullable|email',
             'phone' => 'nullable|string|min:10|max:15',
+            'role' => 'nullable|in:user,owner,broker',
         ]);
 
         if ($validator->fails()) {
@@ -89,6 +90,19 @@ class ApiAuthController extends BaseApiController
 
         if (!$existingUser && $request->input('context') === 'register' && !Setting::isEnabled('registration_enabled', true)) {
             return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
+        }
+
+        if ($request->input('context') === 'register') {
+            $role = $request->input('role') ?: 'user';
+            if ($role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+                return $this->sendError('Owner registration is currently unavailable.', [], 503);
+            }
+            if ($role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+                return $this->sendError('Broker registration is currently unavailable.', [], 503);
+            }
+            if ($role === 'user' && !Setting::isUserPanelEnabled()) {
+                return $this->sendError('User panel registration is currently unavailable.', [], 503);
+            }
         }
 
         if ($existingUser && $existingUser->is_blocked) {

@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 @section('title', 'Create Account | ApnaNest')
-@section('description', 'Create an ApnaNest account to find a room, list your property, or register as a broker.')
+@section('description', 'Create an ApnaNest account to find a room or manage property listings.')
 
 @section('content')
 @php
@@ -12,18 +12,46 @@
     $termsLive = $publishedCmsSlugs->has('terms-and-conditions');
     $privacyLive = $publishedCmsSlugs->has('privacy-policy');
     $authPageImage = \App\Models\Setting::mediaUrl(\App\Models\Setting::get('registration_image'));
-    $registrationRoles = ['user' => true];
-    if (\App\Models\Setting::isOwnerModuleEnabled()) {
+    $userModuleEnabled = \App\Models\Setting::isUserPanelEnabled();
+    $ownerModuleEnabled = \App\Models\Setting::isOwnerModuleEnabled();
+    $brokerModuleEnabled = \App\Models\Setting::isBrokerModuleEnabled();
+    $registrationRoles = [];
+    if ($userModuleEnabled) {
+        $registrationRoles['user'] = true;
+    }
+    if ($ownerModuleEnabled) {
         $registrationRoles['owner'] = true;
     }
-    if (\App\Models\Setting::isBrokerModuleEnabled()) {
+    if ($brokerModuleEnabled) {
         $registrationRoles['broker'] = true;
     }
-    $showRoleSelector = count($registrationRoles) > 1;
+    $registrationAvailable = count($registrationRoles) > 0;
+    $roleCount = count($registrationRoles);
+    $showRoleSelector = $roleCount > 1;
+    $audiences = [];
+    $roleActions = [];
+    if ($userModuleEnabled) {
+        $audiences[] = 'renters';
+        $roleActions[] = 'find a room';
+    }
+    if ($ownerModuleEnabled) {
+        $audiences[] = 'owners';
+        $roleActions[] = 'list a property';
+    }
+    if ($brokerModuleEnabled) {
+        $audiences[] = 'brokers';
+        $roleActions[] = 'manage property leads';
+    }
+    $audienceText = count($audiences) > 2
+        ? implode(', ', array_slice($audiences, 0, -1)) . ' and ' . end($audiences)
+        : implode(' and ', $audiences);
+    $roleActionText = count($roleActions) > 2
+        ? implode(', ', array_slice($roleActions, 0, -1)) . ', or ' . end($roleActions)
+        : implode(' or ', $roleActions);
     $requestedRole = request('role');
     $selectedRole = isset($registrationRoles[$requestedRole])
         ? $requestedRole
-        : ($showRoleSelector ? 'user' : array_key_first($registrationRoles));
+        : array_key_first($registrationRoles);
 @endphp
 <section class="auth-page">
     <div class="auth-shell auth-shell-register">
@@ -39,23 +67,26 @@
                     Apna<span>Nest</span>
                 @endif
             </a>
-            <span class="auth-kicker"><i class="fas fa-home"></i> Built for renters, owners and brokers</span>
+            <span class="auth-kicker"><i class="fas fa-home"></i> Built for {{ $audienceText ?: 'your next move' }}</span>
             <h1>Start your next move with ApnaNest.</h1>
-            <p>Create one secure account and choose how you want to use the platform — find a room, list a property, or manage deals as a broker.</p>
+            <p>{{ $registrationAvailable ? 'Create one secure account to ' . $roleActionText . '.' : 'Account registration is currently unavailable. Please try again later or sign in to an existing account.' }}</p>
             <div class="auth-trust-tags">
-                <span class="auth-badge"><i class="fas fa-search"></i> Search smart</span>
-                <span class="auth-badge"><i class="fas fa-building"></i> List fast</span>
-                <span class="auth-badge"><i class="fas fa-chart-line"></i> Grow leads</span>
+                @if($userModuleEnabled)<span class="auth-badge"><i class="fas fa-search"></i> Search smart</span>@endif
+                @if($ownerModuleEnabled || $brokerModuleEnabled)<span class="auth-badge"><i class="fas fa-building"></i> List fast</span>@endif
+                @if($brokerModuleEnabled)<span class="auth-badge"><i class="fas fa-chart-line"></i> Grow leads</span>@endif
             </div>
             <div class="auth-benefits">
-                <div><i class="fas fa-check"></i><span><strong>Browse verified listings</strong><small>Compare rooms, locations, and price</small></span></div>
-                <div><i class="fas fa-check"></i><span><strong>List and manage properties</strong><small>Owners and brokers manage everything in one place</small></span></div>
+                @if($userModuleEnabled)<div><i class="fas fa-check"></i><span><strong>Browse verified listings</strong><small>Compare rooms, locations, and price</small></span></div>@endif
+                @if($ownerModuleEnabled || $brokerModuleEnabled)
+                    <div><i class="fas fa-check"></i><span><strong>Manage property listings</strong><small>@if($ownerModuleEnabled && $brokerModuleEnabled)Owners and brokers manage everything in one place.@elseif($ownerModuleEnabled)Manage rooms and enquiries from one place.@else Manage listings and leads in one place.@endif</small></span></div>
+                @endif
                 <div><i class="fas fa-check"></i><span><strong>Fast verification</strong><small>Secure OTP confirms your identity quickly</small></span></div>
             </div>
         </aside>
 
         <div class="auth-panel">
-            <div class="auth-panel-head"><span class="auth-step">Create account</span><h2>Join ApnaNest</h2><p>{{ $showRoleSelector ? 'Choose your role and set up your account in under a minute.' : 'Set up your account in under a minute.' }} We will verify your email before activation.</p></div>
+            <div class="auth-panel-head"><span class="auth-step">Create account</span><h2>Join ApnaNest</h2><p>{{ $registrationAvailable ? ($showRoleSelector ? 'Choose your role and set up your account in under a minute.' : 'Set up your account in under a minute.') . ' We will verify your email before activation.' : 'No account types are currently open for registration.' }}</p></div>
+            @if($registrationAvailable)
             <div id="status-message" class="auth-alert hidden" role="alert"><i></i><span></span></div>
 
             <div id="details-step">
@@ -66,8 +97,10 @@
                     </div>
                     <div class="auth-field-group"><label class="auth-label" for="email">Email address</label><div class="auth-input-wrap"><i class="far fa-envelope"></i><input type="email" id="email" name="email" autocomplete="email" required placeholder="name@example.com"></div></div>
                     @if($showRoleSelector)
-                        <div class="auth-field-group"><label class="auth-label">How will you use ApnaNest?</label><div class="role-options">
-                            <label class="role-card"><input type="radio" name="role" value="user" {{ $selectedRole === 'user' ? 'checked' : '' }}><span><i class="fas fa-search"></i><span><b>Find a room</b><small>Browse and contact owners</small></span></span></label>
+                        <div class="auth-field-group"><label class="auth-label">How will you use ApnaNest?</label><div class="role-options role-options-count-{{ $roleCount }}">
+                            @if(isset($registrationRoles['user']))
+                                <label class="role-card"><input type="radio" name="role" value="user" {{ $selectedRole === 'user' ? 'checked' : '' }}><span><i class="fas fa-search"></i><span><b>Find a room</b><small>Browse and contact owners</small></span></span></label>
+                            @endif
                             @if(isset($registrationRoles['owner']))
                                 <label class="role-card"><input type="radio" name="role" value="owner" {{ $selectedRole === 'owner' ? 'checked' : '' }}><span><i class="fas fa-building"></i><span><b>List a property</b><small>Manage rooms and enquiries</small></span></span></label>
                             @endif
@@ -138,6 +171,16 @@
                     <button type="button" id="back-to-details-btn" class="auth-secondary"><i class="fas fa-arrow-left"></i>Edit account details</button>
                 </form>
             </div>
+            @else
+                <div class="auth-alert" role="status">
+                    <strong>Registration is unavailable.</strong>
+                    <span>No account types are currently open for registration.</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 mt-5">
+                    <a href="{{ route('login') }}" class="auth-primary text-center no-underline">Login to your account</a>
+                    <a href="{{ route('home') }}" class="auth-secondary text-center no-underline">Back to home</a>
+                </div>
+            @endif
             <p class="auth-switch">Already have an account? <a href="{{ route('login') }}">Login instead</a></p>
         </div>
     </div>

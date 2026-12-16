@@ -61,11 +61,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         loading(button, true);
         try {
-            const data = await post(@json(route('send.otp')), {
+            const payload = {
                 email: address,
                 identifier: address,
                 context: mode
-            });
+            };
+            if (mode === 'register') {
+                const roleInput = document.querySelector('[name="role"]:checked') || document.querySelector('[name="role"][type="hidden"]');
+                payload.role = roleInput ? roleInput.value : 'user';
+            }
+            const data = await post(@json(route('send.otp')), payload);
 
             if (!data.success) {
                 if (data.already_registered) {
@@ -132,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             if (mode === 'register') {
-                const roleInput = document.querySelector('[name="role"]:checked');
+                const roleInput = document.querySelector('[name="role"]:checked') || document.querySelector('[name="role"][type="hidden"]');
                 const role = roleInput ? roleInput.value : 'user';
                 const nameInput = document.getElementById('name');
                 const phoneInput = document.getElementById('phone');

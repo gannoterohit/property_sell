@@ -137,6 +137,10 @@ class RoomManagementService
      */
     public function createRoom(User $creator, array $data, Request $request, bool $isAdmin = false): Room
     {
+        $targetUser = $isAdmin && isset($data['user_id']) ? (User::find($data['user_id']) ?? $creator) : $creator;
+        $this->assertBrokerListingEnabled(
+            $targetUser->role === 'broker' || $request->input('listing_type') === 'broker'
+        );
         $this->assertNoDirectContactInfo($data);
         $data = $this->extractFeaturesAndNormalize($request, $data);
 
@@ -256,6 +260,9 @@ class RoomManagementService
      */
     public function createRoomWithPayment(User $creator, array $data, Request $request, ?string $paymentMethod = null): array
     {
+        $this->assertBrokerListingEnabled(
+            $creator->role === 'broker' || $request->input('listing_type') === 'broker'
+        );
         $this->assertNoDirectContactInfo($data);
         $data = $this->extractFeaturesAndNormalize($request, $data);
 
@@ -388,6 +395,15 @@ class RoomManagementService
      */
     public function updateRoom(Room $room, array $data, Request $request, bool $isAdmin = false): Room
     {
+        $this->assertBrokerListingEnabled(
+            $request->input('listing_type') === 'broker'
+                || (!$isAdmin && Auth::user()?->role === 'broker')
+                || ($isAdmin && $request->filled('user_id')
+                    && User::whereKey($request->input('user_id'))->where('role', 'broker')->exists())
+        );
+        if (!Setting::isBrokerModuleEnabled() && ($room->listing_type === 'broker' || $room->broker_id)) {
+            unset($data['broker_id'], $data['listed_by'], $data['listing_type'], $data['broker_fee']);
+        }
         $this->assertNoDirectContactInfo($data);
         $data = $this->extractFeaturesAndNormalize($request, $data, $room);
 
@@ -448,9 +464,13 @@ class RoomManagementService
                     $data['broker_id'] = Auth::id();
                     $data['listed_by'] = 'broker';
                     $data['listing_type'] = 'broker';
+                } elseif (!Setting::isBrokerModuleEnabled() && ($room->listing_type === 'broker' || $room->broker_id)) {
+                    unset($data['broker_id'], $data['listed_by'], $data['listing_type'], $data['broker_fee']);
                 } else {
+                    $data['broker_id'] = null;
                     $data['listed_by'] = 'owner';
                     $data['listing_type'] = 'owner';
+                    $data['broker_fee'] = 0;
                 }
                 $data['listing_status'] = 'pending';
             }
@@ -474,6 +494,15 @@ class RoomManagementService
                 $disk->delete($newVideoPath);
             }
             throw $e;
+        }
+    }
+
+    private function assertBrokerListingEnabled(bool $requested): void
+    {
+        if ($requested && !Setting::isBrokerModuleEnabled()) {
+            throw ValidationException::withMessages([
+                'listing_type' => 'Broker listings are currently unavailable.',
+            ]);
         }
     }
 

@@ -111,10 +111,12 @@ class ApiColonyController extends BaseApiController
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
-        $colony = Colony::where(fn ($q) => $q->where('id', $slugOrId)->orWhere('slug', $slugOrId))
-            ->with(['activeBrokers'])
-            ->withCount(['rooms', 'enquiries'])
-            ->first();
+        $query = Colony::where(fn ($q) => $q->where('id', $slugOrId)->orWhere('slug', $slugOrId))
+            ->withCount(['rooms', 'enquiries']);
+        if (Setting::isBrokerModuleEnabled()) {
+            $query->with('activeBrokers');
+        }
+        $colony = $query->first();
 
         if (!$colony) {
             return $this->sendError('Colony not found.', [], 404);
@@ -165,6 +167,9 @@ class ApiColonyController extends BaseApiController
     {
         if (!Setting::isColoniesEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
+        }
+        if ($request->filled('broker_id') && !Setting::isBrokerModuleEnabled()) {
+            return $this->sendError('Broker enquiries are currently unavailable.', [], 503);
         }
 
         $colony = Colony::find($id);

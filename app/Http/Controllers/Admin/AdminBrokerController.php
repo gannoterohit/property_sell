@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BrokerReview;
 use App\Models\BrokerSubscription;
 use App\Models\Room;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,9 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.view'), 403);
 
-        User::cleanupExpiredFeaturedAgencies();
+        if (Setting::isBrokerModuleEnabled()) {
+            User::cleanupExpiredFeaturedAgencies();
+        }
 
         $query = User::where('role', 'broker');
 
@@ -85,6 +88,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         $broker->update([
             'broker_verification_status' => 'approved',
@@ -104,6 +108,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         $request->validate([
             'reason' => 'required|string|max:500',
@@ -125,6 +130,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         $broker->update([
             'broker_verification_status' => 'suspended',
@@ -141,6 +147,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         $broker->update([
             'broker_verification_status' => 'approved',
@@ -158,6 +165,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         // Properties created directly by this broker account must be deactivated to avoid orphaned ownership
         \App\Models\Room::where('user_id', $broker->id)->update([
@@ -180,6 +188,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         $newStatus = !$broker->is_featured_agency;
         $broker->update([
@@ -200,6 +209,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
 
         $duration = $request->input('duration', '1_month');
 
@@ -236,6 +246,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($review->broker_id !== $broker->id, 404);
+        $this->ensureBrokerModuleEnabled();
 
         $review->status = $review->status === 'approved' ? 'pending' : 'approved';
         $review->save();
@@ -254,6 +265,7 @@ class AdminBrokerController extends Controller
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
         abort_if($review->broker_id !== $broker->id, 404);
+        $this->ensureBrokerModuleEnabled();
 
         $review->delete();
 
@@ -266,6 +278,7 @@ class AdminBrokerController extends Controller
     {
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
+        $this->ensureBrokerModuleEnabled();
 
         $review->status = $review->status === 'approved' ? 'pending' : 'approved';
         $review->save();
@@ -284,6 +297,7 @@ class AdminBrokerController extends Controller
     {
         $admin = $request->user();
         abort_if(!$admin->hasAdminPermission('brokers.manage'), 403);
+        $this->ensureBrokerModuleEnabled();
 
         $broker = $review->broker;
         $review->delete();
@@ -339,5 +353,10 @@ class AdminBrokerController extends Controller
         ];
 
         return view('admin.brokers.reviews', compact('reviews', 'stats'));
+    }
+
+    private function ensureBrokerModuleEnabled(): void
+    {
+        abort_unless(Setting::isBrokerModuleEnabled(), 503, 'Broker module is currently disabled.');
     }
 }

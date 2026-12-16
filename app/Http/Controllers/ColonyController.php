@@ -150,10 +150,11 @@ class ColonyController extends Controller
         $sellRooms = $societyRooms->where('purpose', 'sell')->values();
         $societyRoomsCount = Room::where('colony_id', $colony->id)->publicVisible()->count();
 
-        // Load active authorized brokers
-        $colony->load(['activeBrokers' => function ($q) {
-            $q->select('users.id', 'users.name', 'users.agency_name', 'users.avatar', 'users.phone', 'users.city', 'users.broker_license', 'users.is_featured_agency', 'users.broker_rating', 'users.broker_reviews_count');
-        }]);
+        if (Setting::isBrokerModuleEnabled()) {
+            $colony->load(['activeBrokers' => function ($q) {
+                $q->select('users.id', 'users.name', 'users.agency_name', 'users.avatar', 'users.phone', 'users.city', 'users.broker_license', 'users.is_featured_agency', 'users.broker_rating', 'users.broker_reviews_count');
+            }]);
+        }
 
         // Similar colonies nearby or in same city
         $colonyCityName = is_string($colony->city) ? $colony->city : ($colony->cityRelation?->name ?? $colony->city?->name);
@@ -178,6 +179,9 @@ class ColonyController extends Controller
     {
         if (!\App\Models\Setting::isPropertyEnquiryEnabled()) {
             abort(503, 'Property enquiries are currently disabled.');
+        }
+        if ($request->filled('broker_id') && !Setting::isBrokerModuleEnabled()) {
+            abort(503, 'Broker enquiries are currently unavailable.');
         }
 
         $validated = $request->validate([

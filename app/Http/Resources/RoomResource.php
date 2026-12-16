@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\Setting;
 
 class RoomResource extends JsonResource
 {
@@ -76,17 +77,17 @@ class RoomResource extends JsonResource
                 'is_verified' => (bool) $this->owner->is_verified,
                 'verification_status' => $this->owner->verification_status,
             ] : null),
-            'broker' => $this->whenLoaded('broker', fn () => $this->broker ? [
+            'broker' => $this->when(Setting::isBrokerModuleEnabled(), fn () => $this->whenLoaded('broker', fn () => $this->broker ? [
                 'id' => $this->broker->id,
                 'name' => $this->broker->name,
                 'agency_name' => $this->broker->agency_name,
                 'avatar' => $this->broker->avatar ? asset('storage/' . $this->broker->avatar) : null,
                 'is_verified' => (bool) $this->broker->is_verified,
-            ] : null),
+            ] : null)),
             'rejection_reasons' => $this->whenLoaded('rejectionReasons', fn () => $this->rejectionReasons->pluck('reason')),
             'landmarks' => $this->landmarks ?? [],
-            'listing_type' => $this->listing_type,
-            'broker_fee' => (float) ($this->broker_fee ?? 0),
+            'listing_type' => $this->when(Setting::isBrokerModuleEnabled(), $this->listing_type),
+            'broker_fee' => $this->when(Setting::isBrokerModuleEnabled(), (float) ($this->broker_fee ?? 0)),
             'colony_id' => $this->colony_id,
             'colony' => $this->whenLoaded('colony', fn () => $this->colony ? [
                 'id' => $this->colony->id,

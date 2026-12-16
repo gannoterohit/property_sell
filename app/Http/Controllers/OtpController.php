@@ -32,6 +32,22 @@ class OtpController extends Controller
         $phone = $parsed['phone'];
         $context = $request->input('context') ?? $request->input('mode') ?? 'login';
 
+        if ($context === 'register') {
+            $role = $request->input('role') ?: 'user';
+            if (!in_array($role, ['user', 'owner', 'broker'], true)) {
+                return response()->json(['success' => false, 'message' => 'Select a valid account type.'], 422);
+            }
+            if ($role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+                return response()->json(['success' => false, 'message' => 'Owner registration is currently unavailable.'], 503);
+            }
+            if ($role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+                return response()->json(['success' => false, 'message' => 'Broker registration is currently unavailable.'], 503);
+            }
+            if ($role === 'user' && !Setting::isUserPanelEnabled()) {
+                return response()->json(['success' => false, 'message' => 'User panel registration is currently unavailable.'], 503);
+            }
+        }
+
         if ($context !== 'register' && !\App\Models\Setting::isLoginEnabled()) {
             return response()->json([
                 'success' => false,

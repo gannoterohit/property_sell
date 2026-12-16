@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Setting;
 
 class ColonyResource extends JsonResource
 {
@@ -125,7 +126,7 @@ class ColonyResource extends JsonResource
             'leads_count'            => (int) ($this->leads_count ?? 0),
             'rooms_count'            => $this->whenCounted('rooms'),
             'enquiries_count'        => $this->whenCounted('enquiries'),
-            'active_brokers'         => $this->whenLoaded('activeBrokers', fn () => $this->activeBrokers->map(fn ($b) => [
+            'active_brokers'         => $this->when(Setting::isBrokerModuleEnabled(), fn () => $this->whenLoaded('activeBrokers', fn () => $this->activeBrokers->map(fn ($b) => [
                 'id'                   => $b->id,
                 'name'                 => $b->name,
                 'agency_name'          => $b->agency_name,
@@ -136,7 +137,7 @@ class ColonyResource extends JsonResource
                 'is_featured_agency'   => (bool) $b->is_featured_agency,
                 'broker_rating'        => (float) ($b->broker_rating ?? 5.0),
                 'broker_reviews_count' => (int) ($b->broker_reviews_count ?? 0),
-            ])),
+            ]))),
             'created_at'             => $this->created_at,
         ];
     }

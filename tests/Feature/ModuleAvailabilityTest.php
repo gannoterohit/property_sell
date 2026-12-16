@@ -56,8 +56,74 @@ class ModuleAvailabilityTest extends TestCase
             'registration_enabled' => '1',
         ]);
 
+        $this->get('/register?role=broker')->assertStatus(503);
+        $this->get('/register/broker')->assertStatus(503);
         $this->post('/verify-registration-otp', ['role' => 'broker'])->assertStatus(403);
         $this->postJson('/api/v1/auth/register', ['role' => 'broker'])->assertStatus(403);
+    }
+
+    public function test_broker_module_off_blocks_shared_broker_workspace_routes(): void
+    {
+        Cache::put(BrokerSetting::CACHE_KEY, ['broker_module_enabled' => '0']);
+        Cache::put(Setting::CACHE_KEY, ['broker_module_enabled' => '0']);
+
+        $broker = new User();
+        $broker->id = 1;
+        $broker->role = 'broker';
+        $this->actingAs($broker);
+
+        $this->get('/profile')->assertStatus(503);
+        $this->get('/notifications')->assertStatus(503);
+        $this->getJson('/api/v1/dashboard')->assertStatus(503);
+        $this->getJson('/api/v1/profile')->assertStatus(503);
+        $this->getJson('/api/v1/plans')->assertStatus(503);
+        $this->postJson('/api/v1/payments/verify')->assertStatus(503);
+    }
+
+    public function test_web_registration_otp_is_not_sent_for_a_disabled_role(): void
+    {
+        Cache::put(BrokerSetting::CACHE_KEY, ['broker_module_enabled' => '0']);
+        Cache::put(Setting::CACHE_KEY, ['broker_module_enabled' => '0']);
+
+        $authService = \Mockery::mock(OtpAuthService::class);
+        $authService->shouldReceive('parseIdentifier')->once()->andReturn([
+            'email' => 'broker@example.test',
+            'phone' => null,
+            'is_valid' => true,
+        ]);
+        $authService->shouldNotReceive('findUser');
+        $authService->shouldNotReceive('sendOtp');
+        $this->app->instance(OtpAuthService::class, $authService);
+
+        $this->postJson('/send-otp', [
+            'email' => 'broker@example.test',
+            'context' => 'register',
+            'role' => 'broker',
+        ])->assertStatus(503);
+    }
+
+    public function test_owner_cannot_submit_broker_listing_type_while_module_is_off(): void
+    {
+        Cache::put(BrokerSetting::CACHE_KEY, ['broker_module_enabled' => '0']);
+        Cache::put(Setting::CACHE_KEY, ['broker_module_enabled' => '0']);
+
+        $owner = new User();
+        $owner->role = 'owner';
+        $request = \Illuminate\Http\Request::create('/rooms', 'POST', ['listing_type' => 'broker']);
+        $service = app(\App\Services\RoomManagementService::class);
+
+        foreach (['createRoom', 'createRoomWithPayment'] as $method) {
+            try {
+                if ($method === 'createRoom') {
+                    $service->createRoom($owner, [], $request);
+                } else {
+                    $service->createRoomWithPayment($owner, [], $request);
+                }
+                $this->fail('A broker listing was created while the broker module was disabled.');
+            } catch (\Illuminate\Validation\ValidationException $exception) {
+                $this->assertArrayHasKey('listing_type', $exception->errors());
+            }
+        }
     }
 
     public function test_legacy_owner_panel_setting_does_not_override_owner_module(): void

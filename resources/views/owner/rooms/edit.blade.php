@@ -491,6 +491,7 @@
                                     </select>
                                 </div>
 
+                                @if(\App\Models\Setting::isBrokerModuleEnabled())
                                 <div>
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Listing Type</label>
                                     <select name="listing_type" id="listing_type" required onchange="toggleBrokerFee(this.value)" class="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition text-sm font-medium">
@@ -505,6 +506,15 @@
                                            class="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition text-sm font-medium"
                                            {{ $room->listing_type == 'broker' ? 'required' : '' }}>
                                 </div>
+                                @elseif($room->listing_type === 'broker' || $room->broker_id)
+                                    <div class="rounded-2xl bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600">
+                                        Listing settings are temporarily unavailable.
+                                    </div>
+                                @else
+                                    <div class="rounded-2xl bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600">
+                                        Direct Owner listing
+                                    </div>
+                                @endif
 
                                 <div>
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Description</label>

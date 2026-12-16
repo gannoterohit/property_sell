@@ -36,6 +36,12 @@
         );
     }
     extract($footerData);
+    $footerDescription = trim((string) \App\Models\Setting::get('footer_description'));
+    if ($footerDescription === '') {
+        $footerDescription = "India's most trusted real estate platform to rent and buy verified properties. Connect directly with verified owners"
+            . (\App\Models\Setting::isBrokerModuleEnabled() ? ' and trusted agents' : '')
+            . ' with zero hassle.';
+    }
 @endphp
 
 <footer class="bg-slate-900 text-slate-400 pt-12 pb-6">
@@ -57,7 +63,7 @@
                     @endif
                 </a>
                 <p class="text-sm leading-relaxed">
-                    {{ trim((string) \App\Models\Setting::get('footer_description')) ?: "India's most trusted real estate platform to rent and buy verified properties. Connect directly with verified owners and trusted agents with zero hassle." }}
+                    {{ $footerDescription }}
                 </p>
                 @if(count($social))
                 <div class="flex gap-3">

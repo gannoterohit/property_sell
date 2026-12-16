@@ -460,7 +460,7 @@
                 <!-- Listed By -->
                 <div>
                     <label class="text-xs font-black text-slate-800 uppercase tracking-wider block mb-2">Listed By</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 {{ \App\Models\Setting::isBrokerModuleEnabled() ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }} gap-2">
                         <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold cursor-pointer transition-all {{ !request('listing_type') ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">
                             <input type="radio" name="listing_type" value="" {{ !request('listing_type') ? 'checked' : '' }} class="hidden">
                             <span>All</span>
@@ -469,10 +469,12 @@
                             <input type="radio" name="listing_type" value="owner" {{ request('listing_type') === 'owner' ? 'checked' : '' }} class="hidden">
                             <i class="fas fa-shield-check text-[11px] text-emerald-600"></i> Direct Owner
                         </label>
-                        <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold cursor-pointer transition-all {{ request('listing_type') === 'broker' ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                            <input type="radio" name="listing_type" value="broker" {{ request('listing_type') === 'broker' ? 'checked' : '' }} class="hidden">
-                            <i class="fas fa-certificate text-[11px] text-indigo-600"></i> Agent
-                        </label>
+                        @if(\App\Models\Setting::isBrokerModuleEnabled())
+                            <label class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-bold cursor-pointer transition-all {{ request('listing_type') === 'broker' ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                                <input type="radio" name="listing_type" value="broker" {{ request('listing_type') === 'broker' ? 'checked' : '' }} class="hidden">
+                                <i class="fas fa-certificate text-[11px] text-indigo-600"></i> Agent
+                            </label>
+                        @endif
                     </div>
                 </div>
 
