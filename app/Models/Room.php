@@ -53,8 +53,6 @@ class Room extends Model
         'moderation_status',
         'moderation_note',
         'features',
-        'verified_by',
-        'verified_at',
         'approved_by',
         'approved_at',
         'published_at',
@@ -71,15 +69,9 @@ class Room extends Model
         'landmarks'           => 'array',
         'features'            => 'array',
         'expires_at'          => 'datetime',
-        'verified_at'         => 'datetime',
         'approved_at'         => 'datetime',
         'published_at'        => 'datetime',
     ];
-
-    public function verifiedBy()
-    {
-        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
-    }
 
     public function approvedBy()
     {

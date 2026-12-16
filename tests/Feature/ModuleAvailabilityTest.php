@@ -16,6 +16,11 @@ use Tests\TestCase;
 
 class ModuleAvailabilityTest extends TestCase
 {
+    public function test_dual_approval_route_is_removed(): void
+    {
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.rooms.verify'));
+    }
+
     public function test_rent_module_off_blocks_rent_route_for_admin(): void
     {
         Cache::put(Setting::CACHE_KEY, [

@@ -74,7 +74,7 @@ class ListingPaymentService
                 $room->update([
                     'listing_payment_id' => $payment->id,
                     'listing_fee_paid'   => true,
-                    'status'             => 'active',
+                    'status'             => app(ListingStatusPolicy::class)->statusAfterPayment($room->listing_status),
                 ]);
 
                 return [
@@ -82,7 +82,7 @@ class ListingPaymentService
                     'requires_payment' => false,
                     'payment'          => $payment,
                     'amount'           => 0,
-                    'message'          => 'Room submitted successfully. It will be visible after admin approval.',
+                    'message'          => 'Room submitted. It will be visible after Admin approval.',
                 ];
             }
 
@@ -112,7 +112,7 @@ class ListingPaymentService
                     $room->update([
                         'listing_payment_id' => $payment->id,
                         'listing_fee_paid'   => true,
-                        'status'             => 'active',
+                        'status'             => app(ListingStatusPolicy::class)->statusAfterPayment($room->listing_status),
                     ]);
 
                     return [
@@ -120,7 +120,7 @@ class ListingPaymentService
                         'requires_payment' => false,
                         'payment'          => $payment,
                         'amount'           => 0,
-                        'message'          => 'Room submitted using 1 listing credit from your active package.',
+                        'message'          => '1 listing credit was used. Your listing is pending Admin approval before it can go live.',
                     ];
                 }
             }
@@ -160,7 +160,7 @@ class ListingPaymentService
                     $room->update([
                         'listing_payment_id' => $payment->id,
                         'listing_fee_paid'   => true,
-                        'status'             => 'active',
+                        'status'             => app(ListingStatusPolicy::class)->statusAfterPayment($room->listing_status),
                     ]);
 
                     return [
@@ -168,7 +168,7 @@ class ListingPaymentService
                         'requires_payment' => false,
                         'payment'          => $payment,
                         'amount'           => 0,
-                        'message'          => 'Room submitted using your subscription quota.',
+                        'message'          => 'Your subscription quota was used. Your listing is pending Admin approval before it can go live.',
                     ];
                 }
             }
@@ -198,7 +198,7 @@ class ListingPaymentService
                     $room->update([
                         'listing_payment_id' => $payment->id,
                         'listing_fee_paid'   => true,
-                        'status'             => 'active',
+                        'status'             => app(ListingStatusPolicy::class)->statusAfterPayment($room->listing_status),
                     ]);
 
                     return [
@@ -206,7 +206,7 @@ class ListingPaymentService
                         'requires_payment' => false,
                         'payment'          => $payment,
                         'amount'           => $listingFee,
-                        'message'          => 'Listing fee paid successfully using wallet balance.',
+                        'message'          => 'Listing fee paid successfully using wallet balance. Your listing is pending Admin approval before it can go live.',
                     ];
                 }
             }
@@ -226,7 +226,7 @@ class ListingPaymentService
                 'requires_payment' => true,
                 'payment'          => $payment,
                 'amount'           => $listingFee,
-                'message'          => 'Please complete payment to submit your listing.',
+                'message'          => 'Complete payment. Your listing will remain pending until Admin approval.',
             ];
         });
     }

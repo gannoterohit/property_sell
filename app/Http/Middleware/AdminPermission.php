@@ -66,7 +66,6 @@ class AdminPermission
         if ($route === 'admin.rooms.create' || $route === 'admin.rooms.store') return 'properties.create';
         if ($route === 'admin.rooms.edit' || $route === 'admin.rooms.update') return 'properties.edit';
         if ($route === 'admin.rooms.approve') return 'properties.approve';
-        if ($route === 'admin.rooms.verify') return 'properties.verify';
         if ($route === 'admin.rooms.reject') return 'properties.reject';
         if ($route === 'admin.rooms.toggle-status') return 'properties.publish';
         if ($route === 'admin.rooms.moderation-action') return 'properties.approve';

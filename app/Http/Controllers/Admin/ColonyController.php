@@ -239,13 +239,6 @@ class ColonyController extends Controller
      */
     public function approve(Colony $colony)
     {
-        // Dual Approval Check if configured in settings
-        if (\App\Models\Setting::isEnabled('dual_approval_enabled', false)) {
-            if ($colony->verified_by && $colony->verified_by === auth()->id() && !auth()->user()->isSuperAdmin()) {
-                return redirect()->back()->with('error', 'Dual Approval required: The staff member who verified this colony cannot approve it.');
-            }
-        }
-
         $colony->status = 'active';
         $colony->is_verified = true;
         $colony->verification_status = 'verified';

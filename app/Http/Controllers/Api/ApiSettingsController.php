@@ -66,7 +66,6 @@ class ApiSettingsController extends BaseApiController
                 'module_rent_enabled' => Setting::isRentEnabled(),
                 'module_sell_enabled' => Setting::isSellEnabled(),
                 'module_colonies_enabled' => Setting::isColoniesEnabled(),
-                'auto_approve_listings' => filter_var(Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN),
                 'mobile_api_enabled' => filter_var(Setting::get('mobile_api_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
             ],
             'app_version' => [

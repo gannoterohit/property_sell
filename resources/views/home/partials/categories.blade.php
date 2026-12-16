@@ -2,14 +2,14 @@
     $showRent = \App\Models\Setting::isRentEnabled();
     $showSell = \App\Models\Setting::isSellEnabled();
     $showColonies = \App\Models\Setting::isColoniesEnabled();
-    $visibleCatCount = ($showRent ? 1 : 0) + ($showSell ? 1 : 0) + ($showColonies ? 1 : 0) + 1;
+    $visibleCatCount = ($showRent ? 1 : 0) + ($showSell ? 1 : 0) + ($showColonies ? 1 : 0);
     $catGridCols = match($visibleCatCount) {
         1 => 'grid-cols-1 max-w-md',
         2 => 'grid-cols-1 sm:grid-cols-2',
-        3 => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-        default => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+        default => 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
     };
 @endphp
+@if($visibleCatCount > 0)
 <section class="market-section py-14 bg-white">
     <div class="market-wrap">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -21,7 +21,7 @@
                     Explore Real Estate @if($displayCity)in {{ $displayCity }}@endif
                 </h2>
                 <p class="text-sm text-slate-600 mt-1 font-medium">
-                    Find verified {{ collect([$showRent ? 'rental rooms & flats' : null, $showSell ? 'properties to buy' : null, $showColonies ? 'townships' : null, 'commercial spaces'])->filter()->join(', ') }}.
+                    Find verified {{ collect([$showRent ? 'rental rooms & flats' : null, $showSell ? 'properties to buy' : null, $showColonies ? 'townships' : null])->filter()->join(', ') }}.
                 </p>
             </div>
             
@@ -90,22 +90,7 @@
             </a>
             @endif
 
-            <!-- 4. Commercial / Featured Card -->
-            <a href="{{ route('rooms.index', ['is_featured' => 1]) }}" class="cat-feature-card group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                <div class="relative aspect-[16/10] overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, var(--secondary) 0%, #0f172a 100%);">
-                    <i class="fas fa-city text-5xl text-white/30 group-hover:scale-110 transition-transform duration-500"></i>
-                    <span class="absolute top-3 left-3 bg-amber-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider shadow">
-                        <i class="fas fa-star mr-1"></i> Featured
-                    </span>
-                </div>
-                <div class="p-4 bg-white">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-black text-sm text-slate-900 group-hover:text-amber-600 transition">Featured Projects</h3>
-                        <i class="fas fa-arrow-right text-xs text-slate-500 group-hover:text-amber-600 group-hover:translate-x-1 transition-all"></i>
-                    </div>
-                    <p class="text-xs text-slate-600 mt-1 font-semibold">Prime Commercial &amp; Premium</p>
-                </div>
-            </a>
         </div>
     </div>
 </section>
+@endif

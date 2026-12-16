@@ -64,14 +64,10 @@ class PaymentFulfillmentService
 
             $updateData = [
                 'listing_fee_paid'   => true,
-                'status'             => 'active',
+                'status'             => app(ListingStatusPolicy::class)->statusAfterPayment($room->listing_status),
                 'listing_payment_id' => $payment->id,
                 'expires_at'         => null,
             ];
-
-            if ($room->listing_status === 'approved') {
-                $updateData['listing_status'] = 'approved';
-            }
 
             $room->update($updateData);
         } elseif (in_array($payment->type, ['featured', 'broker_featured'], true)) {

@@ -544,7 +544,7 @@ class NotificationService
     }
 
     /**
-     * Notify Admin when a new property listing is submitted and pending review.
+     * Notify Admin when a new property listing is submitted for review.
      */
     public static function notifyAdminNewPropertySubmitted(Room $room): void
     {
@@ -553,12 +553,13 @@ class NotificationService
             $hostName = $host ? $host->name : 'User';
             $roleLabel = $host ? ucfirst($host->role) : 'Owner';
             $actionUrl = route('admin.rooms.show', $room->id);
+            $reviewStatus = 'Pending Admin review. Any applicable listing fee is handled separately.';
 
             // 1. Admin In-app notification
             AdminNotification::send(
                 'room_posted',
                 "New Property Listed: {$room->title}",
-                "New property '{$room->title}' submitted in " . ($room->city ?: 'Unknown') . " by {$roleLabel} {$hostName}. Pending verification and approval.",
+                "New property '{$room->title}' submitted in " . ($room->city ?: 'Unknown') . " by {$roleLabel} {$hostName}. {$reviewStatus}",
                 $actionUrl,
                 'fa-building'
             );
@@ -567,7 +568,7 @@ class NotificationService
             try {
                 FirebaseService::sendToAdmins(
                     "New Property Listed 🏠",
-                    "'{$room->title}' in " . ($room->city ?: 'Unknown') . " by {$hostName}. Needs review.",
+                    "'{$room->title}' in " . ($room->city ?: 'Unknown') . " by {$hostName}. {$reviewStatus}",
                     ['type' => 'room_posted', 'room_id' => (string) $room->id],
                     $actionUrl
                 );
@@ -582,7 +583,7 @@ class NotificationService
                     Mail::to($adminEmail)->send(new BrandedMessageMail(
                         "New Property Pending Review: {$room->title} 🏠",
                         "New Property Listing Submitted",
-                        "A new property listing '{$room->title}' was submitted by {$roleLabel} '{$hostName}' and is pending your review and approval.",
+                        "A new property listing '{$room->title}' was submitted by {$roleLabel} '{$hostName}'. {$reviewStatus}",
                         "Property Review",
                         "Review Property Listing",
                         $actionUrl,
@@ -899,7 +900,7 @@ class NotificationService
     }
 
     /**
-     * Notify Owner or Broker when a property listing is submitted for admin approval.
+     * Notify Owner or Broker when a property listing is submitted for review.
      */
     public static function notifyPropertySubmitted(User $host, Room $room): void
     {
@@ -907,6 +908,8 @@ class NotificationService
             if (!$host || !$host->email) return;
 
             $actionUrl = ($host->role === 'broker') ? route('agent.properties') : route('owner.rooms.index');
+            $submissionMessage = "Your listing '{$room->title}' was submitted and is pending Admin approval.";
+            $emailStatus = 'Pending Approval';
 
             // 1. Bell notification
             try {
@@ -914,7 +917,7 @@ class NotificationService
                     $host->id,
                     'property_submitted',
                     "Property Submitted: {$room->title}",
-                    "Your listing '{$room->title}' was submitted and is pending admin approval.",
+                    $submissionMessage,
                     $actionUrl,
                     'fa-file-upload'
                 );
@@ -926,7 +929,7 @@ class NotificationService
             FirebaseService::sendToUser(
                 $host,
                 "Property Submitted 📝",
-                "'{$room->title}' was submitted and is pending admin approval.",
+                $submissionMessage,
                 ['type' => 'property_submitted', 'room_id' => (string) $room->id],
                 $actionUrl
             );
@@ -935,7 +938,7 @@ class NotificationService
             Mail::to($host->email)->send(new BrandedMessageMail(
                 "Property Submitted for Approval: {$room->title} 📝",
                 "Property Listing Submitted Successfully",
-                "Your property listing '{$room->title}' has been received and is currently under review by the ApnaNest verification team. We usually process listings within a few hours.",
+                "Your property listing '{$room->title}' has been received and is pending review by the ApnaNest team. Any applicable listing fee is handled separately.",
                 "Listing Submitted",
                 "View My Properties",
                 $actionUrl,
@@ -943,7 +946,7 @@ class NotificationService
                     'Property Title' => $room->title,
                     'City'           => $room->city ?? 'N/A',
                     'Price'          => '₹' . number_format($room->rent ?? 0, 2),
-                    'Status'         => 'Pending Approval',
+                    'Status'         => $emailStatus,
                 ],
                 'primary',
                 'You will receive an email notification as soon as your listing is approved and goes live.'

@@ -195,10 +195,7 @@ class RoomManagementService
                 $data['status'] = 'active';
                 $data['is_featured'] = $request->has('is_featured');
             } else {
-                $autoApprove = Setting::isEnabled('auto_approve_listings', false);
-                $data['status'] = $autoApprove ? 'active' : 'pending';
-                $data['listing_status'] = $autoApprove ? 'approved' : 'pending';
-                $data['listing_fee_paid'] = false;
+                $data = array_merge($data, app(ListingStatusPolicy::class)->forNewSubmission());
             }
 
             // Photos upload and optimization
@@ -310,10 +307,7 @@ class RoomManagementService
                 unset($data['colony_id']);
             }
 
-            $autoApprove = Setting::isEnabled('auto_approve_listings', false);
-            $data['status'] = $autoApprove ? 'active' : 'pending';
-            $data['listing_status'] = $autoApprove ? 'approved' : 'pending';
-            $data['listing_fee_paid'] = $autoApprove ? true : false;
+            $data = array_merge($data, app(ListingStatusPolicy::class)->forNewSubmission());
 
             if ($request->hasFile('photos')) {
                 $photos = [];

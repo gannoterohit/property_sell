@@ -13,7 +13,7 @@ class BusinessSettingsController extends Controller
 {
     private const TAB_FIELDS = [
         'general' => [
-            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings', 'dual_approval_enabled',
+            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled',
             'login_enabled', 'guest_access_enabled', 'property_listing_enabled',
             'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
         ],
@@ -118,8 +118,8 @@ class BusinessSettingsController extends Controller
             'maintenance_mode', 'registration_enabled', 'login_enabled', 'guest_access_enabled', 'new_listings_enabled',
             'property_listing_enabled', 'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
             'payments_enabled', 'owner_module_enabled', 'user_panel_enabled', 'mobile_api_enabled',
-            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings',
-            'dual_approval_enabled', 'referral_enabled', 'wallet_enabled', 'promo_enabled',
+            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled',
+            'referral_enabled', 'wallet_enabled', 'promo_enabled',
         ];
 
         foreach ($booleanKeys as $key) {
@@ -165,8 +165,6 @@ class BusinessSettingsController extends Controller
             'property_enquiry_enabled' => ['nullable', 'boolean'],
             'contact_unlock_enabled' => ['nullable', 'boolean'],
             'subscription_enabled' => ['nullable', 'boolean'],
-            'auto_approve_listings' => ['nullable', 'boolean'],
-            'dual_approval_enabled' => ['nullable', 'boolean'],
             'listing_fee' => ['nullable', 'numeric', 'min:0'],
             'featured_fee' => ['nullable', 'numeric', 'min:0'],
             'unlock_fee' => ['nullable', 'numeric', 'min:0'],
@@ -322,8 +320,6 @@ class BusinessSettingsController extends Controller
             'property_enquiry_enabled',
             'contact_unlock_enabled',
             'subscription_enabled',
-            'auto_approve_listings',
-            'dual_approval_enabled',
             'firebase_push_enabled',
             'google_login_enabled',
             'facebook_login_enabled',

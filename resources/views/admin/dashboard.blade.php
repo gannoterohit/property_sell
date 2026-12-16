@@ -120,7 +120,7 @@
     {{-- Enterprise Operations Control Hub --}}
     @php
         $myPendingTasks = \App\Models\AdminTask::where('assigned_to', auth()->id())->whereIn('status', ['pending', 'in_progress'])->count();
-        $dualApprovalPending = \App\Models\Room::whereNotNull('verified_at')->whereNull('approved_at')->count();
+        $pendingListings = \App\Models\Room::where('listing_status', 'pending')->count();
         $activeStaffLogins = \App\Models\AdminLoginHistory::where('status', 'success')->where('created_at', '>=', now()->subHours(24))->distinct('user_id')->count('user_id');
     @endphp
     <section class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 text-white shadow-xl">
@@ -131,7 +131,7 @@
                 </span>
                 <div>
                     <h2 class="text-sm font-extrabold tracking-wide uppercase text-indigo-200">Enterprise Control & Operations Center</h2>
-                    <p class="text-xs text-indigo-300/80">Real-time governance, staff task queues, dual-approval, and system diagnostics</p>
+                    <p class="text-xs text-indigo-300/80">Real-time governance, staff task queues, and system diagnostics</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -156,11 +156,11 @@
 
             <a href="{{ route('admin.all-rooms', ['listing_status' => 'pending']) }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">
                 <p class="text-[10px] uppercase font-bold text-indigo-300 flex items-center justify-between">
-                    <span>Dual Approval Queue</span>
+                    <span>Pending Listings</span>
                     <i class="fas fa-stamp text-xs"></i>
                 </p>
-                <p class="text-xl font-black mt-1">{{ $dualApprovalPending }}</p>
-                <span class="text-[10px] text-indigo-300/70">Verified, awaiting approval</span>
+                <p class="text-xl font-black mt-1">{{ $pendingListings }}</p>
+                <span class="text-[10px] text-indigo-300/70">Awaiting Admin review</span>
             </a>
 
             <a href="{{ route('admin.security.index') }}" class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition block">

@@ -77,8 +77,6 @@ class Colony extends Model
         'description',
         'status',
         'verification_status',
-        'verified_by',
-        'verified_at',
         'approved_by',
         'approved_at',
         'is_featured',
@@ -128,14 +126,8 @@ class Colony extends Model
         'launch_year'            => 'integer',
         'views_count'            => 'integer',
         'leads_count'            => 'integer',
-        'verified_at'            => 'datetime',
         'approved_at'            => 'datetime',
     ];
-
-    public function verifiedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
-    }
 
     public function approvedBy(): BelongsTo
     {
