@@ -25,12 +25,14 @@
                 </p>
             </div>
             
+            @if($showRent || $showSell)
             <a href="{{ route('rooms.index') }}" class="text-xs font-black text-emerald-600 hover:text-emerald-700 flex items-center gap-1 self-start sm:self-auto transition">
                 All Properties <i class="fas fa-arrow-right text-[10px]"></i>
             </a>
+            @endif
         </div>
 
-        <div class="grid {{ $catGridCols }} gap-6">
+        <div class="grid {{ $catGridCols }} category-grid category-grid-{{ $visibleCatCount }} gap-6">
             @if($showRent)
             <!-- 1. Rent Card -->
             <a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="cat-feature-card group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">

@@ -20,6 +20,7 @@
                         <div class="app-icon">
                             <i class="fas fa-home text-white text-xl"></i>
                         </div>
+                        <span class="mobile-brand-name">ApnaNest</span>
                     @endif
         </div>
         <div class="header-right">
@@ -84,6 +85,7 @@
                         </a>
                         @endif
 
+                        @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled() || \App\Models\Setting::isColoniesEnabled())
                         <div class="relative" id="browse-dropdown-wrapper">
                             <button id="browse-dropdown-btn" type="button" class="nav-tab {{ request()->routeIs('rooms.*') && !request()->filled('purpose') ? 'nav-tab-active' : '' }}">
                                 Browse <i class="fas fa-chevron-down nav-dropdown-icon"></i>
@@ -107,21 +109,30 @@
                                     <span class="bg-indigo-50 text-indigo-700 text-[9px] px-1.5 py-0.5 rounded font-bold">RENT</span>
                                 </a>
                                 @endif
+                                @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
                                 <a href="{{ route('rooms.index') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
                                     <i class="fas fa-th-list text-slate-400 w-4"></i> All Properties
                                 </a>
                                 <a href="{{ route('rooms.map') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
                                     <i class="fas fa-map-marked-alt text-indigo-500 w-4"></i> Map View
                                 </a>
+                                @endif
+                                @if(\App\Models\Setting::isBrokerModuleEnabled())
                                 <a href="{{ route('agencies.index') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
                                     <i class="fas fa-building-user text-indigo-500 w-4"></i> Verified Agencies
                                 </a>
+                                @endif
                             </div>
                         </div>
+                        @endif
 
+                        @if(\App\Models\Setting::isOwnerModuleEnabled())
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard')) : route('register', ['role' => 'owner']) }}" class="nav-tab {{ request()->routeIs('owner.*') || (request()->routeIs('register') && request('role') === 'owner') ? 'nav-tab-active' : '' }}">For Owners</a>
+                        @endif
 
+                        @if(\App\Models\Setting::isBrokerModuleEnabled())
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'broker' ? route('agent.dashboard') : (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard'))) : route('register.broker') }}" class="nav-tab {{ request()->routeIs('agent.*') || request()->routeIs('broker.*') || request()->routeIs('register.broker') ? 'nav-tab-active' : '' }}">For Agents</a>
+                        @endif
 
                         <a href="{{ route('blogs.index') }}" class="nav-tab {{ request()->routeIs('blogs.*') ? 'nav-tab-active' : '' }}">Blog</a>
 
@@ -260,27 +271,37 @@
                         
                         <!-- Post Property Button for Logged In -->
                         @if(Auth::user()->role === 'owner')
+                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
                             <a href="{{ route('owner.rooms.create') }}"
                                class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-plus text-xs"></i> Post Property
                             </a>
+                            @endif
                         @elseif(Auth::user()->role === 'broker')
+                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
                             <a href="{{ route('agent.properties.create') }}"
                                class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-plus text-xs"></i> Post Property
                             </a>
+                            @endif
                         @endif
                     @else
                         <!-- Guest Actions -->
+                        @if(\App\Models\Setting::isLoginEnabled())
                         <button type="button" data-auth-trigger="login" class="nav-btn-login">
                             Login
                         </button>
+                        @endif
+                        @if(\App\Models\Setting::isEnabled('registration_enabled', true))
                         <a href="{{ route('register') }}" class="nav-btn-signup">
                             Sign Up
                         </a>
+                        @endif
+                        @if(\App\Models\Setting::isPropertyListingEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
                         <a href="{{ route('register') }}?role=owner" class="nav-btn-post">
                             Post Property
                         </a>
+                        @endif
                     @endauth
                 </div>
             </div>

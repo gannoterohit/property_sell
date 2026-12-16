@@ -18,9 +18,15 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <x-admin.data-actions dataset="owners" />
-            <a href="{{ route('admin.owners.create') }}" class="admin-theme-bg inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold shadow-sm">
-                <i class="fas fa-user-plus"></i>Add Owner
-            </a>
+            @if(\App\Models\Setting::isOwnerModuleEnabled())
+                <a href="{{ route('admin.owners.create') }}" class="admin-theme-bg inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold shadow-sm">
+                    <i class="fas fa-user-plus"></i>Add Owner
+                </a>
+            @else
+                <span class="inline-flex h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 text-xs font-bold text-amber-800">
+                    <i class="fas fa-circle-info"></i>Owner Module is OFF
+                </span>
+            @endif
         </div>
     </header>
 

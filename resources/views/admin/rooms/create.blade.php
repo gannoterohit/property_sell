@@ -121,11 +121,16 @@
                 </div>
 
                 {{-- Purpose Cards (Rent vs Sell) --}}
+                @php
+                    $adminRentEnabled = \App\Models\Setting::isRentEnabled();
+                    $adminSellEnabled = \App\Models\Setting::isSellEnabled();
+                @endphp
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Listing Purpose *</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @if($adminRentEnabled)
                         <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition select-none selected" id="purposeCard_rent">
-                            <input type="radio" name="purpose" value="rent" checked class="purpose-radio sr-only" onchange="handlePurposeChange('rent')">
+                            <input type="radio" name="purpose" value="rent" @checked($adminRentEnabled) class="purpose-radio sr-only" onchange="handlePurposeChange('rent')">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                                 <i class="fas fa-key"></i>
                             </div>
@@ -137,9 +142,11 @@
                                 <i class="fas fa-circle-check"></i>
                             </div>
                         </label>
+                        @endif
 
+                        @if($adminSellEnabled)
                         <label class="purpose-card relative flex items-center gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition select-none" id="purposeCard_sell">
-                            <input type="radio" name="purpose" value="sell" class="purpose-radio sr-only" onchange="handlePurposeChange('sell')">
+                            <input type="radio" name="purpose" value="sell" @checked(!$adminRentEnabled && $adminSellEnabled) class="purpose-radio sr-only" onchange="handlePurposeChange('sell')">
                             <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                                 <i class="fas fa-tags"></i>
                             </div>
@@ -151,6 +158,11 @@
                                 <i class="fas fa-circle-check"></i>
                             </div>
                         </label>
+                        @elseif($adminRentEnabled)
+                            <input type="hidden" name="purpose" value="rent">
+                        @elseif($adminSellEnabled)
+                            <input type="hidden" name="purpose" value="sell">
+                        @endif
                     </div>
                 </div>
 
@@ -219,6 +231,7 @@
                     <input type="text" name="address" id="adminAddressInput" value="{{ old('address') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-medium" placeholder="Flat No / Unit, Building Name, Street & Colony">
                 </div>
 
+                @if(\App\Models\Setting::isColoniesEnabled())
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
                         Colony / Gated Township (Optional Society Grouping)
@@ -233,6 +246,7 @@
                     </select>
                     <p class="text-[11px] text-slate-400 mt-1">If this flat or plot is inside a registered colony/township, link it here to showcase on the colony microsite.</p>
                 </div>
+                @endif
 
                 {{-- Interactive Map Location Picker --}}
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">

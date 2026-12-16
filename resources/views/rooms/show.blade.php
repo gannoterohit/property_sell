@@ -1082,6 +1082,7 @@
                                     <p class="mt-1 text-2xl font-black tracking-[.18em] text-slate-800">{{ $maskedOwnerPhone }}</p>
                                     <p class="mt-1 text-xs text-slate-500 font-medium"><i class="fas fa-lock mr-1 text-slate-400"></i>Unlock to view complete number & WhatsApp</p>
                                 </div>
+                                @if(\App\Models\Setting::isContactUnlockEnabled())
                                 @auth
                                     @php
                                         $activeSubscription = \App\Models\Subscription::where('user_id', Auth::id())->where('status', 'active')->whereHas('plan', fn ($q) => $q->where('type', 'user')->where('is_active', true))->with('plan')->first();
@@ -1126,18 +1127,21 @@
                                             <i class="fas fa-unlock"></i> Unlock Contact Now
                                         </button>
                                     @endif
+                                    @if(\App\Models\Setting::isSubscriptionEnabled())
                                     <a href="{{ route('plans') }}" class="block mt-2.5 text-center text-xs text-emerald-700 font-semibold hover:underline">
                                         <i class="fas fa-crown mr-1"></i>View Multi-Contact Passes & Plans
                                     </a>
+                                    @endif
                                 @else
                                     <a href="{{ route('login') }}"
                                        class="block w-full text-white text-center font-extrabold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition text-sm bg-emerald-600 hover:bg-emerald-700">
                                         <i class="fas fa-arrow-right-to-bracket mr-2"></i>Login to Unlock Contact
                                     </a>
                                 @endauth
+                                @endif
                             @endif
 
-                            @if(!auth()->check() || auth()->id() !== $room->user_id)
+                            @if(\App\Models\Setting::isPropertyEnquiryEnabled() && (!auth()->check() || auth()->id() !== $room->user_id))
                                 <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col gap-2">
                                     <button type="button" onclick="openLeadModal('site_visit')"
                                             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-indigo-600 text-indigo-700 bg-indigo-50/60 hover:bg-indigo-600 hover:text-white font-bold text-xs transition duration-200 shadow-sm cursor-pointer">

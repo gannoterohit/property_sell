@@ -748,11 +748,15 @@ class AdminController extends Controller
     // New Owner Registration by Admin
     public function createOwner()
     {
+        abort_unless(\App\Models\Setting::isOwnerModuleEnabled(), 403);
+
         return view('admin.members.form', ['member' => new User, 'memberRole' => 'owner']);
     }
 
     public function storeOwner(Request $request)
     {
+        abort_unless(\App\Models\Setting::isOwnerModuleEnabled(), 403);
+
         $owner = $this->createMember($request, 'owner');
 
         return redirect()->route('admin.owners.detail', $owner)->with('success', 'Owner account created successfully.');

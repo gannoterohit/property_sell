@@ -12,11 +12,19 @@ class BusinessSettingsController extends Controller
 {
     private const TAB_FIELDS = [
         'general' => [
-            'listing_fee', 'featured_fee', 'unlock_fee', 'listing_fee_enabled', 'unlock_fee_enabled',
             'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings', 'dual_approval_enabled',
+            'login_enabled', 'guest_access_enabled', 'property_listing_enabled',
+            'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
+        ],
+        'fees' => [
+            'listing_fee', 'featured_fee', 'unlock_fee', 'listing_fee_enabled', 'unlock_fee_enabled',
+            'broker_verification_enabled', 'broker_listing_charges_enabled',
+            'broker_featured_enabled', 'broker_lead_charge_enabled', 'broker_future_brokerage_enabled',
+            'broker_per_listing_charge', 'broker_featured_charge', 'broker_listing_expiry_days',
+            'broker_free_listing_limit', 'broker_lead_charge',
         ],
         'broker' => [
-            'broker_module_enabled', 'broker_verification_enabled', 'broker_listing_charges_enabled',
+            'broker_verification_enabled', 'broker_listing_charges_enabled',
             'broker_featured_enabled', 'broker_lead_charge_enabled', 'broker_future_brokerage_enabled',
             'broker_per_listing_charge', 'broker_featured_charge', 'broker_listing_expiry_days',
             'broker_free_listing_limit', 'broker_lead_charge',
@@ -102,13 +110,19 @@ class BusinessSettingsController extends Controller
             Setting::set($key, $value);
         }
 
-        foreach (['maintenance_mode', 'registration_enabled', 'new_listings_enabled', 'payments_enabled', 'owner_panel_enabled', 'user_panel_enabled', 'mobile_api_enabled'] as $key) {
+        foreach ([
+            'maintenance_mode', 'registration_enabled', 'login_enabled', 'guest_access_enabled', 'new_listings_enabled',
+            'property_listing_enabled', 'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
+            'payments_enabled', 'owner_module_enabled', 'user_panel_enabled', 'mobile_api_enabled',
+            'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings',
+            'dual_approval_enabled', 'referral_enabled', 'wallet_enabled', 'promo_enabled',
+        ] as $key) {
             Setting::set($key, $request->boolean($key) ? '1' : '0');
         }
 
-        foreach (['broker_module_enabled', 'broker_verification_enabled', 'broker_listing_charges_enabled', 'broker_featured_enabled', 'broker_future_brokerage_enabled'] as $key) {
-            \App\Models\BrokerSetting::set($key, $request->boolean($key) ? '1' : '0');
-        }
+        \App\Models\BrokerSetting::set('broker_module_enabled', $request->boolean('broker_module_enabled') ? '1' : '0');
+        \App\Models\BrokerSetting::set('broker_verification_enabled', $request->boolean('broker_verification_enabled') ? '1' : '0');
+        Setting::clearCache();
 
         return back()->with('success', 'Platform availability settings updated.');
     }
@@ -119,6 +133,12 @@ class BusinessSettingsController extends Controller
             'module_rent_enabled' => ['nullable', 'boolean'],
             'module_sell_enabled' => ['nullable', 'boolean'],
             'module_colonies_enabled' => ['nullable', 'boolean'],
+            'login_enabled' => ['nullable', 'boolean'],
+            'guest_access_enabled' => ['nullable', 'boolean'],
+            'property_listing_enabled' => ['nullable', 'boolean'],
+            'property_enquiry_enabled' => ['nullable', 'boolean'],
+            'contact_unlock_enabled' => ['nullable', 'boolean'],
+            'subscription_enabled' => ['nullable', 'boolean'],
             'auto_approve_listings' => ['nullable', 'boolean'],
             'dual_approval_enabled' => ['nullable', 'boolean'],
             'listing_fee' => ['nullable', 'numeric', 'min:0'],
@@ -270,6 +290,12 @@ class BusinessSettingsController extends Controller
             'module_rent_enabled',
             'module_sell_enabled',
             'module_colonies_enabled',
+            'login_enabled',
+            'guest_access_enabled',
+            'property_listing_enabled',
+            'property_enquiry_enabled',
+            'contact_unlock_enabled',
+            'subscription_enabled',
             'auto_approve_listings',
             'dual_approval_enabled',
             'firebase_push_enabled',
@@ -334,15 +360,16 @@ class BusinessSettingsController extends Controller
                 }
             }
 
-            if ($activeTab === 'broker') {
+            if (in_array($activeTab, ['fees', 'broker'], true)) {
                 $brokerToggles = [
-                    'broker_module_enabled',
-                    'broker_verification_enabled',
                     'broker_listing_charges_enabled',
                     'broker_featured_enabled',
                     'broker_lead_charge_enabled',
-                    'broker_future_brokerage_enabled',
                 ];
+                if ($activeTab === 'broker') {
+                    $brokerToggles[] = 'broker_verification_enabled';
+                    $brokerToggles[] = 'broker_future_brokerage_enabled';
+                }
                 foreach ($brokerToggles as $bToggle) {
                     \App\Models\BrokerSetting::set($bToggle, $request->boolean($bToggle) ? '1' : '0');
                 }
@@ -376,7 +403,7 @@ class BusinessSettingsController extends Controller
         }
 
         $tab = in_array($activeTab, [
-            'general','broker','appearance','payment','integrations','firebase','sms','seo','mail','referral','modal'
+            'general','fees','broker','appearance','payment','integrations','firebase','sms','seo','mail','referral','modal','landing'
         ]) ? $activeTab : 'general';
 
         if ($request->wantsJson()) {

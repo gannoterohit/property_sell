@@ -10,6 +10,17 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $settings = [
+            ['key' => 'module_rent_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Rent Module'],
+            ['key' => 'module_sell_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Sell Module'],
+            ['key' => 'module_colonies_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Colonies Module'],
+            ['key' => 'owner_module_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Owner Module'],
+            ['key' => 'login_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Login'],
+            ['key' => 'guest_access_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Allow unauthenticated guest access'],
+            ['key' => 'property_listing_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable property listing system'],
+            ['key' => 'new_listings_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Allow new property submissions'],
+            ['key' => 'property_enquiry_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable property enquiries'],
+            ['key' => 'contact_unlock_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable contact unlock system'],
+            ['key' => 'subscription_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable subscription system'],
             // Business Fees
             [
                 'key' => 'listing_fee',

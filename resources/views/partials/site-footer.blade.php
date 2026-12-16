@@ -85,7 +85,9 @@
                     @if(\App\Models\Setting::isColoniesEnabled())
                     <li><a href="{{ route('colonies.index') }}" class="text-emerald-400 hover:text-white transition font-bold flex items-center gap-1.5"><i class="fas fa-map-location-dot text-xs"></i> Colonies & Townships</a></li>
                     @endif
+                    @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
                     <li><a href="{{ route('rooms.index') }}" class="text-slate-400 hover:text-white transition">All Properties Directory</a></li>
+                    @endif
                     <li><a href="{{ route('pages.how-it-works') }}" class="{{ request()->routeIs('pages.how-it-works') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">How It Works</a></li>
                     <li><a href="{{ route('pages.faq') }}" class="{{ request()->routeIs('pages.faq') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">FAQ</a></li>
                     <li><a href="{{ route('blogs.index') }}" class="text-slate-400 hover:text-white transition">Blog</a></li>
@@ -180,6 +182,7 @@
                 ->orderBy('sort_order')
                 ->get();
         @endphp
+        @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled() || \App\Models\Setting::isColoniesEnabled())
         <div class="py-6 border-t border-slate-800/80">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
                 <h4 class="text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
@@ -195,7 +198,7 @@
                             </a>
                         @endforeach
                     </div>
-                @endif
+                    @endif
             </div>
 
             <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
@@ -224,6 +227,7 @@
                 @endforeach
             </div>
         </div>
+        @endif
 
         <!-- Bottom Bar -->
         <div class="pt-6 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">

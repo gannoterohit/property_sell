@@ -94,15 +94,19 @@
                     <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-black uppercase">VIP</span>
                 </a>
                 @endif
+                @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
                 <a href="{{ route('rooms.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('rooms.index') && !request()->filled('purpose') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-search w-5 text-indigo-500"></i> All Properties
                 </a>
                 <a href="{{ route('rooms.map') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('rooms.map') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-map-marked-alt w-5 text-indigo-500"></i> Map View
                 </a>
+                @endif
+                @if(\App\Models\Setting::isBrokerModuleEnabled())
                 <a href="{{ route('agencies.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('agencies.*') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-building-user w-5 text-indigo-500"></i> Verified Agencies
                 </a>
+                @endif
                 <a href="{{ route('blogs.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('blogs.*') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-newspaper w-5 text-indigo-500"></i> Blog
                 </a>
@@ -111,12 +115,16 @@
                     <i class="fas fa-lightbulb w-5 text-indigo-500"></i> How It Works
                 </a>
                 @endif
+                @if(\App\Models\Setting::isOwnerModuleEnabled())
                 <a href="{{ route('register', ['role' => 'owner']) }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('register') && request('role') === 'owner' ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-user-plus w-5 text-indigo-500"></i> For Owners
                 </a>
+                @endif
+                @if(\App\Models\Setting::isBrokerModuleEnabled())
                 <a href="{{ Auth::check() && Auth::user()->role === 'broker' ? route('agent.dashboard') : route('register.broker') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('register.broker') || request()->routeIs('agent.*') || request()->routeIs('broker.*') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-user-tie w-5 text-indigo-500"></i> For Agents / Brokers
                 </a>
+                @endif
                 @auth
                     @if(Auth::user()->role === 'admin' || Auth::user()->role === 'owner' || Auth::user()->role === 'broker')
                         <a href="{{ match(Auth::user()->role) { 'owner' => route('owner.dashboard'), 'broker' => route('agent.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'owner.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
@@ -148,13 +156,17 @@
             <div class="space-y-1">
                 @auth
                     @if(Auth::user()->role === 'owner')
+                        @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
                         <a href="{{ route('owner.rooms.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                             <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Rent / Sell)
                         </a>
+                        @endif
                     @elseif(Auth::user()->role === 'broker')
+                        @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
                         <a href="{{ route('agent.properties.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                             <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Agent)
                         </a>
+                        @endif
                     @endif
                     @if(\App\Models\Setting::isEnabled('referral_enabled', true))
                         <a href="{{ route('referral.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-emerald-50 transition text-gray-700 font-bold">
@@ -165,9 +177,11 @@
                         <i class="fas fa-shield-halved w-5 text-red-500"></i> My Complaints
                     </a>
                 @else
+                    @if(\App\Models\Setting::isPropertyListingEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
                     <a href="{{ route('register') }}?role=owner" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                         <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property
                     </a>
+                    @endif
                 @endauth
             </div>
         </div>
@@ -206,8 +220,16 @@
             </form>
         @else
             <div class="grid grid-cols-2 gap-3 p-2">
+                @if(\App\Models\Setting::isLoginEnabled())
                 <button type="button" data-auth-trigger="login" class="text-white font-bold py-3 rounded-xl text-center text-sm shadow-lg app-btn border-0" style="background-color: var(--primary);">Login</button>
+                @else
+                <span class="text-slate-400 font-bold py-3 rounded-xl text-center text-sm bg-slate-100">Login Off</span>
+                @endif
+                @if(\App\Models\Setting::isEnabled('registration_enabled', true))
                 <a href="{{ route('register') }}" class="bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-center text-sm app-btn">Sign Up</a>
+                @else
+                <span class="text-slate-400 font-bold py-3 rounded-xl text-center text-sm bg-slate-100">Sign Up Off</span>
+                @endif
             </div>
         @endauth
     </div>

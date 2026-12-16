@@ -32,8 +32,19 @@ class OtpController extends Controller
         $phone = $parsed['phone'];
         $context = $request->input('context') ?? $request->input('mode') ?? 'login';
 
+        if ($context !== 'register' && !\App\Models\Setting::isLoginEnabled()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Login is temporarily unavailable.'
+            ], 503);
+        }
+
         // Lookup user
         $existingUser = $this->otpAuthService->findUser($email, $phone);
+
+        if ($existingUser?->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Owner access is currently unavailable.'], 503);
+        }
 
         // If user is trying to register but account already exists
         if ($context === 'register' && $existingUser) {
@@ -74,6 +85,10 @@ class OtpController extends Controller
      */
     public function verifyLoginOtp(Request $request)
     {
+        if (!\App\Models\Setting::isLoginEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Login is temporarily unavailable.'], 503);
+        }
+
         $validator = Validator::make($request->all(), [
             'email'      => 'nullable|email',
             'phone'      => 'nullable|string',
@@ -108,6 +123,10 @@ class OtpController extends Controller
             return response()->json(['success' => false, 'message' => 'No account found. Please register first.'], 404);
         }
 
+        if ($user->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Owner access is currently unavailable.'], 503);
+        }
+
         if ($user->is_blocked) {
             return response()->json(['success' => false, 'message' => 'Your account has been blocked. Please contact support.'], 403);
         }
@@ -129,6 +148,20 @@ class OtpController extends Controller
      */
     public function verifyRegistrationOtp(Request $request)
     {
+        if ($request->input('role') === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Owner registration is currently unavailable.',
+            ], 403);
+        }
+
+        if ($request->input('role') === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Broker registration is currently unavailable.',
+            ], 403);
+        }
+
         if ($request->has('email')) {
             $request->merge(['email' => strtolower(trim((string)$request->email))]);
         }

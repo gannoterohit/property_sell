@@ -13,6 +13,10 @@ class SubscriptionController extends Controller
 {
     public function store(Request $request)
     {
+        if (!\App\Models\Setting::isSubscriptionEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Subscriptions are currently disabled.'], 503);
+        }
+
         $request->validate([
             'plan_id'        => 'required|exists:plans,id',
             'payment_method' => 'nullable|in:wallet,online',

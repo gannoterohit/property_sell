@@ -19,6 +19,10 @@ class ApiSubscriptionController extends BaseApiController
      */
     public function plans()
     {
+        if (!\App\Models\Setting::isSubscriptionEnabled()) {
+            return $this->sendError('Subscriptions are currently disabled.', [], 503);
+        }
+
         $user = Auth::user();
         $plans = Plan::where('is_active', true)
             ->where('type', $user->role)
@@ -71,6 +75,10 @@ class ApiSubscriptionController extends BaseApiController
      */
     public function purchase(Request $request)
     {
+        if (!\App\Models\Setting::isSubscriptionEnabled()) {
+            return $this->sendError('Subscriptions are currently disabled.', [], 503);
+        }
+
         $request->validate([
             'plan_id'        => 'required|exists:plans,id',
             'payment_method' => 'nullable|in:wallet,online',

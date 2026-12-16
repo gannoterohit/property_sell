@@ -97,6 +97,9 @@ class ApiAuthController extends BaseApiController
         if ($existingUser && $existingUser->role === 'admin') {
             return $this->sendError('Administrators must use the admin email and password login.', [], 403);
         }
+        if ($existingUser?->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return $this->sendError('Owner access is currently unavailable.', [], 503);
+        }
 
         $result = $this->otpAuthService->sendOtp($email, $phone, $existingUser);
 
@@ -116,6 +119,10 @@ class ApiAuthController extends BaseApiController
      */
     public function login(Request $request)
     {
+        if (!Setting::isLoginEnabled()) {
+            return $this->sendError('Login is temporarily unavailable.', [], 503);
+        }
+
         $validator = Validator::make($request->all(), [
             'email'     => 'nullable|email',
             'phone'     => 'nullable|string|min:10',
@@ -153,6 +160,9 @@ class ApiAuthController extends BaseApiController
         if ($user->role === 'admin') {
             return $this->sendError('Administrators must use the admin email and password login.', [], 403);
         }
+        if ($user->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return $this->sendError('Owner access is currently unavailable.', [], 503);
+        }
 
         if ($request->filled('fcm_token')) {
             $user->update(['fcm_token' => $request->fcm_token]);
@@ -173,6 +183,14 @@ class ApiAuthController extends BaseApiController
     {
         if (!Setting::isEnabled('registration_enabled', true)) {
             return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
+        }
+
+        if ($request->input('role', 'user') === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return $this->sendError('Owner registration is currently unavailable.', [], 403);
+        }
+
+        if ($request->input('role', 'user') === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return $this->sendError('Broker registration is currently unavailable.', [], 403);
         }
 
         $validator = Validator::make($request->all(), [
@@ -277,6 +295,10 @@ class ApiAuthController extends BaseApiController
      */
     public function socialLogin(Request $request)
     {
+        if (!Setting::isLoginEnabled()) {
+            return $this->sendError('Login is temporarily unavailable.', [], 503);
+        }
+
         $validator = Validator::make($request->all(), [
             'provider' => 'required|in:google,facebook',
             'token' => 'required|string',

@@ -12,11 +12,21 @@ class PlatformAvailability
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $user = $request->user();
+
+        if (!$this->enabled('login_enabled', true)
+            && ($request->is('login', 'verify-login-otp', 'api/v1/auth/login')
+                || ($request->is('send-otp', 'api/v1/auth/send-otp')
+                    && ($request->input('context') ?? $request->input('mode') ?? 'login') !== 'register'))) {
+            if (!($user?->role === 'admin')) {
+                return $this->unavailable($request, 'login');
+            }
+        }
+
         if ($this->alwaysAllowed($request)) {
             return $next($request);
         }
 
-        $user = $request->user();
         if ($user?->role === 'admin') {
             return $next($request);
         }
@@ -30,18 +40,47 @@ class PlatformAvailability
             return $this->unavailable($request, 'mobile_api');
         }
 
-        if (!$this->enabled('registration_enabled', true) && ($request->routeIs('register', 'verify.registration.otp', 'register.broker')
+        if (!$this->enabled('registration_enabled', true) && ($request->is('register', 'verify-registration-otp', 'register/broker')
             || $request->is('api/v1/auth/register'))) {
             return $this->unavailable($request, 'registration');
         }
 
-        if (!$this->enabled('new_listings_enabled', true) && ($request->routeIs(
+        if (!$this->enabled('owner_module_enabled', true)
+            && (($request->is('register') && $request->query('role') === 'owner')
+                || ($request->is('verify-registration-otp') && $request->input('role') === 'owner')
+                || ($request->is('api/v1/auth/register') && $request->input('role') === 'owner'))) {
+            return $this->unavailable($request, 'owner_module');
+        }
+
+        if ((!$this->enabled('broker_module_enabled', true)
+            || !BrokerSetting::isEnabled('broker_module_enabled', true))
+            && ($request->routeIs('register.broker')
+                || ($request->routeIs('register') && $request->query('role') === 'broker'))) {
+            return $this->unavailable($request, 'broker_module');
+        }
+
+        if ((!$this->enabled('new_listings_enabled', true) || !$this->enabled('property_listing_enabled', true)) && ($request->routeIs(
             'rooms.create', 'rooms.store', 'rooms.drafts.*',
             'owner.rooms.create', 'owner.rooms.store', 'owner.rooms.drafts.*',
             'agent.rooms.create', 'agent.rooms.store', 'agent.rooms.drafts.*',
             '*.rooms.create', '*.rooms.store'
         ) || ($request->is('api/v1/owner/rooms', 'api/v1/broker/rooms') && $request->isMethod('post')))) {
             return $this->unavailable($request, 'listings');
+        }
+
+        if (!$this->enabled('property_enquiry_enabled', true) && ($request->routeIs('rooms.enquire', 'colonies.enquire', 'agency.review.store')
+            || $request->is('api/v1/rooms/*/enquire', 'api/v1/colonies/*/enquire'))) {
+            return $this->unavailable($request, 'enquiries');
+        }
+
+        if (!$this->enabled('contact_unlock_enabled', true) && ($request->routeIs('unlock.contact')
+            || $request->is('api/v1/unlock/*'))) {
+            return $this->unavailable($request, 'unlock');
+        }
+
+        if (!$this->enabled('subscription_enabled', true) && ($request->routeIs('subscription.purchase', 'subscribe', 'plans')
+            || $request->is('api/v1/subscriptions/*', 'api/v1/subscriptions'))) {
+            return $this->unavailable($request, 'subscriptions');
         }
 
         if (!$this->enabled('payments_enabled', true) && ($request->routeIs(
@@ -62,9 +101,16 @@ class PlatformAvailability
             return $this->unavailable($request, 'referral');
         }
 
-        if ($user?->role === 'owner' && !$this->enabled('owner_panel_enabled', true)
+        if ($user?->role === 'owner' && !$this->enabled('owner_module_enabled', true)
             && $this->isOwnerWorkspace($request)) {
-            return $this->unavailable($request, 'owner_panel');
+            return $this->unavailable($request, 'owner_module');
+        }
+
+        if (!$this->enabled('guest_access_enabled', true) && !$user
+            && !$request->is('login', 'register', 'register/*', 'forgot-password', 'reset-password/*', 'send-otp',
+                'verify-login-otp', 'verify-registration-otp', 'api/v1/settings', 'api/v1/auth/*', 'admin', 'admin/*',
+                'storage/*', 'build/*', 'up')) {
+            return $this->unavailable($request, 'guest_access');
         }
 
         if ($user?->role === 'user' && !$this->enabled('user_panel_enabled', true)
@@ -72,12 +118,15 @@ class PlatformAvailability
             return $this->unavailable($request, 'user_panel');
         }
 
-        if ($user?->role === 'broker' && !BrokerSetting::isEnabled('broker_module_enabled', true)
+        if ($user?->role === 'broker' && (!$this->enabled('broker_module_enabled', true)
+            || !BrokerSetting::isEnabled('broker_module_enabled', true))
             && $this->isBrokerWorkspace($request)) {
             return $this->unavailable($request, 'broker_module');
         }
 
-        if (!BrokerSetting::isEnabled('broker_module_enabled', true) && $this->isBrokerPublicRoute($request)) {
+        if ((!$this->enabled('broker_module_enabled', true)
+            || !BrokerSetting::isEnabled('broker_module_enabled', true))
+            && $this->isBrokerPublicRoute($request)) {
             return $this->unavailable($request, 'broker_module');
         }
 
@@ -86,7 +135,26 @@ class PlatformAvailability
             return $this->unavailable($request, 'colonies');
         }
 
-        // Feature Toggle: Rent Module submission hard block
+        if (!$this->enabled('module_rent_enabled', true)
+            && ($request->routeIs('rooms.rent', 'seo.city.rent')
+                || ($request->routeIs('rooms.index') && $request->query('purpose') === 'rent')
+                || $request->is('rent'))) {
+            return $this->unavailable($request, 'rent');
+        }
+
+        if (!$this->enabled('module_sell_enabled', true)
+            && ($request->routeIs('rooms.buy', 'seo.city.sell', 'seo.city.flats-sale', 'seo.city.plots-sale')
+                || ($request->routeIs('rooms.index') && $request->query('purpose') === 'sell')
+                || $request->is('buy'))) {
+            return $this->unavailable($request, 'sell');
+        }
+
+        if (!$this->enabled('module_rent_enabled', true) && !$this->enabled('module_sell_enabled', true)
+            && ($request->routeIs('rooms.*', 'api.localities.suggest')
+                || $request->is('rooms', 'rooms/*', 'map-search', 'api/v1/rooms*', 'api/v1/localities/*'))) {
+            return $this->unavailable($request, 'listings');
+        }
+
         if (!$this->enabled('module_rent_enabled', true) && ($request->isMethod('post') && in_array($request->input('purpose'), ['rent'], true) && ($request->routeIs('rooms.store', 'owner.rooms.store', 'agent.rooms.store', '*.rooms.store') || $request->is('api/v1/owner/rooms', 'api/v1/broker/rooms')))) {
             return $this->unavailable($request, 'rent');
         }
@@ -120,6 +188,28 @@ class PlatformAvailability
 
     private function isOwnerWorkspace(Request $request): bool
     {
+        if ($request->is('owner', 'owner/*', 'dashboard', 'profile', 'profile/*', 'plans',
+            'subscription/purchase', 'subscribe', 'wallet', 'wallet/*', 'referral', 'referral/*',
+            'complaints', 'complaints/*', 'api/v1/dashboard', 'api/v1/owner', 'api/v1/owner/*', 'api/v1/profile*',
+            'api/v1/wallet*', 'api/v1/payments*', 'api/v1/subscriptions*', 'api/v1/complaints*',
+            'api/v1/complaint-options')) {
+            return true;
+        }
+
+        if ($request->is('rooms') && $request->query('view') === 'mine') {
+            return true;
+        }
+
+        $segments = explode('/', trim($request->path(), '/'));
+        if (count($segments) === 2 && $segments[0] === 'rooms') {
+            $room = $segments[1];
+            $ownerId = (int) $request->user()?->id;
+
+            return \App\Models\Room::where('user_id', $ownerId)
+                ->where(fn ($query) => $query->where('slug', $room)->orWhere('id', $room))
+                ->exists();
+        }
+
         return $request->routeIs(
             'owner.*', 'dashboard', 'rooms.create', 'rooms.store', 'rooms.edit', 'rooms.update',
             'rooms.destroy', 'rooms.featured', 'rooms.markBooked', 'rooms.markAvailable',
@@ -161,13 +251,18 @@ class PlatformAvailability
             'payments' => ['Payments are temporarily unavailable', 'Purchases and contact unlocks are paused. No amount has been charged for this attempt.'],
             'wallet' => ['Wallet is temporarily unavailable', 'Wallet balance and wallet payments are currently disabled by the administrator.'],
             'referral' => ['Referral system is temporarily unavailable', 'Referral rewards and referral statistics are currently disabled by the administrator.'],
-            'owner_panel' => ['Owner panel is temporarily unavailable', 'Owner workspace access is paused while we complete essential maintenance.'],
+            'owner_module' => ['Owner module is disabled', 'Owner registration, login, and workspace access are currently disabled. Existing public listings remain available.'],
             'user_panel' => ['User panel is temporarily unavailable', 'User workspace access is paused while we complete essential maintenance.'],
             'broker_module' => ['Broker module is temporarily unavailable', 'Broker registration, dashboard, agencies directory and listings are currently disabled by the administrator.'],
             'mobile_api' => ['Mobile API is temporarily unavailable', 'Mobile API service is currently paused for scheduled maintenance.'],
             'colonies' => ['Colonies & Townships module is disabled', 'Colony projects, layouts and inquiries are currently disabled by the administrator. Existing colony records remain safe in the database.'],
             'rent' => ['Rent module is disabled', 'Rental property submissions are currently disabled by the administrator. Existing rent listings remain safe.'],
             'sell' => ['Sell / Buy module is disabled', 'Property sale submissions are currently disabled by the administrator. Existing sale listings remain safe.'],
+            'login' => ['Login is temporarily unavailable', 'New login sessions are paused. Existing sessions remain unchanged.'],
+            'guest_access' => ['Guest access is disabled', 'Please sign in to continue. Public guest browsing is currently unavailable.'],
+            'enquiries' => ['Property enquiries are disabled', 'New property enquiries are currently paused.'],
+            'unlock' => ['Contact unlock is disabled', 'Contact unlock purchases are currently unavailable.'],
+            'subscriptions' => ['Subscriptions are disabled', 'New subscriptions are currently unavailable. Existing records remain safe.'],
         ];
 
         $title = $reason === 'maintenance'

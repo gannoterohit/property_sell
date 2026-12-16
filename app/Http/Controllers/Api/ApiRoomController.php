@@ -1133,6 +1133,10 @@ class ApiRoomController extends BaseApiController
      */
     public function enquire(Request $request, $id)
     {
+        if (!\App\Models\Setting::isPropertyEnquiryEnabled()) {
+            return $this->sendError('Property enquiries are currently disabled.', [], 503);
+        }
+
         $room = Room::publicVisible()->where(fn ($q) => $q->where('id', $id)->orWhere('slug', $id))->first();
         if (!$room) {
             return $this->sendError('Property not found or unavailable.', [], 404);

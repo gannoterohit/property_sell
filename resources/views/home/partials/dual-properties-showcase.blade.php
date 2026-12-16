@@ -38,7 +38,7 @@
         <!-- Tab Panel 1: Rent Properties (Full-Width 4-Column Responsive Grid) -->
         @if($rentOn)
         <div id="showcaseRentPanel" class="showcase-tab-content">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 property-showcase-grid gap-6">
                 @forelse($rentRooms as $room)
                     @php
                         $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
@@ -124,7 +124,7 @@
         <!-- Tab Panel 2: Sell / Buy Properties (Full-Width 4-Column Responsive Grid) -->
         @if($sellOn)
         <div id="showcaseSellPanel" class="showcase-tab-content {{ $defaultShowcaseTab === 'sell' ? '' : 'hidden' }}">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 property-showcase-grid gap-6">
                 @forelse($sellRooms as $room)
                     @php
                         $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');

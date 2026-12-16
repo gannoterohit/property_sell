@@ -6,7 +6,7 @@
     $ownerPerksRaw = $oVal('home_owner_cta_perks', "Free Listing Under 2 Mins\nDirect Calls & WhatsApp\n100% Privacy Protected");
     $ownerPerks = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $ownerPerksRaw))));
 @endphp
-@if($ownerCtaEnabled)
+@if($ownerCtaEnabled && \App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
 <section class="market-section py-6">
     <div class="market-wrap">
         <div class="market-owner-banner">

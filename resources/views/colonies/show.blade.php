@@ -1242,9 +1242,11 @@
                                         </button>
                                     @endif
                                 </div>
+                                @if(\App\Models\Setting::isBrokerModuleEnabled())
                                 <a href="{{ route('agency.show', $broker->id) }}" class="block text-center text-[10px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline pt-0.5">
                                     View Full Agency Profile & Listings →
                                 </a>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -1269,13 +1271,17 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     @auth
                         @if(auth()->user()->isBroker())
+                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
                             <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs transition">
                                 <i class="fas fa-plus"></i> List Unit Here
                             </a>
+                            @endif
                         @else
+                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
                             <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition">
                                 <i class="fas fa-plus"></i> List Unit Here
                             </a>
+                            @endif
                         @endif
                     @else
                         <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-xs transition">

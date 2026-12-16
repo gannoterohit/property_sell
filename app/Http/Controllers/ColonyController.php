@@ -176,6 +176,10 @@ class ColonyController extends Controller
      */
     public function enquire(Request $request, Colony $colony)
     {
+        if (!\App\Models\Setting::isPropertyEnquiryEnabled()) {
+            abort(503, 'Property enquiries are currently disabled.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],

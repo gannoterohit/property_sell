@@ -39,6 +39,10 @@ class UnlockController extends Controller
 
     public function unlock(Request $request, Room $room, ContactUnlockService $unlockService)
     {
+        if (!\App\Models\Setting::isContactUnlockEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Contact unlock is currently disabled.'], 503);
+        }
+
         if (!Auth::check()) {
             return response()->json([
                 'success' => false,

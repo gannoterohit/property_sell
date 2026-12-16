@@ -78,6 +78,7 @@
                 </div>
 
                 <!-- Unified Modern Search Form -->
+                @if($heroRentEnabled || $heroSellEnabled)
                 <form action="{{ route('rooms.index') }}" method="GET" class="market-search-box" id="heroSearchForm">
                     <input type="hidden" name="purpose" id="heroPurposeInput" value="{{ $defaultPurpose }}">
                     
@@ -156,6 +157,7 @@
                         </div>
                     </div>
                 </form>
+                @endif
 
                 <!-- Quick Filter Tag Chips -->
                 @if($hOn('home_hero_popular_chips_enabled', '1'))
@@ -226,7 +228,9 @@
                     <strong>Launching soon in {{ $cityContext['launchingSoonCityName'] }}</strong>
                     <span>We're currently active in {{ $cityContext['activeCityName'] }}. Showing verified {{ $cityContext['activeCityName'] }} properties for now.</span>
                 </div>
+                @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
                 <a href="{{ route('rooms.index', ['city' => $cityContext['activeCityName']]) }}">View {{ $cityContext['activeCityName'] }} Properties</a>
+                @endif
             </div>
         @endif
     </div>

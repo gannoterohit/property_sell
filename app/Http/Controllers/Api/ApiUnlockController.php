@@ -17,6 +17,10 @@ class ApiUnlockController extends BaseApiController
      */
     public function unlock(Request $request, $id, ContactUnlockService $unlockService)
     {
+        if (!\App\Models\Setting::isContactUnlockEnabled()) {
+            return $this->sendError('Contact unlock is currently disabled.', [], 503);
+        }
+
         $request->validate([
             'payment_method' => 'nullable|in:wallet,online',
             'coupon_code'    => 'nullable|string|max:30',

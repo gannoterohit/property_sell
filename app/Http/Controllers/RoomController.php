@@ -1430,6 +1430,10 @@ class RoomController extends Controller {
      */
     public function enquire(Request $request, Room $room)
     {
+        if (!\App\Models\Setting::isPropertyEnquiryEnabled()) {
+            abort(503, 'Property enquiries are currently disabled.');
+        }
+
         if (!Auth::check()) {
             return response()->json([
                 'success' => false,

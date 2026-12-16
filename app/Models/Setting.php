@@ -164,6 +164,50 @@ class Setting extends Model
         return self::isEnabled('module_colonies_enabled', true);
     }
 
+    public static function isOwnerModuleEnabled(): bool
+    {
+        return self::isEnabled('owner_module_enabled', true);
+    }
+
+    public static function isBrokerModuleEnabled(): bool
+    {
+        return self::isEnabled('broker_module_enabled', true)
+            && \App\Models\BrokerSetting::isEnabled('broker_module_enabled', true);
+    }
+
+    public static function isLoginEnabled(): bool
+    {
+        return self::isEnabled('login_enabled', true);
+    }
+
+    public static function isGuestAccessEnabled(): bool
+    {
+        return self::isEnabled('guest_access_enabled', true);
+    }
+
+    public static function isPropertyListingEnabled(): bool
+    {
+        return self::isEnabled('property_listing_enabled', true)
+            && self::isEnabled('new_listings_enabled', true);
+    }
+
+    public static function isPropertyEnquiryEnabled(): bool
+    {
+        return self::isEnabled('property_enquiry_enabled', true);
+    }
+
+    public static function isContactUnlockEnabled(): bool
+    {
+        return self::isEnabled('payments_enabled', true)
+            && self::isEnabled('contact_unlock_enabled', true);
+    }
+
+    public static function isSubscriptionEnabled(): bool
+    {
+        return self::isEnabled('payments_enabled', true)
+            && self::isEnabled('subscription_enabled', true);
+    }
+
     /**
      * Set setting value
      */

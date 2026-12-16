@@ -14,7 +14,7 @@
         <div>
             <p class="admin-theme-text text-[10px] font-extrabold uppercase tracking-[.2em]">System configuration</p>
             <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Business Settings</h1>
-            <p class="text-sm text-slate-500">Manage global configurations, fees, integrations, and landing page content.</p>
+            <p class="text-sm text-slate-500">Configure property features, pricing, integrations, and landing page content.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <form action="{{ route('admin.settings.ping') }}" method="POST">
@@ -34,8 +34,7 @@
             <p class="px-3 pt-1 pb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sections</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-1" role="tablist" aria-label="Business settings sections">
                 @foreach([
-                    ['general', 'fa-sliders-h', 'General & Fees'],
-                    ['broker', 'fa-handshake text-emerald-600', 'Broker & Agent'],
+                    ['fees', 'fa-coins text-emerald-600', 'Pricing & Fees'],
                     ['appearance', 'fa-paint-brush', 'Appearance'],
                     ['payment', 'fa-credit-card', 'Payment'],
                     ['integrations', 'fa-plug', 'Integrations'],
@@ -43,7 +42,6 @@
                     ['sms', 'fa-comment-sms text-indigo-500', 'SMS & OTP'],
                     ['seo', 'fa-search', 'SEO & Analytics'],
                     ['mail', 'fa-envelope', 'Mail Server'],
-                    ['referral', 'fa-toggle-on', 'Feature Toggles'],
                     ['modal', 'fa-window-restore text-blue-500', 'Promo Popup Modal'],
                     ['landing', 'fa-home text-emerald-600', 'Landing Page'],
                 ] as [$tabKey, $tabIcon, $tabLabel])
@@ -61,152 +59,30 @@
             <form id="settings-form" action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data" class="w-full space-y-6 pb-12">
                 @csrf
                 {{-- Active tab tracker: JS sets this before submit so controller can redirect back to same tab --}}
-                <input type="hidden" name="_active_tab" id="active_tab_input" value="general">
+                <input type="hidden" name="_active_tab" id="active_tab_input" value="fees">
 
-                <!-- General Section -->
-                <div data-settings-panel="general" class="space-y-6">
-                    <!-- Platform Core Business Modules -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
-                            <div class="h-10 w-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-4">
-                                <i class="fas fa-cubes text-xl"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Business Modules (Rent, Sell & Colonies Control)</h2>
-                                <p class="text-sm text-gray-500">Select which property operations and showcases are currently live on the portal</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Rent Module Switch -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-blue-50/30">
-                                <label class="flex items-start justify-between gap-4 cursor-pointer">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="block text-base font-extrabold text-gray-900">Enable Rent Module</span>
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isRentEnabled() ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ \App\Models\Setting::isRentEnabled() ? 'ACTIVE' : 'DISABLED' }}
-                                            </span>
-                                        </div>
-                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
-                                            Enables room & flat rentals, monthly rent searches, tenant preference filters, and deposit calculations across the website.
-                                        </span>
-                                    </div>
-                                    <span class="relative inline-flex shrink-0 items-center mt-1">
-                                        <input type="checkbox" name="module_rent_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isRentEnabled())>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Sell / Purchase Module Switch -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-purple-50/30">
-                                <label class="flex items-start justify-between gap-4 cursor-pointer">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="block text-base font-extrabold text-gray-900">Enable Sell Module</span>
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isSellEnabled() ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ \App\Models\Setting::isSellEnabled() ? 'ACTIVE' : 'DISABLED' }}
-                                            </span>
-                                        </div>
-                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
-                                            When OFF: All "Buy / Sell" options, property sales, and purchase filters are 100% hidden across the entire portal. Turn ON when ready to sell properties.
-                                        </span>
-                                    </div>
-                                    <span class="relative inline-flex shrink-0 items-center mt-1">
-                                        <input type="checkbox" name="module_sell_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isSellEnabled())>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Colonies / Townships Module Switch -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-emerald-50/30">
-                                <label class="flex items-start justify-between gap-4 cursor-pointer">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="block text-base font-extrabold text-gray-900">Enable Colonies Module</span>
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ \App\Models\Setting::isColoniesEnabled() ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ \App\Models\Setting::isColoniesEnabled() ? 'ACTIVE' : 'DISABLED' }}
-                                            </span>
-                                        </div>
-                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
-                                            When OFF: Colony/Township showcase pages (/colonies & /colony/{slug}) and navbar tabs are 100% hidden. Turn ON to showcase plotted townships and ready villas.
-                                        </span>
-                                    </div>
-                                    <span class="relative inline-flex shrink-0 items-center mt-1">
-                                        <input type="checkbox" name="module_colonies_enabled" value="1" class="peer sr-only" @checked(\App\Models\Setting::isColoniesEnabled())>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Auto-Approve New Listings Switch -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-amber-50/30">
-                                <label class="flex items-start justify-between gap-4 cursor-pointer">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="block text-base font-extrabold text-gray-900">Auto-Approve Listings</span>
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ filter_var(\App\Models\Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN) ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ filter_var(\App\Models\Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN) ? 'AUTO' : 'MANUAL' }}
-                                            </span>
-                                        </div>
-                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
-                                            When ON: Newly submitted listings from verified owners are approved instantly. When OFF: Listings remain pending until Admin manually reviews and approves them.
-                                        </span>
-                                    </div>
-                                    <span class="relative inline-flex shrink-0 items-center mt-1">
-                                        <input type="checkbox" name="auto_approve_listings" value="1" class="peer sr-only" @checked(filter_var(\App\Models\Setting::get('auto_approve_listings', '0'), FILTER_VALIDATE_BOOLEAN))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Dual-Approval Workflow Switch (Four-Eyes Principle) -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-gradient-to-br from-white to-indigo-50/30">
-                                <label class="flex items-start justify-between gap-4 cursor-pointer">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="block text-base font-extrabold text-gray-900">Dual-Approval (Four-Eyes)</span>
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ filter_var(\App\Models\Setting::get('dual_approval_enabled', '0'), FILTER_VALIDATE_BOOLEAN) ? 'bg-indigo-100 text-indigo-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ filter_var(\App\Models\Setting::get('dual_approval_enabled', '0'), FILTER_VALIDATE_BOOLEAN) ? 'ACTIVE' : 'OFF' }}
-                                            </span>
-                                        </div>
-                                        <span class="mt-1.5 block text-xs text-gray-500 leading-relaxed">
-                                            When ON: Listings require 2 distinct team members: Staff #1 marks 'Verified', Staff #2 does final 'Approval'. Verifier cannot approve their own listings (except Super Admin).
-                                        </span>
-                                    </div>
-                                    <span class="relative inline-flex shrink-0 items-center mt-1">
-                                        <input type="checkbox" name="dual_approval_enabled" value="1" class="peer sr-only" @checked(filter_var(\App\Models\Setting::get('dual_approval_enabled', '0'), FILTER_VALIDATE_BOOLEAN))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
+                <div data-settings-panel="fees" class="space-y-6">
+                    <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                        These settings control <strong>how much is charged</strong>. They do not turn listings or contact-unlock features on or off.
+                        To pause a feature, use <a href="{{ route('admin.maintenance') }}" class="font-bold underline">Maintenance &amp; Availability</a>.
                     </div>
-
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
                         <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
                              <div class="h-10 w-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-4">
                                 <i class="fas fa-rupee-sign text-xl"></i>
                             </div>
                             <div>
-                                <h2 class="text-xl font-bold text-gray-800">Fee Configuration</h2>
-                                <p class="text-sm text-gray-500">Set the pricing model for your platform</p>
+                                <h2 class="text-xl font-bold text-gray-800">Listing &amp; contact prices</h2>
+                                <p class="text-sm text-gray-500">Set charges in rupees. Switch a fee off to make that service free.</p>
                             </div>
                         </div>
                         
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                             <div class="rounded-xl border border-gray-200 p-4">
                                 <label class="mb-4 flex items-start justify-between gap-4">
                                     <span>
-                                        <span class="block text-sm font-bold text-gray-800">Enable Listing Fee</span>
-                                        <span class="mt-1 block text-xs text-gray-500">OFF = every new listing is free</span>
+                                        <span class="block text-sm font-bold text-gray-800">Charge for new listings</span>
+                                        <span class="mt-1 block text-xs text-gray-500">OFF means owners can submit listings for free.</span>
                                     </span>
                                     <span class="relative inline-flex shrink-0 items-center">
                                         <input type="checkbox" name="listing_fee_enabled" value="1" class="peer sr-only" @checked(filter_var(\App\Models\Setting::get('listing_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN))>
@@ -214,7 +90,7 @@
                                         <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
                                     </span>
                                 </label>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Listing Fee</label>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Price per listing</label>
                                 <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <span class="text-gray-500 font-medium sm:text-sm">&#8377;</span>
@@ -224,22 +100,22 @@
                                 <p class="mt-2 text-xs text-gray-500">Amount is saved even while the fee toggle is OFF.</p>
                             </div>
                             
-                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Featured Fee</label>
+                             <div class="rounded-xl border border-gray-200 p-4">
+                                <label class="block text-sm font-semibold text-gray-800 mb-2">Featured listing price</label>
                                 <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <span class="text-gray-500 font-medium sm:text-sm">&#8377;</span>
                                     </div>
                                     <input type="number" name="featured_fee" value="{{ \App\Models\Setting::get('featured_fee', 99) }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg focus:ring-0  transition-colors bg-gray-50 focus:bg-white sm:text-sm font-medium text-gray-900" placeholder="0.00">
                                 </div>
-                                <p class="mt-2 text-xs text-gray-500">To highlight a property</p>
+                                <p class="mt-2 text-xs text-gray-500">Price charged to promote a listing. Availability is controlled by payment settings.</p>
                             </div>
                             
                              <div class="rounded-xl border border-gray-200 p-4">
                                 <label class="mb-4 flex items-start justify-between gap-4">
                                     <span>
-                                        <span class="block text-sm font-bold text-gray-800">Enable Contact Unlock Fee</span>
-                                        <span class="mt-1 block text-xs text-gray-500">OFF = every contact unlock is free</span>
+                                        <span class="block text-sm font-bold text-gray-800">Charge for contact unlock</span>
+                                        <span class="mt-1 block text-xs text-gray-500">OFF means unlocking contact details is free.</span>
                                     </span>
                                     <span class="relative inline-flex shrink-0 items-center">
                                         <input type="checkbox" name="unlock_fee_enabled" value="1" class="peer sr-only" @checked(filter_var(\App\Models\Setting::get('unlock_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN))>
@@ -247,12 +123,108 @@
                                         <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
                                     </span>
                                 </label>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Unlock Fee</label>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Price per unlock</label>
                                 <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                         <span class="text-gray-500 font-medium sm:text-sm">&#8377;</span>
                                     </div>
                                     <input type="number" name="unlock_fee" value="{{ \App\Models\Setting::get('unlock_fee', 49) }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg focus:ring-0  transition-colors bg-gray-50 focus:bg-white sm:text-sm font-medium text-gray-900" placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+@php
+                        $brokerOn = fn ($key, $default = '1') => \App\Models\BrokerSetting::isEnabled($key, $default);
+                        $brokerVal = fn ($key, $default = '') => \App\Models\BrokerSetting::get($key, $default);
+                    @endphp
+
+                    <!-- 1. Broker Fee Configuration (with Direct ON/OFF Toggles) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
+                            <div class="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mr-4">
+                                <i class="fas fa-indian-rupee-sign text-xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-800">Broker Fee Configuration</h2>
+                                <p class="text-sm text-gray-500">Toggle fees ON/OFF directly. If OFF, the service will be 100% free for brokers.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <!-- Fee 1: Broker Listing Fee -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
+                                <label class="mb-4 flex items-start justify-between gap-4">
+                                    <span>
+                                        <span class="block text-sm font-bold text-gray-800">Enable Listing Fee</span>
+                                        <span class="mt-1 block text-xs text-gray-500">OFF = all broker listings are free</span>
+                                    </span>
+                                    <span class="relative inline-flex shrink-0 items-center">
+                                        <input type="checkbox" name="broker_listing_charges_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_listing_charges_enabled', '0'))>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Listing Fee (per room)</label>
+                                <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500 font-medium">₹</div>
+                                    <input type="number" step="0.01" min="0" name="broker_per_listing_charge" value="{{ $brokerVal('broker_per_listing_charge', '199') }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0.00">
+                                </div>
+                                <p class="mt-2 text-xs text-gray-400">Price is saved even when toggle is OFF.</p>
+                            </div>
+
+                            <!-- Fee 2: Broker Featured Listing Fee -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
+                                <label class="mb-4 flex items-start justify-between gap-4">
+                                    <span>
+                                        <span class="block text-sm font-bold text-gray-800">Enable Featured Fee</span>
+                                        <span class="mt-1 block text-xs text-gray-500">OFF = brokers cannot feature listings</span>
+                                    </span>
+                                    <span class="relative inline-flex shrink-0 items-center">
+                                        <input type="checkbox" name="broker_featured_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_featured_enabled', '1'))>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Featured Listing Fee</label>
+                                <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500 font-medium">₹</div>
+                                    <input type="number" step="0.01" min="0" name="broker_featured_charge" value="{{ $brokerVal('broker_featured_charge', '99') }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0.00">
+                                </div>
+                                <p class="mt-2 text-xs text-gray-400">Promotes broker listing to top badge.</p>
+                            </div>
+
+                            <!-- Fee 3: Broker Lead Unlock Fee -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
+                                <label class="mb-4 flex items-start justify-between gap-4">
+                                    <span>
+                                        <span class="block text-sm font-bold text-gray-800">Enable Lead Charge</span>
+                                        <span class="mt-1 block text-xs text-gray-500">OFF = tenant leads sent free</span>
+                                    </span>
+                                    <span class="relative inline-flex shrink-0 items-center">
+                                        <input type="checkbox" name="broker_lead_charge_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_lead_charge_enabled', '0'))>
+                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
+                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
+                                    </span>
+                                </label>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Lead Unlock Fee</label>
+                                <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500 font-medium">₹</div>
+                                    <input type="number" step="0.01" min="0" name="broker_lead_charge" value="{{ $brokerVal('broker_lead_charge', '49') }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0.00">
+                                </div>
+                                <p class="mt-2 text-xs text-gray-400">Charged per tenant lead inquiry unlocked.</p>
+                            </div>
+
+                            <!-- Quota: Broker Free Listing Quota -->
+                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50 flex flex-col justify-between">
+                                <div class="mb-4">
+                                    <span class="block text-sm font-bold text-gray-800">Free Listing Quota</span>
+                                    <span class="mt-1 block text-xs text-gray-500">Initial listings a broker can post for free (0 = None).</span>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Free listings allowed</label>
+                                    <input type="number" step="1" min="0" name="broker_free_listing_limit" value="{{ $brokerVal('broker_free_listing_limit', '0') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0">
+                                    <p class="mt-2 text-xs text-gray-400">Listing fee applies once this limit is used.</p>
                                 </div>
                             </div>
                         </div>
@@ -571,51 +543,7 @@
                 </div>
 
                 <!-- Referral Section (Feature Toggles) -->
-                 <div data-settings-panel="referral" class="space-y-6 w-full" hidden>
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 w-full">
-                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
-                             <div class="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mr-4">
-                                <i class="fas fa-toggle-on text-xl"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Feature Toggles</h2>
-                                <p class="text-sm text-gray-500">Control active platform components</p>
-                            </div>
-                            <span id="toggle-save-status" class="hidden text-xs font-bold text-emerald-600 ml-auto"></span>
-                        </div>
-                        
-                        <div class="space-y-5">
-                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-800">Referral System</h4>
-                                    <p class="text-xs text-slate-500 mt-1">Allow renters to refer friends and get 1 Free Contact Unlock per join</p>
-                                </div>
-                                <input type="hidden" name="referral_enabled" value="{{ \App\Models\Setting::isEnabled('referral_enabled', true) ? '1' : '0' }}">
-                                <button type="button" class="toggle-btn feature-toggle" data-target="referral_enabled" data-default="1"><span class="toggle-track"><span class="toggle-knob"></span></span><span class="toggle-label">ON</span></button>
-                            </div>
-
-                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-800">Wallet System</h4>
-                                    <p class="text-xs text-slate-500 mt-1">Allow renters to use balance and view logs</p>
-                                </div>
-                                <input type="hidden" name="wallet_enabled" value="{{ \App\Models\Setting::isEnabled('wallet_enabled', true) ? '1' : '0' }}">
-                                <button type="button" class="toggle-btn feature-toggle" data-target="wallet_enabled" data-default="1"><span class="toggle-track"><span class="toggle-knob"></span></span><span class="toggle-label">ON</span></button>
-                            </div>
-
-                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                <div>
-                                    <h4 class="text-sm font-bold text-slate-800">Promo Codes</h4>
-                                    <p class="text-xs text-slate-500 mt-1">Allow users to enter coupons during payments</p>
-                                </div>
-                                <input type="hidden" name="promo_enabled" value="{{ \App\Models\Setting::isEnabled('promo_enabled', true) ? '1' : '0' }}">
-                                <button type="button" class="toggle-btn feature-toggle" data-target="promo_enabled" data-default="1"><span class="toggle-track"><span class="toggle-knob"></span></span><span class="toggle-label">ON</span></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Payment Section -->
+                 <!-- Payment Section -->
                 <div data-settings-panel="payment" class="space-y-6" hidden>
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
                          <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
@@ -1499,187 +1427,6 @@
                     </div>
                 </div>
 
-                <!-- Broker & Agent Section -->
-                <div data-settings-panel="broker" class="space-y-6" hidden>
-                    @php
-                        $brokerOn = fn ($key, $default = '1') => \App\Models\BrokerSetting::isEnabled($key, $default);
-                        $brokerVal = fn ($key, $default = '') => \App\Models\BrokerSetting::get($key, $default);
-                    @endphp
-
-                    <!-- 1. Broker Fee Configuration (with Direct ON/OFF Toggles) -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
-                            <div class="h-10 w-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mr-4">
-                                <i class="fas fa-indian-rupee-sign text-xl"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Broker Fee Configuration</h2>
-                                <p class="text-sm text-gray-500">Toggle fees ON/OFF directly. If OFF, the service will be 100% free for brokers.</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <!-- Fee 1: Broker Listing Fee -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
-                                <label class="mb-4 flex items-start justify-between gap-4">
-                                    <span>
-                                        <span class="block text-sm font-bold text-gray-800">Enable Listing Fee</span>
-                                        <span class="mt-1 block text-xs text-gray-500">OFF = all broker listings are free</span>
-                                    </span>
-                                    <span class="relative inline-flex shrink-0 items-center">
-                                        <input type="checkbox" name="broker_listing_charges_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_listing_charges_enabled', '0'))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Listing Fee (per room)</label>
-                                <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500 font-medium">₹</div>
-                                    <input type="number" step="0.01" min="0" name="broker_per_listing_charge" value="{{ $brokerVal('broker_per_listing_charge', '199') }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0.00">
-                                </div>
-                                <p class="mt-2 text-xs text-gray-400">Price is saved even when toggle is OFF.</p>
-                            </div>
-
-                            <!-- Fee 2: Broker Featured Listing Fee -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
-                                <label class="mb-4 flex items-start justify-between gap-4">
-                                    <span>
-                                        <span class="block text-sm font-bold text-gray-800">Enable Featured Fee</span>
-                                        <span class="mt-1 block text-xs text-gray-500">OFF = brokers cannot feature listings</span>
-                                    </span>
-                                    <span class="relative inline-flex shrink-0 items-center">
-                                        <input type="checkbox" name="broker_featured_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_featured_enabled', '1'))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Featured Listing Fee</label>
-                                <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500 font-medium">₹</div>
-                                    <input type="number" step="0.01" min="0" name="broker_featured_charge" value="{{ $brokerVal('broker_featured_charge', '99') }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0.00">
-                                </div>
-                                <p class="mt-2 text-xs text-gray-400">Promotes broker listing to top badge.</p>
-                            </div>
-
-                            <!-- Fee 3: Broker Lead Unlock Fee -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
-                                <label class="mb-4 flex items-start justify-between gap-4">
-                                    <span>
-                                        <span class="block text-sm font-bold text-gray-800">Enable Lead Charge</span>
-                                        <span class="mt-1 block text-xs text-gray-500">OFF = tenant leads sent free</span>
-                                    </span>
-                                    <span class="relative inline-flex shrink-0 items-center">
-                                        <input type="checkbox" name="broker_lead_charge_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_lead_charge_enabled', '0'))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Lead Unlock Fee</label>
-                                <div class="relative rounded-lg shadow-sm group transition-all focus-within:ring-2 ring-[rgba(var(--admin-primary-rgb),.2)]">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500 font-medium">₹</div>
-                                    <input type="number" step="0.01" min="0" name="broker_lead_charge" value="{{ $brokerVal('broker_lead_charge', '49') }}" class="block w-full pl-8 pr-3 py-3 border-gray-200 rounded-lg bg-white focus:bg-white text-sm font-bold text-gray-900" placeholder="0.00">
-                                </div>
-                                <p class="mt-2 text-xs text-gray-400">Charged per tenant lead inquiry unlocked.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Broker Quotas & Validity Rules -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
-                            <div class="h-10 w-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mr-4">
-                                <i class="fas fa-sliders text-xl"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Broker Quotas & Validity</h2>
-                                <p class="text-sm text-gray-500">Set free listing allowance and listing active duration</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Free Listing Quota -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
-                                <label class="block text-sm font-bold text-gray-800 mb-1">Free Listing Quota</label>
-                                <p class="text-xs text-gray-500 mb-3">Number of initial listings given for free before charging fee.</p>
-                                <div class="relative rounded-lg shadow-sm">
-                                    <input type="number" step="1" min="0" name="broker_free_listing_limit" value="{{ $brokerVal('broker_free_listing_limit', '0') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-white text-sm font-bold text-gray-900" placeholder="0">
-                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">listings (0 = None)</span>
-                                </div>
-                            </div>
-
-                            <!-- Listing Expiry Duration -->
-                            <div class="rounded-xl border border-gray-200 p-5 bg-slate-50/50">
-                                <label class="block text-sm font-bold text-gray-800 mb-1">Listing Expiry Validity</label>
-                                <p class="text-xs text-gray-500 mb-3">Duration after which a broker property expires and requires renewal.</p>
-                                <div class="relative rounded-lg shadow-sm">
-                                    <input type="number" step="1" min="1" name="broker_listing_expiry_days" value="{{ $brokerVal('broker_listing_expiry_days', '30') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg bg-white text-sm font-bold text-gray-900" placeholder="30">
-                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">days</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. Module & Policy Controls -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <div class="flex items-center mb-6 pb-4 border-b border-gray-100">
-                            <div class="h-10 w-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-4">
-                                <i class="fas fa-user-shield text-xl"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-800">Module & Verification Policies</h2>
-                                <p class="text-sm text-gray-500">Configure broker onboarding and commission tracking policies</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <!-- Broker Module Global -->
-                            <div class="rounded-xl border border-gray-200 p-4 bg-slate-50/50">
-                                <label class="flex items-start justify-between gap-4">
-                                    <span>
-                                        <span class="block text-sm font-bold text-gray-800">Broker Module Active</span>
-                                        <span class="mt-1 block text-xs text-gray-500">Enable/disable entire agent module</span>
-                                    </span>
-                                    <span class="relative inline-flex shrink-0 items-center">
-                                        <input type="checkbox" name="broker_module_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_module_enabled', '1'))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Broker Verification -->
-                            <div class="rounded-xl border border-gray-200 p-4 bg-slate-50/50">
-                                <label class="flex items-start justify-between gap-4">
-                                    <span>
-                                        <span class="block text-sm font-bold text-gray-800">Admin Approval Required</span>
-                                        <span class="mt-1 block text-xs text-gray-500">OFF = instant auto-approval on register</span>
-                                    </span>
-                                    <span class="relative inline-flex shrink-0 items-center">
-                                        <input type="checkbox" name="broker_verification_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_verification_enabled', '1'))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <!-- Future Brokerage System -->
-                            <div class="rounded-xl border border-gray-200 p-4 bg-slate-50/50">
-                                <label class="flex items-start justify-between gap-4">
-                                    <span>
-                                        <span class="block text-sm font-bold text-gray-800">Commission Tracking</span>
-                                        <span class="mt-1 block text-xs text-gray-500">Track deals and brokerage rates</span>
-                                    </span>
-                                    <span class="relative inline-flex shrink-0 items-center">
-                                        <input type="checkbox" name="broker_future_brokerage_enabled" value="1" class="peer sr-only" @checked($brokerOn('broker_future_brokerage_enabled', '0'))>
-                                        <span class="admin-switch-track h-6 w-11 rounded-full transition"></span>
-                                        <span class="absolute left-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <div id="settings-save-bar" class="sticky bottom-4 z-20 mt-6 items-center justify-end border-t border-slate-200 bg-gray-50/95 py-4 backdrop-blur">
                     <button type="submit" class="inline-flex items-center justify-center rounded-xl admin-theme-bg px-7 py-3 text-sm font-bold text-white shadow-lg  transition ">
                         <i class="fas fa-save mr-2"></i> Save Changes
@@ -1870,7 +1617,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     activateIntegrationsTab('social_login');
 
-    activateTab(location.hash.replace('#', '') || 'general', false);
+    activateTab(location.hash.replace('#', '') || 'fees', false);
 
     function initToggle(btn) {
         var targetName = btn.dataset.target;

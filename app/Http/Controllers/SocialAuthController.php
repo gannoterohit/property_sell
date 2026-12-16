@@ -135,6 +135,10 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->with('status', 'Administrators must use the admin login page.');
         }
 
+        if ($user->role === 'owner' && !\App\Models\Setting::isOwnerModuleEnabled()) {
+            return redirect()->route('login')->with('status', 'Owner access is currently unavailable.');
+        }
+
         Auth::login($user, true);
 
         return match ($user->role) {

@@ -1,4 +1,4 @@
-@if(isset($topAgencies) && $topAgencies->count() > 0)
+@if(\App\Models\Setting::isBrokerModuleEnabled() && isset($topAgencies) && $topAgencies->count() > 0)
 @php
     $activeAgencyCity = $homeCity ?? $displayCity ?? null;
 @endphp

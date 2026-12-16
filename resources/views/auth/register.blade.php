@@ -12,6 +12,18 @@
     $termsLive = $publishedCmsSlugs->has('terms-and-conditions');
     $privacyLive = $publishedCmsSlugs->has('privacy-policy');
     $authPageImage = \App\Models\Setting::mediaUrl(\App\Models\Setting::get('registration_image'));
+    $registrationRoles = ['user' => true];
+    if (\App\Models\Setting::isOwnerModuleEnabled()) {
+        $registrationRoles['owner'] = true;
+    }
+    if (\App\Models\Setting::isBrokerModuleEnabled()) {
+        $registrationRoles['broker'] = true;
+    }
+    $showRoleSelector = count($registrationRoles) > 1;
+    $requestedRole = request('role');
+    $selectedRole = isset($registrationRoles[$requestedRole])
+        ? $requestedRole
+        : ($showRoleSelector ? 'user' : array_key_first($registrationRoles));
 @endphp
 <section class="auth-page">
     <div class="auth-shell auth-shell-register">
@@ -43,7 +55,7 @@
         </aside>
 
         <div class="auth-panel">
-            <div class="auth-panel-head"><span class="auth-step">Create account</span><h2>Join ApnaNest</h2><p>Choose your role and set up your account in under a minute. We will verify your email before activation.</p></div>
+            <div class="auth-panel-head"><span class="auth-step">Create account</span><h2>Join ApnaNest</h2><p>{{ $showRoleSelector ? 'Choose your role and set up your account in under a minute.' : 'Set up your account in under a minute.' }} We will verify your email before activation.</p></div>
             <div id="status-message" class="auth-alert hidden" role="alert"><i></i><span></span></div>
 
             <div id="details-step">
@@ -53,12 +65,21 @@
                         <div class="auth-field-group"><label class="auth-label" for="phone">Phone number <span style="font-weight:500;color:#94a3b8">(optional)</span></label><input class="auth-field" type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+91 98765 43210"></div>
                     </div>
                     <div class="auth-field-group"><label class="auth-label" for="email">Email address</label><div class="auth-input-wrap"><i class="far fa-envelope"></i><input type="email" id="email" name="email" autocomplete="email" required placeholder="name@example.com"></div></div>
-                    <div class="auth-field-group"><label class="auth-label">How will you use ApnaNest?</label><div class="role-options">
-                        <label class="role-card"><input type="radio" name="role" value="user" {{ request('role') !== 'owner' && request('role') !== 'broker' ? 'checked' : '' }}><span><i class="fas fa-search"></i><span><b>Find a room</b><small>Browse and contact owners</small></span></span></label>
-                        <label class="role-card"><input type="radio" name="role" value="owner" {{ request('role') === 'owner' ? 'checked' : '' }}><span><i class="fas fa-building"></i><span><b>List a property</b><small>Manage rooms and enquiries</small></span></span></label>
-                        <label class="role-card"><input type="radio" name="role" value="broker" {{ request('role') === 'broker' ? 'checked' : '' }}><span><i class="fas fa-handshake"></i><span><b>Broker / Agent</b><small>List multiple properties and manage leads</small></span></span></label>
-                    </div></div>
-                    <div id="broker-fields" class="hidden space-y-4">
+                    @if($showRoleSelector)
+                        <div class="auth-field-group"><label class="auth-label">How will you use ApnaNest?</label><div class="role-options">
+                            <label class="role-card"><input type="radio" name="role" value="user" {{ $selectedRole === 'user' ? 'checked' : '' }}><span><i class="fas fa-search"></i><span><b>Find a room</b><small>Browse and contact owners</small></span></span></label>
+                            @if(isset($registrationRoles['owner']))
+                                <label class="role-card"><input type="radio" name="role" value="owner" {{ $selectedRole === 'owner' ? 'checked' : '' }}><span><i class="fas fa-building"></i><span><b>List a property</b><small>Manage rooms and enquiries</small></span></span></label>
+                            @endif
+                            @if(isset($registrationRoles['broker']))
+                                <label class="role-card"><input type="radio" name="role" value="broker" {{ $selectedRole === 'broker' ? 'checked' : '' }}><span><i class="fas fa-handshake"></i><span><b>Broker / Agent</b><small>List multiple properties and manage leads</small></span></span></label>
+                            @endif
+                        </div></div>
+                    @else
+                        <input type="hidden" name="role" value="{{ $selectedRole }}">
+                    @endif
+                    @if(isset($registrationRoles['broker']))
+                    <div id="broker-fields" class="{{ $selectedRole === 'broker' ? '' : 'hidden' }} space-y-4">
                         <div class="auth-grid">
                             <div class="auth-field-group"><label class="auth-label" for="agency_name">Agency Name <span style="font-weight:500;color:#94a3b8">(optional)</span></label><input class="auth-field" type="text" id="agency_name" name="agency_name" placeholder="Your agency name"></div>
                             <div class="auth-field-group"><label class="auth-label" for="broker_license">RERA / License No. <span style="font-weight:500;color:#94a3b8">(optional)</span></label><input class="auth-field" type="text" id="broker_license" name="broker_license" placeholder="License / RERA number"></div>
@@ -70,6 +91,7 @@
                             Your broker account will require <strong style="color:#cbd5e1;">admin approval</strong> before you can list properties. You'll see your status after logging in.
                         </div>
                     </div>
+                    @endif
                     <div class="auth-field-group"><label class="auth-label" for="referral_code_input">Referral code <span style="font-weight:500;color:#94a3b8">(optional)</span></label><input class="auth-field" type="text" id="referral_code_input" name="referral_code" autocomplete="off" value="{{ old('referral_code', session('referral_code')) }}" placeholder="Enter referral code"></div>
                     <label class="terms-row">
                         <input type="checkbox" id="terms_checkbox" required>

@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Registration' => 'registration_enabled',
                 'New listings' => 'new_listings_enabled',
                 'Payments & unlocks' => 'payments_enabled',
-                'Owner panel' => 'owner_panel_enabled',
+                'Owner module' => 'owner_module_enabled',
                 'User panel' => 'user_panel_enabled',
             ])->filter(fn ($key) => !filter_var(\App\Models\Setting::get($key, '1'), FILTER_VALIDATE_BOOLEAN))->keys();
         @endphp
