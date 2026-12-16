@@ -18,10 +18,10 @@ class ApiBrokerController extends BaseApiController
     {
         $broker = Auth::user();
 
-        if (!$broker->is_broker_active) {
+        if (!$broker->isBrokerApproved()) {
             return $this->sendSuccess([
                 'pending_approval' => true,
-                'message' => 'Your broker account is pending approval.',
+                'message' => 'Your broker account must be approved and active.',
             ], 'Pending approval');
         }
 
@@ -59,7 +59,7 @@ class ApiBrokerController extends BaseApiController
     public function pending()
     {
         return $this->sendSuccess([
-            'pending_approval' => ! Auth::user()->is_broker_active,
+            'pending_approval' => ! Auth::user()->isBrokerApproved(),
             'broker' => Auth::user(),
         ], 'Broker approval status fetched successfully.');
     }

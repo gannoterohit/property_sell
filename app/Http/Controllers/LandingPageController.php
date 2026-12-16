@@ -273,6 +273,7 @@ class LandingPageController extends Controller
 
             $query = User::where('role', 'broker')
                 ->where('is_broker_active', true)
+                ->where('broker_verification_status', 'approved')
                 ->withCount([
                     'rooms as active_rooms_count' => function ($q) {
                         $q->publicVisible();
@@ -297,6 +298,7 @@ class LandingPageController extends Controller
             if ($agencies->isEmpty()) {
                 $agencies = User::where('role', 'broker')
                     ->where('is_broker_active', true)
+                    ->where('broker_verification_status', 'approved')
                     ->withCount([
                         'rooms as active_rooms_count' => function ($q) {
                             $q->publicVisible();

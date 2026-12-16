@@ -161,8 +161,8 @@
                     <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                         <span class="text-slate-500 font-medium">Account Status</span>
                         <span class="font-bold text-slate-900 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full {{ $broker->is_broker_active ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
-                            {{ $broker->is_broker_active ? 'Active' : 'Inactive' }}
+                            <span class="w-2 h-2 rounded-full {{ $broker->isBrokerApproved() ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
+                            {{ $broker->isBrokerApproved() ? 'Active' : 'Inactive' }}
                         </span>
                     </div>
 

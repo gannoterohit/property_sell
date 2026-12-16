@@ -23,6 +23,7 @@ class AgencyController extends Controller
 
         $query = User::where('role', 'broker')
             ->where('is_broker_active', true)
+            ->where('broker_verification_status', 'approved')
             ->select('users.*')
             ->selectSub(function ($sub) {
                 $sub->from('rooms')
@@ -158,7 +159,7 @@ class AgencyController extends Controller
         $request = $request ?? request();
 
         // Only allow active brokers
-        if ($user->role !== 'broker' || !$user->is_broker_active) {
+        if ($user->role !== 'broker' || !$user->isBrokerApproved()) {
             abort(404, 'Agency profile not found or inactive.');
         }
 
@@ -290,7 +291,7 @@ class AgencyController extends Controller
             abort(404, 'Broker and agency directory is currently disabled.');
         }
 
-        abort_if($user->role !== 'broker' || !$user->is_broker_active, 404);
+        abort_if($user->role !== 'broker' || !$user->isBrokerApproved(), 404);
 
         if (!auth()->check()) {
             if ($request->wantsJson() || $request->is('api/*')) {

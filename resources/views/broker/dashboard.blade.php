@@ -11,7 +11,7 @@
 <div class="owner-dashboard-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     {{-- Pending Approval Alert Banner --}}
-    @if(!$user->is_broker_active)
+    @if(!$user->isBrokerApproved())
         <div class="mb-6 mt-4 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/60 p-5 shadow-sm">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-start gap-3.5">
@@ -46,7 +46,7 @@
             <p>Here's an overview of your agent workspace and listings.</p>
         </div>
         <div class="welcome-actions">
-            @if($user->is_broker_active)
+            @if($user->isBrokerApproved())
                 <a href="{{ route('agent.rooms.create') }}" class="welcome-btn welcome-btn-primary">
                     <i class="fas fa-plus"></i> Add Property
                 </a>
@@ -195,7 +195,7 @@
             @empty
                 <div class="px-5 py-12 text-center">
                     <i class="fas fa-house-circle-xmark text-3xl text-slate-200 block mb-3"></i>
-                    @if($user->is_broker_active)
+                    @if($user->isBrokerApproved())
                         <a href="{{ route('agent.rooms.create') }}" class="mt-2 inline-block text-indigo-600 text-sm font-bold hover:underline">Create your first listing</a>
                     @else
                         <span class="mt-2 inline-block text-slate-400 text-xs font-semibold"><i class="fas fa-lock text-[10px] mr-1"></i> Listing creation will unlock once approved</span>

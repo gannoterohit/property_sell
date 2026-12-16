@@ -716,8 +716,15 @@ class Room extends Model
             ->where(fn ($room) => $room->whereNull('room_type_option_id')->orWhereIn('room_type_option_id', $activeRoomTypeIds))
             ->where(fn ($room) => $room->whereNull('furnishing_option_id')->orWhereIn('furnishing_option_id', $activeFurnishingIds))
             ->where(fn ($room) => $room->whereNull('tenant_option_id')->orWhereIn('tenant_option_id', $activeTenantIds))
-            ->whereDoesntHave('owner', fn ($u) => $u->where('is_blocked', true))
-            ->where(fn ($q) => $q->whereNull('broker_id')->orWhereDoesntHave('broker', fn ($b) => $b->where('is_blocked', true)));
+            ->whereDoesntHave('owner', fn ($u) => $u->where('is_blocked', true)
+                ->orWhere(fn ($broker) => $broker->where('role', 'broker')
+                    ->where(fn ($status) => $status->whereNull('broker_verification_status')
+                        ->orWhere('broker_verification_status', '!=', 'approved')
+                        ->orWhere('is_broker_active', false))))
+            ->where(fn ($q) => $q->whereNull('broker_id')->orWhereHas('broker', fn ($b) => $b
+                ->where('is_blocked', false)
+                ->where('broker_verification_status', 'approved')
+                ->where('is_broker_active', true)));
     }
 
     public function publicAmenities(): array

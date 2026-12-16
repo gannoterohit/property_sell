@@ -61,7 +61,7 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Connect with local brokers who have verified tenants/buyers ready. Match your inventory and close deals 2x faster with 50:50 commission sharing.</p>
         </div>
         <div class="flex items-center gap-2.5">
-            @if(Auth::user()->is_broker_active)
+            @if(Auth::user()->isBrokerApproved())
                 <button type="button" onclick="openRequirementModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition shadow-sm">
                     <i class="fas fa-plus"></i> Post Client Requirement
                 </button>
@@ -331,7 +331,7 @@
             <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
                 {{ $tab === 'my' ? 'You have not posted any client requirements yet.' : 'Try adjusting your city/budget filters, or be the first to post a client demand!' }}
             </p>
-            @if(Auth::user()->is_broker_active)
+            @if(Auth::user()->isBrokerApproved())
                 <button type="button" onclick="openRequirementModal()" class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm">
                     <i class="fas fa-plus"></i> Post Client Requirement
                 </button>

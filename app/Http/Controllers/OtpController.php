@@ -287,13 +287,14 @@ class OtpController extends Controller
         ];
 
         if ($request->role === 'broker') {
-            $userData['broker_verification_status'] = Setting::isBrokerApprovalEnabled() ? 'pending' : 'approved';
+            $approvalRequired = Setting::isBrokerApprovalEnabled();
+            $userData['broker_verification_status'] = $approvalRequired ? 'pending' : 'approved';
+            $userData['is_broker_active'] = !$approvalRequired;
             $userData['agency_name']    = $request->agency_name ?? null;
             $userData['agency_address'] = $request->agency_address ?? null;
             $userData['broker_license'] = $request->broker_license ?? null;
             $userData['agency_gst']     = $request->agency_gst ?? null;
-            if ($userData['broker_verification_status'] === 'approved') {
-                $userData['is_broker_active'] = true;
+            if (!$approvalRequired) {
                 $userData['broker_verified_at'] = now();
                 $userData['broker_approved_at'] = now();
             }

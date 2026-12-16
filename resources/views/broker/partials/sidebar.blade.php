@@ -94,7 +94,7 @@
                     @foreach($groupItems as $item)
                         @php 
                             $itemActive = request()->routeIs($item['match']); 
-                            $isLocked = ($item['route'] === 'agent.rooms.create' && !$broker->is_broker_active);
+                            $isLocked = ($item['route'] === 'agent.rooms.create' && !$broker->isBrokerApproved());
                         @endphp
                         <a href="{{ route($item['route']) }}"
                             class="relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] transition

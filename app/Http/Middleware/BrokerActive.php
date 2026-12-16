@@ -19,16 +19,16 @@ class BrokerActive
             return $next($request);
         }
 
-        if (!$user->is_broker_active) {
+        if (!$user->isBrokerApproved()) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'status' => 'error',
                     'success' => false,
-                    'message' => 'Your broker account is pending approval.',
+                    'message' => 'Your broker account must be approved and active.',
                 ], 403);
             }
             return redirect()->route('agent.dashboard')
-                ->with('error', 'Your broker account is pending admin approval. You cannot create or modify properties yet.');
+                ->with('error', 'Your broker account must be approved and active before you can manage properties.');
         }
 
         return $next($request);

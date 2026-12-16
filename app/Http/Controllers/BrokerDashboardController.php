@@ -184,7 +184,7 @@ class BrokerDashboardController extends Controller
     public function updateEnquiryStatus(Request $request, Enquiry $enquiry)
     {
         $broker = Auth::user();
-        abort_if(!$broker->is_broker_active, 403);
+        abort_if(!$broker->isBrokerApproved(), 403);
 
         // Verify that the enquiry belongs to one of this broker's listings
         $room = $enquiry->room;

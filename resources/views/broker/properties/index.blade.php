@@ -15,7 +15,7 @@
             <h2 class="agent-page-header-title">Your Properties</h2>
             <p class="agent-page-header-sub">Manage your listings, pricing, and availability.</p>
         </div>
-        @if(Auth::user()->is_broker_active)
+        @if(Auth::user()->isBrokerApproved())
             <a href="{{ route('agent.rooms.create') }}" class="agent-page-header-action">
                 <i class="fas fa-plus"></i> Add Property
             </a>
@@ -193,7 +193,7 @@
                 <i class="fas fa-house-circle-xmark"></i>
                 <h2>No properties listed yet</h2>
                 <p>Add your first property and start receiving enquiries from clients.</p>
-                @if(Auth::user()->is_broker_active)
+                @if(Auth::user()->isBrokerApproved())
                     <a href="{{ route('agent.rooms.create') }}" class="agent-empty-btn">
                         <i class="fas fa-plus"></i> Add Your First Property
                     </a>

@@ -500,7 +500,7 @@ class AdminController extends Controller
         ];
 
         if ($user->role === 'broker') {
-            $userUpdates['is_broker_active'] = !$blocking;
+            $userUpdates['is_broker_active'] = !$blocking && $user->broker_verification_status === 'approved';
         }
 
         $user->update($userUpdates);

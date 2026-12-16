@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\BrokerSetting;
 use App\Models\User;
+use App\Http\Middleware\BrokerActive;
 use App\Services\OtpAuthService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -222,5 +224,62 @@ class ModuleAvailabilityTest extends TestCase
 
         $this->assertFalse(Setting::isBrokerModuleEnabled());
         $this->assertFalse(Setting::isBrokerApprovalEnabled());
+    }
+
+    public function test_broker_approval_setting_is_enabled_when_both_switches_are_on(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['broker_module_enabled' => '1']);
+        Cache::put(BrokerSetting::CACHE_KEY, [
+            'broker_module_enabled' => '1',
+            'broker_verification_enabled' => '1',
+        ]);
+
+        $this->assertTrue(Setting::isBrokerModuleEnabled());
+        $this->assertTrue(Setting::isBrokerApprovalEnabled());
+    }
+
+    public function test_broker_approval_setting_is_disabled_when_its_switch_is_off(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['broker_module_enabled' => '1']);
+        Cache::put(BrokerSetting::CACHE_KEY, [
+            'broker_module_enabled' => '1',
+            'broker_verification_enabled' => '0',
+        ]);
+
+        $this->assertTrue(Setting::isBrokerModuleEnabled());
+        $this->assertFalse(Setting::isBrokerApprovalEnabled());
+    }
+
+    public function test_pending_broker_cannot_pass_active_middleware_even_if_active_flag_is_set(): void
+    {
+        $broker = new User();
+        $broker->role = 'broker';
+        $broker->broker_verification_status = 'pending';
+        $broker->is_broker_active = true;
+        $this->actingAs($broker);
+
+        $response = app(BrokerActive::class)->handle(
+            Request::create('/agent/rooms', 'POST'),
+            fn () => response('continued')
+        );
+
+        $this->assertInstanceOf(\Illuminate\Http\RedirectResponse::class, $response);
+        $this->assertSame(route('agent.dashboard'), $response->getTargetUrl());
+    }
+
+    public function test_only_approved_and_active_broker_passes_active_middleware(): void
+    {
+        $broker = new User();
+        $broker->role = 'broker';
+        $broker->broker_verification_status = 'approved';
+        $broker->is_broker_active = true;
+        $this->actingAs($broker);
+
+        $response = app(BrokerActive::class)->handle(
+            Request::create('/agent/rooms', 'POST'),
+            fn () => response('continued')
+        );
+
+        $this->assertSame('continued', $response->getContent());
     }
 }

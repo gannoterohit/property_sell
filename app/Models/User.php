@@ -154,6 +154,11 @@ class User extends Authenticatable
     public function isDeveloper(): bool { return $this->role === 'developer' || $this->role === 'builder'; }
     public function isOwner(): bool { return $this->role === 'owner'; }
     public function isAdmin(): bool { return $this->role === 'admin'; }
+    public function isBrokerApproved(): bool
+    {
+        return $this->broker_verification_status === 'approved' && $this->is_broker_active;
+    }
+
     public function subscriptions() {
         return $this->hasMany(Subscription::class);
     }
