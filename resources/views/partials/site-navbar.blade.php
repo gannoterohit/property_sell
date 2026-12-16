@@ -143,9 +143,11 @@
                 <!-- Right Side Actions -->
                 <div class="desktop-navbar-actions">
                     <!-- Wishlist Icon (Heart) -->
+                    @if(\App\Models\Setting::isUserPanelEnabled())
                     <a href="{{ route('wishlist.index') }}" class="desktop-wishlist-btn" title="My Wishlist">
                         <i class="far fa-heart text-base"></i>
                     </a>
+                    @endif
                     
                     @auth
                         @if(Auth::user()->role !== 'admin')
@@ -226,7 +228,7 @@
                                  :style="'position:fixed; top:' + top + 'px; right:' + right + 'px; z-index:9999;'"
                                  class="w-56 rounded-xl bg-white border border-slate-100 shadow-xl py-2"
                                  style="display:none;">
-                                @if($isRenter)
+                                @if($isRenter && \App\Models\Setting::isUserPanelEnabled())
                                     <a href="{{ route('profile.edit') }}" class="theme-account-link flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
                                         <i class="theme-account-icon fas fa-user-circle w-4 text-sm"></i> My Profile
                                     </a>
@@ -249,7 +251,7 @@
                                     <a href="{{ route('complaints.index') }}" class="theme-account-link flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
                                         <i class="fas fa-headset text-blue-400 w-4 text-sm"></i> Support Tickets
                                     </a>
-                                @else
+                                @elseif(Auth::user()->role !== 'user')
                                     <a href="{{ $accountHome }}" class="theme-account-link flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
                                         <i class="theme-account-icon fas fa-tachometer-alt w-4 text-sm"></i> Dashboard
                                     </a>

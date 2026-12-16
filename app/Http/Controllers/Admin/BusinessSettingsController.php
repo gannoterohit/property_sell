@@ -101,28 +101,50 @@ class BusinessSettingsController extends Controller
     public function updateMaintenance(Request $request)
     {
         $data = $request->validate([
-            'maintenance_title' => ['required', 'string', 'max:120'],
-            'maintenance_message' => ['required', 'string', 'max:500'],
+            'maintenance_title' => ['nullable', 'string', 'max:120'],
+            'maintenance_message' => ['nullable', 'string', 'max:500'],
             'maintenance_reopening_at' => ['nullable', 'date'],
         ]);
 
         foreach ($data as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
             Setting::set($key, $value);
         }
 
-        foreach ([
+        $booleanKeys = [
             'maintenance_mode', 'registration_enabled', 'login_enabled', 'guest_access_enabled', 'new_listings_enabled',
             'property_listing_enabled', 'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
             'payments_enabled', 'owner_module_enabled', 'user_panel_enabled', 'mobile_api_enabled',
             'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled', 'auto_approve_listings',
             'dual_approval_enabled', 'referral_enabled', 'wallet_enabled', 'promo_enabled',
-        ] as $key) {
-            Setting::set($key, $request->boolean($key) ? '1' : '0');
+        ];
+
+        foreach ($booleanKeys as $key) {
+            if ($request->exists($key)) {
+                Setting::set($key, $request->boolean($key) ? '1' : '0');
+            }
         }
 
-        \App\Models\BrokerSetting::set('broker_module_enabled', $request->boolean('broker_module_enabled') ? '1' : '0');
-        \App\Models\BrokerSetting::set('broker_verification_enabled', $request->boolean('broker_verification_enabled') ? '1' : '0');
+        if ($request->exists('broker_module_enabled')) {
+            $brokerEnabled = $request->boolean('broker_module_enabled');
+            Setting::set('broker_module_enabled', $brokerEnabled ? '1' : '0');
+            \App\Models\BrokerSetting::set('broker_module_enabled', $brokerEnabled ? '1' : '0');
+        }
+
+        if ($request->exists('broker_verification_enabled')
+            && \App\Models\Setting::isBrokerModuleEnabled()) {
+            \App\Models\BrokerSetting::set('broker_verification_enabled', $request->boolean('broker_verification_enabled') ? '1' : '0');
+        }
         Setting::clearCache();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Availability setting updated.',
+            ]);
+        }
 
         return back()->with('success', 'Platform availability settings updated.');
     }

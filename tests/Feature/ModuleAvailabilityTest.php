@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Setting;
+use App\Models\BrokerSetting;
 use App\Models\User;
 use App\Services\OtpAuthService;
 use Illuminate\Support\Facades\Cache;
@@ -110,5 +111,50 @@ class ModuleAvailabilityTest extends TestCase
             'email' => 'owner@example.test',
             'otp' => '123456',
         ])->assertStatus(503);
+    }
+
+    public function test_user_panel_off_blocks_user_workspace_and_apis(): void
+    {
+        Cache::put(Setting::CACHE_KEY, [
+            'user_panel_enabled' => '0',
+        ]);
+
+        $user = new User();
+        $user->id = 1;
+        $user->role = 'user';
+        $this->actingAs($user);
+
+        $this->get('/profile')->assertStatus(503);
+        $this->get('/wishlist')->assertStatus(503);
+        $this->getJson('/api/v1/wishlist')->assertStatus(503);
+        $this->getJson('/api/v1/dashboard')->assertStatus(503);
+    }
+
+    public function test_broker_module_off_blocks_broker_workspace_apis_and_directory(): void
+    {
+        Cache::put(BrokerSetting::CACHE_KEY, ['broker_module_enabled' => '0']);
+        Cache::put(Setting::CACHE_KEY, [
+            'broker_module_enabled' => '1',
+        ]);
+
+        $broker = new User();
+        $broker->id = 1;
+        $broker->role = 'broker';
+        $this->actingAs($broker);
+
+        $this->get('/agent/dashboard')->assertStatus(503);
+        $this->getJson('/api/v1/broker/dashboard')->assertStatus(503);
+        $this->get('/agencies')->assertStatus(503);
+    }
+
+    public function test_broker_approval_setting_is_non_applicable_when_module_is_off(): void
+    {
+        Cache::put(BrokerSetting::CACHE_KEY, [
+            'broker_module_enabled' => '0',
+            'broker_verification_enabled' => '1',
+        ]);
+
+        $this->assertFalse(Setting::isBrokerModuleEnabled());
+        $this->assertFalse(Setting::isBrokerApprovalEnabled());
     }
 }

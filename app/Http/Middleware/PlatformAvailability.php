@@ -52,8 +52,7 @@ class PlatformAvailability
             return $this->unavailable($request, 'owner_module');
         }
 
-        if ((!$this->enabled('broker_module_enabled', true)
-            || !BrokerSetting::isEnabled('broker_module_enabled', true))
+        if (!Setting::isBrokerModuleEnabled()
             && ($request->routeIs('register.broker')
                 || ($request->routeIs('register') && $request->query('role') === 'broker'))) {
             return $this->unavailable($request, 'broker_module');
@@ -118,14 +117,12 @@ class PlatformAvailability
             return $this->unavailable($request, 'user_panel');
         }
 
-        if ($user?->role === 'broker' && (!$this->enabled('broker_module_enabled', true)
-            || !BrokerSetting::isEnabled('broker_module_enabled', true))
+        if ($user?->role === 'broker' && !Setting::isBrokerModuleEnabled()
             && $this->isBrokerWorkspace($request)) {
             return $this->unavailable($request, 'broker_module');
         }
 
-        if ((!$this->enabled('broker_module_enabled', true)
-            || !BrokerSetting::isEnabled('broker_module_enabled', true))
+        if (!Setting::isBrokerModuleEnabled()
             && $this->isBrokerPublicRoute($request)) {
             return $this->unavailable($request, 'broker_module');
         }
@@ -221,18 +218,22 @@ class PlatformAvailability
 
     private function isUserWorkspace(Request $request): bool
     {
-        return $request->routeIs(
+        return $request->is('profile', 'profile/*', 'wishlist', 'wishlist/*', 'complaints', 'complaints/*')
+            || $request->routeIs(
             'dashboard', 'profile.*', 'plans', 'subscription.purchase', 'subscribe',
             'wallet', 'wallet.*', 'referral.*', 'wishlist.*', 'complaints.*',
             'city-alerts.*', 'unlock.contact'
         ) || $request->is('api/v1/dashboard', 'api/v1/profile*', 'api/v1/wallet*', 'api/v1/wishlist*',
             'api/v1/city-alerts*', 'api/v1/unlock*', 'api/v1/payments*', 'api/v1/subscriptions*',
-            'api/v1/referral-stats', 'api/v1/complaints*', 'api/v1/complaint-options');
+            'api/v1/referral-stats', 'api/v1/complaints*', 'api/v1/complaint-options',
+            'api/v1/auth/me', 'api/v1/auth/logout', 'api/v1/notifications*',
+            'api/v1/fcm-token', 'api/v1/agency/*/reviews');
     }
 
     private function isBrokerWorkspace(Request $request): bool
     {
-        return $request->routeIs(
+        return $request->is('agent', 'agent/*', 'api/v1/broker*')
+            || $request->routeIs(
             'agent.*', 'register.broker'
         ) || $request->is('api/v1/broker*');
     }

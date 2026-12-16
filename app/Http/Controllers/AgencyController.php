@@ -15,7 +15,7 @@ class AgencyController extends Controller
      */
     public function index(Request $request)
     {
-        if (!BrokerSetting::isEnabled('broker_module_enabled', true)) {
+        if (!\App\Models\Setting::isBrokerModuleEnabled()) {
             abort(404, 'Broker and agency directory is currently disabled.');
         }
 
@@ -151,7 +151,7 @@ class AgencyController extends Controller
      */
     public function show(User $user, ?Request $request = null)
     {
-        if (!BrokerSetting::isEnabled('broker_module_enabled', true)) {
+        if (!\App\Models\Setting::isBrokerModuleEnabled()) {
             abort(404, 'Broker and agency directory is currently disabled.');
         }
 
@@ -286,7 +286,7 @@ class AgencyController extends Controller
      */
     public function storeReview(Request $request, User $user)
     {
-        if (!BrokerSetting::isEnabled('broker_module_enabled', true)) {
+        if (!\App\Models\Setting::isBrokerModuleEnabled()) {
             abort(404, 'Broker and agency directory is currently disabled.');
         }
 

@@ -31,7 +31,7 @@
             <a href="{{ route('home') }}" class="mb-3">
                 <img src="{{ \App\Models\Setting::mediaUrl($menuLogo) }}" alt="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" width="128" height="56" loading="lazy" decoding="async" class="h-14 w-auto rounded-xl shadow-lg">
             </a>
-        @else
+        @elseif(\App\Models\Setting::isUserPanelEnabled())
             <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-3 shadow-lg">
                 <i class="fas fa-home text-3xl text-white"></i>
             </div>
@@ -143,9 +143,11 @@
                             </a>
                         @endif
                     @endif
-                    <a href="{{ route('wishlist.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('wishlist.index') ? 'bg-indigo-50 text-indigo-600' : '' }}">
-                        <i class="fas fa-heart w-5 text-red-500"></i> My Wishlist
-                    </a>
+                    @if(\App\Models\Setting::isUserPanelEnabled())
+                        <a href="{{ route('wishlist.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('wishlist.index') ? 'bg-indigo-50 text-indigo-600' : '' }}">
+                            <i class="fas fa-heart w-5 text-red-500"></i> My Wishlist
+                        </a>
+                    @endif
                 @endauth
             </div>
         </div>

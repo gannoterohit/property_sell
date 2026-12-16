@@ -100,6 +100,12 @@ class ApiAuthController extends BaseApiController
         if ($existingUser?->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
             return $this->sendError('Owner access is currently unavailable.', [], 503);
         }
+        if ($existingUser?->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return $this->sendError('Broker access is currently unavailable.', [], 503);
+        }
+        if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
+            return $this->sendError('User panel is currently unavailable.', [], 503);
+        }
 
         $result = $this->otpAuthService->sendOtp($email, $phone, $existingUser);
 
@@ -163,6 +169,12 @@ class ApiAuthController extends BaseApiController
         if ($user->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
             return $this->sendError('Owner access is currently unavailable.', [], 503);
         }
+        if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return $this->sendError('Broker access is currently unavailable.', [], 503);
+        }
+        if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
+            return $this->sendError('User panel is currently unavailable.', [], 503);
+        }
 
         if ($request->filled('fcm_token')) {
             $user->update(['fcm_token' => $request->fcm_token]);
@@ -191,6 +203,9 @@ class ApiAuthController extends BaseApiController
 
         if ($request->input('role', 'user') === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker registration is currently unavailable.', [], 403);
+        }
+        if ($request->input('role', 'user') === 'user' && !Setting::isUserPanelEnabled()) {
+            return $this->sendError('User panel registration is currently unavailable.', [], 403);
         }
 
         $validator = Validator::make($request->all(), [
@@ -253,7 +268,7 @@ class ApiAuthController extends BaseApiController
         ];
 
         if ($role === 'broker') {
-            $userData['broker_verification_status'] = \App\Models\BrokerSetting::isEnabled('broker_verification_enabled', true) ? 'pending' : 'approved';
+            $userData['broker_verification_status'] = Setting::isBrokerApprovalEnabled() ? 'pending' : 'approved';
             $userData['agency_name']    = $request->agency_name ?? null;
             $userData['agency_address'] = $request->agency_address ?? null;
             $userData['broker_license'] = $request->broker_license ?? null;
@@ -395,6 +410,15 @@ class ApiAuthController extends BaseApiController
         }
         if ($user && $user->role === 'admin') {
             return $this->sendError('Administrators must use the admin email and password login.', [], 403);
+        }
+        if ($user && $user->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+            return $this->sendError('Owner access is currently unavailable.', [], 503);
+        }
+        if ($user && $user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return $this->sendError('Broker access is currently unavailable.', [], 503);
+        }
+        if ($user && $user->role === 'user' && !Setting::isUserPanelEnabled()) {
+            return $this->sendError('User panel is currently unavailable.', [], 503);
         }
 
         $tokenResult = $user->createToken('flutter_app')->plainTextToken;

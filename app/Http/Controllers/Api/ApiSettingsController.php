@@ -55,7 +55,8 @@ class ApiSettingsController extends BaseApiController
                 'owner_panel_enabled' => Setting::isOwnerModuleEnabled(), // Legacy API alias; Owner Module is the single source of truth.
                 'owner_module_enabled' => Setting::isOwnerModuleEnabled(),
                 'user_panel_enabled' => filter_var(Setting::get('user_panel_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
-                'broker_module_enabled' => \App\Models\BrokerSetting::isEnabled('broker_module_enabled', true),
+                'broker_module_enabled' => Setting::isBrokerModuleEnabled(),
+                'broker_verification_enabled' => Setting::isBrokerApprovalEnabled(),
                 'wallet_enabled' => filter_var(Setting::get('wallet_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'referral_enabled' => filter_var(Setting::get('referral_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'promo_enabled' => filter_var(Setting::get('promo_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
@@ -75,8 +76,8 @@ class ApiSettingsController extends BaseApiController
                 'mobile_api_enabled' => filter_var(Setting::get('mobile_api_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
             ],
             'broker' => [
-                'module_enabled' => \App\Models\BrokerSetting::isEnabled('broker_module_enabled', true),
-                'verification_enabled' => \App\Models\BrokerSetting::isEnabled('broker_verification_enabled', true),
+                'module_enabled' => Setting::isBrokerModuleEnabled(),
+                'verification_enabled' => Setting::isBrokerApprovalEnabled(),
                 'listing_charges_enabled' => \App\Models\BrokerSetting::isEnabled('broker_listing_charges_enabled', false),
                 'featured_enabled' => \App\Models\BrokerSetting::isEnabled('broker_featured_enabled', true),
                 'per_listing_charge' => (float) \App\Models\BrokerSetting::get('broker_per_listing_charge', 99),

@@ -45,6 +45,12 @@ class OtpController extends Controller
         if ($existingUser?->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Owner access is currently unavailable.'], 503);
         }
+        if ($existingUser?->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Broker access is currently unavailable.'], 503);
+        }
+        if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
+            return response()->json(['success' => false, 'message' => 'User panel is currently unavailable.'], 503);
+        }
 
         // If user is trying to register but account already exists
         if ($context === 'register' && $existingUser) {
@@ -126,6 +132,12 @@ class OtpController extends Controller
         if ($user->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Owner access is currently unavailable.'], 503);
         }
+        if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Broker access is currently unavailable.'], 503);
+        }
+        if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
+            return response()->json(['success' => false, 'message' => 'User panel is currently unavailable.'], 503);
+        }
 
         if ($user->is_blocked) {
             return response()->json(['success' => false, 'message' => 'Your account has been blocked. Please contact support.'], 403);
@@ -159,6 +171,13 @@ class OtpController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Broker registration is currently unavailable.',
+            ], 403);
+        }
+
+        if ($request->input('role') === 'user' && !Setting::isUserPanelEnabled()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User panel registration is currently unavailable.',
             ], 403);
         }
 
@@ -252,7 +271,7 @@ class OtpController extends Controller
         ];
 
         if ($request->role === 'broker') {
-            $userData['broker_verification_status'] = \App\Models\BrokerSetting::isEnabled('broker_verification_enabled', true) ? 'pending' : 'approved';
+            $userData['broker_verification_status'] = Setting::isBrokerApprovalEnabled() ? 'pending' : 'approved';
             $userData['agency_name']    = $request->agency_name ?? null;
             $userData['agency_address'] = $request->agency_address ?? null;
             $userData['broker_license'] = $request->broker_license ?? null;

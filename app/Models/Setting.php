@@ -175,6 +175,17 @@ class Setting extends Model
             && \App\Models\BrokerSetting::isEnabled('broker_module_enabled', true);
     }
 
+    public static function isUserPanelEnabled(): bool
+    {
+        return self::isEnabled('user_panel_enabled', true);
+    }
+
+    public static function isBrokerApprovalEnabled(): bool
+    {
+        return self::isBrokerModuleEnabled()
+            && \App\Models\BrokerSetting::isEnabled('broker_verification_enabled', true);
+    }
+
     public static function isLoginEnabled(): bool
     {
         return self::isEnabled('login_enabled', true);

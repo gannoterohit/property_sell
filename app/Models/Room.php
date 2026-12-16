@@ -673,6 +673,14 @@ class Room extends Model
     {
         $rentEnabled = Setting::isRentEnabled();
         $sellEnabled = Setting::isSellEnabled();
+        if (!Setting::isBrokerModuleEnabled()) {
+            $query->where(function ($brokerFilter) {
+                $brokerFilter->where(function ($listingFilter) {
+                    $listingFilter->whereNull('listing_type')
+                        ->orWhere('listing_type', '!=', 'broker');
+                })->whereNull('broker_id');
+            });
+        }
 
         if ($rentEnabled && !$sellEnabled) {
             $query->where('purpose', 'rent');

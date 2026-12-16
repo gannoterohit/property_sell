@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class BrokerSetting extends Model
 {
+    public const CACHE_KEY = 'broker_settings.all';
+    public const CACHE_TTL = 3600;
+
     protected $fillable = [
         'key',
         'value',
@@ -14,11 +18,21 @@ class BrokerSetting extends Model
         'description',
     ];
 
+    protected static function booted()
+    {
+        static::saved(fn () => self::clearCache());
+        static::deleted(fn () => self::clearCache());
+    }
+
     public static function get($key, $default = null)
     {
         try {
-            $setting = static::where('key', $key)->first();
-            return $setting ? $setting->value : $default;
+            $settings = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+                return static::all(['key', 'value'])->mapWithKeys(fn ($setting) => [
+                    $setting->key => $setting->value,
+                ])->toArray();
+            });
+            return $settings[$key] ?? $default;
         } catch (\Throwable) {
             return $default;
         }
@@ -26,10 +40,17 @@ class BrokerSetting extends Model
 
     public static function set($key, $value)
     {
-        return static::updateOrCreate(
+        $setting = static::updateOrCreate(
             ['key' => $key],
             ['value' => $value]
         );
+        self::clearCache();
+        return $setting;
+    }
+
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
     }
 
     public static function isEnabled(string $key, bool $default = true): bool

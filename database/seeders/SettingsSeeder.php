@@ -14,6 +14,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'module_sell_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Sell Module'],
             ['key' => 'module_colonies_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Colonies Module'],
             ['key' => 'owner_module_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Owner Module'],
+            ['key' => 'user_panel_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable User Panel'],
             ['key' => 'login_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Login'],
             ['key' => 'guest_access_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Allow unauthenticated guest access'],
             ['key' => 'property_listing_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable property listing system'],
