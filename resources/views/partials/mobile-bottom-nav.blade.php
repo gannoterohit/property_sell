@@ -12,13 +12,16 @@
     </a>
 
     <!-- 3. Saved -->
-    <a href="{{ route('wishlist.index') }}" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full {{ Route::is('wishlist.index') ? 'active' : '' }}" data-nav="saved">
-        <i class="{{ Route::is('wishlist.index') ? 'fas' : 'far' }} fa-heart nav-icon"></i>
-        <span class="nav-label">Saved</span>
-    </a>
+    @if(!Auth::check() || Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+        <a href="{{ route('wishlist.index') }}" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full {{ Route::is('wishlist.index') ? 'active' : '' }}" data-nav="saved">
+            <i class="{{ Route::is('wishlist.index') ? 'fas' : 'far' }} fa-heart nav-icon"></i>
+            <span class="nav-label">Saved</span>
+        </a>
+    @endif
 
     <!-- 4. Earn / Reads -->
-    @if(\App\Models\Setting::isEnabled('referral_enabled', true))
+    @if(\App\Models\Setting::isEnabled('referral_enabled', true)
+        && (!Auth::check() || Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
         <a href="{{ route('referral.index') }}" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full {{ Route::is('referral.index') ? 'active' : '' }}" data-nav="earn">
             <i class="fas fa-gift nav-icon"></i>
             <span class="nav-label">Earn</span>
@@ -32,19 +35,21 @@
     
     <!-- 5. Account -->
     @auth
-        @php
-            $accountRoute = match (Auth::user()->role) {
-                'broker' => route('agent.dashboard'),
-                'owner'  => route('owner.dashboard'),
-                'admin'  => route('admin.dashboard'),
-                default  => route('profile.edit'),
-            };
-            $isAccountActive = Route::is('dashboard', 'agent.*', 'owner.*', 'admin.*') || (Auth::user()->role === 'user' && Route::is('profile.edit'));
-        @endphp
-        <a href="{{ $accountRoute }}" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full {{ $isAccountActive ? 'active' : '' }}" data-nav="account">
-            <i class="{{ $isAccountActive ? 'fas' : 'far' }} fa-user-circle nav-icon"></i>
-            <span class="nav-label">Account</span>
-        </a>
+        @if(Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+            @php
+                $accountRoute = match (Auth::user()->role) {
+                    'broker' => route('agent.dashboard'),
+                    'owner'  => route('owner.dashboard'),
+                    'admin'  => route('admin.dashboard'),
+                    default  => route('profile.edit'),
+                };
+                $isAccountActive = Route::is('dashboard', 'agent.*', 'owner.*', 'admin.*') || (Auth::user()->role === 'user' && Route::is('profile.edit'));
+            @endphp
+            <a href="{{ $accountRoute }}" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full {{ $isAccountActive ? 'active' : '' }}" data-nav="account">
+                <i class="{{ $isAccountActive ? 'fas' : 'far' }} fa-user-circle nav-icon"></i>
+                <span class="nav-label">Account</span>
+            </a>
+        @endif
     @else
         <button type="button" data-auth-trigger="login" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full bg-transparent border-0 p-0 {{ Route::is('login') ? 'active' : '' }}" data-nav="account">
             <i class="far fa-user-circle nav-icon"></i>

@@ -126,10 +126,16 @@
                 </a>
                 @endif
                 @auth
-                    @if(Auth::user()->role === 'admin' || Auth::user()->role === 'owner' || Auth::user()->role === 'broker')
-                        <a href="{{ match(Auth::user()->role) { 'owner' => route('owner.dashboard'), 'broker' => route('agent.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'owner.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
+                    @if(Auth::user()->role === 'admin' || Auth::user()->role === 'broker')
+                        <a href="{{ match(Auth::user()->role) { 'broker' => route('agent.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                             <i class="fas fa-tachometer-alt w-5 text-indigo-500"></i> Dashboard
                         </a>
+                    @elseif(Auth::user()->role === 'owner')
+                        @if(\App\Models\Setting::isOwnerModuleEnabled())
+                            <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('owner.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
+                                <i class="fas fa-tachometer-alt w-5 text-indigo-500"></i> Dashboard
+                            </a>
+                        @endif
                     @else
                         <a href="{{ route('profile.edit') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('profile.edit') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                             <i class="fas fa-user-circle w-5 text-indigo-500"></i> My Profile
@@ -143,7 +149,8 @@
                             </a>
                         @endif
                     @endif
-                    @if(\App\Models\Setting::isUserPanelEnabled())
+                    @if(\App\Models\Setting::isUserPanelEnabled()
+                        && (Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
                         <a href="{{ route('wishlist.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('wishlist.index') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                             <i class="fas fa-heart w-5 text-red-500"></i> My Wishlist
                         </a>
@@ -170,14 +177,16 @@
                         </a>
                         @endif
                     @endif
-                    @if(\App\Models\Setting::isEnabled('referral_enabled', true))
-                        <a href="{{ route('referral.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-emerald-50 transition text-gray-700 font-bold">
-                            <i class="fas fa-gift w-5 text-emerald-500"></i> Refer & Earn
+                    @if(Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+                        @if(\App\Models\Setting::isEnabled('referral_enabled', true))
+                            <a href="{{ route('referral.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-emerald-50 transition text-gray-700 font-bold">
+                                <i class="fas fa-gift w-5 text-emerald-500"></i> Refer & Earn
+                            </a>
+                        @endif
+                        <a href="{{ route('complaints.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-red-50 transition text-gray-700 font-bold">
+                            <i class="fas fa-shield-halved w-5 text-red-500"></i> My Complaints
                         </a>
                     @endif
-                    <a href="{{ route('complaints.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-red-50 transition text-gray-700 font-bold">
-                        <i class="fas fa-shield-halved w-5 text-red-500"></i> My Complaints
-                    </a>
                 @else
                     @if(\App\Models\Setting::isPropertyListingEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
                     <a href="{{ route('register') }}?role=owner" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
@@ -195,7 +204,7 @@
                 @if($cmsPageLive('contact-us'))<a href="{{ route('pages.contact') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-headset w-5 text-blue-500"></i> Support Center
                 </a>@endif
-                @if($cmsPageLive('owner-guidelines'))<a href="{{ url('/owner-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                @if($cmsPageLive('owner-guidelines') && \App\Models\Setting::isOwnerModuleEnabled())<a href="{{ url('/owner-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-house-user w-5 text-indigo-500"></i> Owner Guidelines
                 </a>@endif
                 @if($cmsPageLive('user-guidelines'))<a href="{{ url('/user-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">

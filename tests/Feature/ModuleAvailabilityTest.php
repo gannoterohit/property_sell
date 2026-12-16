@@ -148,7 +148,69 @@ class ModuleAvailabilityTest extends TestCase
         $this->actingAs($owner);
 
         $this->get('/owner/dashboard')->assertStatus(503);
+        $this->get('/owner/rooms')->assertStatus(503);
+        $this->get('/owner/rooms/create')->assertStatus(503);
+        $this->post('/owner/rooms')->assertStatus(503);
         $this->get('/rooms?view=mine')->assertStatus(503);
+        $this->get('/notifications')->assertStatus(503);
+        $this->get('/wishlist')->assertStatus(503);
+        $this->getJson('/api/v1/owner/dashboard')->assertStatus(503);
+        $this->postJson('/api/v1/owner/rooms')->assertStatus(503);
+        $this->getJson('/api/v1/dashboard')->assertStatus(503);
+        $this->getJson('/api/v1/auth/me')->assertStatus(503);
+        $this->getJson('/api/v1/notifications')->assertStatus(503);
+        $this->getJson('/api/v1/wishlist')->assertStatus(503);
+    }
+
+    public function test_owner_module_off_does_not_block_public_listing_browse_route(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['owner_module_enabled' => '0']);
+
+        $owner = new User();
+        $owner->role = 'owner';
+        $request = \Illuminate\Http\Request::create('/rooms', 'GET');
+        $request->setUserResolver(fn () => $owner);
+
+        $response = app(\App\Http\Middleware\PlatformAvailability::class)->handle(
+            $request,
+            fn () => response('public browse route continued')
+        );
+
+        $this->assertSame('public browse route continued', $response->getContent());
+    }
+
+    public function test_owner_module_on_allows_owner_workspace_requests(): void
+    {
+        Cache::put(Setting::CACHE_KEY, ['owner_module_enabled' => '1']);
+
+        $owner = new User();
+        $owner->role = 'owner';
+        $request = \Illuminate\Http\Request::create('/owner/dashboard', 'GET');
+        $request->setUserResolver(fn () => $owner);
+
+        $response = app(\App\Http\Middleware\PlatformAvailability::class)->handle(
+            $request,
+            fn () => response('owner workspace continued')
+        );
+
+        $this->assertSame('owner workspace continued', $response->getContent());
+    }
+
+    public function test_owner_module_toggle_does_not_change_public_listing_visibility_query(): void
+    {
+        Cache::put('active_property_type_ids', [1], 300);
+        Cache::put('public_property_category_ids', [1], 300);
+        Cache::put('active_room_type_option_ids', [1], 300);
+        Cache::put('active_furnishing_option_ids', [1], 300);
+        Cache::put('active_tenant_option_ids', [1], 300);
+
+        Cache::put(Setting::CACHE_KEY, ['owner_module_enabled' => '0']);
+        $queryWithOwnerModuleOff = \App\Models\Room::query()->publicVisible()->toSql();
+
+        Cache::put(Setting::CACHE_KEY, ['owner_module_enabled' => '1']);
+        $queryWithOwnerModuleOn = \App\Models\Room::query()->publicVisible()->toSql();
+
+        $this->assertSame($queryWithOwnerModuleOn, $queryWithOwnerModuleOff);
     }
 
     public function test_owner_module_off_blocks_owner_otp_login_for_web_and_api(): void

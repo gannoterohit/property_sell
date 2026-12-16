@@ -218,7 +218,8 @@ class PlatformAvailability
             'profile.*', 'plans', 'subscription.purchase', 'subscribe', 'wallet', 'wallet.*',
             'referral.*', 'complaints.*'
         ) || $request->is('api/v1/owner', 'api/v1/owner/*', 'api/v1/profile*', 'api/v1/wallet*',
-            'api/v1/payments*', 'api/v1/subscriptions*', 'api/v1/complaints*', 'api/v1/complaint-options');
+            'api/v1/payments*', 'api/v1/subscriptions*', 'api/v1/complaints*', 'api/v1/complaint-options')
+            || $this->isUserWorkspace($request);
     }
 
     private function isUserWorkspace(Request $request): bool

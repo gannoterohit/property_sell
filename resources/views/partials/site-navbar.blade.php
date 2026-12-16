@@ -143,14 +143,16 @@
                 <!-- Right Side Actions -->
                 <div class="desktop-navbar-actions">
                     <!-- Wishlist Icon (Heart) -->
-                    @if(\App\Models\Setting::isUserPanelEnabled())
+                    @if(\App\Models\Setting::isUserPanelEnabled()
+                        && (!Auth::check() || Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
                     <a href="{{ route('wishlist.index') }}" class="desktop-wishlist-btn" title="My Wishlist">
                         <i class="far fa-heart text-base"></i>
                     </a>
                     @endif
                     
                     @auth
-                        @if(Auth::user()->role !== 'admin')
+                        @if(Auth::user()->role !== 'admin'
+                            && (Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
                         {{-- Bell Icon Notification Dropdown --}}
                         <div class="relative" id="user-bell-wrapper">
                             <button id="user-bell-btn"
@@ -251,7 +253,8 @@
                                     <a href="{{ route('complaints.index') }}" class="theme-account-link flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
                                         <i class="fas fa-headset text-blue-400 w-4 text-sm"></i> Support Tickets
                                     </a>
-                                @elseif(Auth::user()->role !== 'user')
+                                @elseif(Auth::user()->role !== 'user'
+                                    && (Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
                                     <a href="{{ $accountHome }}" class="theme-account-link flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
                                         <i class="theme-account-icon fas fa-tachometer-alt w-4 text-sm"></i> Dashboard
                                     </a>
