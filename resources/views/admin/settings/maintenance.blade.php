@@ -59,6 +59,7 @@
             ],
         ],
     ];
+    $propertyControlGroup = array_shift($controlGroups);
 @endphp
 <div class="space-y-6 p-5 lg:p-7" x-data="{
     maintenance_mode: {{ $on('maintenance_mode') ? 'true' : 'false' }},
@@ -187,7 +188,34 @@
             </div>
             <p x-show="!broker_module_enabled" x-cloak class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700"><i class="fas fa-circle-info mr-1"></i>Admin Approval is not applicable while Broker Module is OFF.</p>
         </section>
-        
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4">
+                <h2 class="font-extrabold text-slate-900">{{ $propertyControlGroup['title'] }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ $propertyControlGroup['description'] }}</p>
+            </div>
+            <div class="grid gap-3 lg:grid-cols-2">
+                @foreach($propertyControlGroup['controls'] as [$key,$label,$description,$icon,$default])
+                    <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition">
+                        <span class="flex min-w-0 gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white admin-theme-text shadow-sm"><i class="fas {{ $icon }}"></i></span>
+                            <span>
+                                <span class="block text-sm font-bold text-slate-900">{{ $label }}</span>
+                                <span class="mt-0.5 block text-xs leading-5 text-slate-500">{{ $description }}</span>
+                            </span>
+                        </span>
+                        <span class="flex shrink-0 items-center gap-2">
+                            <input type="hidden" name="{{ $key }}" :value="{{ $key }} ? 1 : 0">
+                            <button type="button" role="switch" :aria-checked="{{ $key }}" :disabled="savingKey === '{{ $key }}'" @click="{{ $key }} = !{{ $key }}; $nextTick(() => saveSetting('{{ $key }}'))" class="toggle-btn" :class="{{ $key }} ? 'toggle-btn-active' : 'toggle-btn-inactive'">
+                                <span class="toggle-track" :class="{{ $key }} ? 'toggle-track-active' : 'toggle-track-inactive'"><span class="toggle-knob" :class="{{ $key }} ? 'toggle-knob-active' : 'toggle-knob-inactive'"></span></span>
+                                <span class="toggle-label" x-text="{{ $key }} ? 'ON' : 'OFF'"></span>
+                            </button>
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
