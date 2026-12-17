@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="bg-slate-50 py-8 md:py-10">
-    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 px-5 py-5 md:px-6">
                 <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-indigo-600">RoomNest policy</p>

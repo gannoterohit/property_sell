@@ -6,7 +6,7 @@
 @php $contentSection = $user->role === 'owner' ? 'owner-content' : ($user->role === 'broker' ? 'broker-content' : ($user->role === 'user' ? 'customer-content' : 'content')); @endphp
 @section($contentSection)
 @php $user = Auth::user(); @endphp
-<div class="account-container account-body max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+<div class="account-container account-body max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
     <!-- Header -->
     <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
         <div class="flex items-center gap-3">

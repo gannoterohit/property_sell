@@ -13,7 +13,7 @@
 
 @section('content')
 <div class="bg-slate-50 py-8 md:py-10">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
             <div>
                 <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-indigo-600">Support desk</p>

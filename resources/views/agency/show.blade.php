@@ -59,11 +59,18 @@
     }
 
     .ag-container {
-        max-width: 1180px;
+        width: 100%;
+        max-width: 1440px;
         margin: 0 auto;
         padding: 0 1rem;
         position: relative;
         z-index: 2;
+    }
+    @media (min-width: 1600px) {
+        .ag-container { max-width: 1600px; }
+    }
+    @media (max-width: 1366px) {
+        .ag-container { max-width: 1200px; }
     }
 
     /* Breadcrumbs */
@@ -858,12 +865,19 @@
     }
 
     .ag-sticky-container {
-        max-width: 1180px;
+        width: 100%;
+        max-width: 1440px;
         margin: 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+    }
+    @media (min-width: 1600px) {
+        .ag-sticky-container { max-width: 1600px; }
+    }
+    @media (max-width: 1366px) {
+        .ag-sticky-container { max-width: 1200px; }
     }
 
     .ag-sticky-info {

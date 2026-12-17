@@ -38,7 +38,7 @@
         <div class="absolute -left-20 bottom-0 w-80 h-80 rounded-full bg-blue-500/5 blur-3xl pointer-events-none"></div>
         <div class="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
-        <div class="max-w-6xl mx-auto relative z-10">
+        <div class="max-w-7xl mx-auto relative z-10">
             <!-- Breadcrumbs -->
             <div class="flex items-center gap-2 text-xs text-slate-400 mb-4 font-semibold">
                 <a href="{{ url('/') }}" class="hover:text-emerald-400 transition-colors">Home</a>
@@ -68,9 +68,9 @@
             </div>
 
             <!-- Compact Integrated Search Bar -->
-            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-2 sm:p-2.5 shadow-xl border border-white/20 text-slate-900 max-w-4xl">
-                <form method="GET" action="{{ route('colonies.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-left">
-                    <div class="sm:col-span-5 relative">
+            <div class="w-full bg-white/95 backdrop-blur-md rounded-2xl p-2 sm:p-2.5 shadow-xl border border-white/20 text-slate-900">
+                <form method="GET" action="{{ route('colonies.index') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-2 text-left">
+                    <div class="md:col-span-2 lg:col-span-5 relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
                             <i class="fas fa-magnifying-glass text-xs"></i>
                         </span>
@@ -79,7 +79,7 @@
                                class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all">
                     </div>
 
-                    <div class="sm:col-span-3">
+                    <div class="lg:col-span-3">
                         <select name="city" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all">
                             <option value="">All Cities</option>
                             @foreach($availableCities as $cityName)
@@ -90,7 +90,7 @@
                         </select>
                     </div>
 
-                    <div class="sm:col-span-2">
+                    <div class="lg:col-span-2">
                         <select name="project_type" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all">
                             <option value="">All Types</option>
                             <option value="plotted_development" {{ request('project_type') == 'plotted_development' ? 'selected' : '' }}>Open Plots</option>
@@ -100,7 +100,7 @@
                         </select>
                     </div>
 
-                    <div class="sm:col-span-2">
+                    <div class="md:col-span-2 lg:col-span-2">
                         <button type="submit" class="w-full h-full min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-md shadow-emerald-900/20">
                             <i class="fas fa-search text-[11px]"></i> Search
                         </button>
@@ -124,7 +124,7 @@
             @endif
 
             <!-- Marketplace Key Assurances Strip -->
-            <div class="mt-6 pt-5 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 text-xs shrink-0">
                         <i class="fas fa-certificate"></i>
@@ -169,9 +169,9 @@
     </section>
 
     <!-- ===== PROJECT TYPE CHIPS & REFINED FILTERS ===== -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
-        <div class="flex items-center justify-between gap-3 overflow-x-auto hide-scrollbar pb-2">
-            <div class="flex items-center gap-2 shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
+        <div class="flex flex-col gap-3 pb-2 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar">
                 <a href="{{ route('colonies.index', request()->except(['project_type', 'page'])) }}" 
                    class="px-4 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 {{ !request()->filled('project_type') ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:border-emerald-500 hover:text-emerald-800 shadow-2xs' }}">
                     All Projects ({{ $colonies->total() }})
@@ -199,16 +199,16 @@
             </div>
 
             <!-- Right: Budget Filter & Sort Selector -->
-            <div class="flex items-center gap-2.5 shrink-0 ml-auto">
+            <div class="flex w-full items-center gap-2.5 sm:w-auto lg:ml-auto">
                 <!-- Budget Filter Dropdown -->
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
                     <span class="text-xs font-bold text-slate-500 hidden sm:inline">Budget:</span>
                     <form method="GET" action="{{ route('colonies.index') }}" id="budgetForm" class="m-0">
                         @foreach(request()->except(['min_price', 'max_price', 'page']) as $k => $v)
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                         @endforeach
                         <select onchange="applyBudgetFilter(this.value)" 
-                                class="py-1.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-emerald-500 outline-none shadow-2xs cursor-pointer">
+                                class="w-full max-w-full py-1.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-emerald-500 outline-none shadow-2xs cursor-pointer sm:w-auto">
                             <option value="">All Budgets</option>
                             <option value="0-4000000" {{ (request('max_price') == '4000000' && !request('min_price')) ? 'selected' : '' }}>Under ₹40 Lakh</option>
                             <option value="4000000-8000000" {{ (request('min_price') == '4000000' && request('max_price') == '8000000') ? 'selected' : '' }}>₹40 L - ₹80 Lakh</option>
@@ -221,14 +221,14 @@
                 </div>
 
                 <!-- Sort By Selector -->
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
                     <span class="text-xs font-bold text-slate-500 hidden sm:inline">Sort:</span>
                     <form method="GET" action="{{ route('colonies.index') }}" id="sortForm" class="m-0">
                         @foreach(request()->except(['sort', 'page']) as $k => $v)
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                         @endforeach
                         <select name="sort" onchange="document.getElementById('sortForm').submit()" 
-                                class="py-1.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-emerald-500 outline-none shadow-2xs cursor-pointer">
+                                class="w-full max-w-full py-1.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-emerald-500 outline-none shadow-2xs cursor-pointer sm:w-auto">
                             <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>Latest Launched</option>
                             <option value="popular" {{ request('sort') == 'popular' ? 'selected' : '' }}>Most Viewed</option>
                             <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
@@ -241,9 +241,9 @@
     </div>
 
     <!-- ===== MAIN CONTENT CONTAINER ===== -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <!-- Results Summary Bar -->
-        <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="flex flex-col gap-2 mb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
                     Residential Projects
@@ -265,7 +265,7 @@
 
         @if($colonies->isEmpty())
             <!-- Empty state fallback -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center my-8 shadow-xs max-w-xl mx-auto">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 lg:p-12 text-center my-8 shadow-xs max-w-xl mx-auto">
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-4">
                     <i class="fas fa-map-location-dot"></i>
                 </div>
@@ -452,7 +452,7 @@
                             </div>
 
                             <!-- Card Footer: Price & Direct WhatsApp / Details CTAs -->
-                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col xl:flex-row xl:items-center xl:justify-between">
                                 <div class="min-w-0">
                                     <span class="text-[11px] text-slate-500 font-extrabold uppercase tracking-wider block leading-none mb-1">
                                         {{ $c->price_prefix ?: 'Starting Plot Price' }}

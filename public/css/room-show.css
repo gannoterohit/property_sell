@@ -56,7 +56,13 @@
 }
 
 .room-detail-page > .container {
-    max-width: 1240px !important;
+    max-width: 1440px !important;
+}
+@media (min-width: 1600px) {
+    .room-detail-page > .container { max-width: 1600px !important; }
+}
+@media (max-width: 1366px) {
+    .room-detail-page > .container { max-width: 1200px !important; }
 }
 
 .room-detail-page nav {

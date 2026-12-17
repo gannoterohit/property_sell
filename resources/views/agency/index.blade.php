@@ -14,9 +14,9 @@
        AGENCY DIRECTORY - ULTRA-MODERN PREMIUM DESIGN SYSTEM
        ======================================================== */
     :root {
-        --ag-primary: #059669;
-        --ag-primary-dark: #047857;
-        --ag-primary-light: #ecfdf5;
+        --ag-primary: var(--primary, var(--primary, #059669));
+        --ag-primary-dark: var(--primary-dark, var(--primary-dark, #047857));
+        --ag-primary-light: rgba(var(--primary-rgb, 16, 185, 129), 0.1);
         --ag-dark: #0f172a;
         --ag-slate: #1e293b;
         --ag-muted: #64748b;
@@ -35,9 +35,9 @@
     /* Executive Hero Header with Architectural Backdrop */
     .ag-hero {
         position: relative;
-        background: linear-gradient(135deg, #0b1329 0%, #0f172a 45%, #064e3b 100%);
+        background: linear-gradient(135deg, #0b1329 0%, #0f172a 50%, color-mix(in srgb, var(--primary, #064e3b) 25%, #0f172a) 100%);
         color: #ffffff;
-        padding: 3.25rem 1rem 4.5rem;
+        padding: 3.25rem 0 4.5rem;
         overflow: hidden;
     }
 
@@ -46,7 +46,7 @@
         position: absolute;
         inset: 0;
         background-image: 
-            radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.18) 0%, transparent 40%),
+            radial-gradient(circle at 15% 20%, rgba(var(--primary-rgb, 16, 185, 129), 0.18) 0%, transparent 40%),
             radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 45%);
         pointer-events: none;
     }
@@ -60,10 +60,64 @@
         pointer-events: none;
     }
 
+    .ag-hero-container,
+    .ag-content-container,
+    .ag-trust-container {
+        width: 100%;
+        max-width: 1600px !important;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 24px;
+        padding-right: 24px;
+        box-sizing: border-box;
+    }
+    @media (min-width: 1600px) {
+        .ag-hero-container,
+        .ag-content-container,
+        .ag-trust-container {
+            max-width: 1600px !important;
+            padding-left: 32px !important;
+            padding-right: 32px !important;
+        }
+    }
+    @media (min-width: 1241px) and (max-width: 1599px) {
+        .ag-hero-container,
+        .ag-content-container,
+        .ag-trust-container {
+            max-width: 1600px !important;
+            padding-left: 48px !important;
+            padding-right: 48px !important;
+        }
+    }
+    @media (min-width: 1024px) and (max-width: 1240px) {
+        .ag-hero-container,
+        .ag-content-container,
+        .ag-trust-container {
+            max-width: 100% !important;
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+        }
+    }
+    @media (max-width: 1023px) {
+        .ag-hero-container,
+        .ag-content-container,
+        .ag-trust-container {
+            max-width: 100% !important;
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
+    }
+    @media (max-width: 767px) {
+        .ag-hero-container,
+        .ag-content-container,
+        .ag-trust-container {
+            max-width: 100% !important;
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+        }
+    }
     .ag-hero-container {
         position: relative;
-        max-width: 1180px;
-        margin: 0 auto;
         z-index: 2;
     }
 
@@ -85,7 +139,7 @@
     }
 
     .ag-breadcrumbs a:hover {
-        color: #34d399;
+        color: var(--primary, #34d399);
     }
 
     .ag-breadcrumbs-sep {
@@ -102,7 +156,7 @@
         border-radius: 9999px;
         background: rgba(16, 185, 129, 0.15);
         border: 1px solid rgba(52, 211, 153, 0.35);
-        color: #34d399;
+        color: var(--primary, #34d399);
         font-size: 11.5px;
         font-weight: 800;
         letter-spacing: 0.04em;
@@ -115,7 +169,7 @@
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: #10b981;
+        background-color: var(--primary, #10b981);
         box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
         animation: ag-pulse 2s infinite;
     }
@@ -136,7 +190,7 @@
     }
 
     .ag-title-gradient {
-        background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #38bdf8 100%);
+        background: linear-gradient(135deg, var(--primary, #e9781c) 0%, var(--primary, #e9781c) 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
@@ -232,7 +286,7 @@
 
     .ag-input:focus {
         background: #ffffff;
-        border-color: #059669;
+        border-color: var(--primary, #059669);
         box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
     }
 
@@ -253,7 +307,7 @@
 
     .ag-select:focus {
         background: #ffffff;
-        border-color: #059669;
+        border-color: var(--primary, #059669);
         box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
     }
 
@@ -262,7 +316,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        background: linear-gradient(135deg, var(--primary, var(--primary, #059669)) 0%, var(--primary-dark, var(--primary-dark, #047857)) 100%);
         color: #ffffff;
         border: none;
         padding: 12px 24px;
@@ -276,7 +330,7 @@
     }
 
     .ag-btn-submit:hover {
-        background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+        background: linear-gradient(135deg, var(--primary-dark, var(--primary-dark, #047857)) 0%, var(--primary, var(--primary, #059669)) 100%);
         transform: translateY(-1px);
         box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4);
     }
@@ -336,23 +390,21 @@
     }
 
     .ag-city-pill:hover {
-        background: #ecfdf5;
+        background: rgba(var(--primary-rgb, 16, 185, 129), 0.1);
         border-color: #a7f3d0;
-        color: #047857;
+        color: var(--primary-dark, #047857);
     }
 
     .ag-city-pill.active {
-        background: #059669;
-        border-color: #059669;
+        background: var(--primary, #059669);
+        border-color: var(--primary, #059669);
         color: #ffffff;
         box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3);
     }
 
     /* Main Directory Content */
     .ag-content-container {
-        max-width: 1180px;
         margin: -1.5rem auto 3rem;
-        padding: 0 1rem;
         position: relative;
         z-index: 5;
     }
@@ -387,8 +439,8 @@
         font-weight: 800;
         padding: 3px 10px;
         border-radius: 9999px;
-        background: #ecfdf5;
-        color: #047857;
+        background: rgba(var(--primary-rgb, 16, 185, 129), 0.1);
+        color: var(--primary-dark, #047857);
         border: 1px solid #a7f3d0;
     }
 
@@ -454,7 +506,7 @@
         width: 68px;
         height: 68px;
         border-radius: 18px;
-        background: linear-gradient(135deg, #059669 0%, #0f172a 100%);
+        background: linear-gradient(135deg, var(--primary, var(--primary, #059669)) 0%, #0f172a 100%);
         color: #ffffff;
         font-size: 26px;
         font-weight: 900;
@@ -479,7 +531,7 @@
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background-color: #10b981;
+        background-color: var(--primary, #10b981);
         color: #ffffff;
         display: flex;
         align-items: center;
@@ -516,8 +568,8 @@
     }
 
     .ag-tag-kyc {
-        background: #ecfdf5;
-        color: #047857;
+        background: rgba(var(--primary-rgb, 16, 185, 129), 0.1);
+        color: var(--primary-dark, #047857);
         border: 1px solid #a7f3d0;
         padding: 2px 8px;
         border-radius: 6px;
@@ -556,7 +608,7 @@
     }
 
     .ag-title a:hover {
-        color: #059669;
+        color: var(--primary, #059669);
     }
 
     .ag-agent-line {
@@ -749,7 +801,7 @@
     }
 
     .ag-btn-portfolio:hover {
-        background: #059669;
+        background: var(--primary, #059669);
         transform: translateY(-1px);
     }
 
@@ -760,8 +812,8 @@
         gap: 6px;
         padding: 10px 14px;
         border-radius: 12px;
-        background: #ecfdf5;
-        color: #047857 !important;
+        background: rgba(var(--primary-rgb, 16, 185, 129), 0.1);
+        color: var(--primary-dark, #047857) !important;
         border: 1.5px solid #a7f3d0;
         font-size: 13px;
         font-weight: 800;
@@ -800,7 +852,7 @@
 
     /* Trust Feature Strip */
     .ag-trust-strip {
-        max-width: 1180px;
+        max-width: 1440px;
         margin: 3.5rem auto 2rem;
         padding: 0 1rem;
     }
@@ -898,7 +950,7 @@
                 <span style="color: #ffffff; font-weight: 700;">Verified Agencies Directory</span>
                 @if($activeCity)
                     <span class="ag-breadcrumbs-sep"><i class="fas fa-chevron-right"></i></span>
-                    <span style="color: #34d399; font-weight: 800;">{{ $activeCity }}</span>
+                    <span style="color: var(--primary, #34d399); font-weight: 800;">{{ $activeCity }}</span>
                 @endif
             </nav>
 
@@ -1158,7 +1210,7 @@
                                 <div class="ag-preview-header">
                                     <span><i class="fas fa-layer-group text-emerald-600 mr-1"></i> Featured Portfolio Showcase</span>
                                     @if($activeCount > 3)
-                                        <span style="font-size: 11px; color: #059669; font-weight: 700;">+{{ $activeCount - 3 }} more</span>
+                                        <span style="font-size: 11px; color: var(--primary, #059669); font-weight: 700;">+{{ $activeCount - 3 }} more</span>
                                     @endif
                                 </div>
 
@@ -1220,7 +1272,7 @@
         @else
             <!-- Elegant Empty State -->
             <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 24px; padding: 3.5rem 1.5rem; text-align: center; max-width: 520px; margin: 2rem auto; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);">
-                <div style="width: 64px; height: 64px; border-radius: 20px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; font-size: 28px;">
+                <div style="width: 64px; height: 64px; border-radius: 20px; background: rgba(var(--primary-rgb, 16, 185, 129), 0.1); color: var(--primary, #059669); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; font-size: 28px;">
                     <i class="fas fa-building-circle-xmark"></i>
                 </div>
                 <h3 style="font-size: 19px; font-weight: 900; color: #0f172a; margin: 0 0 8px;">No Verified Agencies Found</h3>
@@ -1240,7 +1292,7 @@
     <section class="ag-trust-strip">
         <div class="ag-trust-box">
             <div class="ag-trust-heading">
-                <span class="ag-pill-badge" style="background: #ecfdf5; border-color: #a7f3d0; color: #047857;">
+                <span class="ag-pill-badge" style="background: rgba(var(--primary-rgb, 16, 185, 129), 0.1); border-color: #a7f3d0; color: var(--primary-dark, #047857);">
                     <i class="fas fa-shield-halved"></i>
                     <span>Guaranteed Safe &amp; Direct</span>
                 </span>
@@ -1250,7 +1302,7 @@
 
             <div class="ag-trust-features-grid">
                 <div class="ag-trust-feature-col">
-                    <div class="ag-trust-icon-box" style="background: #ecfdf5; color: #059669;">
+                    <div class="ag-trust-icon-box" style="background: rgba(var(--primary-rgb, 16, 185, 129), 0.1); color: var(--primary, #059669);">
                         <i class="fas fa-shield-check"></i>
                     </div>
                     <h4>100% Identity &amp; RERA Verified</h4>

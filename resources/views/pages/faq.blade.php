@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="bg-slate-50 py-8 md:py-10">
-    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-6 text-center">
             <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-indigo-600">Help center</p>
             <h1 class="mt-2 text-2xl font-black text-slate-950 md:text-3xl">{{ $pageTitle ?? $title }}</h1>

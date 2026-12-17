@@ -4,7 +4,7 @@
 @section('description', 'Discover the latest trends in rental living, property management issues, and city guides.')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/blogs-index.css') }}">
+<link rel="stylesheet" href="{{ asset('css/blogs-index.css') }}?v={{ filemtime(public_path('css/blogs-index.css')) }}">
 @endpush
 
 @section('content')

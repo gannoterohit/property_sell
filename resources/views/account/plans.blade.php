@@ -29,7 +29,7 @@
 @endphp
 @section($contentSection)
 @php $user = Auth::user(); @endphp
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
     @if($activeSubscription)
         <div class="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
