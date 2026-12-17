@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Otp;
 use App\Models\User;
+use App\Support\ReferralReward;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
@@ -48,13 +49,6 @@ class OtpController extends Controller
             }
         }
 
-        if ($context !== 'register' && !\App\Models\Setting::isLoginEnabled()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Login is temporarily unavailable.'
-            ], 503);
-        }
-
         // Lookup user
         $existingUser = $this->otpAuthService->findUser($email, $phone);
 
@@ -76,13 +70,6 @@ class OtpController extends Controller
                 'message' => 'This account is already registered. Please login instead.'
             ], 422);
         }
-        if ($context === 'register' && !\App\Models\Setting::isEnabled('registration_enabled', true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'New registrations are temporarily paused by administrator.'
-            ], 403);
-        }
-
         if ($existingUser && $existingUser->is_blocked) {
             return response()->json(['success' => false, 'message' => 'Your account has been blocked.'], 403);
         }
@@ -107,10 +94,6 @@ class OtpController extends Controller
      */
     public function verifyLoginOtp(Request $request)
     {
-        if (!\App\Models\Setting::isLoginEnabled()) {
-            return response()->json(['success' => false, 'message' => 'Login is temporarily unavailable.'], 503);
-        }
-
         $validator = Validator::make($request->all(), [
             'email'      => 'nullable|email',
             'phone'      => 'nullable|string',
@@ -268,9 +251,17 @@ class OtpController extends Controller
             $referrer = User::where('referral_code', $referralCode)->first();
             if ($referrer) {
                 $referredBy = $referrer->id;
-                $referrer->increment('free_unlocks', 1);
-                $initialFreeUnlocks = 1;
-                \App\Services\NotificationService::notifyReferralBonusReceived($referrer, 1, 'A new user registered using your referral code');
+                $referrerReward = ReferralReward::forReferrer();
+                $initialFreeUnlocks = ReferralReward::forNewUser();
+
+                if ($referrerReward > 0) {
+                    $referrer->increment('free_unlocks', $referrerReward);
+                    \App\Services\NotificationService::notifyReferralBonusReceived(
+                        $referrer,
+                        $referrerReward,
+                        'A new user registered using your referral code'
+                    );
+                }
             }
         }
 
@@ -282,7 +273,6 @@ class OtpController extends Controller
             'password'          => Hash::make(Str::random(64)),
             'email_verified_at' => now(),
             'referred_by_id'    => $referredBy,
-            'wallet'            => 0,
             'free_unlocks'      => $initialFreeUnlocks,
         ];
 

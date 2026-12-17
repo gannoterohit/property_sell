@@ -1159,27 +1159,37 @@ class ApiRoomController extends BaseApiController
             return $this->sendError('Property not found or unavailable.', [], 404);
         }
 
+        $user = $request->user('sanctum');
+        if ($user && ((int) $user->id === (int) $room->user_id || (int) $user->id === (int) $room->broker_id)) {
+            return $this->sendError('You cannot enquire about your own property.', [], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'enquiry_type'        => 'required|in:general,site_visit,loan_assistance,offer_price,contact_unlock',
+            'name'                => $user ? 'nullable|string|max:100' : 'required|string|max:100',
+            'phone'               => $user ? 'nullable|string|regex:/^[6-9]\d{9}$/' : ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
+            'email'               => 'nullable|email|max:150',
             'preferred_date'      => 'nullable|date|after_or_equal:today',
             'preferred_time_slot' => 'nullable|string|max:50',
             'offer_amount'        => 'nullable|numeric|min:1',
             'need_home_loan'      => 'nullable|boolean',
             'message'             => 'nullable|string|max:1000',
+        ], [
+            'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
         if ($validator->fails()) {
             return $this->sendError('Please check your input.', $validator->errors(), 422);
         }
 
-        $user = Auth::user();
-
-        $enquiry = Enquiry::firstOrNew([
-            'user_id' => $user->id,
-            'room_id' => $room->id,
-        ]);
+        $enquiry = $user
+            ? Enquiry::firstOrNew(['user_id' => $user->id, 'room_id' => $room->id])
+            : new Enquiry(['user_id' => null, 'room_id' => $room->id]);
         $enquiry->fill([
             'enquiry_type'        => $request->input('enquiry_type'),
+            'guest_name'          => $user ? null : $request->input('name'),
+            'guest_phone'         => $user ? null : $request->input('phone'),
+            'guest_email'         => $user ? null : $request->input('email'),
             'preferred_date'      => $request->input('preferred_date'),
             'preferred_time_slot' => $request->input('preferred_time_slot'),
             'offer_amount'        => $request->input('offer_amount'),

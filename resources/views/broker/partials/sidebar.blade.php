@@ -40,6 +40,9 @@
     if (!\App\Models\Setting::isColoniesEnabled()) {
         unset($navGroups['colonies']);
     }
+    if (!\App\Models\Setting::areNewListingsEnabled()) {
+        $navGroups['listings']['items'] = array_values(array_filter($navGroups['listings']['items'], fn($i) => $i['route'] !== 'agent.rooms.create'));
+    }
 @endphp
 
 @once

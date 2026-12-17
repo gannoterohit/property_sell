@@ -1141,7 +1141,7 @@
                                 @endif
                             @endif
 
-                            @if(\App\Models\Setting::isPropertyEnquiryEnabled() && (!auth()->check() || auth()->id() !== $room->user_id))
+                            @if(\App\Models\Setting::isPropertyEnquiryEnabled() && (!auth()->check() || (auth()->id() !== $room->user_id && auth()->id() !== $room->broker_id)))
                                 <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-col gap-2">
                                     <button type="button" onclick="openLeadModal('site_visit')"
                                             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-indigo-600 text-indigo-700 bg-indigo-50/60 hover:bg-indigo-600 hover:text-white font-bold text-xs transition duration-200 shadow-sm cursor-pointer">

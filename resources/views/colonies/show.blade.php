@@ -1273,13 +1273,13 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     @auth
                         @if(auth()->user()->isBroker())
-                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
+                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                             <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs transition">
                                 <i class="fas fa-plus"></i> List Unit Here
                             </a>
                             @endif
                         @else
-                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
+                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                             <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition">
                                 <i class="fas fa-plus"></i> List Unit Here
                             </a>
@@ -1372,21 +1372,23 @@
                     <h3 class="text-sm font-black text-slate-800">Be the first to list a property in {{ $colony->name }}!</h3>
                     <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Are you a property owner or investor{{ $brokerModuleEnabled ? ' or authorized broker' : '' }} with plots or flats here? Connect your property to this township to gain verified visibility.</p>
                     <div class="mt-4">
-                        @auth
-                            @if(auth()->user()->isBroker())
-                                <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
-                                    <i class="fas fa-plus"></i> List Your Unit in this Colony
-                                </a>
+                        @if(\App\Models\Setting::areNewListingsEnabled())
+                            @auth
+                                @if(auth()->user()->isBroker())
+                                    <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+                                        <i class="fas fa-plus"></i> List Your Unit in this Colony
+                                    </a>
+                                @else
+                                    <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+                                        <i class="fas fa-plus"></i> List Your Unit in this Colony
+                                    </a>
+                                @endif
                             @else
-                                <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
-                                    <i class="fas fa-plus"></i> List Your Unit in this Colony
+                                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
+                                    <i class="fas fa-arrow-right-to-bracket"></i> Login to List Property in this Colony
                                 </a>
-                            @endif
-                        @else
-                            <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
-                                <i class="fas fa-arrow-right-to-bracket"></i> Login to List Property in this Colony
-                            </a>
-                        @endauth
+                            @endauth
+                        @endif
                     </div>
                 </div>
             @endif

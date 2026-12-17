@@ -144,10 +144,13 @@ class BrokerDashboardController extends Controller
                     $uq->where('name', 'like', "%{$search}%")
                        ->orWhere('phone', 'like', "%{$search}%")
                        ->orWhere('email', 'like', "%{$search}%");
-                })->orWhereHas('room', function ($rq) use ($search) {
-                    $rq->where('title', 'like', "%{$search}%")
-                       ->orWhere('city', 'like', "%{$search}%");
-                });
+                })->orWhere('guest_name', 'like', "%{$search}%")
+                    ->orWhere('guest_phone', 'like', "%{$search}%")
+                    ->orWhere('guest_email', 'like', "%{$search}%")
+                    ->orWhereHas('room', function ($rq) use ($search) {
+                        $rq->where('title', 'like', "%{$search}%")
+                           ->orWhere('city', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -163,7 +166,10 @@ class BrokerDashboardController extends Controller
                         $uq->where('name', 'like', "%{$search}%")
                            ->orWhere('phone', 'like', "%{$search}%")
                            ->orWhere('email', 'like', "%{$search}%");
-                    })->orWhereHas('room', function ($rq) use ($search) {
+                    })->orWhere('guest_name', 'like', "%{$search}%")
+                        ->orWhere('guest_phone', 'like', "%{$search}%")
+                        ->orWhere('guest_email', 'like', "%{$search}%")
+                        ->orWhereHas('room', function ($rq) use ($search) {
                         $rq->where('title', 'like', "%{$search}%")
                            ->orWhere('city', 'like', "%{$search}%");
                     });
@@ -194,7 +200,10 @@ class BrokerDashboardController extends Controller
                         $uq->where('name', 'like', "%{$search}%")
                            ->orWhere('phone', 'like', "%{$search}%")
                            ->orWhere('email', 'like', "%{$search}%");
-                    })->orWhereHas('room', function ($rq) use ($search) {
+                    })->orWhere('guest_name', 'like', "%{$search}%")
+                        ->orWhere('guest_phone', 'like', "%{$search}%")
+                        ->orWhere('guest_email', 'like', "%{$search}%")
+                        ->orWhereHas('room', function ($rq) use ($search) {
                         $rq->where('title', 'like', "%{$search}%")
                            ->orWhere('city', 'like', "%{$search}%");
                     });

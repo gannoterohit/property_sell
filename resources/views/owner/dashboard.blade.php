@@ -18,7 +18,7 @@
                     ['Featured', $featuredRooms ?? 0, 'fa-star', 'bg-purple-50 text-purple-600', route('owner.rooms')],
                 ];
                 if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
-                    $dashboardStats[] = ['Wallet points', number_format($user->wallet ?? 0), 'fa-wallet', 'bg-sky-50 text-sky-600', route('wallet')];
+                    $dashboardStats[] = ['Wallet balance', '₹' . number_format((float) ($user->wallet_balance ?? 0), 2), 'fa-wallet', 'bg-sky-50 text-sky-600', route('wallet')];
                 }
             @endphp
             <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-6" aria-label="Dashboard statistics">
@@ -117,7 +117,9 @@
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><i class="fas fa-bolt text-amber-300"></i></span>
                         <h2 class="mt-4 font-bold">Quick actions</h2>
                         <div class="mt-4 space-y-2">
-                            <a href="{{ route('owner.rooms.create') }}" class="owner-quick-primary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold"><span><i class="fas fa-plus mr-2 text-indigo-600"></i>Add a property</span><i class="fas fa-arrow-right text-xs"></i></a>
+                            @if(\App\Models\Setting::areNewListingsEnabled())
+                                <a href="{{ route('owner.rooms.create') }}" class="owner-quick-primary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold"><span><i class="fas fa-plus mr-2 text-indigo-600"></i>Add a property</span><i class="fas fa-arrow-right text-xs"></i></a>
+                            @endif
                             <a href="{{ route('owner.plans') }}" class="owner-quick-secondary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"><span><i class="fas fa-tags mr-2"></i>Listing plans</span><i class="fas fa-arrow-right text-xs"></i></a>
                         </div>
                     </div>

@@ -20,20 +20,10 @@
             ],
         ],
         [
-            'title' => 'Account & website access',
-            'description' => 'Control sign-up, login, and public browsing separately.',
-            'controls' => [
-                ['registration_enabled', 'New registrations', 'Allow new customer and member accounts. Owner sign-up also requires Owner Module to be ON.', 'fa-user-plus', '1'],
-                ['login_enabled', 'Login', 'Allow users to start new login sessions. Existing sessions remain active.', 'fa-right-to-bracket', '1'],
-                ['guest_access_enabled', 'Guest browsing', 'Allow visitors who are not signed in to browse public pages.', 'fa-user', '1'],
-            ],
-        ],
-        [
             'title' => 'Listings & enquiries',
-            'description' => 'Control whether listings can be submitted, displayed, and contacted.',
+            'description' => 'Control new property posts and enquiries. Existing listings stay visible.',
             'controls' => [
                 ['new_listings_enabled', 'New listing submissions', 'Allow owners and brokers to submit new properties. Existing listings are not deleted.', 'fa-building-circle-arrow-right', '1'],
-                ['property_listing_enabled', 'Property listing system', 'Keep the property listing and browsing system available.', 'fa-building', '1'],
                 ['property_enquiry_enabled', 'Property enquiries', 'Allow users and guests to send property enquiries.', 'fa-comments', '1'],
             ],
         ],
@@ -49,23 +39,20 @@
         ],
         [
             'title' => 'Platform features',
-            'description' => 'Enable or pause optional user engagement features.',
+            'description' => 'Independent controls: Referral = free unlocks | Wallet = cash | Promo Codes = discounts.',
             'controls' => [
-                ['referral_enabled', 'Referral System', 'Allow users to refer friends and earn free contact unlocks.', 'fa-share-nodes', '1'],
-                ['wallet_enabled', 'Wallet System', 'Allow users to hold wallet balance and view transaction logs.', 'fa-wallet', '1'],
-                ['promo_enabled', 'Promo Codes', 'Allow users to apply discount coupons during checkout.', 'fa-ticket', '1'],
+                ['referral_enabled', 'Referral System', 'ON: gives configured free unlocks after signup. OFF: pauses new rewards; earned unlocks stay.', 'fa-share-nodes', '1'],
+                ['wallet_enabled', 'Wallet System', 'ON: use cash balance and view history. OFF: pauses Wallet; balance stays safe.', 'fa-wallet', '1'],
+                ['promo_enabled', 'Promo Codes', 'ON: discounts eligible checkouts. OFF: codes pause; saved offers stay. Popups are separate.', 'fa-ticket', '1'],
             ],
         ],
     ];
     $propertyControlGroup = array_shift($controlGroups);
+    $platformFeatureGroup = array_pop($controlGroups);
 @endphp
 <div class="space-y-6 p-5 lg:p-7" x-data="{
     maintenance_mode: {{ $on('maintenance_mode') ? 'true' : 'false' }},
-    registration_enabled: {{ $on('registration_enabled', '1') ? 'true' : 'false' }},
-    login_enabled: {{ $on('login_enabled', '1') ? 'true' : 'false' }},
-    guest_access_enabled: {{ $on('guest_access_enabled', '1') ? 'true' : 'false' }},
     new_listings_enabled: {{ $on('new_listings_enabled', '1') ? 'true' : 'false' }},
-    property_listing_enabled: {{ $on('property_listing_enabled', '1') ? 'true' : 'false' }},
     property_enquiry_enabled: {{ $on('property_enquiry_enabled', '1') ? 'true' : 'false' }},
     contact_unlock_enabled: {{ $on('contact_unlock_enabled', '1') ? 'true' : 'false' }},
     subscription_enabled: {{ $on('subscription_enabled', '1') ? 'true' : 'false' }},
@@ -86,14 +73,15 @@
     saveError: false,
     saveUrl: @js(route('admin.maintenance.update')),
     csrfToken: @js(csrf_token()),
-    async saveSetting(key) {
+    async saveSetting(key, value = null) {
+        const isToggle = value === null;
         this.savingKey = key;
         this.saveMessage = 'Saving...';
         this.saveError = false;
 
         const body = new FormData();
         body.append('_token', this.csrfToken);
-        body.append(key, this[key] ? '1' : '0');
+        body.append(key, isToggle ? (this[key] ? '1' : '0') : value);
 
         try {
             const response = await fetch(this.saveUrl, {
@@ -118,7 +106,7 @@
             this.saveMessage = 'Saved';
             window.setTimeout(() => { if (this.saveMessage === 'Saved') this.saveMessage = ''; }, 1800);
         } catch (error) {
-            this[key] = !this[key];
+            if (isToggle) this[key] = !this[key];
             this.saveError = true;
             this.saveMessage = error.message || 'Setting could not be updated.';
         } finally {
@@ -146,7 +134,7 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-4">
                 <h2 class="font-extrabold text-slate-900">Member modules</h2>
-                <p class="mt-1 text-sm text-slate-500">These master switches control member registration, login, dashboards and module operations.</p>
+                <p class="mt-1 text-sm text-slate-500">Enable or pause owner, user, and broker workspaces.</p>
             </div>
             <div class="grid gap-3 lg:grid-cols-2">
                 @foreach([
@@ -209,6 +197,60 @@
                         </span>
                     </div>
                 @endforeach
+            </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="mb-4">
+                <h2 class="font-extrabold text-slate-900">{{ $platformFeatureGroup['title'] }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ $platformFeatureGroup['description'] }}</p>
+            </div>
+            <div class="grid gap-3 lg:grid-cols-2">
+                @foreach($platformFeatureGroup['controls'] as [$key,$label,$description,$icon,$default])
+                    <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition">
+                        <span class="flex min-w-0 gap-3">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white admin-theme-text shadow-sm"><i class="fas {{ $icon }}"></i></span>
+                            <span>
+                                <span class="block text-sm font-bold text-slate-900">{{ $label }}</span>
+                                <span class="mt-0.5 block text-xs leading-5 text-slate-500">{{ $description }}</span>
+                            </span>
+                        </span>
+                        <span class="flex shrink-0 items-center gap-2">
+                            <input type="hidden" name="{{ $key }}" :value="{{ $key }} ? 1 : 0">
+                            <button type="button" role="switch" :aria-checked="{{ $key }}" :disabled="savingKey === '{{ $key }}'" @click="{{ $key }} = !{{ $key }}; $nextTick(() => saveSetting('{{ $key }}'))" class="toggle-btn" :class="{{ $key }} ? 'toggle-btn-active' : 'toggle-btn-inactive'">
+                                <span class="toggle-track" :class="{{ $key }} ? 'toggle-track-active' : 'toggle-track-inactive'"><span class="toggle-knob" :class="{{ $key }} ? 'toggle-knob-active' : 'toggle-knob-inactive'"></span></span>
+                                <span class="toggle-label" x-text="{{ $key }} ? 'ON' : 'OFF'"></span>
+                            </button>
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+            <div class="mt-5 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2">
+                <label class="block rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <span class="block text-sm font-bold text-slate-900">Referrer reward</span>
+                    <span class="mt-1 block text-xs text-slate-500">Unlocks for the person who shared the link. 0 = no reward.</span>
+                    <span class="mt-3 flex items-center gap-2">
+                        <input type="number" min="0" max="20" step="1" required
+                            value="{{ \App\Models\Setting::get('referral_referrer_unlocks', 1) }}"
+                            :disabled="savingKey === 'referral_referrer_unlocks'"
+                            @change="saveSetting('referral_referrer_unlocks', $event.target.value)"
+                            class="w-24 rounded-lg border-slate-200 bg-white px-3 py-2 text-sm font-bold">
+                        <span class="text-xs font-semibold text-slate-500">unlocks per signup</span>
+                    </span>
+                </label>
+                <label class="block rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <span class="block text-sm font-bold text-slate-900">New user reward</span>
+                    <span class="mt-1 block text-xs text-slate-500">Unlocks for the friend who signs up. 0 = no reward.</span>
+                    <span class="mt-3 flex items-center gap-2">
+                        <input type="number" min="0" max="20" step="1" required
+                            value="{{ \App\Models\Setting::get('referral_joiner_unlocks', 1) }}"
+                            :disabled="savingKey === 'referral_joiner_unlocks'"
+                            @change="saveSetting('referral_joiner_unlocks', $event.target.value)"
+                            class="w-24 rounded-lg border-slate-200 bg-white px-3 py-2 text-sm font-bold">
+                        <span class="text-xs font-semibold text-slate-500">unlocks per signup</span>
+                    </span>
+                </label>
+                <p class="text-xs text-slate-500 sm:col-span-2">Set each reward from 0–20. Changes affect future signups only.</p>
             </div>
         </section>
 

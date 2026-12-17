@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\ReferralReward;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,8 +19,13 @@ class ReferralController extends Controller
         // Store the referral code in the session for 30 days
         session(['referral_code' => $code]);
 
-        // Redirect to homepage or registration
-        return redirect()->route('home')->with('info', 'Welcome! You have been referred by a friend. Register now to get 1 Free Contact Unlock!');
+        $joinerReward = ReferralReward::forNewUser();
+        $unlockLabel = $joinerReward === 1 ? 'unlock' : 'unlocks';
+        $message = $joinerReward > 0
+            ? "Welcome! Register with this referral to get {$joinerReward} free contact {$unlockLabel}."
+            : 'Welcome! You have been referred by a friend.';
+
+        return redirect()->route('home')->with('info', $message);
     }
 
     /**
@@ -41,7 +47,15 @@ class ReferralController extends Controller
 
         $referrals = User::where('referred_by_id', $user->id)->latest()->get();
         $referralLink = route('referral.track', ['code' => $user->referral_code]);
+        $referrerRewardUnlocks = ReferralReward::forReferrer();
+        $joinerRewardUnlocks = ReferralReward::forNewUser();
 
-        return view('account.referral', compact('user', 'referrals', 'referralLink'));
+        return view('account.referral', compact(
+            'user',
+            'referrals',
+            'referralLink',
+            'referrerRewardUnlocks',
+            'joinerRewardUnlocks'
+        ));
     }
 }

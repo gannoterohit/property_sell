@@ -59,7 +59,6 @@ class ApiOwnerController extends BaseApiController
 
         if (Setting::isEnabled('wallet_enabled', true)) {
             $data['wallet'] = [
-                'points'          => (float) ($user->wallet ?? 0),
                 'balance'         => (float) ($user->wallet_balance ?? 0),
             ];
         }
@@ -69,32 +68,26 @@ class ApiOwnerController extends BaseApiController
 
 
     /**
-     * Owner's enquiry/unlock history
+     * Owner's property enquiries and contact-unlock history
      */
     public function enquiries(Request $request)
     {
         $roomIds = Room::where('user_id', Auth::id())->pluck('id');
 
         $enquiries = Enquiry::whereIn('room_id', $roomIds)
-            ->where('unlocked', true)
-            ->whereNotNull('unlocked_at')
             ->with([
-                'user:id,name',
+                'user:id,name,phone,email',
                 'room:id,title,slug,city,status,user_id,photo,photos',
                 'payment:id,amount,gateway,status',
             ])
-            ->latest('unlocked_at')
+            ->latest()
             ->paginate($request->get('limit', 15));
 
         $todayCount = Enquiry::whereIn('room_id', $roomIds)
-            ->where('unlocked', true)
-            ->whereNotNull('unlocked_at')
-            ->whereDate('unlocked_at', today())
+            ->whereDate('created_at', today())
             ->count();
 
         $distinctRooms = Enquiry::whereIn('room_id', $roomIds)
-            ->where('unlocked', true)
-            ->whereNotNull('unlocked_at')
             ->distinct('room_id')
             ->count('room_id');
 

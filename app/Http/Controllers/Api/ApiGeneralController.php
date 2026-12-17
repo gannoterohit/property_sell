@@ -16,6 +16,7 @@ use App\Models\PropertyCategory;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ReferralReward;
 use App\Services\CityOperations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -322,13 +323,17 @@ class ApiGeneralController extends BaseApiController
             return $this->sendError('Invalid or expired referral code.', [], 404);
         }
 
-        $joinReward = (int) Setting::get('join_reward', 5);
+        $joinReward = ReferralReward::forNewUser();
+        $rewardLabel = $joinReward === 1 ? 'free contact unlock' : 'free contact unlocks';
+        $message = $joinReward > 0
+            ? "Register with this code to receive {$joinReward} {$rewardLabel}!"
+            : 'This referral code is valid, but no joining unlock reward is currently configured.';
 
         return $this->sendSuccess([
             'code'          => $code,
             'referrer_name' => $referrer->name,
             'join_reward'   => $joinReward,
-            'message'       => "Register with this code to receive {$joinReward} bonus points!",
+            'message'       => $message,
         ], 'Referral code is valid');
     }
 

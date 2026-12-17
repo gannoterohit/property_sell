@@ -126,7 +126,7 @@
                     <span class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><i class="fas fa-wallet text-xs"></i></span>
                     <div>
                         <p class="font-semibold text-slate-800">Available Balance</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Can be used as direct currency. Top it up or earn promotional credits. Selected during checkout as "Wallet Balance" payment option.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Use this cash balance for eligible payments by selecting "Wallet Balance" at checkout. Referral unlock credits are separate.</p>
                     </div>
                 </div>
                 @endif

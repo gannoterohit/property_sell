@@ -8,21 +8,25 @@
 @php $contentSection = Auth::user()->role === 'owner' ? 'owner-content' : (Auth::user()->role === 'broker' ? 'broker-content' : (Auth::user()->role === 'user' ? 'customer-content' : 'content')); @endphp
 @section($contentSection)
 @php $user = Auth::user(); @endphp
+@php
+    $referrerRewardLabel = \Illuminate\Support\Str::plural('free contact unlock', $referrerRewardUnlocks);
+    $joinerRewardLabel = \Illuminate\Support\Str::plural('free contact unlock', $joinerRewardUnlocks);
+@endphp
 <div class="account-container account-body">
     <section class="referral-hero">
         <div class="referral-copy">
-            <span><i class="fas fa-bolt"></i> 1 Referral = 1 Free Unlock</span>
+            <span><i class="fas fa-bolt"></i> Configured rewards for every successful referral</span>
             <h2>Share {{ \App\Models\Setting::get('website_name', 'ApnaNest') }}.<br>Unlock Contacts Free.</h2>
-            <p>Your friend receives 1 Free Contact Unlock joining bonus, and you receive 1 Free Contact Unlock after they sign up.</p>
+            <p>After your friend registers and verifies by OTP, you receive {{ $referrerRewardUnlocks }} {{ $referrerRewardLabel }}, and your friend receives {{ $joinerRewardUnlocks }} {{ $joinerRewardLabel }}.</p>
             <div class="reward-pair">
                 <div>
                     <small>Your reward</small>
-                    <strong>+1 Free Unlock</strong>
+                    <strong>+{{ $referrerRewardUnlocks }} {{ ucfirst($referrerRewardLabel) }}</strong>
                 </div>
                 <i class="fas fa-arrow-right"></i>
                 <div>
                     <small>Friend receives</small>
-                    <strong>+1 Free Unlock</strong>
+                    <strong>+{{ $joinerRewardUnlocks }} {{ ucfirst($joinerRewardLabel) }}</strong>
                 </div>
             </div>
         </div>
@@ -35,7 +39,7 @@
                 </button>
             </div>
             <p id="copy-status" aria-live="polite"></p>
-            <a href="https://wa.me/?text={{ urlencode('Join ' . \App\Models\Setting::get('website_name', 'ApnaNest') . ' using my referral link and get 1 Free Contact Unlock to connect with home owners: ' . $referralLink) }}" target="_blank" rel="noopener">
+            <a href="https://wa.me/?text={{ urlencode('Join ' . \App\Models\Setting::get('website_name', 'ApnaNest') . ' using my referral link and get ' . $joinerRewardUnlocks . ' ' . $joinerRewardLabel . ' to connect with home owners: ' . $referralLink) }}" target="_blank" rel="noopener">
                 <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp
             </a>
         </div>
@@ -45,7 +49,7 @@
         @foreach([
             ['Available Free Unlocks', number_format((int)($user->free_unlocks??0)), 'fa-key', 'indigo'],
             ['Friends joined', $referrals->count(), 'fa-user-group', 'green'],
-            ['Total Earned Unlocks', $referrals->count(), 'fa-gift', 'blue']
+            ['Reward per signup', $referrerRewardUnlocks . ' ' . $referrerRewardLabel, 'fa-gift', 'blue']
         ] as $stat)
             <article>
                 <span class="{{ $stat[3] }} bg-{{ $stat[3] }}-50 text-{{ $stat[3] }}-600">
@@ -76,7 +80,7 @@
                             <strong>{{ $referral->name }}</strong>
                             <small>Joined {{ $referral->created_at->format('d M Y') }}</small>
                         </div>
-                        <b>+1 Free Unlock</b>
+                        <b>Joined using your referral</b>
                     </div>
                 @empty
                     <div class="account-empty">
@@ -114,7 +118,7 @@
                     <b>3</b>
                     <span>
                         <strong>Get rewarded</strong>
-                        <small>You both get 1 Free Contact Unlock immediately.</small>
+                        <small>After OTP verification, you get {{ $referrerRewardUnlocks }} {{ $referrerRewardLabel }} and your friend gets {{ $joinerRewardUnlocks }} {{ $joinerRewardLabel }}.</small>
                     </span>
                 </li>
             </ol>

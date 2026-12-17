@@ -43,11 +43,7 @@ class ApiSettingsController extends BaseApiController
             ],
             'module_availability' => [
                 'maintenance_mode' => filter_var(Setting::get('maintenance_mode', '0'), FILTER_VALIDATE_BOOLEAN),
-                'registration_enabled' => filter_var(Setting::get('registration_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
-                'login_enabled' => filter_var(Setting::get('login_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
-                'guest_access_enabled' => filter_var(Setting::get('guest_access_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'new_listings_enabled' => filter_var(Setting::get('new_listings_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
-                'property_listing_enabled' => filter_var(Setting::get('property_listing_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'property_enquiry_enabled' => filter_var(Setting::get('property_enquiry_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'contact_unlock_enabled' => Setting::isContactUnlockEnabled(),
                 'subscription_enabled' => Setting::isSubscriptionEnabled(),

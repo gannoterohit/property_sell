@@ -14,7 +14,6 @@ class BusinessSettingsController extends Controller
     private const TAB_FIELDS = [
         'general' => [
             'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled',
-            'login_enabled', 'guest_access_enabled', 'property_listing_enabled',
             'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
         ],
         'fees' => [
@@ -105,6 +104,8 @@ class BusinessSettingsController extends Controller
             'maintenance_title' => ['nullable', 'string', 'max:120'],
             'maintenance_message' => ['nullable', 'string', 'max:500'],
             'maintenance_reopening_at' => ['nullable', 'date'],
+            'referral_referrer_unlocks' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'referral_joiner_unlocks' => ['nullable', 'integer', 'min:0', 'max:20'],
         ]);
 
         foreach ($data as $key => $value) {
@@ -115,8 +116,8 @@ class BusinessSettingsController extends Controller
         }
 
         $booleanKeys = [
-            'maintenance_mode', 'registration_enabled', 'login_enabled', 'guest_access_enabled', 'new_listings_enabled',
-            'property_listing_enabled', 'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
+            'maintenance_mode', 'new_listings_enabled',
+            'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
             'payments_enabled', 'owner_module_enabled', 'user_panel_enabled', 'mobile_api_enabled',
             'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled',
             'referral_enabled', 'wallet_enabled', 'promo_enabled',
@@ -159,9 +160,6 @@ class BusinessSettingsController extends Controller
             'module_rent_enabled' => ['nullable', 'boolean'],
             'module_sell_enabled' => ['nullable', 'boolean'],
             'module_colonies_enabled' => ['nullable', 'boolean'],
-            'login_enabled' => ['nullable', 'boolean'],
-            'guest_access_enabled' => ['nullable', 'boolean'],
-            'property_listing_enabled' => ['nullable', 'boolean'],
             'property_enquiry_enabled' => ['nullable', 'boolean'],
             'contact_unlock_enabled' => ['nullable', 'boolean'],
             'subscription_enabled' => ['nullable', 'boolean'],
@@ -314,9 +312,6 @@ class BusinessSettingsController extends Controller
             'module_rent_enabled',
             'module_sell_enabled',
             'module_colonies_enabled',
-            'login_enabled',
-            'guest_access_enabled',
-            'property_listing_enabled',
             'property_enquiry_enabled',
             'contact_unlock_enabled',
             'subscription_enabled',

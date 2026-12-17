@@ -276,14 +276,14 @@
                         
                         <!-- Post Property Button for Logged In -->
                         @if(Auth::user()->role === 'owner')
-                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
+                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                             <a href="{{ route('owner.rooms.create') }}"
                                class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-plus text-xs"></i> Post Property
                             </a>
                             @endif
                         @elseif(Auth::user()->role === 'broker')
-                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
+                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                             <a href="{{ route('agent.properties.create') }}"
                                class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-plus text-xs"></i> Post Property
@@ -292,17 +292,13 @@
                         @endif
                     @else
                         <!-- Guest Actions -->
-                        @if(\App\Models\Setting::isLoginEnabled())
                         <button type="button" data-auth-trigger="login" class="nav-btn-login">
                             Login
                         </button>
-                        @endif
-                        @if(\App\Models\Setting::isEnabled('registration_enabled', true))
                         <a href="{{ route('register') }}" class="nav-btn-signup">
                             Sign Up
                         </a>
-                        @endif
-                        @if(\App\Models\Setting::isPropertyListingEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
+                        @if(\App\Models\Setting::areNewListingsEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
                         <a href="{{ route('register') }}?role=owner" class="nav-btn-post">
                             Post Property
                         </a>

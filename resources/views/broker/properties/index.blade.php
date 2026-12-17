@@ -15,14 +15,16 @@
             <h2 class="agent-page-header-title">Your Properties</h2>
             <p class="agent-page-header-sub">Manage your listings, pricing, and availability.</p>
         </div>
-        @if(Auth::user()->isBrokerApproved())
-            <a href="{{ route('agent.rooms.create') }}" class="agent-page-header-action">
-                <i class="fas fa-plus"></i> Add Property
-            </a>
-        @else
-            <button type="button" onclick="alert('Aapka broker account abhi verification me pending hai. Admin approval milne ke baad hi aap nayi property add kar sakte hain.');" class="agent-page-header-action opacity-60 cursor-not-allowed bg-slate-200 text-slate-600 border border-slate-300 hover:bg-slate-200 shadow-none" title="Account Pending Approval">
-                <i class="fas fa-lock"></i> Add Property (Locked)
-            </button>
+        @if(\App\Models\Setting::areNewListingsEnabled())
+            @if(Auth::user()->isBrokerApproved())
+                <a href="{{ route('agent.rooms.create') }}" class="agent-page-header-action">
+                    <i class="fas fa-plus"></i> Add Property
+                </a>
+            @else
+                <button type="button" onclick="alert('Aapka broker account abhi verification me pending hai. Admin approval milne ke baad hi aap nayi property add kar sakte hain.');" class="agent-page-header-action opacity-60 cursor-not-allowed bg-slate-200 text-slate-600 border border-slate-300 hover:bg-slate-200 shadow-none" title="Account Pending Approval">
+                    <i class="fas fa-lock"></i> Add Property (Locked)
+                </button>
+            @endif
         @endif
     </div>
 
@@ -150,12 +152,14 @@
                                 <a href="{{ route('agent.rooms.edit', $property) }}" class="owner-room-btn owner-room-btn-indigo" title="Edit details">
                                     <i class="fas fa-pen"></i> Edit
                                 </a>
-                                <form action="{{ route('agent.rooms.duplicate', $property) }}" method="POST" class="inline" onsubmit="return confirm('Duplicate this listing? A fresh copy will be created so you can quickly change the floor/unit number and rent.');">
-                                    @csrf
-                                    <button type="submit" class="owner-room-btn owner-room-btn-outline hover:text-indigo-600 hover:border-indigo-300" title="1-Click Duplicate: Clone for another floor/unit in the same building">
-                                        <i class="fas fa-clone text-indigo-500"></i> Duplicate
-                                    </button>
-                                </form>
+                                @if(\App\Models\Setting::areNewListingsEnabled())
+                                    <form action="{{ route('agent.rooms.duplicate', $property) }}" method="POST" class="inline" onsubmit="return confirm('Duplicate this listing? A fresh copy will be created so you can quickly change the floor/unit number and rent.');">
+                                        @csrf
+                                        <button type="submit" class="owner-room-btn owner-room-btn-outline hover:text-indigo-600 hover:border-indigo-300" title="1-Click Duplicate: Clone for another floor/unit in the same building">
+                                            <i class="fas fa-clone text-indigo-500"></i> Duplicate
+                                        </button>
+                                    </form>
+                                @endif
                                 <button type="button" 
                                         data-share-title="{{ $property->title }}"
                                         data-share-price="{{ $property->displayPrice() }}"
@@ -193,14 +197,16 @@
                 <i class="fas fa-house-circle-xmark"></i>
                 <h2>No properties listed yet</h2>
                 <p>Add your first property and start receiving enquiries from clients.</p>
-                @if(Auth::user()->isBrokerApproved())
+                @if(\App\Models\Setting::areNewListingsEnabled() && Auth::user()->isBrokerApproved())
                     <a href="{{ route('agent.rooms.create') }}" class="agent-empty-btn">
                         <i class="fas fa-plus"></i> Add Your First Property
                     </a>
-                @else
+                @elseif(\App\Models\Setting::areNewListingsEnabled())
                     <button type="button" onclick="alert('Aapka broker account abhi verification me pending hai. Admin approval ke baad hi aap property create kar sakte hain.');" class="agent-empty-btn opacity-60 cursor-not-allowed bg-slate-200 text-slate-600 border border-slate-300 hover:bg-slate-200 shadow-none" title="Account Pending Approval">
                         <i class="fas fa-lock"></i> Add Property (Account Pending Approval)
                     </button>
+                @else
+                    <p class="text-sm text-slate-500">New property submissions are currently paused.</p>
                 @endif
             </div>
         @endif

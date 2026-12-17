@@ -74,7 +74,7 @@ Route::get('/rooms/compare', [RoomController::class, 'compare'])->name('rooms.co
 Route::get('/rooms/{room}/brochure', [RoomController::class, 'brochure'])->name('rooms.brochure');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
 Route::post('/rooms/{room}/report', [RoomController::class, 'report'])->name('rooms.report')->middleware(['auth', 'throttle:10,1']);
-Route::post('/rooms/{room}/enquire', [RoomController::class, 'enquire'])->name('rooms.enquire')->middleware(['auth', 'throttle:20,1']);
+Route::post('/rooms/{room}/enquire', [RoomController::class, 'enquire'])->name('rooms.enquire')->middleware('throttle:20,1');
 Route::get('/map-search', [MapSearchController::class, 'index'])->name('rooms.map');
 Route::get('/agencies', [\App\Http\Controllers\AgencyController::class, 'index'])->name('agencies.index');
 Route::redirect('/agencies-list', '/agencies', 301);

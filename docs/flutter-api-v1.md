@@ -43,6 +43,7 @@ Possible reasons: `maintenance`, `registration`, `listings`, `payments`, `owner_
 | GET | `/rooms` | Filtered, paginated public listings |
 | GET | `/rooms/{id-or-slug}` | Room details |
 | GET | `/rooms/{id}/similar` | Similar rooms |
+| POST | `/rooms/{id-or-slug}/enquire` | Public property enquiry; no login required. Guests send `enquiry_type`, `name`, `phone`, and optional `email` plus enquiry details. |
 | GET | `/cities` | Admin-enabled cities, in configured display order |
 | GET | `/room-options` | Room, furnishing and tenant options |
 | GET | `/offers` | Active mobile/public offers |
@@ -63,8 +64,7 @@ Possible reasons: `maintenance`, `registration`, `listings`, `payments`, `owner_
 | POST | `/profile/delete-otp` | Account deletion OTP |
 | DELETE | `/profile` | Delete account with `otp` |
 | GET | `/dashboard` | Role-aware dashboard stats |
-| GET | `/wallet` | Wallet and ledger data |
-| POST | `/wallet/convert` | Convert eligible points |
+| GET | `/wallet` | Cash wallet balance and transaction history |
 | GET | `/payments` | Payment history |
 | GET | `/plans` | Available plans |
 | GET | `/subscriptions` | Subscription history/current plan |
@@ -74,6 +74,8 @@ Possible reasons: `maintenance`, `registration`, `listings`, `payments`, `owner_
 | GET/POST | `/complaints` | List/create support complaints |
 | GET | `/complaints/{id}` | Complaint conversation and activity |
 | POST | `/complaints/{id}/replies` | Reply with optional attachment |
+
+`GET /wallet` returns the cash balance and transaction history; refunds are credited to that cash balance. Referral rewards are separate free contact unlocks. `GET /referral-stats` reports the admin-configured unlock amounts for the referrer and new signup (`refer_reward` and `join_reward`); these are not wallet cash or points.
 
 All paginated endpoints accept `page` and `limit` (`limit` maximum 50 where supported).
 
@@ -130,7 +132,7 @@ All owner endpoints require an authenticated account with `role=owner`.
 | DELETE | `/owner/rooms/{room}` | Delete owned room |
 | POST | `/owner/rooms/{room}/toggle-status` | Change availability |
 | POST | `/owner/rooms/{room}/feature` | Purchase/activate featured listing |
-| GET | `/owner/enquiries` | People who unlocked owner listings |
+| GET | `/owner/enquiries` | Property enquiries and contact-unlock history, including guest contact details |
 
 When an owner marks a room as rented, its previous listing entitlement is released. Making it available again follows the same free-listing, active subscription, wallet, or pending Razorpay payment flow as the website. A paid relisting response includes `payment_id`, `amount`, `type=listing`, and `action=mark_available`.
 

@@ -46,14 +46,16 @@
             <p>Here's an overview of your agent workspace and listings.</p>
         </div>
         <div class="welcome-actions">
-            @if($user->isBrokerApproved())
-                <a href="{{ route('agent.rooms.create') }}" class="welcome-btn welcome-btn-primary">
-                    <i class="fas fa-plus"></i> Add Property
-                </a>
-            @else
-                <button type="button" onclick="alert('Aapka broker account abhi verification me pending hai. Admin approval milne ke baad hi aap nayi property add kar sakte hain.');" class="welcome-btn opacity-60 cursor-not-allowed bg-slate-200 text-slate-600 border border-slate-300 shadow-none hover:bg-slate-200" title="Account verification pending">
-                    <i class="fas fa-lock"></i> Add Property (Locked)
-                </button>
+            @if(\App\Models\Setting::areNewListingsEnabled())
+                @if($user->isBrokerApproved())
+                    <a href="{{ route('agent.rooms.create') }}" class="welcome-btn welcome-btn-primary">
+                        <i class="fas fa-plus"></i> Add Property
+                    </a>
+                @else
+                    <button type="button" onclick="alert('Aapka broker account abhi verification me pending hai. Admin approval milne ke baad hi aap nayi property add kar sakte hain.');" class="welcome-btn opacity-60 cursor-not-allowed bg-slate-200 text-slate-600 border border-slate-300 shadow-none hover:bg-slate-200" title="Account verification pending">
+                        <i class="fas fa-lock"></i> Add Property (Locked)
+                    </button>
+                @endif
             @endif
             <a href="{{ route('agent.properties') }}" class="welcome-btn">
                 <i class="fas fa-list"></i> View All
@@ -195,10 +197,12 @@
             @empty
                 <div class="px-5 py-12 text-center">
                     <i class="fas fa-house-circle-xmark text-3xl text-slate-200 block mb-3"></i>
-                    @if($user->isBrokerApproved())
+                    @if(\App\Models\Setting::areNewListingsEnabled() && $user->isBrokerApproved())
                         <a href="{{ route('agent.rooms.create') }}" class="mt-2 inline-block text-indigo-600 text-sm font-bold hover:underline">Create your first listing</a>
-                    @else
+                    @elseif(\App\Models\Setting::areNewListingsEnabled())
                         <span class="mt-2 inline-block text-slate-400 text-xs font-semibold"><i class="fas fa-lock text-[10px] mr-1"></i> Listing creation will unlock once approved</span>
+                    @else
+                        <span class="mt-2 inline-block text-slate-400 text-xs font-semibold">New property submissions are currently paused.</span>
                     @endif
                 </div>
             @endforelse

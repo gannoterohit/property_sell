@@ -32,7 +32,6 @@ class User extends Authenticatable
         'admin_role_id',
         'is_staff_active',
         'last_admin_login_at',
-        'wallet',
         'wallet_balance',
         'free_unlocks',
         'is_verified',

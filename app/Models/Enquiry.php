@@ -9,6 +9,9 @@ class Enquiry extends Model
     protected $fillable = [
         'user_id',
         'room_id',
+        'guest_name',
+        'guest_phone',
+        'guest_email',
         'payment_id',
         'unlocked',
         'unlocked_at',

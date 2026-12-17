@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('password');
             $table->string('phone')->nullable();
             $table->string('role')->default('user'); // admin, owner, user
-            $table->decimal('wallet',10,2)->default(0);
             $table->boolean('is_verified')->default(false);
 
             $table->rememberToken();

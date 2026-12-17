@@ -165,13 +165,13 @@
             <div class="space-y-1">
                 @auth
                     @if(Auth::user()->role === 'owner')
-                        @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
+                        @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                         <a href="{{ route('owner.rooms.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                             <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Rent / Sell)
                         </a>
                         @endif
                     @elseif(Auth::user()->role === 'broker')
-                        @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::isPropertyListingEnabled())
+                        @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                         <a href="{{ route('agent.properties.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                             <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Agent)
                         </a>
@@ -188,7 +188,7 @@
                         </a>
                     @endif
                 @else
-                    @if(\App\Models\Setting::isPropertyListingEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
+                    @if(\App\Models\Setting::areNewListingsEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
                     <a href="{{ route('register') }}?role=owner" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                         <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property
                     </a>
@@ -231,16 +231,8 @@
             </form>
         @else
             <div class="grid grid-cols-2 gap-3 p-2">
-                @if(\App\Models\Setting::isLoginEnabled())
                 <button type="button" data-auth-trigger="login" class="text-white font-bold py-3 rounded-xl text-center text-sm shadow-lg app-btn border-0" style="background-color: var(--primary);">Login</button>
-                @else
-                <span class="text-slate-400 font-bold py-3 rounded-xl text-center text-sm bg-slate-100">Login Off</span>
-                @endif
-                @if(\App\Models\Setting::isEnabled('registration_enabled', true))
                 <a href="{{ route('register') }}" class="bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-center text-sm app-btn">Sign Up</a>
-                @else
-                <span class="text-slate-400 font-bold py-3 rounded-xl text-center text-sm bg-slate-100">Sign Up Off</span>
-                @endif
             </div>
         @endauth
     </div>

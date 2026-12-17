@@ -33,7 +33,6 @@ class UserResource extends JsonResource
         ];
 
         if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
-            $data['wallet_points'] = (float) ($this->wallet ?? 0);
             $data['wallet_balance'] = (float) ($this->wallet_balance ?? 0);
         }
 

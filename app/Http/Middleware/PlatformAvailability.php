@@ -30,15 +30,6 @@ class PlatformAvailability
         $disabledColoniesRoute = !$this->enabled('module_colonies_enabled', true)
             && $this->isColonyRoute($request);
 
-        if (!$this->enabled('login_enabled', true)
-            && ($request->is('login', 'verify-login-otp', 'api/v1/auth/login')
-                || ($request->is('send-otp', 'api/v1/auth/send-otp')
-                    && ($request->input('context') ?? $request->input('mode') ?? 'login') !== 'register'))) {
-            if (!($user?->role === 'admin')) {
-                return $this->unavailable($request, 'login');
-            }
-        }
-
         $disabledBrokerPaymentVerification = $user?->role === 'broker'
             && !Setting::isBrokerModuleEnabled()
             && $request->is('payment/razorpay/verify', 'api/v1/payments/verify');
@@ -69,11 +60,6 @@ class PlatformAvailability
             return $this->unavailable($request, 'mobile_api');
         }
 
-        if (!$this->enabled('registration_enabled', true) && ($request->is('register', 'verify-registration-otp', 'register/broker')
-            || $request->is('api/v1/auth/register'))) {
-            return $this->unavailable($request, 'registration');
-        }
-
         if (!$this->enabled('owner_module_enabled', true)
             && (($request->is('register') && $request->query('role') === 'owner')
                 || ($request->is('verify-registration-otp') && $request->input('role') === 'owner')
@@ -87,16 +73,21 @@ class PlatformAvailability
             return $this->unavailable($request, 'broker_module');
         }
 
-        if ((!$this->enabled('new_listings_enabled', true) || !$this->enabled('property_listing_enabled', true)) && ($request->routeIs(
-            'rooms.create', 'rooms.store', 'rooms.drafts.*',
-            'owner.rooms.create', 'owner.rooms.store', 'owner.rooms.drafts.*',
-            'agent.rooms.create', 'agent.rooms.store', 'agent.rooms.drafts.*',
-            '*.rooms.create', '*.rooms.store'
-        ) || ($request->is('api/v1/owner/rooms', 'api/v1/broker/rooms') && $request->isMethod('post')))) {
+        if (!$this->enabled('new_listings_enabled', true) && ($request->routeIs(
+            'rooms.create', 'rooms.store', 'rooms.drafts.save',
+            'owner.rooms.create', 'owner.rooms.store', 'owner.rooms.drafts.save',
+            'agent.rooms.create', 'agent.rooms.store', 'agent.rooms.drafts.save',
+            'agent.rooms.duplicate'
+        ) || ($request->is(
+            'api/v1/owner/rooms',
+            'api/v1/broker/rooms',
+            'api/v1/owner/rooms/drafts/save',
+            'api/v1/broker/rooms/drafts/save'
+        ) && $request->isMethod('post')))) {
             return $this->unavailable($request, 'listings');
         }
 
-        if (!$this->enabled('property_enquiry_enabled', true) && ($request->routeIs('rooms.enquire', 'colonies.enquire', 'agency.review.store')
+        if (!$this->enabled('property_enquiry_enabled', true) && ($request->routeIs('rooms.enquire', 'colonies.enquire')
             || $request->is('api/v1/rooms/*/enquire', 'api/v1/colonies/*/enquire'))) {
             return $this->unavailable($request, 'enquiries');
         }
@@ -132,13 +123,6 @@ class PlatformAvailability
         if ($user?->role === 'owner' && !$this->enabled('owner_module_enabled', true)
             && $this->isOwnerWorkspace($request)) {
             return $this->unavailable($request, 'owner_module');
-        }
-
-        if (!$this->enabled('guest_access_enabled', true) && !$user
-            && !$request->is('login', 'register', 'register/*', 'forgot-password', 'reset-password/*', 'send-otp',
-                'verify-login-otp', 'verify-registration-otp', 'api/v1/settings', 'api/v1/auth/*', 'admin', 'admin/*',
-                'storage/*', 'build/*', 'up')) {
-            return $this->unavailable($request, 'guest_access');
         }
 
         if ($user?->role === 'user' && !$this->enabled('user_panel_enabled', true)

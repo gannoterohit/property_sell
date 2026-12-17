@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\BrandedMessageMail;
 use App\Models\AdminNotification;
+use App\Models\Enquiry;
 use App\Models\Payment;
 use App\Models\Room;
 use App\Models\Setting;
@@ -1269,12 +1270,13 @@ class NotificationService
     /**
      * Notify Owner/Broker and Admin when a buyer/tenant submits an enquiry, site visit, or loan request.
      */
-    public static function notifyPropertyEnquiryReceived(User $sender, Room $room, Enquiry $enquiry): void
+    public static function notifyPropertyEnquiryReceived(?User $sender, Room $room, Enquiry $enquiry): void
     {
         try {
             $room->loadMissing(['owner', 'broker']);
             $host = $room->listing_type === 'broker' ? ($room->broker ?: $room->owner) : ($room->owner ?: $room->broker);
             $typeLabel = $enquiry->typeLabel();
+            $senderName = $sender?->name ?: $enquiry->guest_name ?: 'A visitor';
 
             if ($host) {
                 try {
@@ -1282,7 +1284,7 @@ class NotificationService
                         $host->id,
                         'new_enquiry',
                         "New {$typeLabel}: {$room->title}",
-                        "{$sender->name} submitted a {$typeLabel} for '{$room->title}'. Check your leads dashboard.",
+                        "{$senderName} submitted a {$typeLabel} for '{$room->title}'. Check your leads dashboard.",
                         $host->role === 'broker' ? route('agent.enquiries') : route('owner.enquiries'),
                         'fa-paper-plane'
                     );
@@ -1294,7 +1296,7 @@ class NotificationService
                     FirebaseService::sendToUser(
                         $host,
                         "New Property Lead! 🏠",
-                        "{$sender->name} submitted {$typeLabel} for '{$room->title}'",
+                        "{$senderName} submitted {$typeLabel} for '{$room->title}'",
                         ['type' => 'property_enquiry', 'room_id' => (string) $room->id],
                         $host->role === 'broker' ? route('agent.enquiries') : route('owner.enquiries')
                     );
@@ -1308,7 +1310,7 @@ class NotificationService
                 AdminNotification::send(
                     'property_enquiry',
                     "New Property Enquiry: {$room->title}",
-                    "{$sender->name} submitted {$typeLabel} for '{$room->title}'.",
+                    "{$senderName} submitted {$typeLabel} for '{$room->title}'.",
                     route('admin.enquiries'),
                     'fa-inbox'
                 );

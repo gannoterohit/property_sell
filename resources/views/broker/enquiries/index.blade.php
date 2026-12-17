@@ -247,16 +247,18 @@
                             @php
                                 $room = $enquiry->room;
                                 $seeker = $enquiry->user;
+                                $seekerName = $seeker?->name ?? $enquiry->guest_name ?? 'Tenant';
+                                $seekerPhone = $seeker?->phone ?? $enquiry->guest_phone;
                                 $currentStatus = $enquiry->status ?: 'new';
                             @endphp
                             <div class="pipeline-card" id="pipeline-card-{{ $enquiry->id }}">
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
-                                            {{ strtoupper(substr($seeker->name ?? 'U', 0, 1)) }}
+                                            {{ strtoupper(substr($seekerName, 0, 1)) }}
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="text-xs font-bold text-slate-900 truncate">{{ $seeker->name ?? 'Tenant' }}</p>
+                                            <p class="text-xs font-bold text-slate-900 truncate">{{ $seekerName }}</p>
                                             <p class="text-[10px] text-slate-400">{{ ($enquiry->unlocked_at ?? $enquiry->created_at)->diffForHumans() }}</p>
                                         </div>
                                     </div>
@@ -282,16 +284,16 @@
                                 @endif
 
                                 <div class="flex items-center gap-1 mb-2.5">
-                                    @if(!empty($seeker?->phone))
+                                    @if(!empty($seekerPhone))
                                         @php
-                                            $seekerDigits = preg_replace('/[^0-9]/', '', $seeker->phone);
+                                            $seekerDigits = preg_replace('/[^0-9]/', '', $seekerPhone);
                                             if(strlen($seekerDigits) === 10) { $seekerDigits = '91' . $seekerDigits; }
                                             elseif(strlen($seekerDigits) === 11 && str_starts_with($seekerDigits, '0')) { $seekerDigits = '91' . substr($seekerDigits, 1); }
                                             $roomUrl = route('rooms.show', $room);
                                             $priceLine = $room?->isForSell() ? "💰 Price: " . $room->displayPrice() : "💰 Rent: ₹" . number_format($room?->rent ?? 0) . "/month";
-                                            $waMsg = "Hello " . ($seeker->name ?? 'Sir/Madam') . "! 👋\n\nAapne hamari property me interest show kiya tha:\n🏠 *" . ($room?->title ?? 'Property') . "*\n📍 *" . ($room?->city ?? '') . "*\n" . $priceLine . "\n\nDetails: " . $roomUrl . "\n\nAap kab visit karna chahenge?";
+                                            $waMsg = "Hello " . $seekerName . "! 👋\n\nAapne hamari property me interest show kiya tha:\n🏠 *" . ($room?->title ?? 'Property') . "*\n📍 *" . ($room?->city ?? '') . "*\n" . $priceLine . "\n\nDetails: " . $roomUrl . "\n\nAap kab visit karna chahenge?";
                                         @endphp
-                                        <a href="tel:{{ $seeker->phone }}" class="flex-1 py-1 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-center text-[11px] font-bold transition flex items-center justify-center gap-1">
+                                        <a href="tel:{{ $seekerPhone }}" class="flex-1 py-1 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-center text-[11px] font-bold transition flex items-center justify-center gap-1">
                                             <i class="fas fa-phone-alt text-[9px]"></i> Call
                                         </a>
                                         <a href="https://wa.me/{{ $seekerDigits }}?text={{ rawurlencode($waMsg) }}" target="_blank" rel="noopener" class="flex-1 py-1 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-center text-[11px] font-bold transition flex items-center justify-center gap-1">
@@ -370,6 +372,9 @@
                     @php
                         $room    = $enquiry->room;
                         $seeker  = $enquiry->user;
+                        $seekerName = $seeker?->name ?? $enquiry->guest_name ?? 'Property seeker';
+                        $seekerPhone = $seeker?->phone ?? $enquiry->guest_phone;
+                        $seekerEmail = $seeker?->email ?? $enquiry->guest_email;
                         $gateway = ucfirst(str_replace('_', ' ', $enquiry->payment?->gateway ?? 'direct'));
                         $currentStatus = $enquiry->status ?: 'new';
                     @endphp
@@ -389,10 +394,10 @@
                             {{-- Seeker Info --}}
                             <div class="owner-lead-info">
                                 <div class="owner-lead-avatar">
-                                    {{ strtoupper(substr($seeker->name ?? 'U', 0, 1)) }}
+                                    {{ strtoupper(substr($seekerName, 0, 1)) }}
                                 </div>
                                 <div style="min-width:0" class="flex-1">
-                                    <p class="owner-lead-name font-bold text-slate-900">{{ $seeker->name ?? 'Tenant User' }}</p>
+                                    <p class="owner-lead-name font-bold text-slate-900">{{ $seekerName }}</p>
                                     <p class="owner-lead-prop truncate text-xs text-slate-500">
                                         <i class="fas fa-home text-indigo-500 mr-1"></i>
                                         {{ $room->title ?? 'Property' }}
@@ -416,7 +421,7 @@
                                 </div>
                                 <div class="owner-lead-row">
                                     <i class="fas fa-phone" style="color:#0ea5e9"></i>
-                                    <span>{{ $seeker?->phone ?: 'Phone not provided' }}</span>
+                                    <span>{{ $seekerPhone ?: 'Phone not provided' }}</span>
                                 </div>
                             </div>
 
@@ -441,24 +446,24 @@
                                     <i class="fas fa-eye"></i> View
                                 </a>
 
-                                @if(!empty($seeker?->phone))
+                                @if(!empty($seekerPhone))
                                     @php
-                                        $seekerDigits = preg_replace('/[^0-9]/', '', $seeker->phone);
+                                        $seekerDigits = preg_replace('/[^0-9]/', '', $seekerPhone);
                                         if(strlen($seekerDigits) === 10) { $seekerDigits = '91' . $seekerDigits; }
                                         elseif(strlen($seekerDigits) === 11 && str_starts_with($seekerDigits, '0')) { $seekerDigits = '91' . substr($seekerDigits, 1); }
                                         $roomUrl = route('rooms.show', $room);
                                         $priceLine = $room->isForSell() ? "💰 Price: " . $room->displayPrice() : "💰 Rent: ₹" . number_format($room->rent ?? 0) . "/month";
                                         $propType = $room->isForSell() ? 'Property for Sale' : 'Rental Property';
-                                        $waMsg = "Hello " . ($seeker->name ?? 'Sir/Madam') . "! 👋\n\nAapne hamari property me interest show kiya tha:\n🏠 *" . ($room->title ?? $propType) . "*\n📍 *" . ($room->city ?? '') . "*\n" . $priceLine . "\n\nIs property ki complete photos & details yahan dekhein:\n" . $roomUrl . "\n\nAap kab visit karna chahenge? Please batayein.";
+                                        $waMsg = "Hello " . $seekerName . "! 👋\n\nAapne hamari property me interest show kiya tha:\n🏠 *" . ($room->title ?? $propType) . "*\n📍 *" . ($room->city ?? '') . "*\n" . $priceLine . "\n\nIs property ki complete photos & details yahan dekhein:\n" . $roomUrl . "\n\nAap kab visit karna chahenge? Please batayein.";
                                     @endphp
-                                    <a href="tel:{{ $seeker->phone }}" class="owner-room-btn owner-room-btn-indigo" title="Call Seeker">
+                                    <a href="tel:{{ $seekerPhone }}" class="owner-room-btn owner-room-btn-indigo" title="Call Seeker">
                                         <i class="fas fa-phone-alt"></i> Call
                                     </a>
                                     <a href="https://wa.me/{{ $seekerDigits }}?text={{ rawurlencode($waMsg) }}" target="_blank" rel="noopener" class="owner-room-btn owner-room-btn-green" title="Send WhatsApp Brochure" style="background:#10b981;color:#fff;">
                                         <i class="fa-brands fa-whatsapp"></i> Chat
                                     </a>
                                 @else
-                                    <a href="mailto:{{ $seeker->email ?? '' }}" class="owner-room-btn owner-room-btn-indigo" style="grid-column: span 2;" title="Send Email">
+                                    <a href="mailto:{{ $seekerEmail ?? '' }}" class="owner-room-btn owner-room-btn-indigo" style="grid-column: span 2;" title="Send Email">
                                         <i class="fas fa-envelope"></i> Email
                                     </a>
                                 @endif

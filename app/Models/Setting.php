@@ -186,20 +186,9 @@ class Setting extends Model
             && \App\Models\BrokerSetting::isEnabled('broker_verification_enabled', true);
     }
 
-    public static function isLoginEnabled(): bool
+    public static function areNewListingsEnabled(): bool
     {
-        return self::isEnabled('login_enabled', true);
-    }
-
-    public static function isGuestAccessEnabled(): bool
-    {
-        return self::isEnabled('guest_access_enabled', true);
-    }
-
-    public static function isPropertyListingEnabled(): bool
-    {
-        return self::isEnabled('property_listing_enabled', true)
-            && self::isEnabled('new_listings_enabled', true);
+        return self::isEnabled('new_listings_enabled', true);
     }
 
     public static function isPropertyEnquiryEnabled(): bool

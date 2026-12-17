@@ -53,9 +53,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:5,1')
         ->name('subscribe');
 
-    // Wallet & Points
+    // Cash wallet
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet');
-    Route::post('/wallet/convert', [WalletController::class, 'convertPoints'])->name('wallet.convert');
 
     // Referral Program
     Route::get('/refer-and-earn', [\App\Http\Controllers\ReferralController::class, 'index'])->name('referral.index');

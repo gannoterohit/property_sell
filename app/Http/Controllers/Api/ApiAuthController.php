@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\BaseApiController;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Support\ReferralReward;
 use App\Models\Otp;
 use App\Models\SocialAccount;
 use App\Http\Resources\UserResource;
@@ -88,10 +89,6 @@ class ApiAuthController extends BaseApiController
         // Lookup user
         $existingUser = $this->otpAuthService->findUser($email, $phone);
 
-        if (!$existingUser && $request->input('context') === 'register' && !Setting::isEnabled('registration_enabled', true)) {
-            return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
-        }
-
         if ($request->input('context') === 'register') {
             $role = $request->input('role') ?: 'user';
             if ($role === 'owner' && !Setting::isOwnerModuleEnabled()) {
@@ -139,10 +136,6 @@ class ApiAuthController extends BaseApiController
      */
     public function login(Request $request)
     {
-        if (!Setting::isLoginEnabled()) {
-            return $this->sendError('Login is temporarily unavailable.', [], 503);
-        }
-
         $validator = Validator::make($request->all(), [
             'email'     => 'nullable|email',
             'phone'     => 'nullable|string|min:10',
@@ -207,10 +200,6 @@ class ApiAuthController extends BaseApiController
      */
     public function register(Request $request)
     {
-        if (!Setting::isEnabled('registration_enabled', true)) {
-            return $this->sendError('New registrations are temporarily paused by administrator.', [], 403);
-        }
-
         if ($request->input('role', 'user') === 'owner' && !Setting::isOwnerModuleEnabled()) {
             return $this->sendError('Owner registration is currently unavailable.', [], 403);
         }
@@ -261,9 +250,17 @@ class ApiAuthController extends BaseApiController
             $referrer = User::where('referral_code', $request->referral_code)->first();
             if ($referrer) {
                 $referredBy = $referrer->id;
-                $referrer->increment('free_unlocks', 1);
-                $initialFreeUnlocks = 1;
-                \App\Services\NotificationService::notifyReferralBonusReceived($referrer, 1, 'A new user registered using your referral code');
+                $referrerReward = ReferralReward::forReferrer();
+                $initialFreeUnlocks = ReferralReward::forNewUser();
+
+                if ($referrerReward > 0) {
+                    $referrer->increment('free_unlocks', $referrerReward);
+                    \App\Services\NotificationService::notifyReferralBonusReceived(
+                        $referrer,
+                        $referrerReward,
+                        'A new user registered using your referral code'
+                    );
+                }
             }
         }
 
@@ -276,7 +273,6 @@ class ApiAuthController extends BaseApiController
             'password'          => Hash::make(Str::random(64)),
             'email_verified_at' => now(),
             'referred_by_id'    => $referredBy,
-            'wallet'            => 0,
             'free_unlocks'      => $initialFreeUnlocks,
             'fcm_token'         => $request->fcm_token ?? null,
         ];
@@ -325,10 +321,6 @@ class ApiAuthController extends BaseApiController
      */
     public function socialLogin(Request $request)
     {
-        if (!Setting::isLoginEnabled()) {
-            return $this->sendError('Login is temporarily unavailable.', [], 503);
-        }
-
         $validator = Validator::make($request->all(), [
             'provider' => 'required|in:google,facebook',
             'token' => 'required|string',
@@ -389,10 +381,6 @@ class ApiAuthController extends BaseApiController
             $user = User::where('email', $socialUser->getEmail())->first();
 
             if (!$user) {
-                if (!Setting::isEnabled('registration_enabled', true)) {
-                    return $this->sendError('New user registrations are temporarily paused.', [], 503);
-                }
-
                 $user = User::create([
                     'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: 'User',
                     'email' => $socialUser->getEmail(),

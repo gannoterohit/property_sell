@@ -63,6 +63,22 @@
 
         <form id="leadEnquiryForm" onsubmit="submitLeadEnquiry(event)" class="mt-4 space-y-3.5">
             @csrf
+            @guest
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="col-span-2">
+                        <label for="leadGuestName" class="block text-xs font-bold text-slate-700 mb-1">Your Name</label>
+                        <input id="leadGuestName" name="name" type="text" required maxlength="100" autocomplete="name" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="leadGuestPhone" class="block text-xs font-bold text-slate-700 mb-1">Mobile Number</label>
+                        <input id="leadGuestPhone" name="phone" type="tel" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national" placeholder="10-digit number" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="leadGuestEmail" class="block text-xs font-bold text-slate-700 mb-1">Email (Optional)</label>
+                        <input id="leadGuestEmail" name="email" type="email" maxlength="150" autocomplete="email" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                    </div>
+                </div>
+            @endguest
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Enquiry Purpose</label>
                 <select id="leadEnquiryType" name="enquiry_type" onchange="toggleLeadFields()" class="w-full h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
@@ -121,20 +137,16 @@
 
 <script>
 function openLeadModal(type = 'general') {
-    @auth
-        const modal = document.getElementById('leadEnquiryModal');
-        const typeSelect = document.getElementById('leadEnquiryType');
-        if (modal) {
-            if (type === 'offer') type = 'offer_price';
-            if (typeSelect && type) {
-                typeSelect.value = type;
-            }
-            toggleLeadFields();
-            modal.classList.remove('hidden');
+    const modal = document.getElementById('leadEnquiryModal');
+    const typeSelect = document.getElementById('leadEnquiryType');
+    if (modal) {
+        if (type === 'offer') type = 'offer_price';
+        if (typeSelect && type) {
+            typeSelect.value = type;
         }
-    @else
-        window.location.href = "{{ route('login') }}";
-    @endauth
+        toggleLeadFields();
+        modal.classList.remove('hidden');
+    }
 }
 
 function closeLeadModal() {
@@ -201,7 +213,8 @@ async function submitLeadEnquiry(e) {
             }
             form.reset();
         } else {
-            alert(data.message || 'Could not submit enquiry. Please check your inputs.');
+            const firstError = Object.values(data.errors || {})[0]?.[0];
+            alert(firstError || data.message || 'Could not submit enquiry. Please check your inputs.');
         }
     } catch (err) {
         alert('Network error. Please try again.');

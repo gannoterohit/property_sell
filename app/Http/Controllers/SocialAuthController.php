@@ -88,9 +88,6 @@ class SocialAuthController extends Controller
             $user = User::where('email', $socialUser->getEmail())->first();
 
             if (!$user) {
-                if (!\App\Models\Setting::isEnabled('registration_enabled', true)) {
-                    return redirect()->route('login')->with('status', 'New user registrations are temporarily paused.');
-                }
                 $user = User::create([
                     'name' => $socialUser->getName() ?: $socialUser->getNickname() ?: 'User',
                     'email' => $socialUser->getEmail(),

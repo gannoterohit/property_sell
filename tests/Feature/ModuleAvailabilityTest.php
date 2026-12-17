@@ -291,7 +291,6 @@ class ModuleAvailabilityTest extends TestCase
         Cache::put(Setting::CACHE_KEY, [
             'owner_module_enabled' => '0',
             'owner_panel_enabled' => '1',
-            'registration_enabled' => '1',
         ]);
 
         $this->get('/register?role=owner')->assertStatus(503);
@@ -303,7 +302,6 @@ class ModuleAvailabilityTest extends TestCase
     {
         Cache::put(Setting::CACHE_KEY, [
             'broker_module_enabled' => '0',
-            'registration_enabled' => '1',
         ]);
 
         $this->get('/register?role=broker')->assertStatus(503);
@@ -381,7 +379,6 @@ class ModuleAvailabilityTest extends TestCase
         Cache::put(Setting::CACHE_KEY, [
             'owner_module_enabled' => '1',
             'owner_panel_enabled' => '0',
-            'registration_enabled' => '1',
         ]);
 
         $this->postJson('/api/v1/auth/register', ['role' => 'owner'])->assertStatus(422);
@@ -465,7 +462,6 @@ class ModuleAvailabilityTest extends TestCase
     {
         Cache::put(Setting::CACHE_KEY, [
             'owner_module_enabled' => '0',
-            'login_enabled' => '1',
         ]);
 
         $owner = new User();

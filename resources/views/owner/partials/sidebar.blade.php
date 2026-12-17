@@ -31,6 +31,9 @@
     if (!\App\Models\Setting::isEnabled('referral_enabled', true)) {
         $navGroups['more']['items'] = array_values(array_filter($navGroups['more']['items'], fn($i) => $i['route'] !== 'referral.index'));
     }
+    if (!\App\Models\Setting::areNewListingsEnabled()) {
+        $navGroups['properties']['items'] = array_values(array_filter($navGroups['properties']['items'], fn($i) => $i['route'] !== 'owner.rooms.create'));
+    }
 @endphp
 
 @once

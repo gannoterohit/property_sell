@@ -6,21 +6,25 @@
         <div class="max-w-7xl mx-auto px-4 py-7 sm:px-6 lg:px-8">
             <section class="enquiry-stats">
                 @foreach([
-                    ['Total unlocks', $stats['total'], 'fa-address-card', 'text-indigo-600 bg-indigo-50'],
-                    ['Unlocked today', $stats['today'], 'fa-calendar-day', 'text-emerald-600 bg-emerald-50'],
-                    ['Properties receiving interest', $stats['rooms'], 'fa-house-circle-check', 'text-amber-600 bg-amber-50'],
+                    ['Total leads', $stats['total'], 'fa-address-card', 'text-indigo-600 bg-indigo-50'],
+                    ['Received today', $stats['today'], 'fa-calendar-day', 'text-emerald-600 bg-emerald-50'],
+                    ['Properties with leads', $stats['rooms'], 'fa-house-circle-check', 'text-amber-600 bg-amber-50'],
                 ] as [$label,$value,$icon,$tone])
                     <article><div><p>{{ $label }}</p><strong>{{ number_format($value) }}</strong></div><span class="{{ $tone }}"><i class="fas {{ $icon }}"></i></span></article>
                 @endforeach
             </section>
 
             <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 class="text-sm font-extrabold text-slate-950">Contact unlock activity</h2><p class="mt-1 text-xs text-slate-500">{{ $enquiries->total() }} verified unlock {{ Str::plural('event', $enquiries->total()) }}</p></div><span class="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">Page {{ $enquiries->currentPage() }}</span></div>
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 class="text-sm font-extrabold text-slate-950">Property enquiry activity</h2><p class="mt-1 text-xs text-slate-500">{{ $enquiries->total() }} lead or contact unlock {{ Str::plural('event', $enquiries->total()) }}</p></div><span class="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">Page {{ $enquiries->currentPage() }}</span></div>
 
                 <div class="divide-y divide-slate-100">
                     @forelse($enquiries as $enquiry)
                         @php
                             $room = $enquiry->room;
+                            $seeker = $enquiry->user;
+                            $seekerName = $seeker?->name ?? $enquiry->guest_name ?? 'Property seeker';
+                            $seekerPhone = $seeker?->phone ?? $enquiry->guest_phone;
+                            $seekerEmail = $seeker?->email ?? $enquiry->guest_email;
                             $gateway = ucfirst(str_replace('_', ' ', $enquiry->payment?->gateway ?? 'free'));
                             $statusLabel = $room?->status === 'booked' ? 'Rented' : ucfirst($room?->status ?? 'Removed');
                         @endphp
@@ -44,12 +48,15 @@
                                 @endif
                             </div>
                             <div class="enquiry-seeker">
-                                <span>{{ strtoupper(substr($enquiry->user?->name ?? 'U',0,1)) }}</span>
+                                <span>{{ strtoupper(substr($seekerName, 0, 1)) }}</span>
                                 <div>
                                     <small>Property seeker</small>
-                                    <strong>{{ $enquiry->user?->name ?? 'Deleted user' }}</strong>
-                                    @if($enquiry->user?->phone)
-                                        <a href="tel:{{ $enquiry->user->phone }}" class="text-[11px] font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $enquiry->user->phone }}</a>
+                                    <strong>{{ $seekerName }}</strong>
+                                    @if($seekerPhone)
+                                        <a href="tel:{{ $seekerPhone }}" class="text-[11px] font-bold text-indigo-600 hover:underline"><i class="fa-solid fa-phone text-[9px] mr-1"></i>{{ $seekerPhone }}</a>
+                                    @endif
+                                    @if($seekerEmail)
+                                        <a href="mailto:{{ $seekerEmail }}" class="block text-[11px] font-bold text-indigo-600 hover:underline">{{ $seekerEmail }}</a>
                                     @endif
                                 </div>
                             </div>
@@ -68,7 +75,7 @@
                             </div>
                         </article>
                     @empty
-                        <div class="px-6 py-16 text-center"><span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-indigo-500"><i class="fas fa-address-card"></i></span><h3 class="mt-4 text-base font-extrabold text-slate-900">No enquiries yet</h3><p class="mx-auto mt-2 max-w-md text-sm text-slate-500">When a property seeker unlocks your contact details, the activity will appear here.</p><a href="{{ route('owner.rooms') }}" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white">Review my listings</a></div>
+                        <div class="px-6 py-16 text-center"><span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-indigo-500"><i class="fas fa-address-card"></i></span><h3 class="mt-4 text-base font-extrabold text-slate-900">No enquiries yet</h3><p class="mx-auto mt-2 max-w-md text-sm text-slate-500">New property enquiries and contact unlocks will appear here.</p><a href="{{ route('owner.rooms') }}" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white">Review my listings</a></div>
                     @endforelse
                 </div>
 

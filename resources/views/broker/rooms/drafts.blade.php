@@ -7,11 +7,13 @@
     <div class="flex items-center justify-between mb-6">
         <div>
             <h1 class="text-2xl font-black text-slate-900">My Drafts</h1>
-            <p class="text-sm text-slate-500 mt-1">Pick up where you left off</p>
+            <p class="text-sm text-slate-500 mt-1">{{ \App\Models\Setting::areNewListingsEnabled() ? 'Pick up where you left off' : 'Your drafts remain saved; new submissions are paused.' }}</p>
         </div>
-        <a href="{{ route('agent.rooms.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition shadow-md">
-            <i class="fas fa-plus text-xs"></i> New Property
-        </a>
+        @if(\App\Models\Setting::areNewListingsEnabled())
+            <a href="{{ route('agent.rooms.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition shadow-md">
+                <i class="fas fa-plus text-xs"></i> New Property
+            </a>
+        @endif
     </div>
 
     @if($drafts->isEmpty())
@@ -20,10 +22,12 @@
                 <i class="fas fa-folder-open text-3xl"></i>
             </div>
             <h3 class="text-lg font-bold text-slate-900 mb-1">No drafts yet</h3>
-            <p class="text-sm text-slate-500 mb-5">Start a new property listing and we'll save your progress automatically.</p>
-            <a href="{{ route('agent.rooms.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
-                <i class="fas fa-plus text-xs"></i> Create Property
-            </a>
+            <p class="text-sm text-slate-500 mb-5">{{ \App\Models\Setting::areNewListingsEnabled() ? "Start a new property listing and we'll save your progress automatically." : 'New property submissions are currently paused.' }}</p>
+            @if(\App\Models\Setting::areNewListingsEnabled())
+                <a href="{{ route('agent.rooms.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
+                    <i class="fas fa-plus text-xs"></i> Create Property
+                </a>
+            @endif
         </div>
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -54,9 +58,11 @@
                         @endif
                     </p>
 
-                    <a href="{{ route('agent.rooms.create') }}?draft={{ $draft->id }}" class="block w-full text-center px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">
-                        <i class="fas fa-pen mr-1"></i> Continue
-                    </a>
+                    @if(\App\Models\Setting::areNewListingsEnabled())
+                        <a href="{{ route('agent.rooms.create') }}?draft={{ $draft->id }}" class="block w-full text-center px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">
+                            <i class="fas fa-pen mr-1"></i> Continue
+                        </a>
+                    @endif
                 </div>
             @endforeach
         </div>

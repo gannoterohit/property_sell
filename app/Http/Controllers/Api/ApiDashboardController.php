@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BaseApiController;
 use App\Models\Room;
 use App\Models\Enquiry;
 use App\Models\Wishlist;
+use App\Support\ReferralReward;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,7 +20,6 @@ class ApiDashboardController extends BaseApiController
         $user = Auth::user();
         $stats = [];
         if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
-            $stats['wallet_points'] = (float) ($user->wallet ?? 0);
             $stats['wallet_balance'] = (float) ($user->wallet_balance ?? 0);
         }
 
@@ -75,8 +75,8 @@ class ApiDashboardController extends BaseApiController
             'total_referrals' => $referrals->count(),
             'referrals' => $referrals,
             'rewards' => [
-                'refer_reward' => (float) \App\Models\Setting::get('referral_reward', 10),
-                'join_reward' => (float) \App\Models\Setting::get('join_reward', 5),
+                'refer_reward' => ReferralReward::forReferrer(),
+                'join_reward' => ReferralReward::forNewUser(),
             ]
         ]);
     }

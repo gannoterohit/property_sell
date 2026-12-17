@@ -39,7 +39,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Wallet & Balance
     Route::get('/wallet',               [ApiWalletController::class, 'index']);
-    Route::post('/wallet/convert',      [ApiWalletController::class, 'convertPoints'])->middleware('throttle:10,1');
 
     // Payments & Razorpay
     Route::post('/payments/create-order', [ApiPaymentController::class, 'createOrder'])->middleware('throttle:10,1');
@@ -61,7 +60,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Unlocking Contacts & Property Enquiries (All authenticated members)
     Route::post('/unlock/{room}',        [ApiUnlockController::class, 'unlock'])->middleware('throttle:10,1');
-    Route::post('/rooms/{room}/enquire', [ApiRoomController::class, 'enquire'])->middleware('throttle:20,1');
     Route::get('/unlocks',               [ApiAccountController::class, 'unlocks']);
     Route::post('/rooms/{room}/report',  [ApiRoomController::class, 'report'])->middleware('throttle:10,1');
 

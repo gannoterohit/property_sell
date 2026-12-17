@@ -1438,13 +1438,6 @@ class RoomController extends Controller {
             abort(503, 'Property enquiries are currently disabled.');
         }
 
-        if (!Auth::check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Please login to submit an enquiry.'
-            ], 401);
-        }
-
         if (!Room::publicVisible()->whereKey($room->id)->exists()) {
             return response()->json([
                 'success' => false,
@@ -1452,21 +1445,36 @@ class RoomController extends Controller {
             ], 404);
         }
 
+        $user = Auth::user();
+        if ($user && ((int) $user->id === (int) $room->user_id || (int) $user->id === (int) $room->broker_id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot enquire about your own property.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'enquiry_type'        => 'required|in:general,site_visit,loan_assistance,offer_price,contact_unlock',
+            'name'                => $user ? 'nullable|string|max:100' : 'required|string|max:100',
+            'phone'               => $user ? 'nullable|string|regex:/^[6-9]\d{9}$/' : ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
+            'email'               => 'nullable|email|max:150',
             'preferred_date'      => 'nullable|date|after_or_equal:today',
             'preferred_time_slot' => 'nullable|string|max:50',
             'offer_amount'        => 'nullable|numeric|min:1',
             'need_home_loan'      => 'nullable|boolean',
             'message'             => 'nullable|string|max:1000',
+        ], [
+            'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
-        $enquiry = Enquiry::firstOrNew([
-            'user_id' => Auth::id(),
-            'room_id' => $room->id,
-        ]);
+        $enquiry = $user
+            ? Enquiry::firstOrNew(['user_id' => $user->id, 'room_id' => $room->id])
+            : new Enquiry(['user_id' => null, 'room_id' => $room->id]);
         $enquiry->fill([
             'enquiry_type'        => $validated['enquiry_type'],
+            'guest_name'          => $user ? null : $validated['name'],
+            'guest_phone'         => $user ? null : $validated['phone'],
+            'guest_email'         => $user ? null : ($validated['email'] ?? null),
             'preferred_date'      => $validated['preferred_date'] ?? null,
             'preferred_time_slot' => $validated['preferred_time_slot'] ?? null,
             'offer_amount'        => $validated['offer_amount'] ?? null,
@@ -1479,7 +1487,7 @@ class RoomController extends Controller {
         }
         $enquiry->save();
 
-        \App\Services\NotificationService::notifyPropertyEnquiryReceived(Auth::user(), $room, $enquiry);
+        \App\Services\NotificationService::notifyPropertyEnquiryReceived($user, $room, $enquiry);
 
         return response()->json([
             'success' => true,
