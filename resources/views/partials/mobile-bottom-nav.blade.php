@@ -35,15 +35,17 @@
     
     <!-- 5. Account -->
     @auth
-        @if(Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+        @if((Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+            && (Auth::user()->role !== 'colony_owner' || \App\Models\Setting::isColoniesEnabled()))
             @php
                 $accountRoute = match (Auth::user()->role) {
                     'broker' => route('agent.dashboard'),
                     'owner'  => route('owner.dashboard'),
+                    'colony_owner' => route('colony-owner.dashboard'),
                     'admin'  => route('admin.dashboard'),
                     default  => route('profile.edit'),
                 };
-                $isAccountActive = Route::is('dashboard', 'agent.*', 'owner.*', 'admin.*') || (Auth::user()->role === 'user' && Route::is('profile.edit'));
+                $isAccountActive = Route::is('dashboard', 'agent.*', 'owner.*', 'colony-owner.*', 'admin.*') || (Auth::user()->role === 'user' && Route::is('profile.edit'));
             @endphp
             <a href="{{ $accountRoute }}" class="bottom-nav-item flex flex-col items-center justify-center w-full h-full {{ $isAccountActive ? 'active' : '' }}" data-nav="account">
                 <i class="{{ $isAccountActive ? 'fas' : 'far' }} fa-user-circle nav-icon"></i>

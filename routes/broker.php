@@ -42,17 +42,6 @@ Route::middleware(['auth', 'role:broker'])->prefix('agent')->name('agent.')->gro
         Route::delete('/rooms/drafts/{id}', [BrokerRoomDraftController::class, 'destroy'])->name('rooms.drafts.destroy');
         Route::patch('/enquiries/{enquiry}/status', [BrokerDashboardController::class, 'updateEnquiryStatus'])->name('enquiries.update-status');
 
-        // Broker Colonies / Townships & Leads Management
-        Route::get('/colonies/check-duplicate', [\App\Http\Controllers\BrokerColonyController::class, 'checkDuplicate'])->name('colonies.check-duplicate');
-        Route::get('/colonies', [\App\Http\Controllers\BrokerColonyController::class, 'index'])->name('colonies.index');
-        Route::get('/colonies/create', [\App\Http\Controllers\BrokerColonyController::class, 'create'])->name('colonies.create');
-        Route::post('/colonies', [\App\Http\Controllers\BrokerColonyController::class, 'store'])->name('colonies.store');
-        Route::get('/colonies/leads/export', [\App\Http\Controllers\BrokerColonyController::class, 'exportLeads'])->name('colonies.leads.export');
-        Route::get('/colonies/leads', [\App\Http\Controllers\BrokerColonyController::class, 'leads'])->name('colonies.leads');
-        Route::post('/colonies/leads/{enquiry}/status', [\App\Http\Controllers\BrokerColonyController::class, 'updateLeadStatus'])->name('colonies.leads.status');
-        Route::get('/colonies/{colony}/edit', [\App\Http\Controllers\BrokerColonyController::class, 'edit'])->name('colonies.edit');
-        Route::put('/colonies/{colony}', [\App\Http\Controllers\BrokerColonyController::class, 'update'])->name('colonies.update');
-        Route::delete('/colonies/{colony}', [\App\Http\Controllers\BrokerColonyController::class, 'destroy'])->name('colonies.destroy');
     });
 
     // View specific room (Defined after /rooms/create to prevent wildcard collision)

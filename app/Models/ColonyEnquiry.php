@@ -12,7 +12,6 @@ class ColonyEnquiry extends Model
 
     protected $fillable = [
         'colony_id',
-        'broker_id',
         'user_id',
         'name',
         'phone',
@@ -30,11 +29,6 @@ class ColonyEnquiry extends Model
     public function colony(): BelongsTo
     {
         return $this->belongsTo(Colony::class);
-    }
-
-    public function broker(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'broker_id');
     }
 
     public function user(): BelongsTo

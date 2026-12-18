@@ -174,6 +174,7 @@ class RoomManagementService
 
             $isBroker = $targetUser->role === 'broker' || ($request->input('listing_type') === 'broker');
             if ($isBroker) {
+                $data['colony_id'] = null;
                 $data['broker_id'] = $targetUser->id;
                 $data['listed_by'] = 'broker';
                 $data['listing_type'] = 'broker';
@@ -292,6 +293,7 @@ class RoomManagementService
 
             $isBroker = $creator->role === 'broker' || ($request->input('listing_type') === 'broker');
             if ($isBroker) {
+                $data['colony_id'] = null;
                 $data['broker_id'] = $creator->id;
                 $data['listed_by'] = 'broker';
                 $data['listing_type'] = 'broker';
@@ -408,6 +410,10 @@ class RoomManagementService
      */
     public function updateRoom(Room $room, array $data, Request $request, bool $isAdmin = false): Room
     {
+        if ($room->listing_type === 'broker' || $room->broker_id || $request->input('listing_type') === 'broker') {
+            $data['colony_id'] = null;
+        }
+
         $this->assertBrokerListingEnabled(
             $request->input('listing_type') === 'broker'
                 || (!$isAdmin && Auth::user()?->role === 'broker')

@@ -35,7 +35,7 @@ class OtpController extends Controller
 
         if ($context === 'register') {
             $role = $request->input('role') ?: 'user';
-            if (!in_array($role, ['user', 'owner', 'broker'], true)) {
+            if (!in_array($role, ['user', 'owner', 'broker', 'colony_owner'], true)) {
                 return response()->json(['success' => false, 'message' => 'Select a valid account type.'], 422);
             }
             if ($role === 'owner' && !Setting::isOwnerModuleEnabled()) {
@@ -43,6 +43,9 @@ class OtpController extends Controller
             }
             if ($role === 'broker' && !Setting::isBrokerModuleEnabled()) {
                 return response()->json(['success' => false, 'message' => 'Broker registration is currently unavailable.'], 503);
+            }
+            if ($role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+                return response()->json(['success' => false, 'message' => 'Colony Owner registration is currently unavailable.'], 503);
             }
             if ($role === 'user' && !Setting::isUserPanelEnabled()) {
                 return response()->json(['success' => false, 'message' => 'User panel registration is currently unavailable.'], 503);
@@ -57,6 +60,9 @@ class OtpController extends Controller
         }
         if ($existingUser?->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Broker access is currently unavailable.'], 503);
+        }
+        if ($existingUser?->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Colony Owner access is currently unavailable.'], 503);
         }
         if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
             return response()->json(['success' => false, 'message' => 'User panel is currently unavailable.'], 503);
@@ -134,6 +140,9 @@ class OtpController extends Controller
         if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Broker access is currently unavailable.'], 503);
         }
+        if ($user->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Colony Owner access is currently unavailable.'], 503);
+        }
         if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
             return response()->json(['success' => false, 'message' => 'User panel is currently unavailable.'], 503);
         }
@@ -148,6 +157,7 @@ class OtpController extends Controller
             'admin'  => route('admin.dashboard'),
             'broker' => route('agent.dashboard'),
             'owner'  => route('owner.dashboard'),
+            'colony_owner' => route('colony-owner.dashboard'),
             default  => route('home'),
         };
 
@@ -171,6 +181,10 @@ class OtpController extends Controller
                 'success' => false,
                 'message' => 'Broker registration is currently unavailable.',
             ], 403);
+        }
+
+        if ($request->input('role') === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return response()->json(['success' => false, 'message' => 'Colony Owner registration is currently unavailable.'], 403);
         }
 
         if ($request->input('role') === 'user' && !Setting::isUserPanelEnabled()) {
@@ -203,7 +217,7 @@ class OtpController extends Controller
             'name'            => 'required|string|max:255',
             'email'           => 'required_without:phone|nullable|email|unique:users,email',
             'phone'           => 'nullable|string|max:20|unique:users,phone',
-            'role'            => 'nullable|in:user,owner,broker',
+            'role'            => 'nullable|in:user,owner,broker,colony_owner',
             'otp'             => 'required|string|min:6|max:6',
             'agency_name'     => 'nullable|string|max:255',
             'agency_address'  => 'nullable|string|max:500',
@@ -319,6 +333,8 @@ class OtpController extends Controller
             $redirect = route('agent.dashboard');
         } elseif ($user->role === 'owner') {
             $redirect = route('owner.dashboard');
+        } elseif ($user->role === 'colony_owner') {
+            $redirect = route('colony-owner.dashboard');
         }
 
         return response()->json([

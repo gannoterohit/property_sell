@@ -212,25 +212,7 @@
                         </div>
                     </label>
                 </div>
-                @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide flex items-center justify-between">
-                        <span>Gated Society / Township / Colony (Optional)</span>
-                        <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i class="fas fa-map-marked-alt mr-1"></i>Society Grouping</span>
-                    @php
-                        $targetColonyId = old('colony_id', request('colony_id'));
-                    @endphp
-                    <select name="colony_id" id="colonySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition text-sm font-semibold">
-                        <option value="">-- None / Standalone Building --</option>
-                        @foreach($colonies as $col)
-                            <option value="{{ $col->id }}" data-city="{{ $col->city }}" data-state="{{ $col->state }}" {{ $targetColonyId == $col->id ? 'selected' : '' }}>
-                                {{ $col->name }} ({{ $col->city }})
-                            </option>
-                        @endforeach
-                    </select>
-                    <p class="text-[11px] text-slate-400 mt-1">Select if this property is inside a gated township or society to automatically group it under the society showcase.</p>
-                </div>
-                @endif
+
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
@@ -278,7 +260,7 @@
                     {{-- Search on Map --}}
                     <div class="flex gap-2">
                         <div class="relative flex-1">
-                            <input type="text" id="brokerMapSearchInput" placeholder="Search area, locality, colony, landmark or city on map..." class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium">
+                            <input type="text" id="brokerMapSearchInput" placeholder="Search locality, landmark or city on map..." class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium">
                             <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
                         </div>
                         <button type="button" id="brokerMapSearchBtn" class="px-4 h-10 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
@@ -1168,18 +1150,18 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             const label = btn.querySelector('.step-label');
             circle.classList.remove('active', 'completed');
             label.classList.remove('active', 'completed');
-            if (num < step) { 
-                circle.classList.add('completed'); 
-                label.classList.add('completed'); 
-                circle.innerHTML = '<i class="fas fa-check text-[10px]"></i>'; 
+            if (num < step) {
+                circle.classList.add('completed');
+                label.classList.add('completed');
+                circle.innerHTML = '<i class="fas fa-check text-[10px]"></i>';
             }
-            else if (num === step) { 
-                circle.classList.add('active'); 
-                label.classList.add('active'); 
-                circle.innerHTML = num; 
+            else if (num === step) {
+                circle.classList.add('active');
+                label.classList.add('active');
+                circle.innerHTML = num;
             }
-            else { 
-                circle.innerHTML = num; 
+            else {
+                circle.innerHTML = num;
             }
         });
 
@@ -1296,7 +1278,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
                 }
             }
         });
-        
+
         // Restore Purpose & Type
         const purpose = data.purpose || 'rent';
         setListingPurpose(purpose);
@@ -1750,42 +1732,6 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         setTimeout(() => {
             if (brokerLocationMap) brokerLocationMap.invalidateSize(true);
         }, 400);
-    }
-
-    // Dynamic Colony - City synchronization
-    const colonySelect = $('colonySelect');
-    const cityInput = $('cityInput');
-    const stateInput = $('stateInput');
-
-    if (colonySelect && cityInput) {
-        colonySelect.addEventListener('change', () => {
-            const opt = colonySelect.selectedOptions[0];
-            if (opt && opt.dataset.city && !cityInput.value.trim()) {
-                cityInput.value = opt.dataset.city;
-                if (opt.dataset.state && stateInput && !stateInput.value.trim()) {
-                    stateInput.value = opt.dataset.state;
-                }
-            }
-        });
-
-        const filterColoniesByCity = () => {
-            const searchCity = (cityInput.value || '').trim().toLowerCase();
-            if (!searchCity) {
-                Array.from(colonySelect.options).forEach(o => o.style.display = '');
-                return;
-            }
-            Array.from(colonySelect.options).forEach(o => {
-                if (!o.value) { o.style.display = ''; return; }
-                const optCity = (o.dataset.city || '').toLowerCase();
-                o.style.display = optCity.includes(searchCity) ? '' : 'none';
-            });
-        };
-
-        cityInput.addEventListener('input', filterColoniesByCity);
-        cityInput.addEventListener('change', filterColoniesByCity);
-        if (cityInput.value.trim()) {
-            filterColoniesByCity();
-        }
     }
 
     // Initialize with default or current purpose

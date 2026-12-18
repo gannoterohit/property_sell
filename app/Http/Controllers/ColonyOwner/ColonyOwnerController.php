@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\ColonyOwner;
 
+use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Colony;
 use App\Models\ColonyEnquiry;
@@ -10,41 +11,78 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class BrokerColonyController extends Controller
+class ColonyOwnerController extends Controller
 {
     public function __construct(
         protected \App\Services\ColonyMediaService $colonyMediaService
     ) {}
 
+    public function dashboard()
+    {
+        abort_unless(Setting::isColoniesEnabled(), 404);
+        $colonies = Colony::where('user_id', Auth::id());
+        $stats = [
+            'total' => (clone $colonies)->count(),
+            'active' => (clone $colonies)->where('status', 'active')->count(),
+            'total_leads' => ColonyEnquiry::whereIn('colony_id', (clone $colonies)->select('id'))->count(),
+            'total_views' => (clone $colonies)->sum('views_count'),
+        ];
+
+        return view('colony-owner.dashboard', compact('stats'));
+    }
+
+    public function profile()
+    {
+        return view('colony-owner.profile');
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20|unique:users,phone,' . Auth::id(),
+        ]);
+        Auth::user()->update($validated);
+
+        return back()->with('success', 'Colony Owner profile updated.');
+    }
+
+    public function checkDuplicate(Request $request)
+    {
+        $request->validate(['name' => 'required|string|max:190', 'city' => 'nullable|string|max:100', 'city_id' => 'nullable|integer|exists:cities,id']);
+        $duplicates = app(\App\Services\ColonyManagementService::class)->findDuplicates(
+            $request->string('name')->toString(),
+            $request->input('city'),
+            $request->integer('city_id') ?: null
+        );
+
+        return response()->json(['duplicates' => $duplicates]);
+    }
+
     /**
-     * List all colonies managed by this broker
+     * List colonies owned by the authenticated Colony Owner.
      */
     public function index(Request $request)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
-        $broker = Auth::user();
-
-        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
-        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
-        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
-
-        // Show colonies the broker owns OR is assigned to as an active channel partner
-        $colonies = Colony::whereIn('id', $allColonyIds)
+        $owner = Auth::user();
+        $ownedColonies = Colony::where('user_id', $owner->id);
+        $colonies = (clone $ownedColonies)
             ->withCount(['rooms', 'enquiries'])
             ->latest()
             ->paginate(10);
 
         $stats = [
-            'total'       => $allColonyIds->count(),
-            'active'      => Colony::whereIn('id', $allColonyIds)->where('status', 'active')->count(),
-            'total_leads' => ColonyEnquiry::whereIn('colony_id', $allColonyIds)->count(),
-            'total_views' => Colony::whereIn('id', $allColonyIds)->sum('views_count'),
+            'total'       => (clone $ownedColonies)->count(),
+            'active'      => (clone $ownedColonies)->where('status', 'active')->count(),
+            'total_leads' => ColonyEnquiry::whereIn('colony_id', (clone $ownedColonies)->select('id'))->count(),
+            'total_views' => (clone $ownedColonies)->sum('views_count'),
         ];
 
-        return view('broker.colonies.index', compact('colonies', 'stats'));
+        return view('colony-owner.colonies.index', compact('colonies', 'stats'));
     }
 
     /**
@@ -53,23 +91,23 @@ class BrokerColonyController extends Controller
     public function create()
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
         $cities = City::where('is_active', true)->orderBy('name')->get();
-        $broker = Auth::user();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
 
-        return view('broker.colonies.create', compact('cities', 'broker', 'amenityOptions'));
+        $owner = Auth::user();
+        return view('colony-owner.colonies.create', compact('cities', 'owner', 'amenityOptions'));
     }
 
     /**
-     * Store a new colony under this broker
+     * Store a new colony under this Colony Owner.
      */
     public function store(Request $request)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
         $validated = $this->validateColonyRequest($request);
@@ -102,6 +140,7 @@ class BrokerColonyController extends Controller
         $validated['is_verified'] = false;
 
         $colony = Colony::create($validated);
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'created', $colony);
 
         try {
             \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
@@ -109,15 +148,7 @@ class BrokerColonyController extends Controller
             report($e);
         }
 
-        return redirect()->route('agent.colonies.index')->with('success', "Colony '{$colony->name}' submitted successfully! It is currently under review by admin and will go live once verified.");
-    }
-
-    /**
-     * Check for potential duplicate colonies (AJAX)
-     */
-    public function checkDuplicate(Request $request)
-    {
-        return app(\App\Http\Controllers\Admin\ColonyController::class)->checkDuplicate($request);
+        return redirect()->route('colony-owner.colonies.index')->with('success', "Colony '{$colony->name}' submitted successfully! It is currently under review by admin and will go live once verified.");
     }
 
     /**
@@ -126,27 +157,25 @@ class BrokerColonyController extends Controller
     public function edit(Colony $colony)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
-        if ($colony->user_id !== Auth::id()) {
-            abort(403, 'Unauthorized. You do not own this colony showcase.');
-        }
+        abort_unless($colony->user_id === Auth::id(), 403, 'Unauthorized.');
 
         $cities = City::where('is_active', true)->orderBy('name')->get();
-        $broker = Auth::user();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
 
-        return view('broker.colonies.edit', compact('colony', 'cities', 'broker', 'amenityOptions'));
+        $owner = Auth::user();
+        return view('colony-owner.colonies.edit', compact('colony', 'cities', 'owner', 'amenityOptions'));
     }
 
     /**
-     * Update broker's colony
+     * Update a colony owned by the authenticated Colony Owner.
      */
     public function update(Request $request, Colony $colony)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
         if ($colony->user_id !== Auth::id()) {
@@ -170,7 +199,7 @@ class BrokerColonyController extends Controller
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
 
-        // Security check: Broker cannot promote unverified or rejected colony to 'active'
+        // Colony Owners cannot promote an unverified or rejected colony to 'active'.
         $requestedStatus = $request->input('status', $colony->status);
         if (in_array($colony->status, ['pending_verification', 'rejected'], true) && $requestedStatus === 'active') {
             $validated['status'] = 'pending_verification';
@@ -179,8 +208,9 @@ class BrokerColonyController extends Controller
         }
 
         $colony->update($validated);
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated', $colony);
 
-        return redirect()->route('agent.colonies.edit', $colony)->with('success', 'Colony updated successfully!');
+        return redirect()->route('colony-owner.colonies.edit', $colony)->with('success', 'Colony updated successfully!');
     }
 
     /**
@@ -189,7 +219,7 @@ class BrokerColonyController extends Controller
     public function destroy(Colony $colony)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
         if ($colony->user_id !== Auth::id()) {
@@ -200,42 +230,29 @@ class BrokerColonyController extends Controller
 
         // Check if properties/plots are listed under this colony
         if ($colony->rooms()->exists()) {
-            return redirect()->route('agent.colonies.index')->with('error', "Cannot delete colony '{$name}' because there are active property or plot listings attached to it. Please delete or reassign those listings first.");
+        return redirect()->route('colony-owner.colonies.index')->with('error', "Cannot delete colony '{$name}' because there are active property or plot listings attached to it. Please delete or reassign those listings first.");
         }
 
         // Delete associated files
         $this->colonyMediaService->deleteColonyMedia($colony);
 
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record(request(), 'deleted', $colony);
         $colony->delete();
 
-        return redirect()->route('agent.colonies.index')->with('success', "Colony '{$name}' deleted.");
+        return redirect()->route('colony-owner.colonies.index')->with('success', "Colony '{$name}' deleted.");
     }
 
     /**
-     * View all buyer leads received for this broker's colonies
+     * View buyer leads for colonies owned by the authenticated Colony Owner.
      */
     public function leads(Request $request)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
-        $broker = Auth::user();
-
-        // Get IDs of colonies this broker owns OR is assigned to
-        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
-        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
-        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
-
-        $query = ColonyEnquiry::whereIn('colony_id', $allColonyIds)->with('colony');
-
-        // If broker is a channel partner (not owner), only show leads assigned to them
-        if ($assignedColonyIds->isNotEmpty()) {
-            $query->where(function ($q) use ($broker, $ownedColonyIds) {
-                $q->whereIn('colony_id', $ownedColonyIds)         // all leads for owned colonies
-                  ->orWhere('broker_id', $broker->id);            // or leads specifically routed to this broker
-            });
-        }
+        $ownedColonyIds = Colony::where('user_id', Auth::id())->select('id');
+        $query = ColonyEnquiry::whereIn('colony_id', $ownedColonyIds)->with('colony');
 
         if ($request->filled('colony_id')) {
             $query->where('colony_id', $request->colony_id);
@@ -255,9 +272,9 @@ class BrokerColonyController extends Controller
         }
 
         $leads      = $query->latest()->paginate(15)->withQueryString();
-        $myColonies = Colony::whereIn('id', $allColonyIds)->orderBy('name')->get();
+        $myColonies = Colony::whereIn('id', $ownedColonyIds)->orderBy('name')->get();
 
-        return view('broker.colonies.leads', compact('leads', 'myColonies'));
+        return view('colony-owner.colonies.leads', compact('leads', 'myColonies'));
     }
 
     /**
@@ -266,17 +283,11 @@ class BrokerColonyController extends Controller
     public function updateLeadStatus(Request $request, ColonyEnquiry $enquiry)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
-        $broker = Auth::user();
-
-        // Security check: lead must belong to a colony owned by this broker
-        // OR this broker is an assigned channel partner AND the lead is routed to them
         $colony = $enquiry->colony;
-        $isOwner    = $colony && $colony->user_id === $broker->id;
-        $isAssigned = $enquiry->broker_id === $broker->id;
-        abort_unless($isOwner || $isAssigned, 403, 'Unauthorized.');
+        abort_unless($colony && $colony->user_id === Auth::id(), 403, 'Unauthorized.');
 
         $validated = $request->validate([
             'status' => 'required|in:new,contacted,site_visit_scheduled,converted,lost',
@@ -284,35 +295,22 @@ class BrokerColonyController extends Controller
         ]);
 
         $enquiry->update($validated);
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated_lead', $colony);
 
         return redirect()->back()->with('success', 'Lead follow-up status updated.');
     }
 
     /**
-     * Export broker's township leads to CSV
+     * Export leads for colonies owned by the authenticated Colony Owner.
      */
     public function exportLeads(Request $request)
     {
         if (!Setting::isColoniesEnabled()) {
-            return redirect()->route('agent.dashboard')->with('error', 'Colonies module is currently inactive.');
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
-        $broker = Auth::user();
-
-        // Export leads from all colonies this broker owns OR is assigned to
-        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
-        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
-        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
-
-        $query = ColonyEnquiry::whereIn('colony_id', $allColonyIds)->with('colony');
-
-        // Channel partners only see their own assigned leads
-        if ($assignedColonyIds->isNotEmpty()) {
-            $query->where(function ($q) use ($broker, $ownedColonyIds) {
-                $q->whereIn('colony_id', $ownedColonyIds)
-                  ->orWhere('broker_id', $broker->id);
-            });
-        }
+        $ownedColonyIds = Colony::where('user_id', Auth::id())->select('id');
+        $query = ColonyEnquiry::whereIn('colony_id', $ownedColonyIds)->with('colony');
 
         if ($request->filled('colony_id')) {
             $query->where('colony_id', $request->colony_id);

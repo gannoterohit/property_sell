@@ -42,7 +42,7 @@
                 <span class="text-slate-900 font-extrabold">Register Colony</span>
             </div>
             <h1 class="mt-1 text-2xl font-black text-slate-950">Register New Colony / Township</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Real-world production showcase with layout maps, amenities, connectivity & broker partnerships.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Real-world production showcase with layout maps, amenities, media and connectivity.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('admin.colonies.index') }}" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
@@ -61,7 +61,7 @@
         <a href="#sec-cuttings" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-cubes mr-1 text-amber-500"></i> 6. Plot Cuttings</a>
         <a href="#sec-connectivity" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-route mr-1 text-purple-500"></i> 7. Connectivity</a>
         <a href="#sec-media" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-images mr-1 text-sky-500"></i> 8. Media & Naksha</a>
-        <a href="#sec-partners" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-handshake mr-1 text-indigo-600"></i> 9. Brokers</a>
+        <a href="#sec-contact" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-handshake mr-1 text-indigo-600"></i> 9. Contact Details</a>
     </nav>
 
     @if(isset($errors) && $errors->any())
@@ -95,11 +95,11 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">
                         Colony / Township Name <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" name="name" id="colony_name" value="{{ old('name') }}" required 
-                           placeholder="e.g. Silver Springs Township, Omaxe City 2, Treasure Fantasy" 
+                    <input type="text" name="name" id="colony_name" value="{{ old('name') }}" required
+                           placeholder="e.g. Silver Springs Township, Omaxe City 2, Treasure Fantasy"
                            autocomplete="off"
                            class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                    
+
                     <!-- Live Duplicate Detection Warning Box -->
                     <div id="duplicateAlertBox" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
                         <div class="flex items-center justify-between text-amber-800 text-xs font-bold mb-1.5">
@@ -733,15 +733,15 @@
             </div>
         </div>
 
-        <!-- 10. Lead Contact & Multiple Broker Partners -->
-        <div class="form-section-card" id="sec-partners">
+        <!-- 10. Colony Contact Details -->
+        <div class="form-section-card" id="sec-contact">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-handshake"></i>
                 </span>
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Lead Contact & Authorized Channel Partners (Brokers)</h2>
-                    <p class="text-[11px] text-slate-500">Direct sales contact and multiple registered channel partners authorized for this colony.</p>
+                    <h2 class="text-sm font-extrabold text-slate-900">Colony Owner Contact Details</h2>
+                    <p class="text-[11px] text-slate-500">Contact details for the Colony Owner.</p>
                 </div>
             </div>
 
@@ -762,32 +762,7 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100">
-                <span class="block text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-2">
-                    <i class="fas fa-users-gear text-indigo-600 mr-1"></i> Attach Multiple Authorized Brokers / Channel Partners:
-                </span>
-                @if(isset($availableBrokers) && $availableBrokers->count() > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        @foreach($availableBrokers as $ab)
-                            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition cursor-pointer">
-                                <input type="checkbox" name="broker_ids[]" value="{{ $ab->id }}" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-extrabold text-slate-900 truncate">{{ $ab->agency_name ?: ($ab->name . ' Properties') }}</p>
-                                    <p class="text-[11px] text-slate-500 font-semibold">{{ $ab->name }} • {{ $ab->city ?? 'Indore' }}</p>
-                                    @if($ab->broker_license)
-                                        <p class="text-[10px] text-slate-400 mt-0.5"><i class="fas fa-id-badge mr-1"></i>{{ $ab->broker_license }}</p>
-                                    @endif
-                                    <div class="mt-2">
-                                        <input type="text" name="broker_designation[{{ $ab->id }}]" value="Authorized Channel Partner" placeholder="Designation" class="w-full text-[11px] font-semibold py-1 px-2 rounded-lg border border-slate-200 bg-white focus:border-indigo-500">
-                                    </div>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="text-xs text-slate-400 font-semibold italic">No approved brokers currently registered in the platform.</p>
-                @endif
-            </div>
+
         </div>
 
         <!-- Submit Button -->

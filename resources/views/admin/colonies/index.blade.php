@@ -44,7 +44,7 @@
                 <div>
                     <h3 class="font-extrabold text-slate-900 text-sm">Pending Verification Action Required</h3>
                     <p class="text-[11px] text-amber-800 font-medium">
-                        <strong>{{ $stats['pending'] }}</strong> colony submission(s) from brokers/partners are awaiting your review and approval.
+                        <strong>{{ $stats['pending'] }}</strong> colony submission(s) from Colony Owners are awaiting your review and approval.
                     </p>
                 </div>
             </div>

@@ -24,12 +24,10 @@ class BrokerRoomController extends Controller
         $roomTypeOptions = RoomOption::optionsFor('room_type');
         $furnishingOptions = RoomOption::optionsFor('furnishing_type');
         $tenantOptions = RoomOption::optionsFor('tenant_type');
-        $colonies = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::active()->orderBy('name')->get() : collect();
-
         $storeRoute = route('agent.rooms.store');
         $draftsIndex = route('agent.rooms.drafts');
 
-        return view('broker.rooms.create-multistep', compact('propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'colonies', 'storeRoute', 'draftsIndex'));
+        return view('broker.rooms.create-multistep', compact('propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'storeRoute', 'draftsIndex'));
     }
 
     public function duplicate(Room $room)
@@ -59,6 +57,7 @@ class BrokerRoomController extends Controller
         $newRoom->broker_id = $broker->id;
         $newRoom->listed_by = 'broker';
         $newRoom->listing_type = 'broker';
+        $newRoom->colony_id = null;
 
         $newRoom->expires_at = null; // Listings are credit/count based, no day expiration
         $newRoom->save();

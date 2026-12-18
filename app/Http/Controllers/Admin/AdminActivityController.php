@@ -17,7 +17,7 @@ class AdminActivityController extends Controller
 
         return view('admin.activity.index',[
             'logs'=>$logs,
-            'staff'=>User::where('role','admin')->orderBy('name')->get(),
+            'staff'=>User::whereIn('role',['admin','colony_owner'])->orderBy('name')->get(),
             'totalLogs'=>AdminActivityLog::count(),
             'todayLogs'=>AdminActivityLog::whereDate('created_at',today())->count(),
             'activeActors'=>AdminActivityLog::where('created_at','>=',now()->subDays(30))->distinct('actor_id')->count('actor_id'),

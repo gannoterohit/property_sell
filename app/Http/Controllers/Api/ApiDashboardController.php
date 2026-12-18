@@ -43,6 +43,14 @@ class ApiDashboardController extends BaseApiController
                 'total_leads'         => Enquiry::whereIn('room_id', Room::where('broker_id', $user->id)->pluck('id'))->count(),
                 'is_broker_active'    => (bool) $user->is_broker_active,
             ];
+        } elseif ($user->role === 'colony_owner') {
+            $colonies = \App\Models\Colony::where('user_id', $user->id);
+            $stats['role_stats'] = [
+                'total_colonies' => (clone $colonies)->count(),
+                'active_colonies' => (clone $colonies)->where('status', 'active')->count(),
+                'total_leads' => \App\Models\ColonyEnquiry::whereIn('colony_id', (clone $colonies)->select('id'))->count(),
+                'total_views' => (int) (clone $colonies)->sum('views_count'),
+            ];
         } else {
             $stats['role_stats'] = [
                 'unlocked_contacts' => Enquiry::where('user_id', $user->id)->where('unlocked', true)->count(),

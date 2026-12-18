@@ -52,7 +52,7 @@
                 <form id="editRoomForm" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
-                    
+
                     <div class="owner-room-form-grid">
                         <!-- Basic Details Card -->
                         <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6">
@@ -62,7 +62,7 @@
                                 </span>
                                 Basic Details
                             </h3>
-                            
+
                             <div class="space-y-4">
                                 <div>
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-1 ml-1">Property Title</label>
@@ -408,11 +408,11 @@
                                 </span>
                                 Media Assets
                             </h3>
-                            
+
                             <div class="space-y-6">
                                 <div>
                                     <label class="block text-xs font-black text-gray-500 uppercase tracking-wider mb-3 ml-1">Property Photos (Up to 10)</label>
-                                    
+
                                     <!-- Current Photos -->
                                     @if(count($room->photo_urls) > 0)
                                     <div class="current-photo-grid mb-4">
@@ -473,7 +473,7 @@
                                 @endphp
                                 @foreach($amenityOptions->pluck('label')->unique() as $amenity)
                                 <label class="flex items-center gap-3 p-4 bg-gray-50 rounded-2xl cursor-pointer hover:bg-indigo-50 transition border border-transparent hover:border-indigo-100">
-                                    <input type="checkbox" name="amenities[]" value="{{ $amenity }}" 
+                                    <input type="checkbox" name="amenities[]" value="{{ $amenity }}"
                                            {{ in_array($amenity, $room->amenities ?? []) ? 'checked' : '' }}
                                            class="w-5 h-5 rounded-lg text-indigo-600 focus:ring-indigo-500 border-gray-300">
                                     <span class="font-bold text-gray-700 text-sm">{{ $amenity }}</span>
@@ -490,11 +490,11 @@
                                 </span>
                                 Property Location
                             </h3>
-                            
+
                             <div class="space-y-6">
                                 <div class="flex gap-2">
                                     <div class="relative flex-1 group">
-                                        <input type="text" id="locationSearch" placeholder="Search area, colony, landmark or city on map..." 
+                                        <input type="text" id="locationSearch" placeholder="Search area, landmark or city on map..."
                                                class="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm font-medium">
                                         <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
                                     </div>
@@ -505,7 +505,7 @@
 
                                 <div class="relative rounded-[2rem] overflow-hidden border border-gray-100 shadow-inner group">
                                     <div id="map" style="height: 380px; min-height: 380px; width: 100%; display: block; position: relative; z-index: 1;" class="w-full rounded-2xl bg-slate-100"></div>
-                                    <button type="button" id="getCurrentLocationBtn" 
+                                    <button type="button" id="getCurrentLocationBtn"
                                             class="absolute bottom-6 right-6 px-6 py-4 bg-white text-gray-900 rounded-2xl text-xs font-black shadow-2xl hover:bg-gray-50 flex items-center gap-2 transition-all active:scale-95 uppercase tracking-widest border border-gray-100">
                                         <i class="fas fa-crosshairs text-indigo-600 text-base"></i> Locate Me
                                     </button>
@@ -531,7 +531,7 @@
                                     </div>
                                     <i class="fas fa-map-marked-alt absolute -right-4 -bottom-4 text-8xl opacity-10 -rotate-12"></i>
                                 </div>
-                                
+
                                 {{-- Anti-Bypass Protection Toggle --}}
                                 <div class="p-3.5 rounded-2xl border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-50 transition">
                                     <label class="flex items-start gap-3 cursor-pointer">
@@ -545,25 +545,7 @@
                                             </p>
                                         </div>
                                     </label>
-                                @if(\App\Models\Setting::isColoniesEnabled() && isset($colonies) && $colonies->count() > 0)
-                                <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100">
-                                    <label class="block text-xs font-black text-emerald-900 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                                        <span>Gated Society / Township / Colony (Optional)</span>
-                                        <span class="text-[10px] text-emerald-700 font-bold bg-white px-2 py-0.5 rounded-full shadow-2xs border border-emerald-200">
-                                            <i class="fas fa-map-marked-alt mr-1"></i>Society Grouping
-                                        </span>
-                                    </label>
-                                    <select name="colony_id" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 transition text-sm font-semibold text-slate-800">
-                                        <option value="">-- None / Standalone Building --</option>
-                                        @foreach($colonies as $col)
-                                            <option value="{{ $col->id }}" {{ (old('colony_id', $room->colony_id) == $col->id) ? 'selected' : '' }}>
-                                                {{ $col->name }} ({{ $col->city }})
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <p class="text-[11px] text-slate-500 mt-1">Link this property to a township to showcase it on the society layout page.</p>
-                                </div>
-                                @endif
+
 
                                 <div class="hidden">
                                     <input type="text" name="country" id="countryInput" value="{{ $room->country }}">
@@ -579,7 +561,7 @@
 
                         <!-- Action Button -->
                         <div class="owner-form-wide pt-2 px-2">
-                            <button type="submit" 
+                            <button type="submit"
                                     class="w-full bg-gradient-to-r from-indigo-600 to-blue-700 hover:from-indigo-700 hover:to-blue-800 text-white font-black py-5 px-4 rounded-3xl transition-all duration-300 shadow-xl hover:shadow-2xl transform active:scale-[0.98] flex items-center justify-center gap-3 text-lg uppercase tracking-widest">
                                 <i class="fas fa-check-circle"></i> Save Changes & Publish
                             </button>
@@ -616,7 +598,7 @@ document.querySelectorAll('.edit-purpose-radio').forEach(function(r) {
         document.querySelectorAll('.edit-purpose-card').forEach(function(card) {
             const radio = card.querySelector('.edit-purpose-radio');
             if (radio && radio.checked) {
-                card.className = isSell 
+                card.className = isSell
                     ? 'edit-purpose-card flex items-center gap-2.5 p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/50 text-emerald-900 font-black cursor-pointer transition'
                     : 'edit-purpose-card flex items-center gap-2.5 p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/50 text-indigo-900 font-black cursor-pointer transition';
             } else {
@@ -664,7 +646,7 @@ function handlePhotosUpload(event) {
     const preview = document.getElementById('photosPreview');
     preview.innerHTML = '';
     preview.classList.remove('hidden');
-    
+
     if (files.length > 10) {
         toastr.warning('Please select up to 10 photos only');
         event.target.value = '';

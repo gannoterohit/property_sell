@@ -11,7 +11,7 @@
         <div>
             <p class="text-[10px] font-extrabold uppercase tracking-[.18em] admin-theme-text">Security audit</p>
             <h1 class="mt-1 text-xl font-extrabold text-slate-950">Admin Activity Logs</h1>
-            <p class="mt-1 text-xs text-slate-500">Track successful changes made by every administrator and staff member.</p>
+            <p class="mt-1 text-xs text-slate-500">Track successful changes made by administrators, staff, and Colony Owners.</p>
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2">
             <div class="audit-summary">
@@ -90,7 +90,7 @@
                     <tr>
                         <th class="w-10 px-5"><input id="selectAllLogs" type="checkbox" class="rounded border-slate-300"></th>
                         <th>Date & time</th>
-                        <th>Staff member</th>
+                        <th>Actor</th>
                         <th>Administrative action</th>
                         <th>Module / route</th>
                         <th>IP address</th>

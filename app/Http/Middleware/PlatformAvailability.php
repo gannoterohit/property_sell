@@ -186,12 +186,12 @@ class PlatformAvailability
 
     private function isColonyRoute(Request $request): bool
     {
-        return $request->routeIs('colonies.*', 'colony.*', 'agent.colonies.*', 'admin.colonies.*')
+        return $request->routeIs('colonies.*', 'colony.*', 'colony-owner.*', 'admin.colonies.*')
             || $request->is(
                 'colonies', 'colonies/*', 'colony/*',
-                'agent/colonies', 'agent/colonies/*',
+                'colony-owner', 'colony-owner/*',
                 'admin/colonies', 'admin/colonies/*',
-                'api/v1/colonies*', 'api/v1/broker/colonies*'
+                'api/v1/colonies*', 'api/v1/colony-owner*'
             );
     }
 

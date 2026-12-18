@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Resources\ColonyResource;
 use App\Models\City;
 use App\Models\Colony;
-use App\Models\ColonyBroker;
 use App\Models\ColonyEnquiry;
 use App\Models\RoomOption;
 use App\Models\Setting;
@@ -14,10 +13,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
-class ApiBrokerColonyController extends BaseApiController
+class ApiColonyOwnerController extends BaseApiController
 {
     /**
-     * List all colonies managed by the authenticated broker
+     * List colonies owned by the authenticated Colony Owner.
      */
     public function index(Request $request)
     {
@@ -25,13 +24,8 @@ class ApiBrokerColonyController extends BaseApiController
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
-        $broker = Auth::user();
-
-        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
-        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
-        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
-
-        $query = Colony::whereIn('id', $allColonyIds)->withCount(['rooms', 'enquiries']);
+        $ownedColonyIds = Colony::where('user_id', Auth::id())->select('id');
+        $query = Colony::whereIn('id', $ownedColonyIds)->withCount(['rooms', 'enquiries']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -44,10 +38,10 @@ class ApiBrokerColonyController extends BaseApiController
         $colonies = $query->latest()->paginate(max(1, min(50, $request->integer('limit', 15))));
 
         $stats = [
-            'total'       => $allColonyIds->count(),
-            'active'      => Colony::whereIn('id', $allColonyIds)->where('status', 'active')->count(),
-            'total_leads' => ColonyEnquiry::whereIn('colony_id', $allColonyIds)->count(),
-            'total_views' => (int) Colony::whereIn('id', $allColonyIds)->sum('views_count'),
+            'total'       => (clone $ownedColonyIds)->count(),
+            'active'      => Colony::whereIn('id', $ownedColonyIds)->where('status', 'active')->count(),
+            'total_leads' => ColonyEnquiry::whereIn('colony_id', $ownedColonyIds)->count(),
+            'total_views' => (int) Colony::whereIn('id', $ownedColonyIds)->sum('views_count'),
         ];
 
         return $this->sendSuccess([
@@ -133,7 +127,7 @@ class ApiBrokerColonyController extends BaseApiController
             return $this->sendError('Validation error', $validator->errors(), 422);
         }
 
-        $broker = Auth::user();
+        $owner = Auth::user();
         $data = $validator->validated();
 
         if ($request->hasFile('cover_image')) {
@@ -157,19 +151,20 @@ class ApiBrokerColonyController extends BaseApiController
             $data['gallery_images'] = $gallery;
         }
 
-        $data['user_id']     = $broker->id;
+        $data['user_id']     = $owner->id;
         $data['status']      = 'pending_verification';
         $data['is_verified'] = false;
 
-        // Auto developer details from broker if not provided
+        // Use the Colony Owner's account details as defaults.
         if (empty($data['developer_name'])) {
-            $data['developer_name'] = $broker->agency_name ?: $broker->name;
+            $data['developer_name'] = $owner->name;
         }
         if (empty($data['developer_phone'])) {
-            $data['developer_phone'] = $broker->phone;
+            $data['developer_phone'] = $owner->phone;
         }
 
         $colony = Colony::create($data);
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'created', $colony);
 
         try {
             \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
@@ -177,29 +172,17 @@ class ApiBrokerColonyController extends BaseApiController
             report($e);
         }
 
-        // Link broker as authorized channel partner automatically
-        ColonyBroker::firstOrCreate([
-            'colony_id' => $colony->id,
-            'broker_id' => $broker->id,
-        ], [
-            'status'      => 'active',
-            'designation' => 'Lead Broker & Colonizer',
-        ]);
-
         return $this->sendSuccess(new ColonyResource($colony), 'Colony registered successfully.');
     }
 
     /**
-     * Show a broker's colony
+     * Show a colony owned by the authenticated Colony Owner.
      */
     public function show($id)
     {
-        $broker = Auth::user();
+        $owner = Auth::user();
         $colony = Colony::where('id', $id)
-            ->where(function ($q) use ($broker) {
-                $q->where('user_id', $broker->id)
-                  ->orWhereHas('activeBrokers', fn ($sq) => $sq->where('users.id', $broker->id));
-            })
+            ->where('user_id', $owner->id)
             ->withCount(['rooms', 'enquiries'])
             ->first();
 
@@ -211,12 +194,12 @@ class ApiBrokerColonyController extends BaseApiController
     }
 
     /**
-     * Update a broker's colony
+     * Update a Colony Owner's colony.
      */
     public function update(Request $request, $id)
     {
-        $broker = Auth::user();
-        $colony = Colony::where('id', $id)->where('user_id', $broker->id)->first();
+        $owner = Auth::user();
+        $colony = Colony::where('id', $id)->where('user_id', $owner->id)->first();
 
         if (!$colony) {
             return $this->sendError('Colony not found or you do not have permission to edit it.', [], 403);
@@ -272,7 +255,7 @@ class ApiBrokerColonyController extends BaseApiController
         $data = $validator->validated();
 
         if (isset($data['status'])) {
-            // Security check: Broker cannot promote unverified or rejected colony to 'active'
+            // Owners cannot bypass admin verification by promoting a pending colony.
             if (in_array($colony->status, ['pending_verification', 'rejected'], true) && $data['status'] === 'active') {
                 $data['status'] = 'pending_verification';
             } elseif (!in_array($data['status'], ['active', 'draft', 'sold_out', 'inactive'], true)) {
@@ -314,20 +297,25 @@ class ApiBrokerColonyController extends BaseApiController
         }
 
         $colony->update($data);
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated', $colony);
 
         return $this->sendSuccess(new ColonyResource($colony->fresh()), 'Colony updated successfully.');
     }
 
     /**
-     * Delete a broker's colony
+     * Delete a Colony Owner's colony.
      */
     public function destroy($id)
     {
-        $broker = Auth::user();
-        $colony = Colony::where('id', $id)->where('user_id', $broker->id)->first();
+        $owner = Auth::user();
+        $colony = Colony::where('id', $id)->where('user_id', $owner->id)->first();
 
         if (!$colony) {
             return $this->sendError('Colony not found or you do not have permission to delete it.', [], 403);
+        }
+
+        if ($colony->rooms()->exists()) {
+            return $this->sendError('This colony has linked property listings and cannot be deleted yet.', [], 409);
         }
 
         // Delete uploaded files
@@ -339,13 +327,14 @@ class ApiBrokerColonyController extends BaseApiController
             foreach ($colony->gallery_images as $img) Storage::disk('public')->delete($img);
         }
 
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record(request(), 'deleted', $colony);
         $colony->delete();
 
         return $this->sendSuccess([], 'Colony deleted successfully.');
     }
 
     /**
-     * List all leads/enquiries across broker's colonies
+     * List enquiries across the owner's colonies.
      */
     public function leads(Request $request)
     {
@@ -353,20 +342,8 @@ class ApiBrokerColonyController extends BaseApiController
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
-        $broker = Auth::user();
-
-        $assignedColonyIds = $broker->activeAssignedColonies()->pluck('colonies.id');
-        $ownedColonyIds    = Colony::where('user_id', $broker->id)->pluck('id');
-        $allColonyIds      = $ownedColonyIds->merge($assignedColonyIds)->unique();
-
-        $query = ColonyEnquiry::whereIn('colony_id', $allColonyIds)->with('colony:id,name,slug,city');
-
-        if ($assignedColonyIds->isNotEmpty()) {
-            $query->where(function ($q) use ($broker, $ownedColonyIds) {
-                $q->whereIn('colony_id', $ownedColonyIds)
-                  ->orWhere('broker_id', $broker->id);
-            });
-        }
+        $ownedColonyIds = Colony::where('user_id', Auth::id())->select('id');
+        $query = ColonyEnquiry::whereIn('colony_id', $ownedColonyIds)->with('colony:id,name,slug,city');
 
         if ($request->filled('colony_id')) {
             $query->where('colony_id', $request->colony_id);
@@ -399,11 +376,11 @@ class ApiBrokerColonyController extends BaseApiController
     }
 
     /**
-     * Update lead follow-up status & broker notes
+     * Update lead follow-up status and notes.
      */
     public function updateLeadStatus(Request $request, $enquiryId)
     {
-        $broker = Auth::user();
+        $owner = Auth::user();
 
         $enquiry = ColonyEnquiry::with('colony')->find($enquiryId);
         if (!$enquiry) {
@@ -411,16 +388,13 @@ class ApiBrokerColonyController extends BaseApiController
         }
 
         $colony = $enquiry->colony;
-        $isOwner = $colony && $colony->user_id === $broker->id;
-        $isAssigned = $enquiry->broker_id === $broker->id;
-
-        if (!$isOwner && !$isAssigned) {
+        if (!$colony || $colony->user_id !== $owner->id) {
             return $this->sendError('Unauthorized to update this lead.', [], 403);
         }
 
         $validator = Validator::make($request->all(), [
             'status'       => 'required|string|in:new,contacted,interested,visit_scheduled,converted,lost',
-            'broker_notes' => 'nullable|string|max:1000',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
         if ($validator->fails()) {
@@ -429,9 +403,9 @@ class ApiBrokerColonyController extends BaseApiController
 
         $enquiry->update([
             'status'       => $request->status,
-            'broker_notes' => $request->broker_notes ?? $enquiry->broker_notes,
-            'broker_id'    => $broker->id,
+            'notes' => $request->notes ?? $enquiry->notes,
         ]);
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated_lead', $colony);
 
         return $this->sendSuccess($enquiry, 'Lead status updated successfully.');
     }

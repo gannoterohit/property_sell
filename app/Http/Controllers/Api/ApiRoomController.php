@@ -201,7 +201,7 @@ class ApiRoomController extends BaseApiController
     /**
      * List rooms owned by the authenticated user or managed as broker.
      * Role-aware: owner sees user_id rooms; broker sees broker_id rooms.
-     * Supports ?status=active|pending|rejected|booked|expired, ?purpose=rent|sell, ?colony_id=X
+     * Supports property status and purpose filters.
      */
     public function myRooms(Request $request)
     {
@@ -247,11 +247,7 @@ class ApiRoomController extends BaseApiController
             }
         }
 
-        // Colony filter (broker only — matches web broker properties page)
-        if ($isBroker && $colonyId = $request->get('colony_id')) {
-            $query->where('colony_id', $colonyId);
-        }
-
+        // Property owners may filter their listings by purpose; Brokers use the same Rent/Sell filters.
         $rooms = $query->orderBy('created_at', 'desc')
             ->paginate(max(1, min(50, $request->integer('limit', 10))));
 
@@ -323,7 +319,7 @@ class ApiRoomController extends BaseApiController
             'has_boundary_wall' => 'nullable|boolean',
             'is_corner_plot' => 'nullable|boolean',
             'hide_exact_address' => 'nullable|boolean',
-            'colony_id' => 'nullable|integer|exists:colonies,id',
+            'colony_id' => Auth::user()?->role === 'broker' ? 'prohibited' : 'nullable|integer|exists:colonies,id',
             'amenities' => 'nullable|array',
             'amenities.*' => ['string', Rule::in(RoomOption::activeLabelsFor('amenity')->all())],
             'landmarks' => 'nullable|array',
@@ -361,7 +357,6 @@ class ApiRoomController extends BaseApiController
         try {
             $data = $validator->validated();
             unset($data['photos'], $data['video'], $data['payment_method']);
-
             $result = $this->roomManagementService->createRoomWithPayment(
                 Auth::user(),
                 $data,
@@ -436,7 +431,7 @@ class ApiRoomController extends BaseApiController
             'has_boundary_wall' => 'nullable|boolean',
             'is_corner_plot' => 'nullable|boolean',
             'hide_exact_address' => 'nullable|boolean',
-            'colony_id' => 'nullable|integer|exists:colonies,id',
+            'colony_id' => Auth::user()?->role === 'broker' ? 'prohibited' : 'nullable|integer|exists:colonies,id',
             'amenities' => 'nullable|array',
             'amenities.*' => ['string', Rule::in(RoomOption::activeLabelsFor('amenity')->all())],
             'landmarks' => 'nullable|array',

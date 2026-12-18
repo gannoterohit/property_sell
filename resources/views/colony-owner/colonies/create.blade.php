@@ -1,10 +1,10 @@
-@extends('layouts.broker')
+@extends('layouts.colony-owner')
 
-@section('title', 'Register New Colony / Township - Agent Workspace')
+@section('title', 'Register New Colony / Township - Colony Owner Workspace')
 
 @push('styles')
 <style>
-    .broker-form-card {
+    .colony-owner-form-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 1.25rem;
@@ -12,7 +12,7 @@
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
         margin-bottom: 1.5rem;
     }
-    .broker-form-header {
+    .colony-owner-form-header {
         display: flex;
         align-items: center;
         gap: 0.75rem;
@@ -23,14 +23,14 @@
 </style>
 @endpush
 
-@section('broker-content')
+@section('colony-owner-content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Breadcrumb & Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
-                <a href="{{ route('agent.colonies.index') }}" class="hover:text-indigo-600">My Colonies</a>
+                <a href="{{ route('colony-owner.colonies.index') }}" class="hover:text-indigo-600">My Colonies</a>
                 <span>/</span>
                 <span class="text-slate-900">Add Colony</span>
             </div>
@@ -38,7 +38,7 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Showcase your colony layout, plot naksha, house models and get direct buyer leads.</p>
         </div>
 
-        <a href="{{ route('agent.colonies.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+        <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
             <i class="fas fa-arrow-left"></i>
             <span>Back to Colonies</span>
         </a>
@@ -55,12 +55,12 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('agent.colonies.store') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('colony-owner.colonies.store') }}" enctype="multipart/form-data">
         @csrf
 
         <!-- 1. Basic Information -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-info-circle"></i>
                 </span>
@@ -73,7 +73,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony / Township Name <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" id="broker_colony_name" value="{{ old('name') }}" required placeholder="e.g. Royal City Phase 2, Silicon Greens, Emerald Park" autocomplete="off" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="name" id="colony_owner_colony_name" value="{{ old('name') }}" required placeholder="e.g. Royal City Phase 2, Silicon Greens, Emerald Park" autocomplete="off" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                     
                     <!-- Live Duplicate Detection Warning Box -->
                     <div id="duplicateAlertBox" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
@@ -100,7 +100,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Developer / Colonizer Name</label>
-                    <input type="text" name="developer_name" value="{{ old('developer_name', $broker->agency_name ?? $broker->name) }}" placeholder="e.g. Royal Buildcon, Shreeram Colonizers" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="developer_name" value="{{ old('developer_name', $owner->name) }}" placeholder="e.g. Royal Buildcon, Shreeram Colonizers" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
@@ -140,8 +140,8 @@
         </div>
 
         <!-- 2. Location Details -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 text-sm">
                     <i class="fas fa-location-dot"></i>
                 </span>
@@ -154,7 +154,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">City <span class="text-rose-500">*</span></label>
-                    <input type="text" name="city" id="broker_city_input" list="cities_list" value="{{ old('city') }}" required placeholder="e.g. Indore, Bhopal, Ujjain" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="city" id="colony_owner_city_input" list="cities_list" value="{{ old('city') }}" required placeholder="e.g. Indore, Bhopal, Ujjain" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                     <datalist id="cities_list">
                         @foreach($cities as $c)
                             <option value="{{ $c->name }}"></option>
@@ -195,8 +195,8 @@
         </div>
 
         <!-- 3. Pricing, Scale & Dimensions -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 text-sm">
                     <i class="fas fa-indian-rupee-sign"></i>
                 </span>
@@ -270,8 +270,8 @@
         </div>
 
         <!-- 4. Dynamic Unit Configurations -->
-        <div class="broker-form-card">
-            <div class="broker-form-header justify-between">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header justify-between">
                 <div class="flex items-center gap-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 text-sm">
                         <i class="fas fa-cubes"></i>
@@ -386,8 +386,8 @@
         </div>
 
         <!-- 5. Media, Master Layout Naksha & Brochure -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 text-sm">
                     <i class="fas fa-images"></i>
                 </span>
@@ -455,8 +455,8 @@
         </div>
 
         <!-- 6. Colony Overview & Amenities -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-600 text-sm">
                     <i class="fas fa-tree"></i>
                 </span>
@@ -495,8 +495,8 @@
         </div>
 
         <!-- 7. Contact Details for Direct WhatsApp Leads -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50 text-purple-600 text-sm">
                     <i class="fab fa-whatsapp"></i>
                 </span>
@@ -509,24 +509,24 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Sales Contact Person</label>
-                    <input type="text" name="contact_person" value="{{ old('contact_person', $broker->name) }}" placeholder="e.g. {{ $broker->name }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_person" value="{{ old('contact_person', $owner->name) }}" placeholder="e.g. {{ $owner->name }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Calling Phone Number</label>
-                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $broker->phone) }}" placeholder="e.g. {{ $broker->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $owner->phone) }}" placeholder="e.g. {{ $owner->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number (For Instant Leads)</label>
-                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $broker->whatsapp_no ?? $broker->phone) }}" placeholder="e.g. {{ $broker->whatsapp_no ?? $broker->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $owner->whatsapp_no ?? $owner->phone) }}" placeholder="e.g. {{ $owner->whatsapp_no ?? $owner->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
             </div>
         </div>
 
         <!-- Action Buttons -->
         <div class="flex items-center justify-end gap-3 pt-2">
-            <a href="{{ route('agent.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+            <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
                 Cancel
             </a>
             <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-7 text-xs font-extrabold text-white shadow-md transition">
@@ -602,8 +602,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Live Debounced Duplicate Colony Detection
-    const nameInput = document.getElementById('broker_colony_name');
-    const cityInput = document.getElementById('broker_city_input');
+    const nameInput = document.getElementById('colony_owner_colony_name');
+    const cityInput = document.getElementById('colony_owner_city_input');
     const duplicateBox = document.getElementById('duplicateAlertBox');
     const duplicateList = document.getElementById('duplicateList');
 
@@ -618,7 +618,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         debounceTimer = setTimeout(() => {
             const city = cityInput ? cityInput.value.trim() : '';
-            const url = new URL("{{ route('agent.colonies.check-duplicate') }}", window.location.origin);
+            const url = new URL("{{ route('colony-owner.colonies.check-duplicate') }}", window.location.origin);
             url.searchParams.append('name', name);
             if (city) url.searchParams.append('city', city);
 

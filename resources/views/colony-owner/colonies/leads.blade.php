@@ -1,18 +1,18 @@
-@extends('layouts.broker')
+@extends('layouts.colony-owner')
 
-@section('title', 'Colony Buyer Leads - Agent Workspace')
+@section('title', 'Colony Buyer Leads - Colony Owner Workspace')
 
 @push('styles')
 <style>
-    .broker-lead-badge-new { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .broker-lead-badge-contacted { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
-    .broker-lead-badge-site_visit_scheduled { background: #fae8ff; color: #86198f; border: 1px solid #f5d0fe; }
-    .broker-lead-badge-converted { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
-    .broker-lead-badge-lost { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .colony-owner-lead-badge-new { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .colony-owner-lead-badge-contacted { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .colony-owner-lead-badge-site_visit_scheduled { background: #fae8ff; color: #86198f; border: 1px solid #f5d0fe; }
+    .colony-owner-lead-badge-converted { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .colony-owner-lead-badge-lost { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
 </style>
 @endpush
 
-@section('broker-content')
+@section('colony-owner-content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Header -->
@@ -26,11 +26,11 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <a href="{{ route('agent.colonies.leads.export', request()->query()) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+            <a href="{{ route('colony-owner.colonies.leads.export', request()->query()) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
                 <i class="fas fa-file-csv text-emerald-600"></i>
                 <span>Export CSV</span>
             </a>
-            <a href="{{ route('agent.colonies.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+            <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
                 <i class="fas fa-map-location-dot text-indigo-600"></i>
                 <span>My Colonies</span>
             </a>
@@ -46,7 +46,7 @@
 
     <!-- Filters & Search -->
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <form method="GET" action="{{ route('agent.colonies.leads') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <form method="GET" action="{{ route('colony-owner.colonies.leads') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search customer name, phone..." class="h-10 w-full rounded-xl border-slate-200 text-xs font-semibold text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500">
             </div>
@@ -78,7 +78,7 @@
                     <i class="fas fa-filter"></i> Filter
                 </button>
                 @if(request()->anyFilled(['search', 'colony_id', 'status']))
-                    <a href="{{ route('agent.colonies.leads') }}" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 transition" title="Reset Filters">
+                    <a href="{{ route('colony-owner.colonies.leads') }}" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 transition" title="Reset Filters">
                         <i class="fas fa-rotate-left"></i>
                     </a>
                 @endif
@@ -167,7 +167,7 @@
 
                                 <!-- Status Updater -->
                                 <td class="px-4 py-4">
-                                    <form method="POST" action="{{ route('agent.colonies.leads.status', $lead->id) }}" class="flex items-center gap-2">
+                                    <form method="POST" action="{{ route('colony-owner.colonies.leads.status', $lead->id) }}" class="flex items-center gap-2">
                                         @csrf
                                         <select name="status" onchange="this.form.submit()" class="h-8 rounded-xl border-slate-200 text-xs font-bold focus:ring-indigo-500 {{ $lead->status === 'new' ? 'bg-amber-50 text-amber-900 font-black' : ($lead->status === 'converted' ? 'bg-emerald-50 text-emerald-900 font-black' : 'bg-slate-50 text-slate-800') }}">
                                             <option value="new" {{ $lead->status === 'new' ? 'selected' : '' }}>🟡 New</option>

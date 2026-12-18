@@ -17,6 +17,7 @@
         'people' => ['label' => 'People Management', 'icon' => 'fa-users', 'items' => [
             ['route' => 'admin.members.index', 'match' => 'admin.members.index', 'icon' => 'fa-magnifying-glass-chart', 'label' => 'Member 360'],
             ['route' => 'admin.owners', 'match' => 'admin.owners*', 'icon' => 'fa-user-tie', 'label' => 'Owners'],
+            ['route' => 'admin.colony-owners.index', 'match' => 'admin.colony-owners*', 'icon' => 'fa-map-location-dot', 'label' => 'Colony Owners'],
             ['route' => 'admin.brokers.index', 'match' => 'admin.brokers*', 'icon' => 'fa-handshake', 'label' => 'Brokers'],
             ['route' => 'admin.broker-reviews.index', 'match' => 'admin.broker-reviews*', 'icon' => 'fa-star', 'label' => 'Broker Reviews'],
             ['route' => 'admin.users', 'match' => 'admin.users*', 'icon' => 'fa-users', 'label' => 'Users'],
@@ -110,9 +111,16 @@
                 $adminUser = Auth::user();
                 $groupItems = collect($group['items'])->filter(function ($item) use ($groupKey, $adminUser) {
                     if (!$adminUser || !$adminUser->admin_role_id) return true;
+                    if ($groupKey === 'people') {
+                        return match (true) {
+                            str_starts_with($item['route'], 'admin.colony-owners') => $adminUser->hasAdminPermission('colonies.view') || $adminUser->hasAdminPermission('colonies.edit'),
+                            str_starts_with($item['route'], 'admin.brokers') || str_starts_with($item['route'], 'admin.broker-reviews') => $adminUser->hasAdminPermission('brokers.view') || $adminUser->hasAdminPermission('brokers.manage'),
+                            default => $adminUser->hasAdminPermission('people.view') || $adminUser->hasAdminPermission('people.manage'),
+                        };
+                    }
+
                     return match ($groupKey) {
                         'property' => $adminUser->hasAdminPermission('listings.view') || $adminUser->hasAdminPermission('listings.manage'),
-                        'people' => $adminUser->hasAdminPermission('people.view') || $adminUser->hasAdminPermission('people.manage') || $adminUser->hasAdminPermission('brokers.view') || $adminUser->hasAdminPermission('brokers.manage'),
                         'support' => $adminUser->hasAdminPermission('support.view') || $adminUser->hasAdminPermission('support.manage'),
                         'finance' => str_starts_with($item['route'], 'admin.offers')
                             ? ($adminUser->hasAdminPermission('content.view') || $adminUser->hasAdminPermission('content.manage'))

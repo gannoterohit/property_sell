@@ -127,7 +127,7 @@ class ColonyController extends Controller
 
         // If inactive, only allow preview if owner or admin
         if ($colony->status !== 'active') {
-            $isOwner = $user && $user->id === $colony->user_id;
+            $isOwner = $user && $user->role === 'colony_owner' && $user->id === $colony->user_id;
 
             if (!$isAdmin && !$isOwner) {
                 abort(404, 'Colony is not available.');
@@ -149,12 +149,6 @@ class ColonyController extends Controller
         $rentRooms = $societyRooms->where('purpose', 'rent')->values();
         $sellRooms = $societyRooms->where('purpose', 'sell')->values();
         $societyRoomsCount = Room::where('colony_id', $colony->id)->publicVisible()->count();
-
-        if (Setting::isBrokerModuleEnabled()) {
-            $colony->load(['activeBrokers' => function ($q) {
-                $q->select('users.id', 'users.name', 'users.agency_name', 'users.avatar', 'users.phone', 'users.city', 'users.broker_license', 'users.is_featured_agency', 'users.broker_rating', 'users.broker_reviews_count');
-            }]);
-        }
 
         // Similar colonies nearby or in same city
         $colonyCityName = is_string($colony->city) ? $colony->city : ($colony->cityRelation?->name ?? $colony->city?->name);
@@ -180,30 +174,19 @@ class ColonyController extends Controller
         if (!\App\Models\Setting::isPropertyEnquiryEnabled()) {
             abort(503, 'Property enquiries are currently disabled.');
         }
-        if ($request->filled('broker_id') && !Setting::isBrokerModuleEnabled()) {
-            abort(503, 'Broker enquiries are currently unavailable.');
-        }
-
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
             'email' => 'nullable|email|max:150',
             'intent' => 'nullable|string|max:50',
             'preferred_unit' => 'nullable|string|max:150',
-            'broker_id' => 'nullable|integer|exists:users,id',
             'message' => 'nullable|string|max:500',
         ], [
             'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
         ]);
 
-        $selectedBroker = null;
-        if (!empty($validated['broker_id'])) {
-            $selectedBroker = \App\Models\User::find($validated['broker_id']);
-        }
-
         $enquiry = ColonyEnquiry::create([
             'colony_id' => $colony->id,
-            'broker_id' => $selectedBroker?->id,
             'user_id' => Auth::id(),
             'name' => $validated['name'],
             'phone' => $validated['phone'],
@@ -218,19 +201,17 @@ class ColonyController extends Controller
 
         $colony->increment('leads_count');
 
-        // Notify Broker and Admin of the new lead
+        // Notify the Colony Owner and Admin of the new lead.
         \App\Services\NotificationService::notifyColonyLeadReceived($colony, $enquiry);
 
-        // Generate WhatsApp link for instant contact (Broker or Colonizer)
+        // Generate a direct contact link for the Colony Owner.
         $whatsappMsg = "Namaste, I am interested in {$colony->name}";
         if (!empty($validated['preferred_unit'])) {
             $whatsappMsg .= " ({$validated['preferred_unit']})";
         }
         $whatsappMsg .= ". My name is {$validated['name']} ({$validated['phone']}). Please share the details/brochure.";
 
-        $targetNumber = ($selectedBroker && $selectedBroker->phone)
-            ? $selectedBroker->phone
-            : ($colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: config('app.support_phone', '919876543210')))));
+        $targetNumber = $colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: config('app.support_phone', '919876543210'))));
 
         $contactPhone = preg_replace('/[^0-9]/', '', $targetNumber);
         if (!str_starts_with($contactPhone, '91') && strlen($contactPhone) === 10) {

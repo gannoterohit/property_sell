@@ -83,6 +83,8 @@ class AdminPermission
         }
 
         // Granular Colonies operations
+        if ($route === 'admin.colony-owners.toggle') return 'users.block';
+        if (str_starts_with($route, 'admin.colony-owners')) return $write ? 'colonies.edit' : 'colonies.view';
         if ($route === 'admin.colonies.create' || $route === 'admin.colonies.store') return 'colonies.create';
         if ($route === 'admin.colonies.edit' || $route === 'admin.colonies.update') return 'colonies.edit';
         if ($route === 'admin.colonies.approve') return 'colonies.approve';

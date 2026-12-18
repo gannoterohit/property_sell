@@ -126,18 +126,6 @@ class ColonyResource extends JsonResource
             'leads_count'            => (int) ($this->leads_count ?? 0),
             'rooms_count'            => $this->whenCounted('rooms'),
             'enquiries_count'        => $this->whenCounted('enquiries'),
-            'active_brokers'         => $this->when(Setting::isBrokerModuleEnabled(), fn () => $this->whenLoaded('activeBrokers', fn () => $this->activeBrokers->map(fn ($b) => [
-                'id'                   => $b->id,
-                'name'                 => $b->name,
-                'agency_name'          => $b->agency_name,
-                'avatar'               => $b->avatar ? asset('storage/' . $b->avatar) : null,
-                'phone'                => $b->phone,
-                'city'                 => $b->city,
-                'broker_license'       => $b->broker_license,
-                'is_featured_agency'   => (bool) $b->is_featured_agency,
-                'broker_rating'        => (float) ($b->broker_rating ?? 5.0),
-                'broker_reviews_count' => (int) ($b->broker_reviews_count ?? 0),
-            ]))),
             'created_at'             => $this->created_at,
         ];
     }

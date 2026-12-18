@@ -8,7 +8,6 @@ use App\Models\Colony;
 use App\Models\ColonyEnquiry;
 use App\Models\Room;
 use App\Models\Setting;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -113,9 +112,6 @@ class ApiColonyController extends BaseApiController
 
         $query = Colony::where(fn ($q) => $q->where('id', $slugOrId)->orWhere('slug', $slugOrId))
             ->withCount(['rooms', 'enquiries']);
-        if (Setting::isBrokerModuleEnabled()) {
-            $query->with('activeBrokers');
-        }
         $colony = $query->first();
 
         if (!$colony) {
@@ -124,7 +120,7 @@ class ApiColonyController extends BaseApiController
 
         $user = $request->user('sanctum');
         $isAdmin = $user && $user->role === 'admin';
-        $isOwner = $user && ($user->id === $colony->user_id);
+        $isOwner = $user && $user->role === 'colony_owner' && $user->id === $colony->user_id;
 
         if ($colony->status !== 'active' && !$isAdmin && !$isOwner) {
             return $this->sendError('This colony is not currently active.', [], 404);
@@ -168,10 +164,6 @@ class ApiColonyController extends BaseApiController
         if (!Setting::isColoniesEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
-        if ($request->filled('broker_id') && !Setting::isBrokerModuleEnabled()) {
-            return $this->sendError('Broker enquiries are currently unavailable.', [], 503);
-        }
-
         $colony = Colony::find($id);
         if (!$colony) {
             return $this->sendError('Colony not found.', [], 404);
@@ -183,7 +175,6 @@ class ApiColonyController extends BaseApiController
             'email'          => 'nullable|email|max:150',
             'intent'         => 'nullable|string|in:brochure,site_visit,callback,price_quote',
             'preferred_unit' => 'nullable|string|max:150',
-            'broker_id'      => 'nullable|integer|exists:users,id',
             'message'        => 'nullable|string|max:500',
         ], [
             'phone.regex'    => 'Please enter a valid 10-digit Indian mobile number.',
@@ -195,14 +186,8 @@ class ApiColonyController extends BaseApiController
 
         $validated = $validator->validated();
 
-        $selectedBroker = null;
-        if (!empty($validated['broker_id'])) {
-            $selectedBroker = User::find($validated['broker_id']);
-        }
-
         $enquiry = ColonyEnquiry::create([
             'colony_id'      => $colony->id,
-            'broker_id'      => $selectedBroker?->id,
             'user_id'        => Auth::guard('sanctum')->id(),
             'name'           => $validated['name'],
             'phone'          => $validated['phone'],
@@ -230,9 +215,7 @@ class ApiColonyController extends BaseApiController
         }
         $whatsappMsg .= ". My name is {$validated['name']} ({$validated['phone']}). Please share the details/brochure.";
 
-        $targetNumber = ($selectedBroker && $selectedBroker->phone)
-            ? $selectedBroker->phone
-            : ($colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: '919876543210'))));
+        $targetNumber = $colony->developer_whatsapp ?: ($colony->developer_phone ?: ($colony->contact_whatsapp ?: ($colony->contact_phone ?: '919876543210')));
 
         $contactPhone = preg_replace('/[^0-9]/', '', (string)$targetNumber);
         if (!str_starts_with($contactPhone, '91') && strlen($contactPhone) === 10) {

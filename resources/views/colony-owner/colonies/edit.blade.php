@@ -1,10 +1,10 @@
-@extends('layouts.broker')
+@extends('layouts.colony-owner')
 
-@section('title', 'Edit Colony - ' . $colony->name . ' - Agent Workspace')
+@section('title', 'Edit Colony - ' . $colony->name . ' - Colony Owner Workspace')
 
 @push('styles')
 <style>
-    .broker-form-card {
+    .colony-owner-form-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 1.25rem;
@@ -12,7 +12,7 @@
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
         margin-bottom: 1.5rem;
     }
-    .broker-form-header {
+    .colony-owner-form-header {
         display: flex;
         align-items: center;
         gap: 0.75rem;
@@ -23,14 +23,14 @@
 </style>
 @endpush
 
-@section('broker-content')
+@section('colony-owner-content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Breadcrumb & Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
-                <a href="{{ route('agent.colonies.index') }}" class="hover:text-indigo-600">My Colonies</a>
+                <a href="{{ route('colony-owner.colonies.index') }}" class="hover:text-indigo-600">My Colonies</a>
                 <span>/</span>
                 <span class="text-slate-900">Edit {{ $colony->name }}</span>
             </div>
@@ -43,7 +43,7 @@
                 <i class="fas fa-arrow-up-right-from-square text-indigo-600"></i>
                 <span>View Live</span>
             </a>
-            <a href="{{ route('agent.colonies.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
+            <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-sm transition">
                 <i class="fas fa-arrow-left"></i>
                 <span>Back</span>
             </a>
@@ -61,13 +61,13 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('agent.colonies.update', $colony) }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('colony-owner.colonies.update', $colony) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
         <!-- 1. Basic Information -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-info-circle"></i>
                 </span>
@@ -138,8 +138,8 @@
         </div>
 
         <!-- 2. Location Details -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 text-sm">
                     <i class="fas fa-location-dot"></i>
                 </span>
@@ -193,8 +193,8 @@
         </div>
 
         <!-- 3. Pricing, Scale & Dimensions -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 text-sm">
                     <i class="fas fa-indian-rupee-sign"></i>
                 </span>
@@ -268,8 +268,8 @@
         </div>
 
         <!-- 4. Dynamic Unit Configurations -->
-        <div class="broker-form-card">
-            <div class="broker-form-header justify-between">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header justify-between">
                 <div class="flex items-center gap-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 text-sm">
                         <i class="fas fa-cubes"></i>
@@ -351,8 +351,8 @@
         </div>
 
         <!-- 5. Media, Master Layout Naksha & Brochure -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 text-sm">
                     <i class="fas fa-images"></i>
                 </span>
@@ -459,8 +459,8 @@
         </div>
 
         <!-- 6. Colony Overview & Amenities -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-600 text-sm">
                     <i class="fas fa-tree"></i>
                 </span>
@@ -511,8 +511,8 @@
         </div>
 
         <!-- 7. Contact Details for Direct WhatsApp Leads -->
-        <div class="broker-form-card">
-            <div class="broker-form-header">
+        <div class="colony-owner-form-card">
+            <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50 text-purple-600 text-sm">
                     <i class="fab fa-whatsapp"></i>
                 </span>
@@ -525,24 +525,24 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Sales Contact Person</label>
-                    <input type="text" name="contact_person" value="{{ old('contact_person', $colony->developer_contact_person ?? $colony->contact_person) }}" placeholder="e.g. {{ $broker->name }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_person" value="{{ old('contact_person', $colony->developer_contact_person ?? $colony->contact_person) }}" placeholder="e.g. {{ $owner->name }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Calling Phone Number</label>
-                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $colony->developer_phone ?? $colony->contact_phone) }}" placeholder="e.g. {{ $broker->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $colony->developer_phone ?? $colony->contact_phone) }}" placeholder="e.g. {{ $owner->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number (For Instant Leads)</label>
-                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $colony->developer_whatsapp ?? $colony->contact_whatsapp) }}" placeholder="e.g. {{ $broker->whatsapp_no ?? $broker->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $colony->developer_whatsapp ?? $colony->contact_whatsapp) }}" placeholder="e.g. {{ $owner->whatsapp_no ?? $owner->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
             </div>
         </div>
 
         <!-- Action Buttons -->
         <div class="flex items-center justify-end gap-3 pt-2">
-            <a href="{{ route('agent.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+            <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
                 Cancel
             </a>
             <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-7 text-xs font-extrabold text-white shadow-md transition">

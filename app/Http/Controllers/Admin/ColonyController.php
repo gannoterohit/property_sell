@@ -62,14 +62,12 @@ class ColonyController extends Controller
     public function create()
     {
         $cities = City::where('is_active', true)->orderBy('name')->get();
-        $users = User::whereIn('role', ['admin', 'broker', 'owner'])
+        $users = User::whereIn('role', ['admin', 'colony_owner'])
             ->orderBy('name')
             ->limit(50)
             ->get();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
-        $availableBrokers = User::where('role', 'broker')->orderBy('name')->get();
-
-        return view('admin.colonies.create', compact('cities', 'users', 'amenityOptions', 'availableBrokers'));
+        return view('admin.colonies.create', compact('cities', 'users', 'amenityOptions'));
     }
 
     /**
@@ -117,17 +115,6 @@ class ColonyController extends Controller
 
         $colony = Colony::create($validated);
 
-        if ($request->has('broker_ids')) {
-            $syncData = [];
-            foreach ((array)$request->input('broker_ids', []) as $bId) {
-                $syncData[$bId] = [
-                    'status' => 'active',
-                    'designation' => $request->input("broker_designation.{$bId}", 'Authorized Channel Partner'),
-                ];
-            }
-            $colony->brokers()->sync($syncData);
-        }
-
         return redirect()->route('admin.colonies.show', $colony)->with('success', "Colony '{$colony->name}' created successfully.");
     }
 
@@ -136,7 +123,7 @@ class ColonyController extends Controller
      */
     public function show(Colony $colony)
     {
-        $colony->load(['user', 'rooms', 'enquiries', 'activeBrokers']);
+        $colony->load(['user', 'rooms', 'enquiries']);
         $enquiries = $colony->enquiries()->latest()->take(10)->get();
         return view('admin.colonies.show', compact('colony', 'enquiries'));
     }
@@ -147,15 +134,14 @@ class ColonyController extends Controller
     public function edit(Colony $colony)
     {
         $cities = City::where('is_active', true)->orderBy('name')->get();
-        $users = User::whereIn('role', ['admin', 'broker', 'owner'])
+        $users = User::withTrashed()->where(function ($query) use ($colony) {
+                $query->where('role', 'colony_owner')->orWhere('id', $colony->user_id);
+            })
             ->orderBy('name')
             ->limit(50)
             ->get();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
-        $availableBrokers = User::where('role', 'broker')->orderBy('name')->get();
-        $assignedBrokerIds = $colony->brokers()->pluck('users.id')->toArray();
-
-        return view('admin.colonies.edit', compact('colony', 'cities', 'users', 'amenityOptions', 'availableBrokers', 'assignedBrokerIds'));
+        return view('admin.colonies.edit', compact('colony', 'cities', 'users', 'amenityOptions'));
     }
 
     /**
@@ -197,19 +183,6 @@ class ColonyController extends Controller
         $validated['approved_banks'] = $request->input('approved_banks');
 
         $colony->update($validated);
-
-        if ($request->has('broker_ids')) {
-            $syncData = [];
-            foreach ((array)$request->input('broker_ids', []) as $bId) {
-                $syncData[$bId] = [
-                    'status' => 'active',
-                    'designation' => $request->input("broker_designation.{$bId}", 'Authorized Channel Partner'),
-                ];
-            }
-            $colony->brokers()->sync($syncData);
-        } else {
-            $colony->brokers()->detach();
-        }
 
         return redirect()->route('admin.colonies.show', $colony)->with('success', "Colony '{$colony->name}' updated successfully.");
     }

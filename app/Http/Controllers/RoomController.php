@@ -364,8 +364,10 @@ class RoomController extends Controller {
             'listing_type'          => 'nullable|in:owner,broker',
             'broker_fee'            => 'nullable|numeric|min:0',
             'hide_exact_address'    => 'nullable|boolean',
-            'colony_id'              => 'nullable|integer|exists:colonies,id',
         ];
+        if (Auth::user()?->role !== 'broker') {
+            $rules['colony_id'] = 'nullable|integer|exists:colonies,id';
+        }
 
         $data = $req->validate($rules);
 
@@ -445,7 +447,7 @@ class RoomController extends Controller {
 
         $data['hide_exact_address'] = $req->boolean('hide_exact_address');
 
-        if (!\App\Models\Setting::isColoniesEnabled()) {
+        if (!\App\Models\Setting::isColoniesEnabled() && Auth::user()?->role !== 'broker') {
             $data['colony_id'] = null;
         }
 
@@ -839,7 +841,7 @@ class RoomController extends Controller {
         $roomTypeOptions = \App\Models\RoomOption::optionsFor('room_type');
         $furnishingOptions = \App\Models\RoomOption::optionsFor('furnishing_type');
         $tenantOptions = \App\Models\RoomOption::optionsFor('tenant_type');
-        $colonies = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::active()->orderBy('name')->get() : collect();
+        $colonies = (!$isBroker && \App\Models\Setting::isColoniesEnabled()) ? \App\Models\Colony::active()->orderBy('name')->get() : collect();
 
         $redirectRoute = $isBroker ? route('agent.properties') : route('owner.rooms');
         $updateRoute = $isBroker ? route('agent.rooms.update', $room) : route('owner.rooms.update', $room);

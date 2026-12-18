@@ -130,6 +130,10 @@
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard')) : route('register', ['role' => 'owner']) }}" class="nav-tab {{ request()->routeIs('owner.*') || (request()->routeIs('register') && request('role') === 'owner') ? 'nav-tab-active' : '' }}">For Owners</a>
                         @endif
 
+                        @if(\App\Models\Setting::isColoniesEnabled())
+                        <a href="{{ Auth::check() ? (Auth::user()->role === 'colony_owner' ? route('colony-owner.dashboard') : route('register', ['role' => 'colony_owner'])) : route('register', ['role' => 'colony_owner']) }}" class="nav-tab {{ request()->routeIs('colony-owner.*') || (request()->routeIs('register') && request('role') === 'colony_owner') ? 'nav-tab-active' : '' }}">For Colony Owners</a>
+                        @endif
+
                         @if(\App\Models\Setting::isBrokerModuleEnabled())
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'broker' ? route('agent.dashboard') : (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard'))) : route('register.broker') }}" class="nav-tab {{ request()->routeIs('agent.*') || request()->routeIs('broker.*') || request()->routeIs('register.broker') ? 'nav-tab-active' : '' }}">For Agents</a>
                         @endif

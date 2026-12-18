@@ -616,7 +616,7 @@
 
                 <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90">
                     <h4 class="font-black text-slate-900 text-sm mb-1.5">Are there any hidden brokerage charges on colonies?</h4>
-                    <p class="text-slate-600 font-medium leading-relaxed">No. We connect you directly with colonizers, developer sales teams, and verified channel partners with zero buyer brokerage on direct project bookings.</p>
+                    <p class="text-slate-600 font-medium leading-relaxed">No. We connect you directly with Colony Owners and project sales teams, with no buyer brokerage on direct project bookings.</p>
                 </div>
 
                 <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90">

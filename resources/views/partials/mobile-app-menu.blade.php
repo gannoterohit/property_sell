@@ -126,9 +126,10 @@
                 </a>
                 @endif
                 @auth
-                    @if(Auth::user()->role === 'admin' || Auth::user()->role === 'broker')
-                        <a href="{{ match(Auth::user()->role) { 'broker' => route('agent.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
-                            <i class="fas fa-tachometer-alt w-5 text-indigo-500"></i> Dashboard
+                    @if(in_array(Auth::user()->role, ['admin', 'broker', 'colony_owner'], true)
+                        && (Auth::user()->role !== 'colony_owner' || \App\Models\Setting::isColoniesEnabled()))
+                        <a href="{{ match(Auth::user()->role) { 'broker' => route('agent.dashboard'), 'colony_owner' => route('colony-owner.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'colony-owner.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
+                            <i class="fas fa-tachometer-alt w-5 text-indigo-500"></i> {{ Auth::user()->role === 'colony_owner' ? 'Colony Owner Dashboard' : 'Dashboard' }}
                         </a>
                     @elseif(Auth::user()->role === 'owner')
                         @if(\App\Models\Setting::isOwnerModuleEnabled())

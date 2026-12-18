@@ -71,7 +71,7 @@ class ApiAuthController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'email' => 'nullable|email',
             'phone' => 'nullable|string|min:10|max:15',
-            'role' => 'nullable|in:user,owner,broker',
+            'role' => 'nullable|in:user,owner,broker,colony_owner',
         ]);
 
         if ($validator->fails()) {
@@ -97,6 +97,9 @@ class ApiAuthController extends BaseApiController
             if ($role === 'broker' && !Setting::isBrokerModuleEnabled()) {
                 return $this->sendError('Broker registration is currently unavailable.', [], 503);
             }
+            if ($role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+                return $this->sendError('Colony Owner registration is currently unavailable.', [], 503);
+            }
             if ($role === 'user' && !Setting::isUserPanelEnabled()) {
                 return $this->sendError('User panel registration is currently unavailable.', [], 503);
             }
@@ -113,6 +116,9 @@ class ApiAuthController extends BaseApiController
         }
         if ($existingUser?->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker access is currently unavailable.', [], 503);
+        }
+        if ($existingUser?->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
         }
         if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
             return $this->sendError('User panel is currently unavailable.', [], 503);
@@ -179,6 +185,9 @@ class ApiAuthController extends BaseApiController
         if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker access is currently unavailable.', [], 503);
         }
+        if ($user->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
+        }
         if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
             return $this->sendError('User panel is currently unavailable.', [], 503);
         }
@@ -207,6 +216,9 @@ class ApiAuthController extends BaseApiController
         if ($request->input('role', 'user') === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker registration is currently unavailable.', [], 403);
         }
+        if ($request->input('role', 'user') === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return $this->sendError('Colony Owner registration is currently unavailable.', [], 403);
+        }
         if ($request->input('role', 'user') === 'user' && !Setting::isUserPanelEnabled()) {
             return $this->sendError('User panel registration is currently unavailable.', [], 403);
         }
@@ -215,7 +227,7 @@ class ApiAuthController extends BaseApiController
             'name'            => 'required|string|max:255',
             'email'           => 'nullable|email|unique:users,email',
             'phone'           => 'nullable|string|max:20|unique:users,phone',
-            'role'            => 'nullable|in:user,owner,broker',
+            'role'            => 'nullable|in:user,owner,broker,colony_owner',
             'otp'             => 'required|string|min:6|max:6',
             'agency_name'     => 'nullable|string|max:255',
             'agency_address'  => 'nullable|string|max:500',
@@ -419,6 +431,9 @@ class ApiAuthController extends BaseApiController
         }
         if ($user && $user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker access is currently unavailable.', [], 503);
+        }
+        if ($user && $user->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
         }
         if ($user && $user->role === 'user' && !Setting::isUserPanelEnabled()) {
             return $this->sendError('User panel is currently unavailable.', [], 503);

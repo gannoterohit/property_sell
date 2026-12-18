@@ -15,6 +15,7 @@
     $userModuleEnabled = \App\Models\Setting::isUserPanelEnabled();
     $ownerModuleEnabled = \App\Models\Setting::isOwnerModuleEnabled();
     $brokerModuleEnabled = \App\Models\Setting::isBrokerModuleEnabled();
+    $colonyOwnerModuleEnabled = \App\Models\Setting::isColoniesEnabled();
     $registrationRoles = [];
     if ($userModuleEnabled) {
         $registrationRoles['user'] = true;
@@ -24,6 +25,9 @@
     }
     if ($brokerModuleEnabled) {
         $registrationRoles['broker'] = true;
+    }
+    if ($colonyOwnerModuleEnabled) {
+        $registrationRoles['colony_owner'] = true;
     }
     $registrationAvailable = count($registrationRoles) > 0;
     $roleCount = count($registrationRoles);
@@ -41,6 +45,10 @@
     if ($brokerModuleEnabled) {
         $audiences[] = 'brokers';
         $roleActions[] = 'manage property leads';
+    }
+    if ($colonyOwnerModuleEnabled) {
+        $audiences[] = 'colony owners';
+        $roleActions[] = 'manage colonies';
     }
     $audienceText = count($audiences) > 2
         ? implode(', ', array_slice($audiences, 0, -1)) . ' and ' . end($audiences)
@@ -72,7 +80,7 @@
             <p>{{ $registrationAvailable ? 'Create one secure account to ' . $roleActionText . '.' : 'Account registration is currently unavailable. Please try again later or sign in to an existing account.' }}</p>
             <div class="auth-trust-tags">
                 @if($userModuleEnabled)<span class="auth-badge"><i class="fas fa-search"></i> Search smart</span>@endif
-                @if($ownerModuleEnabled || $brokerModuleEnabled)<span class="auth-badge"><i class="fas fa-building"></i> List fast</span>@endif
+                @if($ownerModuleEnabled || $brokerModuleEnabled || $colonyOwnerModuleEnabled)<span class="auth-badge"><i class="fas fa-building"></i> List fast</span>@endif
                 @if($brokerModuleEnabled)<span class="auth-badge"><i class="fas fa-chart-line"></i> Grow leads</span>@endif
             </div>
             <div class="auth-benefits">
@@ -106,6 +114,9 @@
                             @endif
                             @if(isset($registrationRoles['broker']))
                                 <label class="role-card"><input type="radio" name="role" value="broker" {{ $selectedRole === 'broker' ? 'checked' : '' }}><span><i class="fas fa-handshake"></i><span><b>Broker / Agent</b><small>List multiple properties and manage leads</small></span></span></label>
+                            @endif
+                            @if(isset($registrationRoles['colony_owner']))
+                                <label class="role-card"><input type="radio" name="role" value="colony_owner" {{ $selectedRole === 'colony_owner' ? 'checked' : '' }}><span><i class="fas fa-map-location-dot"></i><span><b>Colony Owner</b><small>Create and manage colony profiles</small></span></span></label>
                             @endif
                         </div></div>
                     @else

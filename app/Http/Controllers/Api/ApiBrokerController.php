@@ -42,7 +42,12 @@ class ApiBrokerController extends BaseApiController
             })
             ->get();
 
-        $recentProperties = Room::where('broker_id', $broker->id)->with('rejectionReasons')->latest()->limit(5)->get();
+        $recentProperties = Room::where('broker_id', $broker->id)
+            ->with('rejectionReasons')
+            ->latest()
+            ->limit(5)
+            ->get()
+            ->each(fn (Room $room) => $room->makeHidden(['colony_id']));
         $recentTransactions = BrokerTransaction::where('broker_id', $broker->id)->latest()->limit(5)->get();
         $recentPayments = BrokerPayment::where('broker_id', $broker->id)->latest()->limit(5)->get();
 
@@ -66,7 +71,7 @@ class ApiBrokerController extends BaseApiController
 
     /**
      * List broker's properties.
-     * Supports: ?status=, ?listing_status=, ?purpose=rent|sell, ?colony_id=
+     * Supports: ?status=, ?listing_status=, ?purpose=rent|sell
      * (Matches web BrokerDashboardController@properties)
      */
     public function properties(Request $request)
@@ -86,12 +91,8 @@ class ApiBrokerController extends BaseApiController
                 $query->where('purpose', $purpose);
             }
         }
-        // Colony filter — added to match web
-        if ($colonyId = $request->get('colony_id')) {
-            $query->where('colony_id', $colonyId);
-        }
-
         $properties = $query->latest()->paginate(max(1, min(50, $request->integer('limit', 20))));
+        $properties->getCollection()->each(fn (Room $room) => $room->makeHidden(['colony_id']));
 
         $baseQ = Room::where('broker_id', $broker->id);
         $roomCounts = [
@@ -262,6 +263,7 @@ class ApiBrokerController extends BaseApiController
         $newRoom->broker_id = $broker->id;
         $newRoom->listed_by = 'broker';
         $newRoom->listing_type = 'broker';
+        $newRoom->colony_id = null;
         $newRoom->expires_at = null;
         $newRoom->save();
 

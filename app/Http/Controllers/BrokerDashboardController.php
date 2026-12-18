@@ -95,10 +95,6 @@ class BrokerDashboardController extends Controller
                 $query->where('purpose', $purpose);
             }
         }
-        if ($colonyId = $request->get('colony_id')) {
-            $query->where('colony_id', $colonyId);
-        }
-
         $properties = $query->with('rejectionReasons')->latest()->paginate(20)->withQueryString();
 
         $countBase = Room::where('broker_id', $broker->id);

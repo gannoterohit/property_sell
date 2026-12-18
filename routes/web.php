@@ -40,6 +40,7 @@ Route::get('/dashboard', function () {
         'admin' => redirect()->route('admin.dashboard'),
         'broker' => redirect()->route('agent.dashboard'),
         'owner' => redirect()->route('owner.dashboard'),
+        'colony_owner' => redirect()->route('colony-owner.dashboard'),
         default => redirect()->route('home'),
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -118,6 +119,7 @@ Route::middleware('auth')->group(function () {
 // Role-specific route modules
 require __DIR__.'/admin.php';
 require __DIR__.'/owner.php';
+require __DIR__.'/colony-owner.php';
 require __DIR__.'/broker.php';
 require __DIR__.'/user.php';
 

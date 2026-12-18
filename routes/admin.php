@@ -60,6 +60,10 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/broadcast', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'index'])->name('broadcast.index');
     Route::post('/broadcast/send', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'send'])->name('broadcast.send');
 
+    Route::get('/colony-owners', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'index'])->name('colony-owners.index');
+    Route::get('/colony-owners/{user}', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'show'])->name('colony-owners.show');
+    Route::post('/colony-owners/{user}/toggle', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'toggle'])->name('colony-owners.toggle');
+
     Route::patch('blogs/{blog}/toggle-status', [\App\Http\Controllers\Admin\BlogController::class, 'toggleStatus'])->name('blogs.toggle-status');
     Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class)->except(['show']);
     Route::get('/settings', [BusinessSettingsController::class, 'index'])->name('settings');

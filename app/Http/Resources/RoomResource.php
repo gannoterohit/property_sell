@@ -15,7 +15,7 @@ class RoomResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $coloniesEnabled = Setting::isColoniesEnabled();
+        $coloniesEnabled = Setting::isColoniesEnabled() && $request->user()?->role !== 'broker';
         $data = [
             'id' => $this->id,
             'slug' => $this->slug,

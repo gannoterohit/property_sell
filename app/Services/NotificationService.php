@@ -398,6 +398,7 @@ class NotificationService
             $actionUrl = match ($user->role) {
                 'broker' => route('agent.dashboard'),
                 'owner'  => route('owner.dashboard'),
+                'colony_owner' => route('colony-owner.dashboard'),
                 default  => route('home'),
             };
 
@@ -609,13 +610,13 @@ class NotificationService
     }
 
     /**
-     * Notify Admin when a new Colony / Township is submitted by a broker for verification.
+     * Notify Admin when a new Colony / Township is submitted by its Colony Owner for verification.
      */
     public static function notifyAdminNewColonySubmitted(\App\Models\Colony $colony): void
     {
         try {
             $creator = $colony->user ?? User::find($colony->user_id);
-            $creatorName = $creator ? $creator->name : 'Broker';
+            $creatorName = $creator ? $creator->name : 'Colony Owner';
             $actionUrl = route('admin.colonies.show', $colony->id);
 
             // 1. Admin in-app bell notification
@@ -1207,7 +1208,7 @@ class NotificationService
     }
 
     /**
-     * Notify Broker/Owner and Admin when a new Colony/Township lead is submitted.
+     * Notify the Colony Owner and Admin when a new Colony/Township lead is submitted.
      */
     public static function notifyColonyLeadReceived(\App\Models\Colony $colony, \App\Models\ColonyEnquiry $enquiry): void
     {
@@ -1222,19 +1223,19 @@ class NotificationService
                 default       => 'Brochure Enquiry',
             };
 
-            // 1. Notify Colony Owner (Broker)
-            if ($owner) {
+            // Colony enquiries belong to the Colony Owner module.
+            if ($owner && $owner->role === 'colony_owner') {
                 try {
                     UserNotification::send(
                         $owner->id,
                         'colony_lead',
                         "New Township Lead: {$colony->name}",
                         "{$enquiry->name} ({$enquiry->phone}) enquired for '{$colony->name}' [{$intentLabel}].",
-                        route('agent.colonies.leads', ['colony_id' => $colony->id]),
+                        route('colony-owner.colonies.leads', ['colony_id' => $colony->id]),
                         'fa-user-tag'
                     );
                 } catch (\Exception $e) {
-                    Log::warning("Colony lead broker notification failed: " . $e->getMessage());
+                        Log::warning("Colony Owner lead notification failed: " . $e->getMessage());
                 }
 
                 try {
@@ -1243,7 +1244,7 @@ class NotificationService
                         "New Township Lead! 🏡",
                         "{$enquiry->name} ({$enquiry->phone}) enquired about {$colony->name}",
                         ['type' => 'colony_lead', 'colony_id' => (string)$colony->id],
-                        route('agent.colonies.leads', ['colony_id' => $colony->id])
+                        route('colony-owner.colonies.leads', ['colony_id' => $colony->id])
                     );
                 } catch (\Exception $e) {
                     // Push notification exception handled silently

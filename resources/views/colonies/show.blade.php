@@ -1160,103 +1160,6 @@
         </div>
 
         {{-- ========================================================================= --}}
-        {{-- 5.5 Authorized Channel Partners & Multiple Brokers ($colony->activeBrokers) --}}
-        {{-- ========================================================================= --}}
-        @if($brokerModuleEnabled && $colony->activeBrokers && $colony->activeBrokers->count() > 0)
-            <div class="c-card p-6 mt-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 text-xs">
-                                <i class="fas fa-handshake"></i>
-                            </span>
-                            <h2 class="text-base sm:text-lg font-black text-slate-900">Authorized Channel Partners & Brokers</h2>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-0.5 ml-9">Official certified real estate advisors for site visits, inventory booking and registry assistance in {{ $colony->name }}.</p>
-                    </div>
-                    <span class="text-xs font-bold text-slate-400">
-                        {{ $colony->activeBrokers->count() }} Authorized {{ Str::plural('Partner', $colony->activeBrokers->count()) }}
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    @foreach($colony->activeBrokers as $broker)
-                        @php
-                            $bAgency = $broker->agency_name ?: ($broker->name . ' Real Estate');
-                            $bPhone = preg_replace('/\D+/', '', (string)($broker->phone ?? ''));
-                            $bWaPhone = strlen($bPhone) === 10 ? '91' . $bPhone : $bPhone;
-                            $siteBrand = \App\Models\Setting::get('website_name', config('app.name', 'Property Marketplace'));
-                            $bWaMsg = "Namaste {$broker->name} ji, I saw {$colony->name} on {$siteBrand}. Please share plot inventory & price details: " . route('colonies.show', $colony->slug);
-                            $bWaUrl = "https://wa.me/{$bWaPhone}?text=" . rawurlencode($bWaMsg);
-                        @endphp
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-lg transition flex flex-col justify-between group">
-                            <div>
-                                <div class="flex items-start gap-3 mb-3">
-                                    <div class="relative w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center font-black text-base shrink-0 overflow-hidden shadow-xs">
-                                        @if($broker->avatar)
-                                            <img src="{{ asset('storage/' . $broker->avatar) }}" alt="{{ $bAgency }}" class="w-full h-full object-cover">
-                                        @else
-                                            {{ strtoupper(substr($bAgency, 0, 1)) }}
-                                        @endif
-                                        <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 text-white rounded-full flex items-center justify-center text-[8px] ring-2 ring-white">
-                                            <i class="fas fa-check"></i>
-                                        </span>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <h4 class="text-xs font-black text-slate-900 truncate group-hover:text-indigo-600 transition" title="{{ $bAgency }}">
-                                            {{ $bAgency }}
-                                        </h4>
-                                        <p class="text-[11px] text-slate-500 font-semibold truncate">{{ $broker->name }}</p>
-                                        <div class="flex items-center gap-2 mt-1">
-                                            <span class="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                <i class="fas fa-certificate text-[8px]"></i> {{ $broker->pivot->designation ?? 'Authorized Partner' }}
-                                            </span>
-                                            @if($broker->broker_rating)
-                                                <span class="text-[10px] font-black text-amber-500 flex items-center gap-0.5">
-                                                    <i class="fas fa-star text-[9px]"></i> {{ number_format($broker->broker_rating, 1) }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-
-                                @if($broker->broker_license)
-                                    <p class="text-[10px] text-slate-400 font-semibold mb-3">
-                                        <i class="fas fa-id-badge mr-1"></i> RERA: {{ $broker->broker_license }}
-                                    </p>
-                                @endif
-                            </div>
-
-                            <div class="space-y-2 pt-3 border-t border-slate-100">
-                                <div class="grid grid-cols-2 gap-2">
-                                    @if(!empty($bPhone))
-                                        <a href="{{ $bWaUrl }}" target="_blank" rel="noopener" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold text-center transition flex items-center justify-center gap-1 shadow-xs">
-                                            <i class="fab fa-whatsapp text-xs"></i>
-                                            <span>WhatsApp</span>
-                                        </a>
-                                        <a href="tel:{{ $bPhone }}" class="py-2 px-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold text-center transition flex items-center justify-center gap-1">
-                                            <i class="fas fa-phone-alt text-[10px] text-emerald-600"></i>
-                                            <span>Call</span>
-                                        </a>
-                                    @else
-                                        <button type="button" onclick="openBrochureModal('enquiry', '', '{{ $broker->id }}', '{{ addslashes($bAgency) }}')" class="col-span-2 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold text-center">
-                                            Enquire with Broker
-                                        </button>
-                                    @endif
-                                </div>
-                                @if(\App\Models\Setting::isBrokerModuleEnabled())
-                                <a href="{{ route('agency.show', $broker->id) }}" class="block text-center text-[10px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline pt-0.5">
-                                    View Full Agency Profile & Listings →
-                                </a>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
-
-        {{-- ========================================================================= --}}
         {{-- 6. Live Units & Properties in this Colony ($societyRooms)                --}}
         {{-- ========================================================================= --}}
         <div class="c-card p-6 mt-5">
@@ -1268,27 +1171,15 @@
                         </span>
                         <h2 class="text-base sm:text-lg font-black text-slate-900">Live Properties in {{ $colony->name }}</h2>
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 ml-10">Real-world verified resale plots, apartments, villas, and rentals listed by verified owners{{ $brokerModuleEnabled ? ' and channel partners' : '' }}.</p>
+                    <p class="text-xs text-slate-500 mt-1 ml-10">Real-world verified resale plots, apartments, villas and rentals listed by verified property providers.</p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     @auth
-                        @if(auth()->user()->isBroker())
-                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
-                            <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs transition">
-                                <i class="fas fa-plus"></i> List Unit Here
-                            </a>
-                            @endif
-                        @else
-                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
-                            <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition">
-                                <i class="fas fa-plus"></i> List Unit Here
-                            </a>
-                            @endif
-                        @endif
-                    @else
-                        <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-xs transition">
+                        @if(auth()->user()->role === 'owner' && \App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
+                        <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition">
                             <i class="fas fa-plus"></i> List Unit Here
                         </a>
+                        @endif
                     @endauth
                     @if(isset($societyRooms) && $societyRooms->count() > 0)
                         <a href="{{ route('rooms.index', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1 text-xs font-black text-slate-700 hover:text-emerald-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition">
@@ -1370,23 +1261,15 @@
                         <i class="fas fa-house-chimney-medical"></i>
                     </div>
                     <h3 class="text-sm font-black text-slate-800">Be the first to list a property in {{ $colony->name }}!</h3>
-                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Are you a property owner or investor{{ $brokerModuleEnabled ? ' or authorized broker' : '' }} with plots or flats here? Connect your property to this township to gain verified visibility.</p>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Are you a property owner or investor with plots or flats here? List your property to gain verified visibility.</p>
                     <div class="mt-4">
-                        @if(\App\Models\Setting::areNewListingsEnabled())
+                        @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                             @auth
-                                @if(auth()->user()->isBroker())
-                                    <a href="{{ route('agent.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
-                                        <i class="fas fa-plus"></i> List Your Unit in this Colony
-                                    </a>
-                                @else
-                                    <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
-                                        <i class="fas fa-plus"></i> List Your Unit in this Colony
-                                    </a>
+                                @if(auth()->user()->role === 'owner')
+                                    <a href="{{ route('owner.rooms.create', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition"><i class="fas fa-plus"></i> List Your Unit in this Colony</a>
                                 @endif
                             @else
-                                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition">
-                                    <i class="fas fa-arrow-right-to-bracket"></i> Login to List Property in this Colony
-                                </a>
+                                <a href="{{ route('register', ['role' => 'owner']) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition"><i class="fas fa-arrow-right-to-bracket"></i> Create an owner account to list</a>
                             @endauth
                         @endif
                     </div>
@@ -1561,7 +1444,6 @@
             @csrf
             <input type="hidden" name="intent" id="leadIntent" value="brochure">
             <input type="hidden" name="preferred_unit" id="leadPreferredUnit" value="">
-            @if($brokerModuleEnabled)<input type="hidden" name="broker_id" id="leadBrokerId" value="">@endif
 
             <div class="space-y-3 text-left text-xs font-bold">
                 <div>
@@ -1717,19 +1599,15 @@ function closeImageLightbox() {
 }
 
 // Brochure / Site Visit Modal
-function openBrochureModal(intent = 'brochure', preferredUnit = '', brokerId = '', brokerName = '') {
+function openBrochureModal(intent = 'brochure', preferredUnit = '') {
     document.getElementById('leadIntent').value = intent;
     document.getElementById('leadPreferredUnit').value = preferredUnit;
-    const brokerInput = document.getElementById('leadBrokerId');
-    if (brokerInput) brokerInput.value = brokerId || '';
     if (preferredUnit) {
         document.getElementById('leadUnitDisplay').value = preferredUnit;
     }
 
     const titleElem = document.getElementById('brochureModalTitle');
-    if (brokerName) {
-        titleElem.innerText = "Connect with " + brokerName;
-    } else if (intent === 'site_visit') {
+    if (intent === 'site_visit') {
         titleElem.innerText = "Book a Free VIP Site Visit";
     } else if (intent === 'hd_naksha') {
         titleElem.innerText = "Download HD Master Naksha";

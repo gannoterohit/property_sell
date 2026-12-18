@@ -1,10 +1,10 @@
-@extends('layouts.broker')
+@extends('layouts.colony-owner')
 
-@section('title', 'My Colonies & Townships - Agent Workspace')
+@section('title', 'My Colonies & Townships - Colony Owner Workspace')
 
 @push('styles')
 <style>
-    .broker-kpi-card {
+    .colony-owner-kpi-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 1rem;
@@ -12,7 +12,7 @@
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .broker-kpi-card:hover {
+    .colony-owner-kpi-card:hover {
         box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.08);
     }
     .colony-row-card {
@@ -29,7 +29,7 @@
 </style>
 @endpush
 
-@section('broker-content')
+@section('colony-owner-content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Header -->
@@ -43,7 +43,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('agent.colonies.leads') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 shadow-sm transition">
+            <a href="{{ route('colony-owner.colonies.leads') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 shadow-sm transition">
                 <i class="fas fa-user-tag text-indigo-600"></i>
                 <span>Buyer Leads</span>
                 @if($stats['total_leads'] > 0)
@@ -53,7 +53,7 @@
                 @endif
             </a>
 
-            <a href="{{ route('agent.colonies.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white shadow-sm transition">
+            <a href="{{ route('colony-owner.colonies.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-extrabold text-white shadow-sm transition">
                 <i class="fas fa-plus"></i>
                 <span>Add Colony / Township</span>
             </a>
@@ -76,7 +76,7 @@
 
     <!-- KPI Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="broker-kpi-card">
+        <div class="colony-owner-kpi-card">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Projects</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 text-xs"><i class="fas fa-map-marked-alt"></i></span>
@@ -85,7 +85,7 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Colonies listed by you</p>
         </div>
 
-        <div class="broker-kpi-card">
+        <div class="colony-owner-kpi-card">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Live & Active</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 text-xs"><i class="fas fa-circle-check"></i></span>
@@ -94,7 +94,7 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Visible to buyers</p>
         </div>
 
-        <div class="broker-kpi-card">
+        <div class="colony-owner-kpi-card">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Direct Buyer Leads</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50 text-purple-600 text-xs"><i class="fas fa-users-viewfinder"></i></span>
@@ -103,7 +103,7 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Inquiries & brochure downloads</p>
         </div>
 
-        <div class="broker-kpi-card">
+        <div class="colony-owner-kpi-card">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Views</span>
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 text-xs"><i class="fas fa-eye"></i></span>
@@ -195,7 +195,7 @@
                         <!-- Right Stats & Action Buttons -->
                         <div class="flex flex-wrap lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
                             <div class="flex items-center gap-3 text-xs">
-                                <a href="{{ route('agent.colonies.leads', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 font-extrabold hover:bg-purple-100 transition">
+                                <a href="{{ route('colony-owner.colonies.leads', ['colony_id' => $colony->id]) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 font-extrabold hover:bg-purple-100 transition">
                                     <i class="fas fa-user-tag text-[10px]"></i>
                                     <span>{{ $colony->enquiries_count }} Leads</span>
                                 </a>
@@ -212,12 +212,12 @@
                                 </a>
 
                                 @if($colony->user_id === Auth::id())
-                                    <a href="{{ route('agent.colonies.edit', $colony) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-extrabold text-indigo-700 transition">
+                                    <a href="{{ route('colony-owner.colonies.edit', $colony) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs font-extrabold text-indigo-700 transition">
                                         <i class="fas fa-pen-to-square text-[11px]"></i>
                                         <span>Edit</span>
                                     </a>
 
-                                    <form action="{{ route('agent.colonies.destroy', $colony) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this colony showcase? All configurations and media will be removed.')">
+                                    <form action="{{ route('colony-owner.colonies.destroy', $colony) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this colony showcase? All configurations and media will be removed.')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition" title="Delete Colony">
@@ -247,7 +247,7 @@
                 Do you deal in plotted developments, gated societies, or new duplex projects? Add your colony showcase here to receive direct customer inquiries on your WhatsApp!
             </p>
             <div class="mt-6">
-                <a href="{{ route('agent.colonies.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-xs font-extrabold text-white shadow-md transition">
+                <a href="{{ route('colony-owner.colonies.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-xs font-extrabold text-white shadow-md transition">
                     <i class="fas fa-plus"></i> Add First Colony Showcase
                 </a>
             </div>
