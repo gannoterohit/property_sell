@@ -10,8 +10,8 @@ use App\Models\RoomOption;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class ApiColonyOwnerController extends BaseApiController
 {
@@ -28,7 +28,7 @@ class ApiColonyOwnerController extends BaseApiController
         $query = Colony::whereIn('id', $ownedColonyIds)->withCount(['rooms', 'enquiries']);
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
         if ($request->filled('city')) {
@@ -39,7 +39,8 @@ class ApiColonyOwnerController extends BaseApiController
 
         $stats = [
             'total'       => (clone $ownedColonyIds)->count(),
-            'active'      => Colony::whereIn('id', $ownedColonyIds)->where('status', 'active')->count(),
+            'active'      => Colony::whereIn('id', $ownedColonyIds)
+                ->where('status', 'active')->where('is_verified', true)->where('verification_status', 'verified')->count(),
             'total_leads' => ColonyEnquiry::whereIn('colony_id', $ownedColonyIds)->count(),
             'total_views' => (int) Colony::whereIn('id', $ownedColonyIds)->sum('views_count'),
         ];
@@ -84,7 +85,7 @@ class ApiColonyOwnerController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'name'                => 'required|string|max:150',
             'tagline'             => 'nullable|string|max:255',
-            'project_type'        => 'required|string|in:plotted_development,built_houses,multistorey_apartments,mixed_township,residential_plots,commercial_plots,gated_township,integrated_society,farm_house,industrial_park',
+            'project_type'        => ['required', 'string', Rule::in(array_keys(\App\Services\ColonyManagementService::PROJECT_TYPES))],
             'city'                => 'required|string|max:100',
             'state'               => 'nullable|string|max:100',
             'locality'            => 'nullable|string|max:150',
@@ -112,15 +113,18 @@ class ApiColonyOwnerController extends BaseApiController
             'developer_whatsapp'  => 'nullable|string|max:30',
             'developer_email'     => 'nullable|email|max:100',
             'contact_person'      => 'nullable|string|max:100',
+            'video_tour_url'      => 'nullable|url|max:255',
             'description'         => 'nullable|string',
             'amenities'           => 'nullable|array',
             'highlights'          => 'nullable|array',
-            'cover_image'         => 'nullable|image|max:5120',
-            'master_layout_image' => 'nullable|image|max:5120',
+            'cover_image'         => 'nullable|image|max:4096',
+            'master_layout_image' => 'nullable|image|max:8192',
             'developer_logo'      => 'nullable|image|max:2048',
-            'brochure_file'       => 'nullable|file|mimes:pdf,jpg,png|max:10240',
+            'brochure_file'       => 'nullable|file|mimes:pdf|max:15360',
             'gallery_images'      => 'nullable|array',
-            'gallery_images.*'    => 'image|max:5120',
+            'gallery_images.*'    => 'image|max:4096',
+            'floor_plan_images'   => 'nullable|array',
+            'floor_plan_images.*' => 'image|max:4096',
         ]);
 
         if ($validator->fails()) {
@@ -129,27 +133,7 @@ class ApiColonyOwnerController extends BaseApiController
 
         $owner = Auth::user();
         $data = $validator->validated();
-
-        if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
-        }
-        if ($request->hasFile('master_layout_image')) {
-            $data['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
-        }
-        if ($request->hasFile('developer_logo')) {
-            $data['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
-        }
-        if ($request->hasFile('brochure_file')) {
-            $data['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
-        }
-
-        if ($request->hasFile('gallery_images')) {
-            $gallery = [];
-            foreach ($request->file('gallery_images') as $file) {
-                $gallery[] = $file->store('colonies/gallery', 'public');
-            }
-            $data['gallery_images'] = $gallery;
-        }
+        $data = app(\App\Services\ColonyMediaService::class)->handleMediaUploads($request, $data);
 
         $data['user_id']     = $owner->id;
         $data['status']      = 'pending_verification';
@@ -208,7 +192,7 @@ class ApiColonyOwnerController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'name'                => 'sometimes|required|string|max:150',
             'tagline'             => 'nullable|string|max:255',
-            'project_type'        => 'sometimes|required|string|in:plotted_development,built_houses,multistorey_apartments,mixed_township,residential_plots,commercial_plots,gated_township,integrated_society,farm_house,industrial_park',
+            'project_type'        => ['sometimes', 'required', 'string', Rule::in(array_keys(\App\Services\ColonyManagementService::PROJECT_TYPES))],
             'city'                => 'sometimes|required|string|max:100',
             'state'               => 'nullable|string|max:100',
             'locality'            => 'nullable|string|max:150',
@@ -236,16 +220,23 @@ class ApiColonyOwnerController extends BaseApiController
             'developer_whatsapp'  => 'nullable|string|max:30',
             'developer_email'     => 'nullable|email|max:100',
             'contact_person'      => 'nullable|string|max:100',
+            'video_tour_url'      => 'nullable|url|max:255',
             'description'         => 'nullable|string',
             'amenities'           => 'nullable|array',
             'highlights'          => 'nullable|array',
             'status'              => 'nullable|in:active,inactive,draft,sold_out',
-            'cover_image'         => 'nullable|image|max:5120',
-            'master_layout_image' => 'nullable|image|max:5120',
+            'cover_image'         => 'nullable|image|max:4096',
+            'master_layout_image' => 'nullable|image|max:8192',
             'developer_logo'      => 'nullable|image|max:2048',
-            'brochure_file'       => 'nullable|file|mimes:pdf,jpg,png|max:10240',
+            'brochure_file'       => 'nullable|file|mimes:pdf|max:15360',
             'gallery_images'      => 'nullable|array',
-            'gallery_images.*'    => 'image|max:5120',
+            'gallery_images.*'    => 'image|max:4096',
+            'floor_plan_images'   => 'nullable|array',
+            'floor_plan_images.*' => 'image|max:4096',
+            'remove_gallery_images' => 'nullable|array',
+            'remove_gallery_images.*' => 'string|max:500',
+            'remove_floor_plan_images' => 'nullable|array',
+            'remove_floor_plan_images.*' => 'string|max:500',
         ]);
 
         if ($validator->fails()) {
@@ -253,53 +244,44 @@ class ApiColonyOwnerController extends BaseApiController
         }
 
         $data = $validator->validated();
+        $wasRejected = $colony->status === 'rejected';
+        $data = app(\App\Services\ColonyMediaService::class)->handleMediaUploads($request, $data, $colony);
 
-        if (isset($data['status'])) {
-            // Owners cannot bypass admin verification by promoting a pending colony.
-            if (in_array($colony->status, ['pending_verification', 'rejected'], true) && $data['status'] === 'active') {
+        if ($wasRejected) {
+            $data['status'] = 'pending_verification';
+            $data['is_verified'] = false;
+            $data['verification_status'] = 'pending';
+            $data['rejection_reason'] = null;
+            $data['approved_by'] = null;
+            $data['approved_at'] = null;
+            $data['verified_by'] = null;
+            $data['verified_at'] = null;
+        } elseif (isset($data['status'])) {
+            if ($colony->status === 'pending_verification') {
                 $data['status'] = 'pending_verification';
+            } elseif (!in_array($colony->status, ['active', 'draft', 'sold_out'], true)
+                || !$colony->is_verified
+                || $colony->verification_status !== 'verified') {
+                $data['status'] = $colony->status;
             } elseif (!in_array($data['status'], ['active', 'draft', 'sold_out', 'inactive'], true)) {
                 unset($data['status']);
             }
         }
 
-        if ($request->hasFile('cover_image')) {
-            if ($colony->cover_image) {
-                Storage::disk('public')->delete($colony->cover_image);
-            }
-            $data['cover_image'] = $request->file('cover_image')->store('colonies/covers', 'public');
-        }
-        if ($request->hasFile('master_layout_image')) {
-            if ($colony->master_layout_image) {
-                Storage::disk('public')->delete($colony->master_layout_image);
-            }
-            $data['master_layout_image'] = $request->file('master_layout_image')->store('colonies/layouts', 'public');
-        }
-        if ($request->hasFile('developer_logo')) {
-            if ($colony->developer_logo) {
-                Storage::disk('public')->delete($colony->developer_logo);
-            }
-            $data['developer_logo'] = $request->file('developer_logo')->store('colonies/logos', 'public');
-        }
-        if ($request->hasFile('brochure_file')) {
-            if ($colony->brochure_file) {
-                Storage::disk('public')->delete($colony->brochure_file);
-            }
-            $data['brochure_file'] = $request->file('brochure_file')->store('colonies/brochures', 'public');
-        }
-
-        if ($request->hasFile('gallery_images')) {
-            $existingGallery = is_array($colony->gallery_images) ? $colony->gallery_images : [];
-            foreach ($request->file('gallery_images') as $file) {
-                $existingGallery[] = $file->store('colonies/gallery', 'public');
-            }
-            $data['gallery_images'] = $existingGallery;
-        }
-
         $colony->update($data);
         app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated', $colony);
 
-        return $this->sendSuccess(new ColonyResource($colony->fresh()), 'Colony updated successfully.');
+        if ($wasRejected) {
+            try {
+                \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $this->sendSuccess(new ColonyResource($colony->fresh()), $wasRejected
+            ? 'Colony corrections were resubmitted and are pending admin review.'
+            : 'Colony updated successfully.');
     }
 
     /**
@@ -318,14 +300,9 @@ class ApiColonyOwnerController extends BaseApiController
             return $this->sendError('This colony has linked property listings and cannot be deleted yet.', [], 409);
         }
 
-        // Delete uploaded files
-        if ($colony->cover_image) Storage::disk('public')->delete($colony->cover_image);
-        if ($colony->master_layout_image) Storage::disk('public')->delete($colony->master_layout_image);
-        if ($colony->developer_logo) Storage::disk('public')->delete($colony->developer_logo);
-        if ($colony->brochure_file) Storage::disk('public')->delete($colony->brochure_file);
-        if (is_array($colony->gallery_images)) {
-            foreach ($colony->gallery_images as $img) Storage::disk('public')->delete($img);
-        }
+        // Keep API and web deletion in sync, including floor plans and legacy
+        // public-disk brochures.
+        app(\App\Services\ColonyMediaService::class)->deleteColonyMedia($colony);
 
         app(\App\Services\ColonyOwnerActivityLogger::class)->record(request(), 'deleted', $colony);
         $colony->delete();
@@ -350,7 +327,7 @@ class ApiColonyOwnerController extends BaseApiController
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
         if ($request->filled('search')) {
@@ -393,8 +370,8 @@ class ApiColonyOwnerController extends BaseApiController
         }
 
         $validator = Validator::make($request->all(), [
-            'status'       => 'required|string|in:new,contacted,interested,visit_scheduled,converted,lost',
-            'notes' => 'nullable|string|max:1000',
+            'status'       => 'required|string|in:new,contacted,site_visit_scheduled,converted,lost',
+            'notes' => 'nullable|string|max:500',
         ]);
 
         if ($validator->fails()) {

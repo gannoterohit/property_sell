@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Colony brochures contain owner supplied documents and must never be
+        // served directly from the public storage symlink.
+        'colony_brochures' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/colonies/brochures'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

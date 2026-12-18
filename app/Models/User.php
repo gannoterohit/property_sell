@@ -204,7 +204,9 @@ class User extends Authenticatable
             'listings.manage' => [
                 'properties.view', 'properties.create', 'properties.edit', 'properties.delete',
                 'properties.approve', 'properties.reject', 'properties.publish', 'properties.unpublish', 'properties.export',
-                'colonies.view', 'colonies.create', 'colonies.edit', 'colonies.delete', 'colonies.verify', 'colonies.approve', 'colonies.publish', 'colonies.export',
+                // Legacy listing management still grants colony CRUD, but final
+                // moderation/publishing requires its explicit permission.
+                'colonies.view', 'colonies.create', 'colonies.edit', 'colonies.delete', 'colonies.verify', 'colonies.export',
                 'room_options.manage', 'property_types.manage', 'property_categories.manage', 'rejection_reasons.manage'
             ],
             'people.view' => ['users.view', 'owners.view'],

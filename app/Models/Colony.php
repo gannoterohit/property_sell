@@ -76,6 +76,7 @@ class Colony extends Model
         'description',
         'status',
         'verification_status',
+        'rejection_reason',
         'approved_by',
         'approved_at',
         'is_featured',
@@ -213,7 +214,41 @@ class Colony extends Model
             return $query->whereRaw('0 = 1');
         }
 
-        return $query->where('status', 'active');
+        return $query->where('status', 'active')
+            ->where('is_verified', true)
+            ->where('verification_status', 'verified');
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return Setting::isColoniesEnabled()
+            && $this->status === 'active'
+            && (bool) $this->is_verified
+            && $this->verification_status === 'verified';
+    }
+
+    public function mayPreviewAs(?User $user): bool
+    {
+        // Turning the Colonies module off must close private preview paths too;
+        // otherwise an owner could still reach detail/media endpoints that
+        // deliberately allow previews for pending submissions.
+        if (!Setting::isColoniesEnabled()) {
+            return false;
+        }
+
+        if ($user?->role === 'colony_owner') {
+            return (int) $user->id === (int) $this->user_id;
+        }
+
+        if ($user?->role !== 'admin') {
+            return false;
+        }
+
+        if (!$user->isSuperAdmin() && !$user->hasAdminPermission('colonies.view')) {
+            return false;
+        }
+
+        return static::query()->forStaff($user)->whereKey($this->getKey())->exists();
     }
 
     public function scopeFeatured($query)
@@ -426,8 +461,7 @@ class Colony extends Model
     public function getBrochureUrlAttribute(): ?string
     {
         if ($this->brochure_file) {
-            $path = ltrim($this->brochure_file, '/');
-            return str_starts_with($path, 'http') ? $path : asset('storage/' . str_replace('storage/', '', $path));
+            return route('colonies.brochure', $this);
         }
         return null;
     }

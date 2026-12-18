@@ -37,12 +37,7 @@ class ColonyResource extends JsonResource
                 : Storage::disk('public')->url($this->developer_logo);
         }
 
-        $brochureUrl = null;
-        if ($this->brochure_file) {
-            $brochureUrl = str_starts_with($this->brochure_file, 'http')
-                ? $this->brochure_file
-                : Storage::disk('public')->url($this->brochure_file);
-        }
+        $brochureUrl = $this->brochure_file ? route('colonies.brochure', $this->resource) : null;
 
         $galleryUrls = [];
         if (!empty($this->gallery_images) && is_array($this->gallery_images)) {
@@ -121,6 +116,8 @@ class ColonyResource extends JsonResource
             'contact_person'         => $this->contact_person,
             'description'            => $this->description,
             'status'                 => $this->status,
+            'verification_status'    => $this->verification_status,
+            'rejection_reason'       => $this->rejection_reason,
             'is_featured'            => (bool) $this->is_featured,
             'views_count'            => (int) ($this->views_count ?? 0),
             'leads_count'            => (int) ($this->leads_count ?? 0),

@@ -50,6 +50,22 @@
         </div>
     </div>
 
+    @if($colony->status === 'rejected')
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+            <p class="font-extrabold">Admin requested changes</p>
+            <p class="mt-1 whitespace-pre-line">{{ $colony->rejection_reason ?: 'Please review and correct the colony information.' }}</p>
+            <p class="mt-2 text-xs font-semibold">Save your corrections to resubmit. The colony will return to pending review and will not go live automatically.</p>
+        </div>
+    @elseif($colony->status === 'pending_verification')
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            This colony is waiting for admin review. Saving changes will keep it pending until it is approved.
+        </div>
+    @elseif($colony->status === 'inactive')
+        <div class="rounded-2xl border border-slate-200 bg-slate-100 p-4 text-sm text-slate-700">
+            This colony is paused by admin. Editing it will not republish it.
+        </div>
+    @endif
+
     @if($errors->any())
         <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800">
             <p class="font-bold flex items-center gap-2 text-sm"><i class="fas fa-circle-exclamation"></i> Please fix the following errors:</p>
@@ -86,10 +102,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Project Type <span class="text-rose-500">*</span></label>
                     <select name="project_type" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="plotted_development" {{ old('project_type', $colony->project_type) == 'plotted_development' ? 'selected' : '' }}>Plotted Development (Open Plots with Naksha)</option>
-                        <option value="built_houses" {{ old('project_type', $colony->project_type) == 'built_houses' ? 'selected' : '' }}>Ready Built Houses (Row Houses, Duplex, Villas)</option>
-                        <option value="multistorey_apartments" {{ old('project_type', $colony->project_type) == 'multistorey_apartments' ? 'selected' : '' }}>Multi-Storey Apartments (1/2/3/4 BHK Society)</option>
-                        <option value="mixed_township" {{ old('project_type', $colony->project_type) == 'mixed_township' ? 'selected' : '' }}>Mixed Township (Plots + Ready Villas)</option>
+                        @foreach($projectTypes as $projectType)
+                            <option value="{{ $projectType['key'] }}" {{ old('project_type', $colony->project_type) === $projectType['key'] ? 'selected' : '' }}>{{ $projectType['label'] }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -126,14 +141,21 @@
                     </label>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Showcase Status <span class="text-rose-500">*</span></label>
-                    <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="active" {{ old('status', $colony->status) == 'active' ? 'selected' : '' }}>Active (Live on Website)</option>
-                        <option value="draft" {{ old('status', $colony->status) == 'draft' ? 'selected' : '' }}>Draft (Save for Later)</option>
-                        <option value="sold_out" {{ old('status', $colony->status) == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
-                    </select>
-                </div>
+                @if(in_array($colony->status, ['rejected', 'pending_verification', 'inactive'], true))
+                    <input type="hidden" name="status" value="{{ $colony->status === 'rejected' ? 'active' : $colony->status }}">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold text-slate-700">
+                        Showcase status: {{ ucfirst(str_replace('_', ' ', $colony->status)) }}. Saving cannot publish this colony.
+                    </div>
+                @else
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Showcase Status</label>
+                        <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                            <option value="active" {{ old('status', $colony->status) == 'active' ? 'selected' : '' }}>Active (Approved)</option>
+                            <option value="draft" {{ old('status', $colony->status) == 'draft' ? 'selected' : '' }}>Draft</option>
+                            <option value="sold_out" {{ old('status', $colony->status) == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
+                        </select>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -546,7 +568,7 @@
                 Cancel
             </a>
             <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-7 text-xs font-extrabold text-white shadow-md transition">
-                <i class="fas fa-check"></i> Update Colony Showcase
+                <i class="fas fa-check"></i> {{ $colony->status === 'rejected' ? 'Save & Resubmit for Review' : 'Update Colony Showcase' }}
             </button>
         </div>
     </form>

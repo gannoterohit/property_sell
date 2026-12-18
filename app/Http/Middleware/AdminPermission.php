@@ -88,8 +88,11 @@ class AdminPermission
         if ($route === 'admin.colonies.create' || $route === 'admin.colonies.store') return 'colonies.create';
         if ($route === 'admin.colonies.edit' || $route === 'admin.colonies.update') return 'colonies.edit';
         if ($route === 'admin.colonies.approve') return 'colonies.approve';
+        if ($route === 'admin.colonies.reject') return 'colonies.reject';
+        if ($route === 'admin.colonies.toggle-status') return 'colonies.publish';
         if ($route === 'admin.colonies.destroy') return 'colonies.delete';
         if ($route === 'admin.colonies.toggle-featured') return 'colonies.publish';
+        if (in_array($route, ['admin.colonies.leads.store', 'admin.colonies.leads.status', 'admin.colonies.leads.destroy'], true)) return 'leads.manage';
         if ($route === 'admin.colonies.leads.export') return 'leads.export';
         if ($route === 'admin.colonies.leads') return 'leads.view';
         if (str_starts_with($route, 'admin.colonies')) return $write ? 'colonies.edit' : 'colonies.view';

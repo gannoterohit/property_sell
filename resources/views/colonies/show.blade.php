@@ -6,6 +6,7 @@
 @section('og_description', $colony->tagline ?: ($colony->name . ' offers plots & villas starting from ' . $colony->formatted_price_range . '. View layout naksha, brochure & details.'))
 @section('og_image', $colony->cover_image_url ?: ($colony->master_layout_url ?: asset('images/default-colony.jpg')))
 @section('canonical', route('colonies.show', $colony->slug))
+@section('robots', $colony->isPubliclyVisible() ? 'index, follow' : 'noindex, nofollow')
 
 @push('head')
 @php

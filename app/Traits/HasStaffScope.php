@@ -20,28 +20,41 @@ trait HasStaffScope
         $assignedCities = $staff->assignedCities();
         $assignedColonies = $staff->assignedColonyIds();
         $assignedBrokers = $staff->assignedBrokerIds();
+        $table = $this->getTable();
+        $hasScopeConstraint = false;
 
         // 1. Location-based scoping (city)
-        if (!empty($assignedCities)) {
+        if (!empty($assignedCities) && \Illuminate\Support\Facades\Schema::hasColumn($table, 'city')) {
             $query->whereIn('city', $assignedCities);
+            $hasScopeConstraint = true;
         }
 
         // 2. Colony-based scoping
         if (!empty($assignedColonies)) {
-            if ($this->getTable() === 'colonies') {
+            if ($table === 'colonies') {
                 $query->whereIn('id', $assignedColonies);
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn($this->getTable(), 'colony_id')) {
+                $hasScopeConstraint = true;
+            } elseif (\Illuminate\Support\Facades\Schema::hasColumn($table, 'colony_id')) {
                 $query->whereIn('colony_id', $assignedColonies);
+                $hasScopeConstraint = true;
             }
         }
 
         // 3. Broker-based scoping
         if (!empty($assignedBrokers)) {
-            if ($this->getTable() === 'users') {
+            if ($table === 'users') {
                 $query->whereIn('id', $assignedBrokers);
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn($this->getTable(), 'broker_id')) {
+                $hasScopeConstraint = true;
+            } elseif (\Illuminate\Support\Facades\Schema::hasColumn($table, 'broker_id')) {
                 $query->whereIn('broker_id', $assignedBrokers);
+                $hasScopeConstraint = true;
             }
+        }
+
+        // A restricted staff account with no assignment applicable to this
+        // model must see no rows. Never interpret an empty scope as global.
+        if (!$hasScopeConstraint) {
+            $query->whereRaw('1 = 0');
         }
 
         return $query;

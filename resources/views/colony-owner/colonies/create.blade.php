@@ -91,10 +91,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Project Type <span class="text-rose-500">*</span></label>
                     <select name="project_type" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="plotted_development" {{ old('project_type') == 'plotted_development' ? 'selected' : '' }}>Plotted Development (Open Plots with Naksha)</option>
-                        <option value="built_houses" {{ old('project_type') == 'built_houses' ? 'selected' : '' }}>Ready Built Houses (Row Houses, Duplex, Villas)</option>
-                        <option value="multistorey_apartments" {{ old('project_type') == 'multistorey_apartments' ? 'selected' : '' }}>Multi-Storey Apartments (1/2/3/4 BHK Society)</option>
-                        <option value="mixed_township" {{ old('project_type') == 'mixed_township' ? 'selected' : '' }}>Mixed Township (Plots + Ready Villas)</option>
+                        @foreach($projectTypes as $projectType)
+                            <option value="{{ $projectType['key'] }}" {{ old('project_type') === $projectType['key'] ? 'selected' : '' }}>{{ $projectType['label'] }}</option>
+                        @endforeach
                     </select>
                 </div>
 

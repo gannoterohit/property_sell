@@ -125,13 +125,8 @@ class ColonyController extends Controller
 
         $colony = Colony::where('slug', $slug)->firstOrFail();
 
-        // If inactive, only allow preview if owner or admin
-        if ($colony->status !== 'active') {
-            $isOwner = $user && $user->role === 'colony_owner' && $user->id === $colony->user_id;
-
-            if (!$isAdmin && !$isOwner) {
-                abort(404, 'Colony is not available.');
-            }
+        if (!$colony->isPubliclyVisible() && !$colony->mayPreviewAs($user)) {
+            abort(404, 'Colony is not available.');
         }
 
         // Increment view count
@@ -171,6 +166,8 @@ class ColonyController extends Controller
      */
     public function enquire(Request $request, Colony $colony)
     {
+        abort_unless($colony->isPubliclyVisible(), 404, 'Colony is not available.');
+
         if (!\App\Models\Setting::isPropertyEnquiryEnabled()) {
             abort(503, 'Property enquiries are currently disabled.');
         }
@@ -237,10 +234,18 @@ class ColonyController extends Controller
      */
     public function downloadBrochure(Colony $colony)
     {
+        abort_unless($colony->isPubliclyVisible() || $colony->mayPreviewAs(Auth::user()), 404, 'Brochure is not available.');
+
         if ($colony->brochure_file) {
             $filePath = str_replace('storage/', '', ltrim($colony->brochure_file, '/'));
+            $privateDisk = Storage::disk('colony_brochures');
+            if ($privateDisk->exists($colony->brochure_file)) {
+                return $privateDisk->download($colony->brochure_file, $colony->slug . '-brochure.pdf');
+            }
+
+            // Existing records may still point to a legacy public-disk file.
             if (Storage::disk('public')->exists($filePath)) {
-                return response()->download(Storage::disk('public')->path($filePath), $colony->slug . '-brochure.pdf');
+                return Storage::disk('public')->download($filePath, $colony->slug . '-brochure.pdf');
             }
         }
 

@@ -46,3 +46,10 @@
         Header set Access-Control-Allow-Origin "*"
     </FilesMatch>
 </IfModule>
+
+# Legacy colony brochures used to live on the public storage disk. Keep their
+# old URLs from bypassing the authorized Laravel download route.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^storage/colonies/brochures(?:/|$) - [F,L,NC]
+</IfModule>

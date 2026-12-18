@@ -85,7 +85,9 @@ Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::c
 // Dedicated Colony / Township / Society Showcase Module
 Route::get('/colonies', [\App\Http\Controllers\ColonyController::class, 'index'])->name('colonies.index');
 Route::get('/colony/{slug}', [\App\Http\Controllers\ColonyController::class, 'show'])->name('colonies.show');
-Route::post('/colony/{colony}/enquire', [\App\Http\Controllers\ColonyController::class, 'enquire'])->name('colonies.enquire');
+Route::post('/colony/{colony}/enquire', [\App\Http\Controllers\ColonyController::class, 'enquire'])
+    ->middleware('throttle:public_form')
+    ->name('colonies.enquire');
 Route::get('/colonies/by-city', [\App\Http\Controllers\ColonyController::class, 'coloniesByCity'])->name('colonies.by-city');
 Route::get('/colony/{colony}/brochure', [\App\Http\Controllers\ColonyController::class, 'downloadBrochure'])->name('colonies.brochure');
 

@@ -116,10 +116,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Project Category / Type <span class="text-rose-500">*</span></label>
                     <select name="project_type" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="plotted_development" {{ old('project_type') == 'plotted_development' ? 'selected' : '' }}>Plotted Development (Open Plots with Master Naksha)</option>
-                        <option value="built_houses" {{ old('project_type') == 'built_houses' ? 'selected' : '' }}>Ready Built Houses (Villas, Row Houses, Duplex)</option>
-                        <option value="multistorey_apartments" {{ old('project_type') == 'multistorey_apartments' ? 'selected' : '' }}>Multi-Storey Apartments (High-Rise Flats)</option>
-                        <option value="mixed_township" {{ old('project_type') == 'mixed_township' ? 'selected' : '' }}>Mixed Township (Plots + Ready Villas + Commercial)</option>
+                        @foreach($projectTypes as $projectType)
+                            <option value="{{ $projectType['key'] }}" {{ old('project_type') === $projectType['key'] ? 'selected' : '' }}>{{ $projectType['label'] }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -138,14 +137,8 @@
                     <input type="text" name="tagline" value="{{ old('tagline') }}" placeholder="e.g. Indore's Premier RERA Approved Gated Township on AB Bypass" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Status <span class="text-rose-500">*</span></label>
-                    <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="active" {{ old('status', 'active') == 'active' ? 'selected' : '' }}>Active (Publicly Live)</option>
-                        <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft (Hidden from public)</option>
-                        <option value="sold_out" {{ old('status') == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
-                        <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>Inactive / Archived</option>
-                    </select>
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
+                    New colonies are saved as pending verification. A user with colony approval permission must approve them before publication.
                 </div>
 
                 <div class="flex items-center gap-6 pt-6">
@@ -154,10 +147,6 @@
                         <span class="text-xs font-bold text-slate-700">VIP Spotlight (Homepage featured badge)</span>
                     </label>
 
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="is_verified" value="1" {{ old('is_verified', 1) ? 'checked' : '' }} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                        <span class="text-xs font-bold text-emerald-800"><i class="fas fa-circle-check text-emerald-600"></i> Platform Verified Society</span>
-                    </label>
                 </div>
             </div>
         </div>

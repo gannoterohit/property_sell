@@ -32,6 +32,7 @@ return [
                 'colonies.edit'         => ['label' => 'Edit Colony', 'desc' => 'Update colony details and layout', 'sensitive' => false],
                 'colonies.verify'       => ['label' => 'Verify Colony', 'desc' => 'Verify legal & RERA documentation', 'sensitive' => false],
                 'colonies.approve'      => ['label' => 'Approve Colony', 'desc' => 'Final approval for public live display', 'sensitive' => false],
+                'colonies.reject'       => ['label' => 'Reject Colony', 'desc' => 'Reject a colony submission with a reason', 'sensitive' => false],
                 'colonies.publish'      => ['label' => 'Toggle Featured / Active', 'desc' => 'Publish/unpublish live visibility', 'sensitive' => false],
                 'colonies.delete'       => ['label' => 'Delete Colony', 'desc' => 'Delete or archive colony project', 'sensitive' => true],
                 'colonies.export'       => ['label' => 'Export Colonies', 'desc' => 'Export colonies data to file', 'sensitive' => false],
@@ -182,6 +183,7 @@ return [
         'colonies.edit'        => ['Colonies: Edit', 'Edit colony details & plots'],
         'colonies.verify'      => ['Colonies: Verify', 'Verify RERA and colony legal status'],
         'colonies.approve'     => ['Colonies: Approve', 'Approve colony for public live viewing'],
+        'colonies.reject'      => ['Colonies: Reject', 'Reject a colony submission with a reason'],
         'colonies.publish'     => ['Colonies: Publish/Pause', 'Toggle colony featured/active status'],
         'colonies.delete'      => ['Colonies: Delete', 'Delete or archive colonies [Sensitive]'],
         'colonies.export'      => ['Colonies: Export', 'Export colony projects to CSV/Excel'],
@@ -250,7 +252,7 @@ return [
             'permissions' => [
                 'dashboard.view', 'properties.view', 'properties.create', 'properties.edit', 'properties.approve',
                 'properties.reject', 'properties.publish', 'properties.export', 'colonies.view', 'colonies.create',
-                'colonies.edit', 'colonies.verify', 'colonies.approve', 'colonies.publish', 'colonies.export',
+                'colonies.edit', 'colonies.verify', 'colonies.approve', 'colonies.reject', 'colonies.publish', 'colonies.export',
                 'users.view', 'users.create', 'users.edit', 'users.verify', 'users.block', 'users.export',
                 'brokers.view', 'brokers.create', 'brokers.edit', 'brokers.verify', 'brokers.approve', 'brokers.suspend',
                 'leads.view', 'leads.manage', 'leads.export', 'payments.view', 'payments.export',
@@ -272,7 +274,7 @@ return [
             'desc' => 'Manages colony registrations, verifications and colony inquiries',
             'permissions' => [
                 'dashboard.view', 'colonies.view', 'colonies.create', 'colonies.edit',
-                'colonies.verify', 'colonies.approve', 'colonies.publish', 'colonies.export',
+                'colonies.verify', 'colonies.approve', 'colonies.reject', 'colonies.publish', 'colonies.export',
                 'leads.view', 'leads.manage', 'tasks.manage',
             ],
         ],
@@ -290,7 +292,7 @@ return [
             'desc' => 'Reviews and verifies KYC, owner docs, broker licenses and colony approvals',
             'permissions' => [
                 'dashboard.view', 'users.view', 'users.verify', 'brokers.view', 'brokers.verify',
-                'colonies.view', 'colonies.verify', 'properties.view', 'tasks.manage',
+                'colonies.view', 'colonies.verify', 'colonies.reject', 'properties.view', 'tasks.manage',
             ],
         ],
         'finance_officer' => [

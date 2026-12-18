@@ -57,6 +57,29 @@
                class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition">
                 <i class="fas fa-pen text-[10px]"></i> Edit Colony
             </a>
+            @if(in_array($colony->status, ['pending_verification', 'draft'], true) && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.approve')))
+                <form method="POST" action="{{ route('admin.colonies.approve', $colony) }}" class="inline">
+                    @csrf
+                    <button class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700">
+                        <i class="fas fa-circle-check"></i> Approve & Publish
+                    </button>
+                </form>
+            @endif
+            @if($colony->status === 'active' && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.publish')))
+                <form method="POST" action="{{ route('admin.colonies.toggle-status', $colony) }}" class="inline">
+                    @csrf
+                    <button class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-extrabold text-amber-800 hover:bg-amber-100">
+                        <i class="fas fa-pause"></i> Pause Colony
+                    </button>
+                </form>
+            @elseif($colony->status === 'inactive' && $colony->is_verified && $colony->verification_status === 'verified' && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.publish')))
+                <form method="POST" action="{{ route('admin.colonies.toggle-status', $colony) }}" class="inline">
+                    @csrf
+                    <button class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100">
+                        <i class="fas fa-play"></i> Republish Colony
+                    </button>
+                </form>
+            @endif
         </div>
     </header>
 
@@ -64,6 +87,23 @@
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 flex items-center gap-2">
             <i class="fas fa-circle-check text-emerald-600"></i> {{ session('success') }}
         </div>
+    @endif
+    @if(session('error'))
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-800">{{ session('error') }}</div>
+    @endif
+    @if($colony->status === 'rejected' && $colony->rejection_reason)
+        <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
+            <strong class="block mb-1">Rejection reason</strong>{{ $colony->rejection_reason }}
+        </div>
+    @endif
+    @if(in_array($colony->status, ['pending_verification', 'draft'], true) && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.reject')))
+        <form method="POST" action="{{ route('admin.colonies.reject', $colony) }}" class="rounded-2xl border border-rose-200 bg-white p-4 shadow-sm">
+            @csrf
+            <label for="rejection_reason" class="mb-2 block text-xs font-extrabold text-slate-800">Reject submission with a reason</label>
+            <textarea id="rejection_reason" name="rejection_reason" required minlength="5" maxlength="1000" rows="3" class="w-full rounded-xl border-slate-200 text-sm" placeholder="Explain what the owner needs to correct."></textarea>
+            @error('rejection_reason')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            <button class="mt-3 rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-rose-700">Reject and send back for correction</button>
+        </form>
     @endif
 
     {{-- Quick Stats Row --}}
@@ -277,6 +317,7 @@
             @endif
 
             {{-- Recent Enquiries / Leads --}}
+            @if($canViewLeads)
             <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                     <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
@@ -317,6 +358,7 @@
                     </div>
                 @endforelse
             </section>
+            @endif
 
             {{-- Danger Zone --}}
             <section class="rounded-2xl border border-rose-200 bg-rose-50/60 p-5 shadow-sm">

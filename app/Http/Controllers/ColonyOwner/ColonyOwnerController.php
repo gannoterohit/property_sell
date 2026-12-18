@@ -23,12 +23,20 @@ class ColonyOwnerController extends Controller
         $colonies = Colony::where('user_id', Auth::id());
         $stats = [
             'total' => (clone $colonies)->count(),
-            'active' => (clone $colonies)->where('status', 'active')->count(),
+            'active' => (clone $colonies)->where('status', 'active')
+                ->where('is_verified', true)->where('verification_status', 'verified')->count(),
+            'pending' => (clone $colonies)->where('status', 'pending_verification')->count(),
+            'rejected' => (clone $colonies)->where('status', 'rejected')->count(),
             'total_leads' => ColonyEnquiry::whereIn('colony_id', (clone $colonies)->select('id'))->count(),
             'total_views' => (clone $colonies)->sum('views_count'),
         ];
+        $rejectedColonies = Colony::where('user_id', Auth::id())
+            ->where('status', 'rejected')
+            ->latest('updated_at')
+            ->take(10)
+            ->get(['id', 'name', 'slug', 'rejection_reason', 'updated_at']);
 
-        return view('colony-owner.dashboard', compact('stats'));
+        return view('colony-owner.dashboard', compact('stats', 'rejectedColonies'));
     }
 
     public function profile()
@@ -77,7 +85,8 @@ class ColonyOwnerController extends Controller
 
         $stats = [
             'total'       => (clone $ownedColonies)->count(),
-            'active'      => (clone $ownedColonies)->where('status', 'active')->count(),
+            'active'      => (clone $ownedColonies)->where('status', 'active')
+                ->where('is_verified', true)->where('verification_status', 'verified')->count(),
             'total_leads' => ColonyEnquiry::whereIn('colony_id', (clone $ownedColonies)->select('id'))->count(),
             'total_views' => (clone $ownedColonies)->sum('views_count'),
         ];
@@ -96,9 +105,10 @@ class ColonyOwnerController extends Controller
 
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
+        $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
 
         $owner = Auth::user();
-        return view('colony-owner.colonies.create', compact('cities', 'owner', 'amenityOptions'));
+        return view('colony-owner.colonies.create', compact('cities', 'owner', 'amenityOptions', 'projectTypes'));
     }
 
     /**
@@ -164,9 +174,10 @@ class ColonyOwnerController extends Controller
 
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
+        $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
 
         $owner = Auth::user();
-        return view('colony-owner.colonies.edit', compact('colony', 'cities', 'owner', 'amenityOptions'));
+        return view('colony-owner.colonies.edit', compact('colony', 'cities', 'owner', 'amenityOptions', 'projectTypes'));
     }
 
     /**
@@ -183,6 +194,7 @@ class ColonyOwnerController extends Controller
         }
 
         $validated = $this->validateColonyRequest($request, $colony->id);
+        $wasRejected = $colony->status === 'rejected';
 
         // Update Colony Media using ColonyMediaService
         $validated = $this->colonyMediaService->handleMediaUploads($request, $validated, $colony);
@@ -199,10 +211,22 @@ class ColonyOwnerController extends Controller
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
 
-        // Colony Owners cannot promote an unverified or rejected colony to 'active'.
         $requestedStatus = $request->input('status', $colony->status);
-        if (in_array($colony->status, ['pending_verification', 'rejected'], true) && $requestedStatus === 'active') {
+        if ($colony->status === 'rejected') {
+            // Editing a rejected submission is an explicit resubmission for moderation.
             $validated['status'] = 'pending_verification';
+            $validated['is_verified'] = false;
+            $validated['verification_status'] = 'pending';
+            $validated['rejection_reason'] = null;
+            $validated['approved_by'] = null;
+            $validated['approved_at'] = null;
+            $validated['verified_by'] = null;
+            $validated['verified_at'] = null;
+        } elseif ($colony->status === 'pending_verification') {
+            $validated['status'] = 'pending_verification';
+        } elseif ($colony->status === 'inactive' || !$colony->is_verified || $colony->verification_status !== 'verified') {
+            // Owners cannot reactivate a suspended or unapproved colony by editing it.
+            $validated['status'] = $colony->status;
         } else {
             $validated['status'] = in_array($requestedStatus, ['active', 'draft', 'sold_out'], true) ? $requestedStatus : $colony->status;
         }
@@ -210,7 +234,17 @@ class ColonyOwnerController extends Controller
         $colony->update($validated);
         app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated', $colony);
 
-        return redirect()->route('colony-owner.colonies.edit', $colony)->with('success', 'Colony updated successfully!');
+        if ($wasRejected) {
+            try {
+                \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return redirect()->route('colony-owner.colonies.edit', $colony)->with('success', $wasRejected
+            ? 'Colony corrections were resubmitted and are pending admin review.'
+            : 'Colony updated successfully!');
     }
 
     /**
@@ -259,7 +293,7 @@ class ColonyOwnerController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
         if ($request->filled('search')) {
@@ -317,7 +351,7 @@ class ColonyOwnerController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
         if ($request->filled('search')) {
@@ -329,7 +363,7 @@ class ColonyOwnerController extends Controller
             });
         }
 
-        $leads = $query->latest()->get();
+        $leads = $query->latest()->lazy(500);
         $filename = 'my_township_leads_' . date('Y_m_d_His') . '.csv';
 
         $headers = [
@@ -346,7 +380,7 @@ class ColonyOwnerController extends Controller
             fputcsv($file, ['Lead ID', 'Buyer Name', 'Phone', 'Email', 'Colony Name', 'City', 'Interested Unit', 'Intent', 'Status', 'Notes', 'Received Date']);
 
             foreach ($leads as $l) {
-                fputcsv($file, [
+                $row = [
                     $l->id,
                     $l->name,
                     $l->phone,
@@ -358,7 +392,8 @@ class ColonyOwnerController extends Controller
                     $l->status ?? 'new',
                     $l->notes ?? '',
                     $l->created_at ? $l->created_at->format('Y-m-d H:i') : '',
-                ]);
+                ];
+                fputcsv($file, array_map(fn ($value) => $this->spreadsheetSafeCell($value), $row));
             }
             fclose($file);
         };
@@ -376,7 +411,7 @@ class ColonyOwnerController extends Controller
             'city_id' => 'nullable|exists:cities,id',
             'slug' => 'nullable|string|max:190|unique:colonies,slug,' . ($colonyId ?: 'NULL'),
             'developer_name' => 'nullable|string|max:190',
-            'project_type' => 'required|in:plotted_development,built_houses,multistorey_apartments,mixed_township',
+            'project_type' => 'required|in:' . implode(',', array_keys(\App\Services\ColonyManagementService::PROJECT_TYPES)),
             'tagline' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
@@ -401,7 +436,7 @@ class ColonyOwnerController extends Controller
             'drainage_type' => 'nullable|string|max:80',
             'maintenance_charges' => 'nullable|string|max:100',
             'possession_date' => 'nullable|string|max:100',
-            'status' => 'required|in:active,draft,sold_out',
+            'status' => 'required|in:active,draft,sold_out,pending_verification,rejected,inactive',
             'min_price' => 'nullable|numeric|min:0',
             'max_price' => 'nullable|numeric|min:0',
             'price_prefix' => 'nullable|string|max:20',
@@ -414,12 +449,18 @@ class ColonyOwnerController extends Controller
             'road_width_ft' => 'nullable|integer|min:0',
             'total_acres' => 'nullable|numeric|min:0',
             'overview' => 'nullable|string',
-            'video_tour_url' => 'nullable|string|max:255',
+            'video_tour_url' => 'nullable|url|max:255',
             'developer_logo' => 'nullable|image|max:2048',
             'cover_image' => 'nullable|image|max:4096',
             'master_layout_image' => 'nullable|image|max:8192',
+            'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|image|max:4096',
+            'remove_gallery_images' => 'nullable|array',
+            'remove_gallery_images.*' => 'string|max:500',
+            'floor_plan_images' => 'nullable|array',
             'floor_plan_images.*' => 'nullable|image|max:4096',
+            'remove_floor_plan_images' => 'nullable|array',
+            'remove_floor_plan_images.*' => 'string|max:500',
             'brochure_file' => 'nullable|file|mimes:pdf|max:15360',
             'contact_person' => 'nullable|string|max:100',
             'contact_phone' => 'nullable|string|max:25',
@@ -466,5 +507,14 @@ class ColonyOwnerController extends Controller
 
         $items = array_values(array_filter($items, fn ($val) => $val !== ''));
         return !empty($items) ? $items : null;
+    }
+
+    private function spreadsheetSafeCell(mixed $value): string
+    {
+        $value = (string) ($value ?? '');
+
+        return preg_match('/^(?:[\x00-\x20]|\xEF\xBB\xBF)*[=+\-@]/', $value)
+            ? "'" . $value
+            : $value;
     }
 }

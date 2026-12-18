@@ -5,8 +5,9 @@ namespace App\Services;
 use App\Models\Colony;
 use App\Models\City;
 use App\Models\Room;
+use App\Models\Setting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Auth;
 
 class ColonyManagementService
 {
@@ -144,6 +145,10 @@ class ColonyManagementService
      */
     public function findDuplicates(string $name, ?string $city = null, ?int $cityId = null, ?int $excludeId = null): array
     {
+        if (!Setting::isColoniesEnabled()) {
+            return [];
+        }
+
         $rawName = trim($name);
         if (strlen($rawName) < 3) {
             return [];
@@ -157,6 +162,19 @@ class ColonyManagementService
         $query = Colony::query()
             ->withCount('rooms')
             ->when($excludeId, fn ($q) => $q->where('id', '!=', $excludeId));
+
+        $actor = Auth::user();
+        if ($actor?->role === 'colony_owner') {
+            $query->where(function ($visible) use ($actor) {
+                $visible->where(function ($public) {
+                    $public->where('status', 'active')
+                        ->where('is_verified', true)
+                        ->where('verification_status', 'verified');
+                })->orWhere('user_id', $actor->id);
+            });
+        } elseif ($actor?->role === 'admin' && !$actor->isSuperAdmin()) {
+            $query->forStaff($actor);
+        }
 
         if ($cityId) {
             $query->where(function ($q) use ($cityId, $city) {
@@ -197,25 +215,30 @@ class ColonyManagementService
             return [];
         }
 
-        $cacheKey = "colonies_dropdown_" . md5(($city ?? '') . '_' . ($cityId ?? ''));
+        return Colony::query()
+            ->active()
+            ->where(function ($query) use ($city, $cityId) {
+                if ($cityId) {
+                    $query->where('city_id', $cityId);
+                }
 
-        return Cache::remember($cacheKey, 300, function () use ($city, $cityId) {
-            return Colony::query()
-                ->active()
-                ->when($cityId, fn ($q) => $q->where('city_id', $cityId))
-                ->when($city, fn ($q) => $q->orWhere('city', 'like', "%{$city}%"))
-                ->orderBy('name')
-                ->get(['id', 'name', 'locality', 'city', 'project_type'])
-                ->map(fn ($c) => [
-                    'id'           => $c->id,
-                    'name'         => $c->name,
-                    'locality'     => $c->locality,
-                    'city'         => $c->city,
-                    'project_type' => $c->project_type,
-                    'label'        => $c->name . ($c->locality ? " ({$c->locality})" : ""),
-                ])
-                ->toArray();
-        });
+                if ($city) {
+                    $cityId
+                        ? $query->orWhere('city', 'like', "%{$city}%")
+                        : $query->where('city', 'like', "%{$city}%");
+                }
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'locality', 'city', 'project_type'])
+            ->map(fn ($c) => [
+                'id'           => $c->id,
+                'name'         => $c->name,
+                'locality'     => $c->locality,
+                'city'         => $c->city,
+                'project_type' => $c->project_type,
+                'label'        => $c->name . ($c->locality ? " ({$c->locality})" : ""),
+            ])
+            ->toArray();
     }
 
     /**

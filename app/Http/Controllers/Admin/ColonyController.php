@@ -9,6 +9,7 @@ use App\Models\ColonyEnquiry;
 use App\Models\RoomOption;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 
 class ColonyController extends Controller
@@ -29,7 +30,7 @@ class ColonyController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
         if ($request->filled('search')) {
@@ -44,13 +45,16 @@ class ColonyController extends Controller
         $colonies = $query->latest()->paginate(15);
         $cities = City::where('is_active', true)->orderBy('name')->get();
 
+        $scopedColonies = fn () => Colony::query()->forStaff();
+        $scopedColonyIds = fn () => Colony::query()->forStaff()->select('colonies.id');
         $stats = [
-            'total'       => Colony::count(),
-            'active'      => Colony::where('status', 'active')->count(),
-            'pending'     => Colony::where('status', 'pending_verification')->count(),
-            'featured'    => Colony::where('is_featured', true)->count(),
-            'total_units' => Colony::sum('total_units'),
-            'total_leads' => ColonyEnquiry::count(),
+            'total'       => $scopedColonies()->count(),
+            'active'      => $scopedColonies()->where('status', 'active')
+                ->where('is_verified', true)->where('verification_status', 'verified')->count(),
+            'pending'     => $scopedColonies()->where('status', 'pending_verification')->count(),
+            'featured'    => $scopedColonies()->where('is_featured', true)->count(),
+            'total_units' => $scopedColonies()->sum('total_units'),
+            'total_leads' => ColonyEnquiry::whereIn('colony_id', $scopedColonyIds())->count(),
         ];
 
         return view('admin.colonies.index', compact('colonies', 'cities', 'stats'));
@@ -67,7 +71,8 @@ class ColonyController extends Controller
             ->limit(50)
             ->get();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
-        return view('admin.colonies.create', compact('cities', 'users', 'amenityOptions'));
+        $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
+        return view('admin.colonies.create', compact('cities', 'users', 'amenityOptions', 'projectTypes'));
     }
 
     /**
@@ -106,12 +111,19 @@ class ColonyController extends Controller
         }
 
         $validated['is_featured'] = $request->boolean('is_featured');
-        $validated['is_verified'] = $request->boolean('is_verified');
         $validated['gated_campus'] = $request->boolean('gated_campus', true);
         $validated['rera_approved'] = $request->boolean('rera_approved');
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
+        $validated['status'] = 'pending_verification';
+        $validated['is_verified'] = false;
+        $validated['verification_status'] = 'pending';
+        $validated['approved_by'] = null;
+        $validated['approved_at'] = null;
+        $validated['verified_by'] = null;
+        $validated['verified_at'] = null;
+        $validated['rejection_reason'] = null;
 
         $colony = Colony::create($validated);
 
@@ -123,9 +135,14 @@ class ColonyController extends Controller
      */
     public function show(Colony $colony)
     {
-        $colony->load(['user', 'rooms', 'enquiries']);
-        $enquiries = $colony->enquiries()->latest()->take(10)->get();
-        return view('admin.colonies.show', compact('colony', 'enquiries'));
+        $colony = $this->scopedColony($colony);
+        $colony->load(['user', 'rooms']);
+        $user = auth()->user();
+        $canViewLeads = $user?->isSuperAdmin() || $user?->hasAdminPermission('leads.view');
+        $enquiries = $canViewLeads
+            ? $colony->enquiries()->latest()->take(10)->get()
+            : collect();
+        return view('admin.colonies.show', compact('colony', 'enquiries', 'canViewLeads'));
     }
 
     /**
@@ -133,6 +150,7 @@ class ColonyController extends Controller
      */
     public function edit(Colony $colony)
     {
+        $colony = $this->scopedColony($colony);
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $users = User::withTrashed()->where(function ($query) use ($colony) {
                 $query->where('role', 'colony_owner')->orWhere('id', $colony->user_id);
@@ -141,7 +159,8 @@ class ColonyController extends Controller
             ->limit(50)
             ->get();
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
-        return view('admin.colonies.edit', compact('colony', 'cities', 'users', 'amenityOptions'));
+        $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
+        return view('admin.colonies.edit', compact('colony', 'cities', 'users', 'amenityOptions', 'projectTypes'));
     }
 
     /**
@@ -149,6 +168,7 @@ class ColonyController extends Controller
      */
     public function update(Request $request, Colony $colony)
     {
+        $colony = $this->scopedColony($colony);
         $validated = $this->validateColonyRequest($request, $colony->id);
 
         // Update Colony Media using ColonyMediaService
@@ -175,12 +195,14 @@ class ColonyController extends Controller
         }
 
         $validated['is_featured'] = $request->boolean('is_featured');
-        $validated['is_verified'] = $request->boolean('is_verified');
         $validated['gated_campus'] = $request->boolean('gated_campus', true);
         $validated['rera_approved'] = $request->boolean('rera_approved');
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
+
+        // Publication and verification state can only change through moderation routes.
+        unset($validated['status'], $validated['is_verified'], $validated['verification_status'], $validated['approved_by'], $validated['approved_at']);
 
         $colony->update($validated);
 
@@ -192,6 +214,7 @@ class ColonyController extends Controller
      */
     public function destroy(Colony $colony)
     {
+        $colony = $this->scopedColony($colony);
         $name = $colony->name;
 
         // Prevent accidental deletion if colony has properties attached
@@ -212,14 +235,65 @@ class ColonyController extends Controller
      */
     public function approve(Colony $colony)
     {
+        $colony = $this->scopedColony($colony);
+        abort_unless(
+            $colony->status === 'pending_verification'
+                && !$colony->is_verified
+                && $colony->verification_status === 'pending',
+            409,
+            'Only a pending colony submission can be approved.'
+        );
+
         $colony->status = 'active';
         $colony->is_verified = true;
         $colony->verification_status = 'verified';
+        $colony->rejection_reason = null;
         $colony->approved_by = auth()->id();
         $colony->approved_at = now();
+        $colony->verified_by = auth()->id();
+        $colony->verified_at = now();
         $colony->save();
 
         return redirect()->back()->with('success', "Colony '{$colony->name}' has been verified and published live!");
+    }
+
+    public function reject(Request $request, Colony $colony)
+    {
+        $colony = $this->scopedColony($colony);
+        $validated = $request->validate([
+            'rejection_reason' => 'required|string|min:5|max:1000',
+        ]);
+
+        $colony->forceFill([
+            'status' => 'rejected',
+            'is_verified' => false,
+            'verification_status' => 'rejected',
+            'rejection_reason' => trim($validated['rejection_reason']),
+            'approved_by' => null,
+            'approved_at' => null,
+            'verified_by' => null,
+            'verified_at' => null,
+        ])->save();
+
+        return redirect()->back()->with('success', "Colony '{$colony->name}' was rejected. The owner can correct the details and resubmit.");
+    }
+
+    public function toggleStatus(Colony $colony)
+    {
+        $colony = $this->scopedColony($colony);
+
+        if ($colony->status === 'active') {
+            $colony->status = 'inactive';
+            $message = "Colony '{$colony->name}' was paused.";
+        } elseif ($colony->status === 'inactive' && $colony->is_verified && $colony->verification_status === 'verified') {
+            $colony->status = 'active';
+            $message = "Colony '{$colony->name}' was republished.";
+        } else {
+            return redirect()->back()->with('error', 'Only an approved colony can be published. Review and approve it first.');
+        }
+
+        $colony->save();
+        return redirect()->back()->with('success', $message);
     }
 
     /**
@@ -246,6 +320,7 @@ class ColonyController extends Controller
      */
     public function toggleFeatured(Colony $colony)
     {
+        $colony = $this->scopedColony($colony);
         $colony->is_featured = !$colony->is_featured;
         $colony->save();
 
@@ -257,16 +332,18 @@ class ColonyController extends Controller
      */
     public function leads(Request $request, ?Colony $colony = null)
     {
-        $query = ColonyEnquiry::with(['colony', 'user']);
+        $allowedColonies = Colony::query()->forStaff()->select('colonies.id');
+        $query = ColonyEnquiry::with(['colony', 'user'])->whereIn('colony_id', $allowedColonies);
 
         if ($colony) {
+            $colony = $this->scopedColony($colony);
             $query->where('colony_id', $colony->id);
         } elseif ($request->filled('colony')) {
-            $query->where('colony_id', $request->colony);
+            $query->whereIn('colony_id', $allowedColonies)->where('colony_id', $request->colony);
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
         if ($request->filled('search')) {
@@ -279,13 +356,13 @@ class ColonyController extends Controller
         }
 
         $leads = $query->latest()->paginate(20)->withQueryString();
-        $coloniesList = Colony::orderBy('name')->get();
+        $coloniesList = Colony::forStaff()->orderBy('name')->get();
 
         $stats = [
-            'total' => ColonyEnquiry::count(),
-            'new' => ColonyEnquiry::where('status', 'new')->count(),
-            'site_visits' => ColonyEnquiry::where('status', 'site_visit_scheduled')->count(),
-            'converted' => ColonyEnquiry::where('status', 'converted')->count(),
+            'total' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->count(),
+            'new' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->where('status', 'new')->count(),
+            'site_visits' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->forCanonicalStatus('site_visit_scheduled')->count(),
+            'converted' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->where('status', 'converted')->count(),
         ];
 
         return view('admin.colonies.leads', compact('leads', 'colony', 'coloniesList', 'stats'));
@@ -308,6 +385,8 @@ class ColonyController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
+        $this->scopedColony(Colony::findOrFail($validated['colony_id']));
+
         $validated['source'] = 'admin_manual_entry';
         $lead = ColonyEnquiry::create($validated);
 
@@ -321,6 +400,7 @@ class ColonyController extends Controller
      */
     public function updateLeadStatus(Request $request, ColonyEnquiry $enquiry)
     {
+        $this->ensureEnquiryInStaffScope($enquiry);
         $validated = $request->validate([
             'status' => 'required|in:new,contacted,site_visit_scheduled,converted,lost',
             'notes' => 'nullable|string|max:500',
@@ -336,6 +416,7 @@ class ColonyController extends Controller
      */
     public function destroyLead(ColonyEnquiry $enquiry)
     {
+        $this->ensureEnquiryInStaffScope($enquiry);
         $name = $enquiry->name;
         $enquiry->delete();
 
@@ -347,16 +428,17 @@ class ColonyController extends Controller
      */
     public function exportLeads(Request $request)
     {
-        $query = ColonyEnquiry::with('colony');
+        $allowedColonies = Colony::query()->forStaff()->select('colonies.id');
+        $query = ColonyEnquiry::with('colony')->whereIn('colony_id', $allowedColonies);
 
         if ($request->filled('colony')) {
             $query->where('colony_id', $request->colony);
         }
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->forCanonicalStatus($request->status);
         }
 
-        $leads = $query->latest()->get();
+        $leads = $query->latest()->lazy(500);
         $filename = 'colony_leads_' . date('Y_m_d_His') . '.csv';
 
         $headers = [
@@ -373,7 +455,7 @@ class ColonyController extends Controller
             fputcsv($file, ['Lead ID', 'Buyer Name', 'Phone', 'Email', 'Colony Name', 'City', 'Interested Unit', 'Intent', 'Status', 'Notes', 'Received Date']);
 
             foreach ($leads as $l) {
-                fputcsv($file, [
+                $row = [
                     $l->id,
                     $l->name,
                     $l->phone,
@@ -385,12 +467,26 @@ class ColonyController extends Controller
                     $l->status ?? 'new',
                     $l->notes ?? '',
                     $l->created_at ? $l->created_at->format('Y-m-d H:i') : '',
-                ]);
+                ];
+                fputcsv($file, array_map(fn ($value) => $this->spreadsheetSafeCell($value), $row));
             }
             fclose($file);
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    protected function scopedColony(Colony $colony): Colony
+    {
+        return Colony::query()->forStaff()->whereKey($colony->getKey())->firstOrFail();
+    }
+
+    protected function ensureEnquiryInStaffScope(ColonyEnquiry $enquiry): void
+    {
+        abort_unless(
+            $enquiry->colony_id && Colony::query()->forStaff()->whereKey($enquiry->colony_id)->exists(),
+            404
+        );
     }
 
     /**
@@ -399,14 +495,18 @@ class ColonyController extends Controller
     protected function validateColonyRequest(Request $request, ?int $colonyId = null): array
     {
         return $request->validate([
-            'user_id' => 'nullable|exists:users,id',
+            'user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where(fn ($query) => $query->whereIn('role', ['admin', 'colony_owner'])),
+            ],
             'city_id' => 'nullable|exists:cities,id',
             'name' => 'required|string|max:190',
             'slug' => 'nullable|string|max:190|unique:colonies,slug,' . ($colonyId ?: 'NULL'),
             'developer_name' => 'nullable|string|max:190',
             'developer_phone' => 'nullable|string|max:25',
             'developer_logo' => 'nullable|image|max:2048',
-            'project_type' => 'required|in:plotted_development,built_houses,multistorey_apartments,mixed_township',
+            'project_type' => 'required|in:' . implode(',', array_keys(\App\Services\ColonyManagementService::PROJECT_TYPES)),
             'tagline' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:100',
             'state' => 'nullable|string|max:100',
@@ -432,7 +532,7 @@ class ColonyController extends Controller
             'maintenance_charges' => 'nullable|string|max:100',
             'launch_year' => 'nullable|integer|min:1990|max:2035',
             'possession_date' => 'nullable|string|max:100',
-            'status' => 'required|in:draft,active,inactive,sold_out,pending_verification',
+            'status' => 'nullable|in:draft,active,inactive,sold_out,pending_verification,rejected',
             'is_featured' => 'nullable|boolean',
             'is_verified' => 'nullable|boolean',
             'min_price' => 'nullable|numeric|min:0',
@@ -448,7 +548,7 @@ class ColonyController extends Controller
             'road_width_ft' => 'nullable|integer|min:0',
             'total_acres' => 'nullable|numeric|min:0',
             'overview' => 'nullable|string',
-            'video_tour_url' => 'nullable|string|max:255',
+            'video_tour_url' => 'nullable|url|max:255',
             'cover_image' => 'nullable|image|max:4096',
             'master_layout_image' => 'nullable|image|max:8192',
             'gallery_images.*' => 'nullable|image|max:4096',
@@ -551,5 +651,14 @@ class ColonyController extends Controller
         }
 
         return !empty($cleaned) ? $cleaned : null;
+    }
+
+    private function spreadsheetSafeCell(mixed $value): string
+    {
+        $value = (string) ($value ?? '');
+
+        return preg_match('/^(?:[\x00-\x20]|\xEF\xBB\xBF)*[=+\-@]/', $value)
+            ? "'" . $value
+            : $value;
     }
 }

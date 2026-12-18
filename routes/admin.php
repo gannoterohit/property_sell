@@ -84,6 +84,8 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     // Colonies & Townships Module
     Route::get('/colonies/check-duplicate', [\App\Http\Controllers\Admin\ColonyController::class, 'checkDuplicate'])->name('colonies.check-duplicate');
     Route::post('/colonies/{colony}/approve', [\App\Http\Controllers\Admin\ColonyController::class, 'approve'])->name('colonies.approve');
+    Route::post('/colonies/{colony}/reject', [\App\Http\Controllers\Admin\ColonyController::class, 'reject'])->name('colonies.reject');
+    Route::post('/colonies/{colony}/toggle-status', [\App\Http\Controllers\Admin\ColonyController::class, 'toggleStatus'])->name('colonies.toggle-status');
     Route::get('/colonies/leads/export', [\App\Http\Controllers\Admin\ColonyController::class, 'exportLeads'])->name('colonies.leads.export');
     Route::post('/colonies/leads/store', [\App\Http\Controllers\Admin\ColonyController::class, 'storeLead'])->name('colonies.leads.store');
     Route::delete('/colonies/leads/{enquiry}', [\App\Http\Controllers\Admin\ColonyController::class, 'destroyLead'])->name('colonies.leads.destroy');

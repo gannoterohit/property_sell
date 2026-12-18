@@ -120,10 +120,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Project Type <span class="text-rose-500">*</span></label>
                     <select name="project_type" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="plotted_development" {{ old('project_type', $colony->project_type) == 'plotted_development' ? 'selected' : '' }}>Plotted Development (Open Plots with Naksha)</option>
-                        <option value="built_houses" {{ old('project_type', $colony->project_type) == 'built_houses' ? 'selected' : '' }}>Ready Built Houses (Row Houses, Duplex, Villas)</option>
-                        <option value="multistorey_apartments" {{ old('project_type', $colony->project_type) == 'multistorey_apartments' ? 'selected' : '' }}>Multi-Storey Apartments (1/2/3/4 BHK Flats)</option>
-                        <option value="mixed_township" {{ old('project_type', $colony->project_type) == 'mixed_township' ? 'selected' : '' }}>Mixed Township (Plots + Ready Villas)</option>
+                        @foreach($projectTypes as $projectType)
+                            <option value="{{ $projectType['key'] }}" {{ old('project_type', $colony->project_type) === $projectType['key'] ? 'selected' : '' }}>{{ $projectType['label'] }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -147,14 +146,9 @@
                     <input type="text" name="tagline" value="{{ old('tagline', $colony->tagline) }}" placeholder="e.g. Premium RERA Approved Gated Township" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Status <span class="text-rose-500">*</span></label>
-                    <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
-                        <option value="active" {{ old('status', $colony->status) == 'active' ? 'selected' : '' }}>Active (Publicly Live)</option>
-                        <option value="draft" {{ old('status', $colony->status) == 'draft' ? 'selected' : '' }}>Draft (Hidden)</option>
-                        <option value="sold_out" {{ old('status', $colony->status) == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
-                        <option value="inactive" {{ old('status', $colony->status) == 'inactive' ? 'selected' : '' }}>Inactive</option>
-                    </select>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold text-slate-700">
+                    Publication status: <strong>{{ ucfirst(str_replace('_', ' ', $colony->status)) }}</strong>.
+                    Change publication state from the colony review page using the separate approve/publish permission.
                 </div>
 
                 <div class="flex items-center gap-6 pt-6">
@@ -163,10 +157,6 @@
                         <span class="text-xs font-bold text-slate-700">VIP Spotlight (Homepage featured badge)</span>
                     </label>
 
-                    <label class="inline-flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="is_verified" value="1" {{ old('is_verified', $colony->is_verified) ? 'checked' : '' }} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                        <span class="text-xs font-bold text-emerald-800"><i class="fas fa-circle-check text-emerald-600"></i> Platform Verified</span>
-                    </label>
                 </div>
             </div>
         </div>

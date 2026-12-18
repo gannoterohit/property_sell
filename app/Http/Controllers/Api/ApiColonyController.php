@@ -119,10 +119,7 @@ class ApiColonyController extends BaseApiController
         }
 
         $user = $request->user('sanctum');
-        $isAdmin = $user && $user->role === 'admin';
-        $isOwner = $user && $user->role === 'colony_owner' && $user->id === $colony->user_id;
-
-        if ($colony->status !== 'active' && !$isAdmin && !$isOwner) {
+        if (!$colony->isPubliclyVisible() && !$colony->mayPreviewAs($user)) {
             return $this->sendError('This colony is not currently active.', [], 404);
         }
 
@@ -167,6 +164,9 @@ class ApiColonyController extends BaseApiController
         $colony = Colony::find($id);
         if (!$colony) {
             return $this->sendError('Colony not found.', [], 404);
+        }
+        if (!$colony->isPubliclyVisible()) {
+            return $this->sendError('This colony is not currently available for enquiries.', [], 404);
         }
 
         $validator = Validator::make($request->all(), [
@@ -224,9 +224,7 @@ class ApiColonyController extends BaseApiController
 
         $whatsappUrl = 'https://wa.me/' . $contactPhone . '?text=' . rawurlencode($whatsappMsg);
 
-        $brochureUrl = $colony->brochure_file
-            ? (str_starts_with($colony->brochure_file, 'http') ? $colony->brochure_file : Storage::disk('public')->url($colony->brochure_file))
-            : null;
+        $brochureUrl = $colony->brochure_file ? route('colonies.brochure', $colony) : null;
 
         return $this->sendSuccess([
             'enquiry_id'   => $enquiry->id,
@@ -238,16 +236,18 @@ class ApiColonyController extends BaseApiController
     /**
      * Download or retrieve brochure URL for a colony
      */
-    public function downloadBrochure($id)
+    public function downloadBrochure(Request $request, $id)
     {
         $colony = Colony::find($id);
         if (!$colony || !$colony->brochure_file) {
             return $this->sendError('Brochure not available for this colony.', [], 404);
         }
 
-        $brochureUrl = str_starts_with($colony->brochure_file, 'http')
-            ? $colony->brochure_file
-            : Storage::disk('public')->url($colony->brochure_file);
+        if (!$colony->isPubliclyVisible() && !$colony->mayPreviewAs($request->user('sanctum'))) {
+            return $this->sendError('Brochure not available for this colony.', [], 404);
+        }
+
+        $brochureUrl = route('colonies.brochure', $colony);
 
         return $this->sendSuccess([
             'brochure_url' => $brochureUrl,
@@ -263,6 +263,10 @@ class ApiColonyController extends BaseApiController
         $colony = Colony::where(fn ($q) => $q->where('id', $slugOrId)->orWhere('slug', $slugOrId))->first();
         if (!$colony) {
             return $this->sendError('Colony not found.', [], 404);
+        }
+
+        if (!$colony->isPubliclyVisible() && !$colony->mayPreviewAs($request->user('sanctum'))) {
+            return $this->sendError('This colony is not currently available.', [], 404);
         }
 
         $query = Room::query()
