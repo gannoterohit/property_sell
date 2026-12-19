@@ -41,6 +41,21 @@ class AdminPermission
             return $next($request);
         }
 
+        $routeName = (string) $request->route()?->getName();
+        if (in_array($routeName, ['admin.colony-owners.create', 'admin.colony-owners.store'], true)) {
+            if ($user->hasAdminPermission('colonies.create') || $user->hasAdminPermission('colonies.edit')) {
+                return $next($request);
+            }
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'success' => false,
+                    'message' => "Access Denied: You do not have 'colonies.create' or 'colonies.edit' permission.",
+                ], 403);
+            }
+            abort(403, "Access Denied: You do not have permission for [colonies.create].");
+        }
+
         $permission = $this->permissionFor($request);
         if (!$permission || !$user->hasAdminPermission($permission)) {
             $label = $permission ?: $request->route()?->getName() ?: 'this action';
@@ -84,6 +99,7 @@ class AdminPermission
 
         // Granular Colonies operations
         if ($route === 'admin.colony-owners.toggle') return 'users.block';
+        if ($route === 'admin.colony-owners.destroy') return 'users.delete';
         if (str_starts_with($route, 'admin.colony-owners')) return $write ? 'colonies.edit' : 'colonies.view';
         if ($route === 'admin.colonies.create' || $route === 'admin.colonies.store') return 'colonies.create';
         if ($route === 'admin.colonies.edit' || $route === 'admin.colonies.update') return 'colonies.edit';

@@ -64,6 +64,9 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/colony-owners/create', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'create'])->name('colony-owners.create');
     Route::post('/colony-owners', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'store'])->name('colony-owners.store');
     Route::get('/colony-owners/{user}', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'show'])->name('colony-owners.show');
+    Route::get('/colony-owners/{user}/edit', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'edit'])->name('colony-owners.edit');
+    Route::put('/colony-owners/{user}', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'update'])->name('colony-owners.update');
+    Route::delete('/colony-owners/{user}', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'destroy'])->name('colony-owners.destroy');
     Route::post('/colony-owners/{user}/toggle', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'toggle'])->name('colony-owners.toggle');
 
     Route::patch('blogs/{blog}/toggle-status', [\App\Http\Controllers\Admin\BlogController::class, 'toggleStatus'])->name('blogs.toggle-status');
@@ -160,6 +163,8 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/brokers', [AdminBrokerController::class, 'store'])->name('brokers.store');
     Route::get('/broker-reviews', [AdminBrokerController::class, 'reviewsIndex'])->name('broker-reviews.index');
     Route::get('/brokers/{broker}', [AdminBrokerController::class, 'show'])->name('brokers.show');
+    Route::get('/brokers/{broker}/edit', [AdminBrokerController::class, 'edit'])->name('brokers.edit');
+    Route::put('/brokers/{broker}', [AdminBrokerController::class, 'update'])->name('brokers.update');
     Route::post('/brokers/{broker}/approve', [AdminBrokerController::class, 'approve'])->name('brokers.approve');
     Route::post('/brokers/{broker}/reject', [AdminBrokerController::class, 'reject'])->name('brokers.reject');
     Route::post('/brokers/{broker}/suspend', [AdminBrokerController::class, 'suspend'])->name('brokers.suspend');

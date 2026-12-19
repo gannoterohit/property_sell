@@ -16,12 +16,30 @@
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
+            @if(\App\Models\Setting::isColoniesEnabled() && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.create')))
+                <a href="{{ route('admin.colonies.create', ['user_id' => $user->id]) }}" class="inline-flex items-center gap-2 rounded-xl admin-theme-bg px-4 py-2.5 text-sm font-bold text-white"><i class="fas fa-plus"></i>Add Colony</a>
+            @endif
+            @if(\App\Models\Setting::isColoniesEnabled() && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.edit')))
+                <a href="{{ route('admin.colony-owners.edit', $user) }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"><i class="fas fa-pen"></i>Edit</a>
+            @endif
+            @if($user->phone)
+                <x-admin.whatsapp-btn :phone="$user->phone" :name="$user->name" context="Colony Owner Account on ApnaNest" size="sm" :show-text="true" />
+            @endif
             @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('users.block'))
                 <form method="POST" action="{{ route('admin.colony-owners.toggle',$user) }}" class="admin-confirm" data-confirm-title="{{ $user->is_blocked ? 'Activate account?' : 'Deactivate account?' }}" data-confirm-button="{{ $user->is_blocked ? 'Activate' : 'Deactivate' }}">
                     @csrf
                     <input type="hidden" name="block_reason" value="Blocked from Colony Owner admin panel">
                     <button type="submit" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold {{ $user->is_blocked ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                         <i class="fas {{ $user->is_blocked ? 'fa-play' : 'fa-ban' }}"></i>{{ $user->is_blocked ? 'Activate account' : 'Deactivate account' }}
+                    </button>
+                </form>
+            @endif
+            @if(!$user->trashed() && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('users.delete')))
+                <form method="POST" action="{{ route('admin.colony-owners.destroy',$user) }}" class="admin-confirm" data-confirm-title="Delete colony owner?" data-confirm-text="The account will be soft deleted and can be restored from Member 360." data-confirm-button="Delete">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700 hover:bg-rose-100">
+                        <i class="fas fa-trash"></i>Delete
                     </button>
                 </form>
             @endif
@@ -58,9 +76,22 @@
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-5 py-4 font-extrabold text-slate-900">{{ $colony->name }}</td>
                             <td class="px-4 py-4 text-sm text-slate-600">{{ $colony->city ?: '-' }}</td>
-                            <td class="px-4 py-4"><span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ $colony->status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($colony->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ ucfirst(str_replace('_',' ',$colony->status)) }}</span></td>
+                            <td class="px-4 py-4">
+                                @php
+                                    $statusTone = match ($colony->status) {
+                                        'active', 'approved' => 'bg-emerald-50 text-emerald-700',
+                                        'rejected' => 'bg-red-50 text-red-700',
+                                        'inactive' => 'bg-slate-100 text-slate-600',
+                                        default => 'bg-amber-50 text-amber-700',
+                                    };
+                                @endphp
+                                <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ $statusTone }}">{{ ucfirst(str_replace('_',' ',$colony->status)) }}</span>
+                            </td>
                             <td class="px-4 py-4 text-sm font-bold">{{ $colony->enquiries_count }}</td>
-                            <td class="px-5 py-4 text-right"><a href="{{ route('admin.colonies.edit',$colony) }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700"><i class="fas fa-eye mr-1"></i>Manage</a></td>
+                            <td class="px-5 py-4 text-right whitespace-nowrap">
+                                <a href="{{ route('admin.colonies.show',$colony) }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200"><i class="fas fa-eye mr-1"></i>View</a>
+                                <a href="{{ route('admin.colonies.edit',$colony) }}" class="ml-1 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"><i class="fas fa-pen mr-1"></i>Edit</a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="p-14 text-center"><i class="fas fa-building-circle-xmark text-3xl text-slate-300"></i><p class="mt-3 text-sm font-bold text-slate-600">No colony profiles found</p></td></tr>

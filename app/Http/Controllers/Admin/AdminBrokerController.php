@@ -75,6 +75,62 @@ class AdminBrokerController extends Controller
             ->with('success', 'Broker account created successfully.');
     }
 
+    public function edit(Request $request, User $broker)
+    {
+        $admin = $request->user();
+        abort_if(!$admin->hasAdminPermission('brokers.edit'), 403);
+        abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
+
+        return view('admin.members.form', ['member' => $broker, 'memberRole' => 'broker']);
+    }
+
+    public function update(Request $request, User $broker)
+    {
+        $admin = $request->user();
+        abort_if(!$admin->hasAdminPermission('brokers.edit'), 403);
+        abort_if($broker->role !== 'broker', 404);
+        $this->ensureBrokerModuleEnabled();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($broker->id)],
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($broker->id)],
+            'agency_name' => ['nullable', 'string', 'max:255'],
+            'agency_address' => ['nullable', 'string', 'max:500'],
+            'agency_gst' => ['nullable', 'string', 'max:50'],
+            'broker_license' => ['nullable', 'string', 'max:100'],
+            'broker_verification_status' => ['required', Rule::in(['pending', 'approved', 'rejected', 'suspended'])],
+            'wallet_balance' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'free_unlocks' => ['required', 'integer', 'min:0', 'max:100000'],
+            'admin_notes' => ['nullable', 'string', 'max:5000'],
+            'block_reason' => ['nullable', 'string', 'max:255'],
+            'is_blocked' => ['nullable', 'boolean'],
+            'email_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $status = $data['broker_verification_status'];
+        $isBlocked = $request->boolean('is_blocked');
+        unset($data['email_verified'], $data['broker_verification_status']);
+
+        $broker->update([
+            ...$data,
+            'broker_verification_status' => $status,
+            'verification_status' => $status === 'approved' ? 'verified' : ($status === 'rejected' ? 'rejected' : 'pending'),
+            'is_verified' => $status === 'approved',
+            'verified_at' => $status === 'approved' ? ($broker->verified_at ?? now()) : null,
+            'email_verified_at' => $request->boolean('email_verified') ? ($broker->email_verified_at ?? now()) : null,
+            'is_blocked' => $isBlocked,
+            'block_reason' => $isBlocked ? ($request->input('block_reason') ?: 'Blocked by administrator') : null,
+            'is_broker_active' => $status === 'approved' && !$isBlocked,
+            'broker_verified_at' => $status === 'approved' ? ($broker->broker_verified_at ?? now()) : null,
+            'broker_approved_at' => $status === 'approved' ? ($broker->broker_approved_at ?? now()) : null,
+        ]);
+
+        return redirect()->route('admin.brokers.show', $broker)
+            ->with('success', 'Broker account updated successfully.');
+    }
+
     public function index(Request $request)
     {
         $admin = $request->user();

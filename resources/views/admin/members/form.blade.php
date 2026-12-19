@@ -18,7 +18,7 @@
         default => route('admin.users'),
     };
     $action = $editing
-        ? ($isOwner ? route('admin.owners.update', $member) : ($isBroker ? route('admin.brokers.store', $member) : ($isColonyOwner ? route('admin.colony-owners.store', $member) : route('admin.users.update', $member))))
+        ? ($isOwner ? route('admin.owners.update', $member) : ($isBroker ? route('admin.brokers.update', $member) : ($isColonyOwner ? route('admin.colony-owners.update', $member) : route('admin.users.update', $member))))
         : ($isOwner ? route('admin.owners.store') : ($isBroker ? route('admin.brokers.store') : ($isColonyOwner ? route('admin.colony-owners.store') : route('admin.users.store'))));
 @endphp
 
@@ -40,7 +40,7 @@
             <p class="mt-1 text-sm text-slate-500">Manage identity, access, verification and account benefits.</p>
         </div>
         @if($editing)
-            <x-admin.action-icon variant="view" :href="$isOwner ? route('admin.owners.detail',$member) : route('admin.users.detail',$member)" title="View profile" />
+            <x-admin.action-icon variant="view" :href="$isOwner ? route('admin.owners.detail',$member) : ($isBroker ? route('admin.brokers.show',$member) : ($isColonyOwner ? route('admin.colony-owners.show',$member) : route('admin.users.detail',$member)))" title="View profile" />
         @endif
     </header>
 

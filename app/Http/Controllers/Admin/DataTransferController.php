@@ -176,10 +176,19 @@ class DataTransferController extends Controller
             'users' => $this->memberRows('user'),
             'owners' => $this->memberRows('owner'),
             'brokers' => $this->memberRows('broker'),
+            'colony-owners' => [
+                ['id', 'name', 'email', 'phone', 'verification_status', 'is_blocked', 'colonies_count', 'wallet_balance', 'free_unlocks', 'created_at'],
+                User::withTrashed()->where('role', 'colony_owner')
+                    ->when(!auth()->user()?->isSuperAdmin(), fn ($q) => $q->whereIn('id', \App\Models\Colony::query()->forStaff()->whereNotNull('user_id')->select('user_id')->distinct()))
+                    ->withCount(['colonies' => fn ($q) => $q->forStaff()])
+                    ->latest()->get()->map(fn ($owner) => [
+                        $owner->id, $owner->name, $owner->email, $owner->phone, $owner->verification_status, $owner->is_blocked ? 1 : 0, $owner->colonies_count, $owner->wallet_balance, $owner->free_unlocks, $owner->created_at,
+                    ]),
+            ],
             'colonies' => [
-                ['id', 'name', 'slug', 'city', 'location', 'project_type', 'status', 'is_featured', 'price_starting_from', 'views_count', 'created_at'],
-                \App\Models\Colony::latest()->get()->map(fn ($colony) => [
-                    $colony->id, $colony->name, $colony->slug, $colony->city, $colony->location, $colony->project_type, $colony->status, $colony->is_featured ? 1 : 0, $colony->price_starting_from, $colony->views_count, $colony->created_at,
+                ['id', 'name', 'slug', 'city', 'locality', 'address', 'project_type', 'status', 'is_featured', 'price_starting_from', 'views_count', 'created_at'],
+                \App\Models\Colony::query()->forStaff()->latest()->get()->map(fn ($colony) => [
+                    $colony->id, $colony->name, $colony->slug, $colony->city, $colony->locality, $colony->address, $colony->project_type, $colony->status, $colony->is_featured ? 1 : 0, $colony->price_starting_from, $colony->views_count, $colony->created_at,
                 ]),
             ],
             'staff' => $this->memberRows('admin'),
@@ -534,6 +543,7 @@ class DataTransferController extends Controller
             'users' => ['label' => 'Users', 'importable' => false],
             'owners' => ['label' => 'Owners', 'importable' => false],
             'brokers' => ['label' => 'Brokers & Agents', 'importable' => false],
+            'colony-owners' => ['label' => 'Colony Owners', 'importable' => false],
             'colonies' => ['label' => 'Colonies & Townships', 'importable' => false],
             'staff' => ['label' => 'Admin Staff', 'importable' => false],
             'payments' => ['label' => 'Payments', 'importable' => false],

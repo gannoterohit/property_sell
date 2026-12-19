@@ -783,7 +783,7 @@
                     <select name="user_id" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
                         <option value="">Assign to admin (no colony owner account)</option>
                         @foreach($users as $user)
-                            <option value="{{ $user->id }}" {{ (string)old('user_id') === (string)$user->id ? 'selected' : '' }}>
+                            <option value="{{ $user->id }}" {{ (string)old('user_id', request('user_id')) === (string)$user->id ? 'selected' : '' }}>
                                 {{ $user->name }} - {{ $user->email }} {{ $user->role === 'admin' ? '(Admin)' : '(Colony Owner)' }}
                             </option>
                         @endforeach

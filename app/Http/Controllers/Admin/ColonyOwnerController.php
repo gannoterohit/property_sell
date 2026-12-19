@@ -124,6 +124,63 @@ class ColonyOwnerController extends Controller
         return view('admin.colony-owners.show', compact('user', 'colonies'));
     }
 
+    public function edit(Request $request, User $user)
+    {
+        abort_unless(\App\Models\Setting::isColoniesEnabled(), 503);
+        abort_unless($user->role === 'colony_owner', 404);
+        $this->authorizeOwnerScope($user);
+
+        return view('admin.members.form', ['member' => $user, 'memberRole' => 'colony_owner']);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        abort_unless(\App\Models\Setting::isColoniesEnabled(), 503);
+        abort_unless($user->role === 'colony_owner', 404);
+        $this->authorizeOwnerScope($user);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($user->id)],
+            'verification_status' => ['required', Rule::in(['pending', 'under_review', 'verified', 'rejected'])],
+            'wallet_balance' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'free_unlocks' => ['required', 'integer', 'min:0', 'max:100000'],
+            'admin_notes' => ['nullable', 'string', 'max:5000'],
+            'block_reason' => ['nullable', 'string', 'max:255'],
+            'is_blocked' => ['nullable', 'boolean'],
+            'email_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $verified = $data['verification_status'] === 'verified';
+        $isBlocked = $request->boolean('is_blocked');
+        unset($data['email_verified']);
+
+        $user->update([
+            ...$data,
+            'is_verified' => $verified,
+            'verified_at' => $verified ? ($user->verified_at ?? now()) : null,
+            'email_verified_at' => $request->boolean('email_verified') ? ($user->email_verified_at ?? now()) : null,
+            'is_blocked' => $isBlocked,
+            'block_reason' => $isBlocked ? ($request->input('block_reason') ?: 'Blocked by administrator') : null,
+        ]);
+
+        return redirect()->route('admin.colony-owners.show', $user)
+            ->with('success', 'Colony Owner account updated successfully.');
+    }
+
+    public function destroy(User $user)
+    {
+        abort_unless($user->role === 'colony_owner', 404);
+        $this->authorizeOwnerScope($user);
+
+        $name = $user->name;
+        $user->delete();
+
+        return redirect()->route('admin.colony-owners.index')
+            ->with('success', "Colony Owner '{$name}' deleted successfully.");
+    }
+
     public function toggle(Request $request, User $user)
     {
         abort_unless($user->role === 'colony_owner', 404);

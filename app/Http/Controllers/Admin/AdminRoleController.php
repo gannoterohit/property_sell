@@ -33,7 +33,13 @@ class AdminRoleController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
-        $data['slug'] = Str::slug($data['name'], '_');
+        $baseSlug = Str::slug($data['name'], '_') ?: 'custom_role';
+        $slug = $baseSlug;
+        $counter = 2;
+        while (AdminRole::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '_' . $counter++;
+        }
+        $data['slug'] = $slug;
         $data['is_system'] = false;
         AdminRole::create($data);
 

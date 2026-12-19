@@ -731,6 +731,19 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Colony Owner Account</label>
+                    <select name="user_id" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">Assign to admin (no colony owner account)</option>
+                        @foreach($users as $user)
+                            <option value="{{ $user->id }}" {{ (string)old('user_id', $colony->user_id) === (string)$user->id ? 'selected' : '' }}>
+                                {{ $user->name }} - {{ $user->email }} {{ $user->role === 'admin' ? '(Admin)' : '(Colony Owner)' }}{{ method_exists($user, 'trashed') && $user->trashed() ? ' [Deleted]' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-[10px] text-slate-400">Assign or reassign this colony to an admin or Colony Owner account.</p>
+                </div>
+
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Sales Contact Person</label>
                     <input type="text" name="contact_person" value="{{ old('contact_person', $colony->contact_person) }}" placeholder="e.g. Sales Desk / Manager" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">

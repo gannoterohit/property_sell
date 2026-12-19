@@ -135,6 +135,7 @@
                     <option value="">All Statuses</option>
                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active (Live)</option>
                     <option value="pending_verification" {{ request('status') == 'pending_verification' ? 'selected' : '' }}>Pending Verification ({{ $stats['pending'] ?? 0 }})</option>
+                    <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Rejected</option>
                     <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
                     <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
                     <option value="sold_out" {{ request('status') == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
@@ -284,26 +285,32 @@
                                         <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 shadow-sm animate-pulse">
                                             <i class="fas fa-clock text-[9px]"></i> Pending Review
                                         </span>
+                                    @elseif($c->status === 'rejected')
+                                        <span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-800">Rejected</span>
                                     @elseif($c->status === 'draft')
                                         <span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600">Draft</span>
                                     @elseif($c->status === 'sold_out')
                                         <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">Sold Out</span>
                                     @else
-                                        <span class="inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-800">Inactive</span>
+                                        <span class="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-700">Inactive</span>
                                     @endif
                                 </td>
 
                                 <!-- Actions -->
                                 <td class="px-5 py-4 text-right whitespace-nowrap">
                                     <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                                        @if($c->status === 'pending_verification')
-                                            <form method="POST" action="{{ route('admin.colonies.approve', $c->id) }}" onsubmit="return confirm('Verify and approve \'{{ $c->name }}\' for live public marketplace showcase?');">
+                                        @if($c->status === 'pending_verification' && !$c->is_verified && $c->verification_status === 'pending' && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.approve')))
+                                            <form method="POST" action="{{ route('admin.colonies.approve', $c->id) }}" onsubmit="return confirm('Verify and approve \'{{ addslashes($c->name) }}\' for live public marketplace showcase?');">
                                                 @csrf
                                                 <button type="submit" class="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-[11px] font-extrabold shadow-sm transition" title="Approve & Publish Live">
                                                     <i class="fas fa-check-circle"></i> Approve
                                                 </button>
                                             </form>
                                         @endif
+
+                                        <a href="{{ route('admin.colonies.show', $c->id) }}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-indigo-600 hover:bg-indigo-50 transition" title="View / Moderate Colony">
+                                            <i class="fas fa-eye text-[11px]"></i>
+                                        </a>
 
                                         <a href="{{ route('admin.colonies.edit', $c->id) }}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition" title="Edit Colony">
                                             <i class="fas fa-pen text-[11px]"></i>

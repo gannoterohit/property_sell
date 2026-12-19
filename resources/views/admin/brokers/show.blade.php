@@ -14,6 +14,9 @@
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('brokers.edit'))
+                <a href="{{ route('admin.brokers.edit', $broker) }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"><i class="fas fa-pen"></i> Edit</a>
+            @endif
             @if($broker->broker_verification_status === 'pending')
                 <form action="{{ route('admin.brokers.approve', $broker) }}" method="POST" class="admin-confirm" data-confirm-title="Approve broker?" data-confirm-button="Yes, approve">@csrf @method('POST')<button type="submit" class="admin-theme-bg inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm"><i class="fas fa-check"></i> Approve</button></form>
                 <form action="{{ route('admin.brokers.reject', $broker) }}" method="POST" class="admin-confirm" data-confirm-title="Reject broker?" data-confirm-text="Please provide a reason." data-confirm-button="Yes, reject">@csrf @method('POST')<input type="hidden" name="reason" value="Rejected by admin"><button type="submit" class="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100"><i class="fas fa-times"></i> Reject</button></form>

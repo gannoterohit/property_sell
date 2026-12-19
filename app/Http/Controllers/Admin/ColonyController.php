@@ -27,6 +27,13 @@ class ColonyController extends Controller
 
         if ($request->filled('city_id')) {
             $query->where('city_id', $request->city_id);
+        } elseif ($request->filled('city')) {
+            $cityName = trim((string) $request->city);
+            $query->where('city', 'like', "%{$cityName}%");
+        }
+
+        if ($request->filled('project_type')) {
+            $query->where('project_type', $request->project_type);
         }
 
         if ($request->filled('status')) {
@@ -68,8 +75,7 @@ class ColonyController extends Controller
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $users = User::whereIn('role', ['admin', 'colony_owner'])
             ->orderBy('name')
-            ->limit(50)
-            ->get();
+            ->get(['id', 'name', 'email', 'role']);
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
         $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
         return view('admin.colonies.create', compact('cities', 'users', 'amenityOptions', 'projectTypes'));
@@ -153,11 +159,12 @@ class ColonyController extends Controller
         $colony = $this->scopedColony($colony);
         $cities = City::where('is_active', true)->orderBy('name')->get();
         $users = User::withTrashed()->where(function ($query) use ($colony) {
-                $query->where('role', 'colony_owner')->orWhere('id', $colony->user_id);
+                $query->where(function ($active) {
+                    $active->whereNull('deleted_at')->whereIn('role', ['admin', 'colony_owner']);
+                })->orWhere('id', $colony->user_id);
             })
             ->orderBy('name')
-            ->limit(50)
-            ->get();
+            ->get(['id', 'name', 'email', 'role', 'deleted_at']);
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get();
         $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
         return view('admin.colonies.edit', compact('colony', 'cities', 'users', 'amenityOptions', 'projectTypes'));
@@ -358,11 +365,18 @@ class ColonyController extends Controller
         $leads = $query->latest()->paginate(20)->withQueryString();
         $coloniesList = Colony::forStaff()->orderBy('name')->get();
 
+        $statsQuery = ColonyEnquiry::whereIn('colony_id', $allowedColonies);
+        if ($colony) {
+            $statsQuery->where('colony_id', $colony->id);
+        } elseif ($request->filled('colony')) {
+            $statsQuery->where('colony_id', $request->colony);
+        }
+
         $stats = [
-            'total' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->count(),
-            'new' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->where('status', 'new')->count(),
-            'site_visits' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->forCanonicalStatus('site_visit_scheduled')->count(),
-            'converted' => ColonyEnquiry::whereIn('colony_id', $allowedColonies)->where('status', 'converted')->count(),
+            'total' => (clone $statsQuery)->count(),
+            'new' => (clone $statsQuery)->where('status', 'new')->count(),
+            'site_visits' => (clone $statsQuery)->forCanonicalStatus('site_visit_scheduled')->count(),
+            'converted' => (clone $statsQuery)->where('status', 'converted')->count(),
         ];
 
         return view('admin.colonies.leads', compact('leads', 'colony', 'coloniesList', 'stats'));
@@ -436,6 +450,14 @@ class ColonyController extends Controller
         }
         if ($request->filled('status')) {
             $query->forCanonicalStatus($request->status);
+        }
+        if ($request->filled('search')) {
+            $term = trim((string) $request->search);
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                  ->orWhere('phone', 'like', "%{$term}%")
+                  ->orWhere('email', 'like', "%{$term}%");
+            });
         }
 
         $leads = $query->latest()->lazy(500);

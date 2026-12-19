@@ -231,7 +231,7 @@ function confirmDeleteRole(roleId, roleName, staffCount) {
     }).then((res) => {
         if (res.isConfirmed) {
             const form = document.getElementById('deleteRoleForm');
-            form.action = `/admin/roles/${roleId}`;
+            form.action = `{{ url('admin/roles') }}/${roleId}`;
             form.submit();
         }
     });

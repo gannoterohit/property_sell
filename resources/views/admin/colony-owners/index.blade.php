@@ -110,6 +110,9 @@
                             @else
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('admin.members.index',['q'=>$owner->email,'member_id'=>$owner->id]) }}" title="Member 360" class="admin-theme-soft rounded-lg px-3 py-2 text-xs font-bold"><i class="fas fa-chart-pie"></i></a>
+                                    @if(\App\Models\Setting::isColoniesEnabled() && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.edit')))
+                                        <x-admin.action-icon variant="edit" :href="route('admin.colony-owners.edit',$owner)" />
+                                    @endif
                                     <x-admin.action-icon variant="view" :href="route('admin.colony-owners.show',$owner)" />
                                 </div>
                             @endif

@@ -52,7 +52,7 @@ class AdminSearchController extends Controller
                 'category' => 'Colonies',
                 'title' => $c->name,
                 'subtitle' => $c->city . ' • Status: ' . $c->status,
-                'url' => route('admin.colonies.edit', $c->id),
+                'url' => route('admin.colonies.show', $c->id),
                 'icon' => 'fa-map-marked-alt',
             ];
         }

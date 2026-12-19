@@ -65,12 +65,12 @@
                 $destroyRoute = 'admin.owners.destroy';
             } elseif ($member->role === 'colony_owner') {
                 $detailRoute = 'admin.colony-owners.show';
-                $editRoute = null;
+                $editRoute = 'admin.colony-owners.edit';
                 $toggleRoute = 'admin.colony-owners.toggle';
-                $destroyRoute = null;
+                $destroyRoute = 'admin.colony-owners.destroy';
             } elseif ($member->role === 'broker') {
                 $detailRoute = 'admin.brokers.show';
-                $editRoute = null;
+                $editRoute = 'admin.brokers.edit';
                 $toggleRoute = null;
                 $destroyRoute = 'admin.brokers.destroy';
             } else {

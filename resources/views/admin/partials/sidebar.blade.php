@@ -17,7 +17,9 @@
         'people' => ['label' => 'People Management', 'icon' => 'fa-users', 'items' => [
             ['route' => 'admin.members.index', 'match' => 'admin.members.index', 'icon' => 'fa-magnifying-glass-chart', 'label' => 'Member 360'],
             ['route' => 'admin.owners', 'match' => 'admin.owners*', 'icon' => 'fa-user-tie', 'label' => 'Owners'],
-            ['route' => 'admin.colony-owners.index', 'match' => 'admin.colony-owners*', 'icon' => 'fa-map-location-dot', 'label' => 'Colony Owners'],
+            ...( \App\Models\Setting::isColoniesEnabled() ? [
+                ['route' => 'admin.colony-owners.index', 'match' => 'admin.colony-owners*', 'icon' => 'fa-map-location-dot', 'label' => 'Colony Owners'],
+            ] : [] ),
             ['route' => 'admin.brokers.index', 'match' => 'admin.brokers*', 'icon' => 'fa-handshake', 'label' => 'Brokers'],
             ['route' => 'admin.broker-reviews.index', 'match' => 'admin.broker-reviews*', 'icon' => 'fa-star', 'label' => 'Broker Reviews'],
             ['route' => 'admin.users', 'match' => 'admin.users*', 'icon' => 'fa-users', 'label' => 'Users'],
@@ -70,6 +72,7 @@
     $reportedRoomsCount = \App\Models\Room::where('moderation_status', 'reported')->count();
     $unreadComplaintsCount = \App\Models\AdminNotification::where('type', 'complaint_submitted')->where('is_read', false)->count();
     $pendingBrokersCount = \App\Models\User::where('role', 'broker')->where('broker_verification_status', 'pending')->count();
+    $pendingColoniesCount = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::query()->forStaff()->where('status', 'pending_verification')->count() : 0;
     $pendingReviewsCount = \Illuminate\Support\Facades\Schema::hasTable('broker_reviews') ? \App\Models\BrokerReview::where('status', 'pending')->count() : 0;
 @endphp
 
@@ -120,7 +123,11 @@
                     }
 
                     return match ($groupKey) {
-                        'property' => $adminUser->hasAdminPermission('listings.view') || $adminUser->hasAdminPermission('listings.manage'),
+                        'property' => match (true) {
+                            $item['route'] === 'admin.colonies.index' => $adminUser->hasAdminPermission('colonies.view') || $adminUser->hasAdminPermission('colonies.edit') || $adminUser->hasAdminPermission('colonies.create'),
+                            $item['route'] === 'admin.colonies.leads' => $adminUser->hasAdminPermission('leads.view') || $adminUser->hasAdminPermission('leads.manage'),
+                            default => $adminUser->hasAdminPermission('listings.view') || $adminUser->hasAdminPermission('listings.manage'),
+                        },
                         'support' => $adminUser->hasAdminPermission('support.view') || $adminUser->hasAdminPermission('support.manage'),
                         'finance' => str_starts_with($item['route'], 'admin.offers')
                             ? ($adminUser->hasAdminPermission('content.view') || $adminUser->hasAdminPermission('content.manage'))
@@ -144,10 +151,11 @@
             @endphp
             @continue($groupItems->isEmpty())
             @php
-                $groupBadgeCount = collect($group['items'])->sum(function($item) use ($unreadContactCount, $unreadRoomsCount, $reportedRoomsCount, $unreadComplaintsCount, $pendingBrokersCount, $pendingReviewsCount) {
+                $groupBadgeCount = collect($group['items'])->sum(function($item) use ($unreadContactCount, $unreadRoomsCount, $reportedRoomsCount, $unreadComplaintsCount, $pendingBrokersCount, $pendingColoniesCount, $pendingReviewsCount) {
                     return match($item['route']) {
                         'admin.contact-messages.index' => $unreadContactCount,
                         'admin.all-rooms' => $unreadRoomsCount + $reportedRoomsCount,
+                        'admin.colonies.index' => $pendingColoniesCount,
                         'admin.complaints.index' => $unreadComplaintsCount,
                         'admin.brokers.index' => $pendingBrokersCount,
                         'admin.broker-reviews.index' => $pendingReviewsCount,
@@ -177,6 +185,7 @@
                             $itemBadge = match($item['route']) {
                                 'admin.contact-messages.index' => $unreadContactCount,
                                 'admin.all-rooms' => $unreadRoomsCount + $reportedRoomsCount,
+                                'admin.colonies.index' => $pendingColoniesCount,
                                 'admin.complaints.index' => $unreadComplaintsCount,
                                 'admin.brokers.index' => $pendingBrokersCount,
                                 'admin.broker-reviews.index' => $pendingReviewsCount,

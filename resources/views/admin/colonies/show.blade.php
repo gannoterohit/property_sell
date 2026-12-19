@@ -25,9 +25,18 @@
                         <i class="fas fa-star text-[9px]"></i> VIP Spotlight
                     </span>
                 @endif
-                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold
-                    {{ $colony->status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">
-                    {{ ucfirst($colony->status) }}
+                @php
+                    $statusBadgeClass = match ($colony->status) {
+                        'active' => 'bg-emerald-100 text-emerald-800',
+                        'pending_verification' => 'bg-amber-100 text-amber-800',
+                        'draft' => 'bg-slate-100 text-slate-700',
+                        'inactive' => 'bg-slate-200 text-slate-700',
+                        'sold_out' => 'bg-amber-100 text-amber-800',
+                        default => 'bg-rose-100 text-rose-800',
+                    };
+                @endphp
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold {{ $statusBadgeClass }}">
+                    {{ ucfirst(str_replace('_', ' ', $colony->status)) }}
                 </span>
             </h1>
             <p class="text-xs text-slate-500 mt-1">
@@ -57,7 +66,7 @@
                class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition">
                 <i class="fas fa-pen text-[10px]"></i> Edit Colony
             </a>
-            @if(in_array($colony->status, ['pending_verification', 'draft'], true) && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.approve')))
+            @if($colony->status === 'pending_verification' && !$colony->is_verified && $colony->verification_status === 'pending' && (auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.approve')))
                 <form method="POST" action="{{ route('admin.colonies.approve', $colony) }}" class="inline">
                     @csrf
                     <button class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700">
@@ -157,7 +166,13 @@
                     ] as [$label, $val])
                         <div class="flex gap-2">
                             <span class="font-bold text-slate-500 shrink-0 w-36">{{ $label }}:</span>
-                            <span class="text-slate-800 font-semibold">{{ $val }}</span>
+                            <span class="text-slate-800 font-semibold">
+                                @if($label === 'Assigned User' && $colony->user?->role === 'colony_owner')
+                                    <a href="{{ route('admin.colony-owners.show', $colony->user) }}" class="text-indigo-600 hover:underline">{{ $val }}</a>
+                                @else
+                                    {{ $val }}
+                                @endif
+                            </span>
                         </div>
                     @endforeach
                 </div>
@@ -323,7 +338,7 @@
                     <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                         <i class="fas fa-user-tag text-teal-500"></i> Recent Leads
                     </h2>
-                    <a href="{{ route('admin.colonies.leads') }}"
+                    <a href="{{ route('admin.colonies.leads', ['colony' => $colony->id]) }}"
                        class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700">
                         View All <i class="fas fa-arrow-right text-[9px]"></i>
                     </a>
@@ -366,10 +381,10 @@
                     <i class="fas fa-triangle-exclamation"></i> Danger Zone
                 </h2>
                 <p class="text-[11px] text-rose-700 mb-3">
-                    Permanently deletes all files (cover, naksha, gallery, brochure) and all associated leads.
+                    Archives (soft-deletes) this colony. If properties are attached, it will be marked Inactive instead to keep property data safe.
                 </p>
                 <form method="POST" action="{{ route('admin.colonies.destroy', $colony) }}"
-                      onsubmit="return confirm('Delete colony \'{{ addslashes($colony->name) }}\'? This cannot be undone.')">
+                      onsubmit="return confirm('Archive colony \'{{ addslashes($colony->name) }}\'? Attached properties will be protected.')">
                     @csrf
                     @method('DELETE')
                     <button type="submit"

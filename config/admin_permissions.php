@@ -60,6 +60,7 @@ return [
                 'brokers.edit'         => ['label' => 'Edit Broker', 'desc' => 'Update agency data and ratings', 'sensitive' => false],
                 'brokers.verify'       => ['label' => 'Verify Broker License', 'desc' => 'Verify RERA/GST credentials', 'sensitive' => false],
                 'brokers.approve'      => ['label' => 'Approve Broker', 'desc' => 'Approve broker onboard request', 'sensitive' => false],
+                'brokers.reject'       => ['label' => 'Reject Broker', 'desc' => 'Reject broker application request', 'sensitive' => false],
                 'brokers.suspend'      => ['label' => 'Suspend Broker', 'desc' => 'Temporarily suspend broker operations', 'sensitive' => true],
                 'brokers.delete'       => ['label' => 'Delete Broker', 'desc' => 'Remove broker account', 'sensitive' => true],
                 'brokers.settings'     => ['label' => 'Broker Pricing & Settings', 'desc' => 'Manage fees and limits', 'sensitive' => true],
@@ -202,6 +203,7 @@ return [
         'brokers.edit'         => ['Brokers: Edit', 'Update broker data and ratings'],
         'brokers.verify'       => ['Brokers: Verify', 'Verify broker license and GST docs'],
         'brokers.approve'      => ['Brokers: Approve', 'Approve broker registration request'],
+        'brokers.reject'       => ['Brokers: Reject', 'Reject broker registration request'],
         'brokers.suspend'      => ['Brokers: Suspend', 'Temporarily suspend broker [Sensitive]'],
         'brokers.delete'       => ['Brokers: Delete', 'Remove broker account [Sensitive]'],
         'brokers.plans'        => ['Brokers: Plans', 'Manage broker subscription packages'],
@@ -212,8 +214,10 @@ return [
         'leads.export'         => ['Leads: Export', 'Export buyer contacts to CSV [Sensitive]'],
 
         // Granular Payments
+        'payments.view'        => ['Payments: View', 'View payments, payouts and transactions'],
         'payments.refund'      => ['Payments: Refund', 'Process customer refunds [Sensitive]'],
         'payments.export'      => ['Payments: Export', 'Export transaction records [Sensitive]'],
+        'payments.manage'      => ['Payments: Manage Plans', 'Update consumer plans and pricing'],
 
         // Granular Support & Broadcast
         'support.broadcast'    => ['Support: Push Broadcast', 'Send broadcast push alerts [Sensitive]'],
@@ -254,7 +258,7 @@ return [
                 'properties.reject', 'properties.publish', 'properties.export', 'colonies.view', 'colonies.create',
                 'colonies.edit', 'colonies.verify', 'colonies.approve', 'colonies.reject', 'colonies.publish', 'colonies.export',
                 'users.view', 'users.create', 'users.edit', 'users.verify', 'users.block', 'users.export',
-                'brokers.view', 'brokers.create', 'brokers.edit', 'brokers.verify', 'brokers.approve', 'brokers.suspend',
+                'brokers.view', 'brokers.create', 'brokers.edit', 'brokers.verify', 'brokers.approve', 'brokers.reject', 'brokers.suspend',
                 'leads.view', 'leads.manage', 'leads.export', 'payments.view', 'payments.export',
                 'support.view', 'support.manage', 'content.view', 'content.manage', 'reports.view',
                 'settings.view', 'settings.general', 'staff.view', 'activity.view', 'tasks.manage',
@@ -283,7 +287,7 @@ return [
             'desc' => 'Manages broker verifications, profiles, reviews, and broker packages',
             'permissions' => [
                 'dashboard.view', 'brokers.view', 'brokers.create', 'brokers.edit',
-                'brokers.verify', 'brokers.approve', 'brokers.suspend', 'brokers.plans',
+                'brokers.verify', 'brokers.approve', 'brokers.reject', 'brokers.suspend', 'brokers.plans',
                 'tasks.manage', 'reports.view',
             ],
         ],

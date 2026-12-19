@@ -373,7 +373,7 @@ async function quickApproveRoom(roomId, title) {
     if (!result.isConfirmed) return;
 
     try {
-        const response = await fetch(`/admin/rooms/${roomId}/approve`, {
+        const response = await fetch(`{{ url('admin/rooms') }}/${roomId}/approve`, {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': csrf,
@@ -442,7 +442,7 @@ async function submitQuickReject(event) {
     submitBtn.textContent = 'Rejecting...';
 
     try {
-        const response = await fetch(`/admin/rooms/${activeRejectRoomId}/reject`, {
+        const response = await fetch(`{{ url('admin/rooms') }}/${activeRejectRoomId}/reject`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
