@@ -194,12 +194,28 @@ class AdminBrokerController extends Controller
 
         $broker->load(['brokerProperties', 'brokerSubscription.plan', 'brokerPayments', 'brokerWallet']);
 
-        $properties = $broker->brokerProperties()->latest()->paginate(10);
+        $purposeFilter = in_array($request->get('purpose'), ['rent', 'sell'], true) ? $request->get('purpose') : null;
+        $propertiesQuery = $broker->brokerProperties()->latest();
+        if ($purposeFilter) {
+            $propertiesQuery->where('purpose', $purposeFilter);
+        }
+
+        $baseProps = fn () => $broker->brokerProperties();
+        $propertyStats = [
+            'total' => $baseProps()->count(),
+            'rent' => $baseProps()->where('purpose', 'rent')->count(),
+            'sell' => $baseProps()->where('purpose', 'sell')->count(),
+            'active' => $baseProps()->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending' => $baseProps()->where('listing_status', 'pending')->count(),
+            'rejected' => $baseProps()->where('listing_status', 'rejected')->count(),
+        ];
+
+        $properties = $propertiesQuery->paginate(10)->withQueryString();
         $payments = $broker->brokerPayments()->latest()->paginate(10);
         $subscriptions = $broker->brokerSubscriptions()->with('plan')->latest()->paginate(5);
         $reviews = $broker->brokerReviews()->with('user:id,name,email,avatar')->latest()->paginate(10, ['*'], 'reviews_page');
 
-        return view('admin.brokers.show', compact('broker', 'properties', 'payments', 'subscriptions', 'reviews'));
+        return view('admin.brokers.show', compact('broker', 'properties', 'propertyStats', 'purposeFilter', 'payments', 'subscriptions', 'reviews'));
     }
 
     public function approve(Request $request, User $broker)

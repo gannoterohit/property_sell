@@ -34,6 +34,9 @@
                 method="POST"
             />
             <button onclick="document.getElementById('direct-msg-card').scrollIntoView({behavior:'smooth'})" class="rounded-xl border bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition"><i class="fas fa-paper-plane mr-1"></i>Send Message</button>
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('properties.create'))
+                <a href="{{ route('admin.rooms.create', ['owner_id' => $owner->id]) }}" class="admin-theme-bg inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-sm"><i class="fas fa-plus"></i>Add Property</a>
+            @endif
             <x-admin.action-icon variant="edit" :href="route('admin.owners.edit',$owner)" />
             <form method="POST" action="{{ route('admin.owners.destroy',$owner) }}" class="admin-confirm" data-confirm-title="Delete {{ $owner->name }}?" data-confirm-text="Listings will be retained and the account can be restored later." data-confirm-button="Yes, delete owner">
                 @csrf @method('DELETE')
@@ -45,14 +48,29 @@
 
     <section class="admin-detail-stats">
         @foreach([
-            ['Listings',$owner->rooms->count(),'fa-building','admin-theme-text'],
-            ['Payments',$owner->payments->count(),'fa-credit-card','text-emerald-600'],
-            ['Subscriptions',$owner->subscriptions->count(),'fa-id-badge','text-slate-600'],
-            ['Complaints',$owner->complaints->count(),'fa-shield-halved','text-amber-600'],
+            ['Total Properties',$propertyStats['total'] ?? $owner->rooms->count(),'fa-building','admin-theme-text'],
+            ['Rent',$propertyStats['rent'] ?? 0,'fa-key','text-indigo-600'],
+            ['Sell',$propertyStats['sell'] ?? 0,'fa-tag','text-emerald-600'],
+            ['Active',$propertyStats['active'] ?? 0,'fa-circle-check','text-emerald-600'],
+            ['Pending',$propertyStats['pending'] ?? 0,'fa-clock','text-amber-600'],
+            ['Rejected',$propertyStats['rejected'] ?? 0,'fa-circle-xmark','text-rose-600'],
         ] as [$label,$value,$icon,$tone])
             <div class="flex items-center gap-4 rounded-2xl border bg-white p-4 shadow-sm">
                 <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 {{ $tone }}"><i class="fas {{ $icon }}"></i></div>
                 <div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $label }}</p><p class="text-2xl font-extrabold">{{ $value }}</p></div>
+            </div>
+        @endforeach
+    </section>
+
+    <section class="grid grid-cols-3 gap-3">
+        @foreach([
+            ['Payments',$owner->payments->count(),'fa-credit-card','text-emerald-600'],
+            ['Subscriptions',$owner->subscriptions->count(),'fa-id-badge','text-slate-600'],
+            ['Complaints',$owner->complaints->count(),'fa-shield-halved','text-amber-600'],
+        ] as [$label,$value,$icon,$tone])
+            <div class="flex items-center gap-3 rounded-2xl border bg-white p-4 shadow-sm">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 {{ $tone }}"><i class="fas {{ $icon }}"></i></div>
+                <div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $label }}</p><p class="text-xl font-extrabold">{{ $value }}</p></div>
             </div>
         @endforeach
     </section>

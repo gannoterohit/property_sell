@@ -410,15 +410,18 @@ class RoomManagementService
      */
     public function updateRoom(Room $room, array $data, Request $request, bool $isAdmin = false): Room
     {
-        if ($room->listing_type === 'broker' || $room->broker_id || $request->input('listing_type') === 'broker') {
+        $targetUserId = $isAdmin ? ($data['user_id'] ?? $room->user_id) : $room->user_id;
+        $targetUser = $isAdmin ? User::find($targetUserId) : null;
+        $targetIsBroker = $isAdmin && $targetUser?->role === 'broker';
+
+        if ($targetIsBroker || $request->input('listing_type') === 'broker') {
             $data['colony_id'] = null;
         }
 
         $this->assertBrokerListingEnabled(
             $request->input('listing_type') === 'broker'
                 || (!$isAdmin && Auth::user()?->role === 'broker')
-                || ($isAdmin && $request->filled('user_id')
-                    && User::whereKey($request->input('user_id'))->where('role', 'broker')->exists())
+                || $targetIsBroker
         );
         if (!Setting::isBrokerModuleEnabled() && ($room->listing_type === 'broker' || $room->broker_id)) {
             unset($data['broker_id'], $data['listed_by'], $data['listing_type'], $data['broker_fee']);
@@ -493,6 +496,19 @@ class RoomManagementService
                     $data['broker_fee'] = 0;
                 }
                 $data['listing_status'] = 'pending';
+            } elseif ($targetUser) {
+                if ($targetUser->role === 'broker') {
+                    $data['broker_id'] = $targetUser->id;
+                    $data['listed_by'] = 'broker';
+                    $data['listing_type'] = 'broker';
+                    $data['colony_id'] = null;
+                    $data['broker_fee'] = $data['broker_fee'] ?? $request->input('broker_fee', $room->broker_fee ?? 0) ?? 0;
+                } else {
+                    $data['broker_id'] = null;
+                    $data['listed_by'] = 'owner';
+                    $data['listing_type'] = 'owner';
+                    $data['broker_fee'] = 0;
+                }
             }
 
             $room->update($data);

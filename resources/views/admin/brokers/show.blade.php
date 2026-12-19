@@ -14,6 +14,9 @@
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('properties.create'))
+                <a href="{{ route('admin.rooms.create', ['owner_id' => $broker->id]) }}" class="admin-theme-bg inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-sm"><i class="fas fa-plus"></i> Add Property</a>
+            @endif
             @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('brokers.edit'))
                 <a href="{{ route('admin.brokers.edit', $broker) }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"><i class="fas fa-pen"></i> Edit</a>
             @endif
@@ -55,23 +58,47 @@
         </div>
     @endif
 
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        @foreach([
+            ['Total Properties', $propertyStats['total'] ?? 0, 'fa-building', 'text-slate-700'],
+            ['Rent', $propertyStats['rent'] ?? 0, 'fa-key', 'text-indigo-600'],
+            ['Sell', $propertyStats['sell'] ?? 0, 'fa-tag', 'text-emerald-600'],
+            ['Active', $propertyStats['active'] ?? 0, 'fa-circle-check', 'text-emerald-600'],
+            ['Pending', $propertyStats['pending'] ?? 0, 'fa-clock', 'text-amber-600'],
+            ['Rejected', $propertyStats['rejected'] ?? 0, 'fa-circle-xmark', 'text-rose-600'],
+        ] as [$label, $value, $icon, $tone])
+            <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 {{ $tone }}"><i class="fas {{ $icon }} text-sm"></i></div>
+                <div><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $label }}</p><p class="text-xl font-extrabold text-slate-900">{{ $value }}</p></div>
+            </div>
+        @endforeach
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">
             <div class="rounded-2xl border border-slate-200 bg-white p-6">
-                <h3 class="text-lg font-bold text-slate-900 mb-4">Properties ({{ $properties->total() }})</h3>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="text-lg font-bold text-slate-900">Properties ({{ $propertyStats['total'] ?? $properties->total() }})</h3>
+                    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <a href="{{ route('admin.brokers.show', $broker) }}" class="rounded-lg px-3 py-1.5 {{ empty($purposeFilter) ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">All ({{ $propertyStats['total'] ?? 0 }})</a>
+                        <a href="{{ route('admin.brokers.show', [$broker, 'purpose' => 'rent']) }}" class="rounded-lg px-3 py-1.5 {{ ($purposeFilter ?? null) === 'rent' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' }}">Rent ({{ $propertyStats['rent'] ?? 0 }})</a>
+                        <a href="{{ route('admin.brokers.show', [$broker, 'purpose' => 'sell']) }}" class="rounded-lg px-3 py-1.5 {{ ($purposeFilter ?? null) === 'sell' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}">Sell ({{ $propertyStats['sell'] ?? 0 }})</a>
+                    </div>
+                </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm min-w-[500px]">
-                        <thead><tr><th class="px-4 text-left pb-3">Title</th><th class="px-4 text-left pb-3">City</th><th class="px-4 text-left pb-3">Status</th><th class="px-4 text-left pb-3">Listed</th></tr></thead>
+                    <table class="w-full text-sm min-w-[560px]">
+                        <thead><tr><th class="px-4 text-left pb-3">Title</th><th class="px-4 text-left pb-3">Purpose</th><th class="px-4 text-left pb-3">City</th><th class="px-4 text-left pb-3">Status</th><th class="px-4 text-left pb-3">Listed</th></tr></thead>
                         <tbody class="divide-y divide-slate-100">
                             @forelse($properties as $property)
                                 <tr class="hover:bg-slate-50/70">
-                                    <td class="px-4 py-3 font-bold text-slate-900">{{ $property->title }}</td>
+                                    <td class="px-4 py-3 font-bold text-slate-900"><a href="{{ route('admin.rooms.show', $property) }}" class="hover:underline">{{ $property->title }}</a></td>
+                                    <td class="px-4 py-3"><span class="inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase {{ $property->purpose === 'sell' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700' }}">{{ $property->purpose ?? 'rent' }}</span></td>
                                     <td class="px-4 py-3 text-slate-600">{{ $property->city }}</td>
                                     <td class="px-4 py-3"><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ $property->status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ ucfirst($property->status) }}</span></td>
                                     <td class="px-4 py-3 text-slate-500">{{ $property->created_at->format('M d, Y') }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">No properties listed yet.</td></tr>
+                                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No properties listed yet.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

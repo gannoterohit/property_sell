@@ -224,7 +224,7 @@
                 </div>
             </article>
         @endif
-        @if($access['people'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Users & owners</p><p class="mt-2 text-2xl font-extrabold">{{ $users }} <small class="text-xs text-slate-400">users</small></p><p class="text-xs text-slate-500">{{ $owners }} property owners · {{ $colonyOwners ?? 0 }} colony owners</p></article>@endif
+        @if($access['people'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Users & owners</p><p class="mt-2 text-2xl font-extrabold">{{ $users }} <small class="text-xs text-slate-400">users</small></p><p class="text-xs text-slate-500">{{ $owners }} property owners · {{ $colonyOwners ?? 0 }} colony owners</p>@if(($blockedAccounts ?? 0) > 0)<p class="mt-1 text-[11px] font-bold text-rose-600"><i class="fas fa-ban text-[9px] mr-1"></i>{{ $blockedAccounts }} blocked account(s)</p>@endif</article>@endif
         @if($access['brokers'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Brokers</p><p class="mt-2 text-2xl font-extrabold">{{ $brokers }} <small class="text-xs text-slate-400">total</small></p><p class="text-xs text-slate-500">{{ $approvedBrokers }} approved · {{ $pendingBrokers }} pending</p></article>@endif
         @if(($access['listings'] || auth()->user()?->isSuperAdmin() || auth()->user()?->hasAdminPermission('colonies.view')) && \App\Models\Setting::isColoniesEnabled())
         @php
@@ -234,7 +234,9 @@
                 'total'       => $scopedColonies()->count(),
                 'active'      => $scopedColonies()->where('status', 'active')->where('is_verified', true)->where('verification_status', 'verified')->count(),
                 'pending'     => $scopedColonies()->where('status', 'pending_verification')->count(),
+                'rejected'    => $scopedColonies()->where('status', 'rejected')->count(),
                 'featured'    => $scopedColonies()->where('is_featured', true)->count(),
+                'properties'  => \App\Models\Room::whereIn('colony_id', $scopedColonyIds())->count(),
                 'total_leads' => \App\Models\ColonyEnquiry::whereIn('colony_id', $scopedColonyIds())->count(),
             ];
         @endphp
@@ -246,9 +248,13 @@
                     <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold">
                         <span class="text-emerald-600"><i class="fas fa-circle-check text-[9px]"></i> Active: {{ $colonyStats['active'] }}</span>
                         @if($colonyStats['pending'] > 0)
-                            <a href="{{ route('admin.colonies.index', ['status' => 'pending_verification']) }}" class="text-rose-600 hover:underline"><i class="fas fa-clock text-[9px]"></i> Pending: {{ $colonyStats['pending'] }}</a>
+                            <a href="{{ route('admin.colonies.index', ['status' => 'pending_verification']) }}" class="text-amber-600 hover:underline"><i class="fas fa-clock text-[9px]"></i> Pending: {{ $colonyStats['pending'] }}</a>
+                        @endif
+                        @if($colonyStats['rejected'] > 0)
+                            <a href="{{ route('admin.colonies.index', ['status' => 'rejected']) }}" class="text-rose-600 hover:underline"><i class="fas fa-circle-exclamation text-[9px]"></i> Rejected: {{ $colonyStats['rejected'] }}</a>
                         @endif
                         <span class="text-amber-600"><i class="fas fa-star text-[9px]"></i> Featured: {{ $colonyStats['featured'] }}</span>
+                        <span class="text-slate-600"><i class="fas fa-building text-[9px]"></i> Units: {{ $colonyStats['properties'] }}</span>
                         <span class="text-indigo-600"><i class="fas fa-user-tag text-[9px]"></i> Leads: {{ $colonyStats['total_leads'] }}</span>
                     </div>
                 </div>

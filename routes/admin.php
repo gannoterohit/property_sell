@@ -88,6 +88,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/data-tools/report/{dataset}', [DataTransferController::class, 'report'])->name('data-tools.report');
     // Colonies & Townships Module
     Route::get('/colonies/check-duplicate', [\App\Http\Controllers\Admin\ColonyController::class, 'checkDuplicate'])->name('colonies.check-duplicate');
+    Route::post('/colonies/bulk-action', [\App\Http\Controllers\Admin\ColonyController::class, 'bulkAction'])->name('colonies.bulk');
     Route::post('/colonies/{colony}/approve', [\App\Http\Controllers\Admin\ColonyController::class, 'approve'])->name('colonies.approve');
     Route::post('/colonies/{colony}/reject', [\App\Http\Controllers\Admin\ColonyController::class, 'reject'])->name('colonies.reject');
     Route::post('/colonies/{colony}/toggle-status', [\App\Http\Controllers\Admin\ColonyController::class, 'toggleStatus'])->name('colonies.toggle-status');
@@ -97,6 +98,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::get('/colonies/leads', [\App\Http\Controllers\Admin\ColonyController::class, 'leads'])->name('colonies.leads');
     Route::post('/colonies/leads/{enquiry}/status', [\App\Http\Controllers\Admin\ColonyController::class, 'updateLeadStatus'])->name('colonies.leads.status');
     Route::post('/colonies/{colony}/toggle-featured', [\App\Http\Controllers\Admin\ColonyController::class, 'toggleFeatured'])->name('colonies.toggle-featured');
+    Route::post('/colonies/{id}/restore', [\App\Http\Controllers\Admin\ColonyController::class, 'restore'])->name('colonies.restore');
     Route::resource('colonies', \App\Http\Controllers\Admin\ColonyController::class);
 
     Route::get('/cities', [CityController::class, 'index'])->name('cities.index');
@@ -212,6 +214,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/rooms/{room}/reject', [AdminController::class, 'rejectRoom'])->name('rooms.reject');
     Route::patch('/rooms/{room}/toggle-status', [AdminController::class, 'toggleRoomStatus'])->name('rooms.toggle-status');
     Route::post('rooms/bulk-action', [AdminController::class, 'bulkRooms'])->name('rooms.bulk');
+    Route::post('rooms/{id}/restore', [AdminController::class, 'restoreRoom'])->name('rooms.restore');
     Route::delete('rooms/{room}', [AdminController::class, 'deleteRoom'])->name('rooms.destroy');
     Route::get('/analytics', [\App\Http\Controllers\Admin\SearchAnalyticsController::class, 'index'])->name('analytics');
     Route::delete('/analytics/logs/all', [\App\Http\Controllers\Admin\SearchAnalyticsController::class, 'destroyAll'])->name('analytics.logs.all');

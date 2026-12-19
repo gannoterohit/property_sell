@@ -124,7 +124,13 @@
                             </td>
                             <td class="px-5 py-4">
                                 @if($user->trashed())
-                                    <form method="POST" action="{{ route('admin.members.restore',$user->id) }}">@csrf<button class="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">Restore</button></form>
+                                    <div class="flex justify-end">
+                                        @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('users.edit'))
+                                            <form method="POST" action="{{ route('admin.members.restore',$user->id) }}" class="admin-confirm" data-confirm-title="Restore {{ $user->name }}?" data-confirm-text="This user account will be restored and become accessible again." data-confirm-button="Yes, restore" data-confirm-color="#059669" data-confirm-icon="question">@csrf<button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"><i class="fas fa-rotate-left text-[10px]"></i>Restore</button></form>
+                                        @else
+                                            <span class="text-xs font-bold text-red-600">Deleted</span>
+                                        @endif
+                                    </div>
                                 @else
                                     <div class="flex justify-end gap-2">
                                         <a href="{{ route('admin.users.detail',$user) }}#direct-msg-card" title="Send Direct Notification / SMS" class="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition"><i class="fas fa-paper-plane"></i></a>

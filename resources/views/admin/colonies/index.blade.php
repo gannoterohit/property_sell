@@ -34,6 +34,12 @@
             {{ session('success') }}
         </div>
     @endif
+    @if(session('warning'))
+        <div class="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-800">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100"><i class="fas fa-triangle-exclamation"></i></span>
+            {{ session('warning') }}
+        </div>
+    @endif
 
     @if(($stats['pending'] ?? 0) > 0)
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-xs text-amber-900 shadow-sm">
@@ -168,10 +174,50 @@
                 </div>
             </div>
         @else
+            {{-- Bulk Actions Toolbar --}}
+            @php
+                $canBulkApprove = auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.approve');
+                $canBulkReject = auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.reject');
+                $canBulkArchive = auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.delete');
+            @endphp
+            @if($canBulkApprove || $canBulkReject || $canBulkArchive)
+                <form method="POST" action="{{ route('admin.colonies.bulk') }}" id="colonyBulkForm" class="hidden flex-wrap items-center justify-between gap-3 border-b border-indigo-100 bg-indigo-50/70 px-5 py-3">
+                    @csrf
+                    <input type="hidden" name="bulk_action" id="colonyBulkActionInput" value="">
+                    <input type="hidden" name="rejection_reason" id="colonyBulkReasonInput" value="">
+                    <div id="colonyBulkIdsContainer"></div>
+                    <span class="text-xs font-extrabold text-indigo-900">
+                        <span id="colonySelectedCount">0</span> colony(ies) selected
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if($canBulkApprove)
+                            <button type="button" onclick="submitColonyBulk('approve')" class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                                <i class="fas fa-check-circle text-[11px]"></i> Bulk Approve
+                            </button>
+                        @endif
+                        @if($canBulkReject)
+                            <button type="button" onclick="submitColonyBulk('reject')" class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700 transition">
+                                <i class="fas fa-times-circle text-[11px]"></i> Bulk Reject
+                            </button>
+                        @endif
+                        @if($canBulkArchive)
+                            <button type="button" onclick="submitColonyBulk('archive')" class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-800 px-3 text-xs font-bold text-white hover:bg-slate-900 transition">
+                                <i class="fas fa-box-archive text-[11px]"></i> Bulk Archive
+                            </button>
+                        @endif
+                    </div>
+                </form>
+            @endif
+
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs min-w-[1050px]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1090px]">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                            @if($canBulkApprove || $canBulkReject || $canBulkArchive)
+                                <th class="w-10 px-4 py-3.5 text-center">
+                                    <input type="checkbox" id="colonySelectAll" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" title="Select all colonies">
+                                </th>
+                            @endif
                             <th class="px-5 py-3.5">Colony & Builder</th>
                             <th class="px-4 py-3.5">Type & Scale</th>
                             <th class="px-4 py-3.5">Pricing & Range</th>
@@ -185,6 +231,11 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach($colonies as $c)
                             <tr class="hover:bg-slate-50/70 transition">
+                                @if($canBulkApprove || $canBulkReject || $canBulkArchive)
+                                    <td class="px-4 py-4 text-center">
+                                        <input type="checkbox" value="{{ $c->id }}" class="colony-row-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    </td>
+                                @endif
                                 <!-- Colony info -->
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-3">
@@ -339,4 +390,74 @@
         @endif
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const selectAll = document.getElementById('colonySelectAll');
+    const rowBoxes = Array.from(document.querySelectorAll('.colony-row-checkbox'));
+    const bulkForm = document.getElementById('colonyBulkForm');
+    const countEl = document.getElementById('colonySelectedCount');
+
+    const updateBulkBar = () => {
+        if (!bulkForm) return;
+        const selected = rowBoxes.filter(cb => cb.checked);
+        if (countEl) countEl.textContent = selected.length;
+        bulkForm.classList.toggle('hidden', selected.length === 0);
+        bulkForm.classList.toggle('flex', selected.length > 0);
+        if (selectAll) {
+            selectAll.checked = rowBoxes.length > 0 && selected.length === rowBoxes.length;
+        }
+    };
+
+    selectAll?.addEventListener('change', () => {
+        rowBoxes.forEach(cb => cb.checked = selectAll.checked);
+        updateBulkBar();
+    });
+    rowBoxes.forEach(cb => cb.addEventListener('change', updateBulkBar));
+});
+
+async function submitColonyBulk(action) {
+    const selectedIds = Array.from(document.querySelectorAll('.colony-row-checkbox:checked')).map(cb => cb.value);
+    if (selectedIds.length === 0) return;
+
+    let reason = '';
+    if (action === 'reject') {
+        const res = await Swal.fire({
+            title: `Reject ${selectedIds.length} colony(ies)?`,
+            input: 'textarea',
+            inputLabel: 'Rejection reason (required, min 5 characters)',
+            inputPlaceholder: 'Explain what owners need to correct...',
+            showCancelButton: true,
+            confirmButtonText: 'Reject Selected',
+            confirmButtonColor: '#e11d48',
+            inputValidator: (val) => (!val || val.trim().length < 5) ? 'Please enter at least 5 characters.' : null,
+        });
+        if (!res.isConfirmed) return;
+        reason = res.value.trim();
+    } else {
+        const labels = {
+            approve: { title: `Approve ${selectedIds.length} pending colony(ies)?`, text: 'Only pending unverified colonies will be published live; others will be safely skipped.', btn: 'Approve Selected', color: '#059669' },
+            archive: { title: `Archive ${selectedIds.length} colony(ies)?`, text: 'Colonies with attached properties will be marked Inactive to protect property data.', btn: 'Archive Selected', color: '#1e293b' },
+        }[action];
+        const res = await Swal.fire({
+            title: labels.title,
+            text: labels.text,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: labels.btn,
+            confirmButtonColor: labels.color,
+            reverseButtons: true,
+        });
+        if (!res.isConfirmed) return;
+    }
+
+    const container = document.getElementById('colonyBulkIdsContainer');
+    container.innerHTML = selectedIds.map(id => `<input type="hidden" name="colony_ids[]" value="${id}">`).join('');
+    document.getElementById('colonyBulkActionInput').value = action;
+    document.getElementById('colonyBulkReasonInput').value = reason;
+    document.getElementById('colonyBulkForm').submit();
+}
+</script>
+@endpush
 @endsection

@@ -112,7 +112,7 @@
                     <select name="owner_id" id="adminUserSelect" required class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800" onchange="syncUserRole(this)">
                         <option value="">-- Choose registered user --</option>
                         @foreach($owners as $owner)
-                            <option value="{{ $owner->id }}" data-role="{{ $owner->role }}" @selected(old('owner_id') == $owner->id)>
+                            <option value="{{ $owner->id }}" data-role="{{ $owner->role }}" @selected(old('owner_id', request('owner_id')) == $owner->id)>
                                 [{{ strtoupper($owner->role) }}] {{ $owner->name }} ({{ $owner->email }})
                             </option>
                         @endforeach

@@ -217,6 +217,126 @@ class ColonyController extends Controller
     }
 
     /**
+     * Perform bulk approve, reject, or archive on selected colonies
+     * within the current admin's staff scope and permissions.
+     */
+    public function bulkAction(Request $request)
+    {
+        $validated = $request->validate([
+            'bulk_action' => 'required|in:approve,reject,archive',
+            'colony_ids' => 'required|array|min:1|max:100',
+            'colony_ids.*' => 'integer',
+            'rejection_reason' => 'required_if:bulk_action,reject|nullable|string|min:5|max:1000',
+        ]);
+
+        $action = $validated['bulk_action'];
+        $ids = array_values(array_unique(array_map('intval', $validated['colony_ids'])));
+        $admin = auth()->user();
+
+        $requiredPerm = match ($action) {
+            'approve' => 'colonies.approve',
+            'reject' => 'colonies.reject',
+            'archive' => 'colonies.delete',
+        };
+        abort_unless($admin?->isSuperAdmin() || $admin?->hasAdminPermission($requiredPerm), 403);
+
+        $scopedColonies = Colony::query()->forStaff($admin)->whereIn('id', $ids)->get()->keyBy('id');
+        $processed = 0;
+        $skipped = 0;
+        $unauthorized = count($ids) - $scopedColonies->count();
+        $reason = trim((string) ($validated['rejection_reason'] ?? ''));
+
+        foreach ($scopedColonies as $colony) {
+            try {
+                if ($action === 'approve') {
+                    if ($colony->status !== 'pending_verification' || $colony->is_verified || $colony->verification_status !== 'pending') {
+                        $skipped++;
+                        continue;
+                    }
+                    $colony->forceFill([
+                        'status' => 'active',
+                        'is_verified' => true,
+                        'verification_status' => 'verified',
+                        'rejection_reason' => null,
+                        'approved_by' => $admin->id,
+                        'approved_at' => now(),
+                        'verified_by' => $admin->id,
+                        'verified_at' => now(),
+                    ])->save();
+                    try {
+                        \App\Services\NotificationService::notifyColonyApproved($colony);
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                    $this->logBulkColonyAction($request, $colony, 'approved', "Bulk approved colony: {$colony->name}");
+                    $processed++;
+                } elseif ($action === 'reject') {
+                    if ($colony->status === 'rejected') {
+                        $skipped++;
+                        continue;
+                    }
+                    $colony->forceFill([
+                        'status' => 'rejected',
+                        'is_verified' => false,
+                        'verification_status' => 'rejected',
+                        'rejection_reason' => $reason,
+                        'approved_by' => null,
+                        'approved_at' => null,
+                        'verified_by' => null,
+                        'verified_at' => null,
+                    ])->save();
+                    try {
+                        \App\Services\NotificationService::notifyColonyRejected($colony);
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                    $this->logBulkColonyAction($request, $colony, 'rejected', "Bulk rejected colony: {$colony->name}");
+                    $processed++;
+                } elseif ($action === 'archive') {
+                    if ($colony->rooms()->count() > 0) {
+                        $colony->status = 'inactive';
+                        $colony->save();
+                        $this->logBulkColonyAction($request, $colony, 'deactivated', "Bulk archive marked colony inactive (has attached properties): {$colony->name}");
+                    } else {
+                        $this->logBulkColonyAction($request, $colony, 'archived', "Bulk archived colony: {$colony->name}");
+                        $colony->delete();
+                    }
+                    $processed++;
+                }
+            } catch (\Throwable $e) {
+                report($e);
+                $skipped++;
+            }
+        }
+
+        $parts = ["Bulk {$action} complete: {$processed} processed"];
+        if ($skipped > 0) $parts[] = "{$skipped} skipped (invalid status)";
+        if ($unauthorized > 0) $parts[] = "{$unauthorized} skipped (out of scope)";
+
+        return redirect()->route('admin.colonies.index')
+            ->with($processed > 0 ? 'success' : 'warning', implode(', ', $parts) . '.');
+    }
+
+    private function logBulkColonyAction(Request $request, Colony $colony, string $verb, string $description): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('admin_activity_logs')) {
+            return;
+        }
+        \App\Models\AdminActivityLog::create([
+            'actor_id' => auth()->id(),
+            'action' => 'colony.bulk_' . $verb,
+            'description' => $description,
+            'route_name' => $request->route()?->getName(),
+            'method' => $request->method(),
+            'subject_type' => Colony::class,
+            'subject_id' => $colony->id,
+            'ip_address' => $request->ip(),
+            'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
+            'metadata' => ['bulk' => true],
+        ]);
+    }
+
+    /**
      * Remove the specified colony (with property protection)
      */
     public function destroy(Colony $colony)
@@ -235,6 +355,18 @@ class ColonyController extends Controller
         $colony->delete();
 
         return redirect()->route('admin.colonies.index')->with('success', "Colony '{$name}' archived successfully.");
+    }
+
+    /**
+     * Restore a soft-deleted colony.
+     */
+    public function restore(int $id)
+    {
+        $colony = Colony::onlyTrashed()->forStaff()->findOrFail($id);
+        $colony->restore();
+
+        return redirect()->route('admin.colonies.show', $colony)
+            ->with('success', "Colony '{$colony->name}' restored successfully.");
     }
 
     /**

@@ -291,6 +291,14 @@ class AdminController extends Controller
         }
     }
 
+    public function restoreRoom(int $id)
+    {
+        $room = Room::onlyTrashed()->findOrFail($id);
+        $room->restore();
+
+        return redirect()->back()->with('success', "Room '{$room->title}' restored successfully.");
+    }
+
     public function toggleRoomStatus(Request $request, Room $room)
     {
         try {
@@ -472,9 +480,18 @@ class AdminController extends Controller
     {
         abort_unless($owner->role === 'owner', 404);
         $owner->load(['rooms', 'payments', 'subscriptions.plan', 'complaints', 'adminActivities.actor']);
+        $baseRooms = fn () => $owner->rooms();
+        $propertyStats = [
+            'total' => $baseRooms()->count(),
+            'rent' => $baseRooms()->where('purpose', 'rent')->count(),
+            'sell' => $baseRooms()->where('purpose', 'sell')->count(),
+            'active' => $baseRooms()->where('status', 'active')->where('listing_status', 'approved')->count(),
+            'pending' => $baseRooms()->where('listing_status', 'pending')->count(),
+            'rejected' => $baseRooms()->where('listing_status', 'rejected')->count(),
+        ];
         $rooms = $owner->rooms()->latest()->paginate(10);
 
-        return view('admin.members.owner-detail', compact('owner', 'rooms'));
+        return view('admin.members.owner-detail', compact('owner', 'rooms', 'propertyStats'));
     }
 
     public function toggleBlock(Request $request, User $user)
@@ -661,9 +678,22 @@ class AdminController extends Controller
     public function restoreMember(int $user)
     {
         $member = User::withTrashed()->findOrFail($user);
+        abort_unless(in_array($member->role, ['user', 'owner', 'broker', 'colony_owner'], true), 404);
+
+        if (!$member->trashed()) {
+            return back()->with('warning', "Account '{$member->name}' is already active.");
+        }
+
+        if ($member->role === 'colony_owner' && !auth()->user()?->isSuperAdmin()) {
+            abort_unless(
+                \App\Models\Colony::withTrashed()->forStaff()->where('user_id', $member->id)->exists(),
+                404
+            );
+        }
+
         $member->restore();
 
-        return back()->with('success', 'Account restored.');
+        return back()->with('success', "Account '{$member->name}' restored successfully.");
     }
 
     public function createUser()

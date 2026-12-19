@@ -46,6 +46,7 @@ class Room extends Model
         'listing_fee_paid',
         'listing_payment_id',
         'listing_type',
+        'listed_by',
         'broker_fee',
         'broker_id',
         'colony_id',

@@ -84,7 +84,7 @@ class AdminPermission
         if ($route === 'admin.rooms.reject') return 'properties.reject';
         if ($route === 'admin.rooms.toggle-status') return 'properties.publish';
         if ($route === 'admin.rooms.moderation-action') return 'properties.approve';
-        if ($route === 'admin.rooms.destroy') return 'properties.delete';
+        if ($route === 'admin.rooms.destroy' || $route === 'admin.rooms.restore') return 'properties.delete';
         if ($route === 'admin.rooms.bulk') {
             $action = $request->input('bulk_action');
             if ($action === 'approve') return 'properties.approve';
@@ -106,7 +106,14 @@ class AdminPermission
         if ($route === 'admin.colonies.approve') return 'colonies.approve';
         if ($route === 'admin.colonies.reject') return 'colonies.reject';
         if ($route === 'admin.colonies.toggle-status') return 'colonies.publish';
-        if ($route === 'admin.colonies.destroy') return 'colonies.delete';
+        if ($route === 'admin.colonies.destroy' || $route === 'admin.colonies.restore') return 'colonies.delete';
+        if ($route === 'admin.colonies.bulk') {
+            $action = $request->input('bulk_action');
+            if ($action === 'approve') return 'colonies.approve';
+            if ($action === 'reject') return 'colonies.reject';
+            if ($action === 'archive') return 'colonies.delete';
+            return 'colonies.edit';
+        }
         if ($route === 'admin.colonies.toggle-featured') return 'colonies.publish';
         if (in_array($route, ['admin.colonies.leads.store', 'admin.colonies.leads.status', 'admin.colonies.leads.destroy'], true)) return 'leads.manage';
         if ($route === 'admin.colonies.leads.export') return 'leads.export';
