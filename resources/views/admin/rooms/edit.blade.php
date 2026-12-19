@@ -52,7 +52,7 @@
     $hasExistingPhotos = !empty($room->photo_urls) && count($room->photo_urls) > 0;
 @endphp
 
-<div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+<div class="w-full space-y-6 p-5 lg:p-6">
     {{-- Header --}}
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>

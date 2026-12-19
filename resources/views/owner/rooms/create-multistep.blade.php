@@ -23,7 +23,7 @@
 @endpush
 
 @section('owner-content')
-<div class="max-w-4xl mx-auto px-4 py-6">
+<div class="w-full space-y-5 p-4 sm:p-5 lg:p-6">
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <div>

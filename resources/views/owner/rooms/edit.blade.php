@@ -7,36 +7,19 @@
 @endpush
 
 @section('owner-content')
-  @php
-                    $logo = \App\Models\Setting::get('website_logo');
-                @endphp
-<div class="owner-workspace room-editor min-h-screen bg-slate-50">
-    <!-- Mobile App Header -->
-    <div class="lg:hidden bg-white px-4 py-4 flex items-center justify-between sticky top-0 z-40 border-b">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('owner.dashboard') }}" class="text-gray-900">
-                <i class="fas fa-arrow-left text-xl"></i>
-            </a>
-            <h1 class="text-lg font-black text-gray-900">Edit Property</h1>
+<div class="room-editor w-full space-y-5 p-4 sm:p-5 lg:p-6">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Update Property Listing</h1>
+            <p class="text-sm text-slate-500 mt-1">Modify your property details to keep your listing accurate.</p>
         </div>
-        <div class="w-8"></div>
+        <a href="{{ route('owner.rooms') }}" class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+            <i class="fas fa-arrow-left text-[11px]"></i> Back to Properties
+        </a>
     </div>
 
-    <div class="owner-form-shell">
-
-        <!-- Main Content -->
-        <main class="flex-1">
-            <!-- Desktop Header -->
-            <div class="owner-page-header owner-form-page-header hidden lg:block bg-white border-b border-slate-200">
-                <div class="max-w-6xl mx-auto flex items-center justify-between">
-                    <div>
-                        <h1 class="font-black text-slate-950">Update Property Listing</h1>
-                        <p class="text-slate-500">Modify your property details to keep your listing accurate.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="room-editor-content max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 pb-12 lg:pb-16">
+    <div class="room-editor-content w-full">
                 <!-- Status Alert -->
                 <div class="bg-indigo-50 border border-indigo-100 rounded-[2rem] p-6 mb-8 flex items-start gap-4">
                     <div class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center text-indigo-600 shadow-sm shrink-0">
@@ -726,8 +709,6 @@
                         </div>
                     </div>
                 </form>
-            </div>
-        </main>
     </div>
 </div>
 

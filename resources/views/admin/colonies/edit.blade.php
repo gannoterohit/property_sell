@@ -32,7 +32,7 @@
 @endpush
 
 @section('admin-content')
-<div class="space-y-6 p-5 lg:p-6 max-w-5xl mx-auto">
+<div class="w-full space-y-6 p-5 lg:p-6">
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-4">
         <div>

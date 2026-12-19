@@ -3,7 +3,7 @@
 @section('title', 'Post Property - Multi Step')
 
 @section('broker-content')
-<div class="max-w-4xl mx-auto px-4 py-6">
+<div class="w-full p-4 sm:p-5 lg:p-6">
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <div>

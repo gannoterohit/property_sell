@@ -3,7 +3,7 @@
 @section('title', 'My Drafts')
 
 @section('owner-content')
-<div class="max-w-5xl mx-auto px-4 py-6">
+<div class="w-full p-4 sm:p-5 lg:p-6">
     <div class="flex items-center justify-between mb-6">
         <div>
             <h1 class="text-2xl font-black text-slate-900">My Drafts</h1>

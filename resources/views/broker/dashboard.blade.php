@@ -8,7 +8,7 @@
 
 @section('broker-content')
 @php $user = Auth::user(); @endphp
-<div class="owner-dashboard-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="owner-dashboard-content w-full px-4 sm:px-5 lg:px-6">
 
     {{-- Pending Approval Alert Banner --}}
     @if(!$user->isBrokerApproved())

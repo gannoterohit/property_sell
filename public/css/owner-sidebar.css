@@ -29,7 +29,7 @@
         max-height: 100vh !important;
         overflow: hidden !important;
     }
-    .owner-workspace .owner-sidebar nav { display: block !important; flex: 1 1 auto; min-height: 0; overflow: hidden !important; }
+    .owner-workspace .owner-sidebar nav { display: block !important; flex: 1 1 auto; min-height: 0; overflow-y: auto !important; overflow-x: hidden !important; }
     .owner-workspace .owner-sidebar nav > a { display: flex !important; width: 100%; }
     .owner-workspace > .owner-sidebar > div:first-child,
     .owner-workspace > .owner-sidebar > div:last-child { flex: 0 0 auto; }
@@ -40,6 +40,7 @@
         min-width: 0;
         overflow: visible;
         margin-left: 16rem !important;
+        padding-top: 0 !important;
     }
     .owner-workspace > main .owner-topbar {
         position: sticky !important;

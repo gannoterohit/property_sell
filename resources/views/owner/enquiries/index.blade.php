@@ -3,7 +3,7 @@
 @section('title', 'Property Enquiries - ' . \App\Models\Setting::get('website_name', 'ApnaNest'))
 
 @section('owner-content')
-        <div class="max-w-7xl mx-auto px-4 py-7 sm:px-6 lg:px-8">
+        <div class="w-full p-4 sm:p-5 lg:p-6">
             <section class="enquiry-stats">
                 @foreach([
                     ['Total leads', $stats['total'], 'fa-address-card', 'text-indigo-600 bg-indigo-50'],
