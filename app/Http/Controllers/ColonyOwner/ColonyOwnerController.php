@@ -36,16 +36,34 @@ class ColonyOwnerController extends Controller
             ->take(10)
             ->get(['id', 'name', 'slug', 'rejection_reason', 'updated_at']);
 
-        return view('colony-owner.dashboard', compact('stats', 'rejectedColonies'));
+        $recentActivities = \App\Models\AdminActivityLog::where('actor_id', Auth::id())
+            ->where('action', 'like', 'colony_owner.%')
+            ->latest()
+            ->take(8)
+            ->get();
+
+        $unreadNotificationsCount = \App\Models\UserNotification::where('user_id', Auth::id())
+            ->where('is_read', false)
+            ->count();
+
+        $recentEnquiries = ColonyEnquiry::whereIn('colony_id', (clone $colonies)->select('id'))
+            ->with('colony:id,name,city')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('colony-owner.dashboard', compact('stats', 'rejectedColonies', 'recentActivities', 'recentEnquiries', 'unreadNotificationsCount'));
     }
 
     public function profile()
     {
+        abort_unless(Setting::isColoniesEnabled(), 404);
         return view('colony-owner.profile');
     }
 
     public function updateProfile(Request $request)
     {
+        abort_unless(Setting::isColoniesEnabled(), 404);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20|unique:users,phone,' . Auth::id(),
@@ -55,8 +73,39 @@ class ColonyOwnerController extends Controller
         return back()->with('success', 'Colony Owner profile updated.');
     }
 
+    public function notifications()
+    {
+        abort_unless(Setting::isColoniesEnabled(), 404);
+        $notifications = \App\Models\UserNotification::where('user_id', Auth::id())
+            ->latest()
+            ->paginate(20);
+
+        return view('colony-owner.notifications', compact('notifications'));
+    }
+
+    public function markNotificationRead(\App\Models\UserNotification $notification)
+    {
+        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless((int) $notification->user_id === (int) Auth::id(), 403);
+        $notification->markAsRead();
+
+        return back()->with('success', 'Notification marked as read.');
+    }
+
+    public function activities()
+    {
+        abort_unless(Setting::isColoniesEnabled(), 404);
+        $activities = \App\Models\AdminActivityLog::where('actor_id', Auth::id())
+            ->where('action', 'like', 'colony_owner.%')
+            ->latest()
+            ->paginate(20);
+
+        return view('colony-owner.activities', compact('activities'));
+    }
+
     public function checkDuplicate(Request $request)
     {
+        abort_unless(Setting::isColoniesEnabled(), 404);
         $request->validate(['name' => 'required|string|max:190', 'city' => 'nullable|string|max:100', 'city_id' => 'nullable|integer|exists:cities,id']);
         $duplicates = app(\App\Services\ColonyManagementService::class)->findDuplicates(
             $request->string('name')->toString(),
@@ -78,10 +127,22 @@ class ColonyOwnerController extends Controller
 
         $owner = Auth::user();
         $ownedColonies = Colony::where('user_id', $owner->id);
-        $colonies = (clone $ownedColonies)
-            ->withCount(['rooms', 'enquiries'])
-            ->latest()
-            ->paginate(10);
+        $query = (clone $ownedColonies)->withCount(['rooms', 'enquiries']);
+
+        if ($request->filled('search')) {
+            $term = trim((string) $request->search);
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                  ->orWhere('city', 'like', "%{$term}%")
+                  ->orWhere('address', 'like', "%{$term}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->forCanonicalStatus($request->status);
+        }
+
+        $colonies = $query->latest()->paginate(10)->withQueryString();
 
         $stats = [
             'total'       => (clone $ownedColonies)->count(),
@@ -148,6 +209,7 @@ class ColonyOwnerController extends Controller
         $validated['approved_banks'] = $request->input('approved_banks');
         $validated['status'] = 'pending_verification';
         $validated['is_verified'] = false;
+        $validated['verification_status'] = 'pending';
 
         $colony = Colony::create($validated);
         app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'created', $colony);
@@ -159,6 +221,23 @@ class ColonyOwnerController extends Controller
         }
 
         return redirect()->route('colony-owner.colonies.index')->with('success', "Colony '{$colony->name}' submitted successfully! It is currently under review by admin and will go live once verified.");
+    }
+
+    /**
+     * Show dedicated colony details page for its Colony Owner.
+     */
+    public function show(Colony $colony)
+    {
+        if (!Setting::isColoniesEnabled()) {
+            return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
+        }
+
+        abort_unless($colony->user_id === Auth::id(), 403, 'Unauthorized.');
+
+        $colony->loadCount(['rooms', 'enquiries']);
+        $recentEnquiries = $colony->enquiries()->latest()->take(10)->get();
+
+        return view('colony-owner.colonies.show', compact('colony', 'recentEnquiries'));
     }
 
     /**
@@ -195,6 +274,7 @@ class ColonyOwnerController extends Controller
 
         $validated = $this->validateColonyRequest($request, $colony->id);
         $wasRejected = $colony->status === 'rejected';
+        $wasVerifiedActive = $colony->status === 'active' && (bool) $colony->is_verified && $colony->verification_status === 'verified';
 
         // Update Colony Media using ColonyMediaService
         $validated = $this->colonyMediaService->handleMediaUploads($request, $validated, $colony);
@@ -206,35 +286,57 @@ class ColonyOwnerController extends Controller
         $validated['highlights'] = $this->cleanArrayInput($request->input('highlights'));
         $validated['amenities'] = $this->cleanArrayInput($request->input('amenities'));
 
+        // Sync city & state strings from City model if city_id provided
+        if (!empty($validated['city_id'])) {
+            $cityObj = City::find($validated['city_id']);
+            if ($cityObj) {
+                $validated['city'] = $cityObj->name;
+                if (empty($validated['state']) && !empty($cityObj->state)) {
+                    $validated['state'] = $cityObj->state;
+                }
+            }
+        }
+
         $validated['rera_approved'] = $request->boolean('rera_approved');
         $validated['tncp_approved'] = $request->boolean('tncp_approved');
         $validated['bank_approved'] = $request->boolean('bank_approved');
         $validated['approved_banks'] = $request->input('approved_banks');
 
         $requestedStatus = $request->input('status', $colony->status);
-        if ($colony->status === 'rejected') {
-            // Editing a rejected submission is an explicit resubmission for moderation.
-            $validated['status'] = 'pending_verification';
-            $validated['is_verified'] = false;
-            $validated['verification_status'] = 'pending';
-            $validated['rejection_reason'] = null;
-            $validated['approved_by'] = null;
-            $validated['approved_at'] = null;
-            $validated['verified_by'] = null;
-            $validated['verified_at'] = null;
-        } elseif ($colony->status === 'pending_verification') {
-            $validated['status'] = 'pending_verification';
-        } elseif ($colony->status === 'inactive' || !$colony->is_verified || $colony->verification_status !== 'verified') {
+        $originalStatus = $colony->status;
+        $originalVerified = (bool) $colony->is_verified;
+        $originalVerificationStatus = $colony->verification_status;
+
+        $colony->fill($validated);
+        $needsReverification = !$wasRejected && $wasVerifiedActive && $colony->hasCriticalChanges();
+
+        if ($wasRejected || $needsReverification) {
+            // Editing a rejected submission or modifying critical fields on a live colony triggers moderation.
+            $colony->status = 'pending_verification';
+            $colony->is_verified = false;
+            $colony->verification_status = 'pending';
+            $colony->rejection_reason = null;
+            $colony->approved_by = null;
+            $colony->approved_at = null;
+            $colony->verified_by = null;
+            $colony->verified_at = null;
+        } elseif ($originalStatus === 'pending_verification') {
+            $colony->status = 'pending_verification';
+        } elseif ($originalStatus === 'inactive' || !$originalVerified || $originalVerificationStatus !== 'verified') {
             // Owners cannot reactivate a suspended or unapproved colony by editing it.
-            $validated['status'] = $colony->status;
+            $colony->status = $originalStatus;
         } else {
-            $validated['status'] = in_array($requestedStatus, ['active', 'draft', 'sold_out'], true) ? $requestedStatus : $colony->status;
+            $colony->status = in_array($requestedStatus, ['active', 'draft', 'sold_out'], true) ? $requestedStatus : $originalStatus;
         }
 
-        $colony->update($validated);
-        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated', $colony);
+        $colony->save();
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record(
+            $request,
+            ($wasRejected || $needsReverification) ? 'resubmitted' : 'updated',
+            $colony
+        );
 
-        if ($wasRejected) {
+        if ($wasRejected || $needsReverification) {
             try {
                 \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
             } catch (\Throwable $e) {
@@ -244,7 +346,9 @@ class ColonyOwnerController extends Controller
 
         return redirect()->route('colony-owner.colonies.edit', $colony)->with('success', $wasRejected
             ? 'Colony corrections were resubmitted and are pending admin review.'
-            : 'Colony updated successfully!');
+            : ($needsReverification
+                ? 'Critical colony details were changed. Your colony has been sent back to Admin for re-verification.'
+                : 'Colony updated successfully!'));
     }
 
     /**
@@ -308,7 +412,17 @@ class ColonyOwnerController extends Controller
         $leads      = $query->latest()->paginate(15)->withQueryString();
         $myColonies = Colony::whereIn('id', $ownedColonyIds)->orderBy('name')->get();
 
-        return view('colony-owner.colonies.leads', compact('leads', 'myColonies'));
+        $baseLeads = fn () => ColonyEnquiry::whereIn('colony_id', $ownedColonyIds);
+        $leadStats = [
+            'total' => $baseLeads()->count(),
+            'new' => $baseLeads()->where('status', 'new')->count(),
+            'contacted' => $baseLeads()->forCanonicalStatus('contacted')->count(),
+            'site_visit_scheduled' => $baseLeads()->forCanonicalStatus('site_visit_scheduled')->count(),
+            'converted' => $baseLeads()->where('status', 'converted')->count(),
+            'lost' => $baseLeads()->where('status', 'lost')->count(),
+        ];
+
+        return view('colony-owner.colonies.leads', compact('leads', 'myColonies', 'leadStats'));
     }
 
     /**

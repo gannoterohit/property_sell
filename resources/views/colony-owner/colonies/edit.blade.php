@@ -7,24 +7,99 @@
     .colony-owner-form-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 1.25rem;
+        border-radius: 1rem;
         padding: 1.5rem;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
-        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
     }
     .colony-owner-form-header {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1.25rem;
-        padding-bottom: 0.75rem;
+        gap: 0.875rem;
+        margin-bottom: 1.375rem;
+        padding-bottom: 1rem;
         border-bottom: 1px solid #f1f5f9;
+    }
+    .co-field {
+        width: 100%;
+        height: 2.625rem;
+        padding: 0 0.875rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #0f172a;
+        background: #f8fafc;
+        transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .co-field:focus,
+    .co-textarea:focus {
+        outline: none;
+        border-color: var(--owner-primary);
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(var(--owner-primary-rgb), .12);
+    }
+    .co-textarea {
+        width: 100%;
+        padding: 0.75rem 0.875rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #0f172a;
+        background: #f8fafc;
+        line-height: 1.55;
+        transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .co-stepper-nav {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+    @media (max-width: 1023px) {
+        .co-stepper-nav {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+        .co-stepper-nav .co-step-btn {
+            flex: 0 0 auto;
+            min-width: 120px;
+        }
+    }
+    .co-step-btn {
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        transition: all .15s ease;
+        cursor: pointer;
+    }
+    .co-step-btn:hover {
+        border-color: rgba(var(--owner-primary-rgb), .35);
+        background: rgba(var(--owner-primary-rgb), .05);
+        color: var(--owner-primary);
+    }
+    .co-step-btn.is-active {
+        border-color: var(--owner-primary);
+        background: var(--owner-primary);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(var(--owner-primary-rgb), .2);
+    }
+    .co-step-btn.is-active .co-step-num {
+        background: rgba(255, 255, 255, .22);
+        color: #ffffff;
+    }
+    .co-step-btn.has-error {
+        border-color: #f43f5e;
+        background: #fff1f2;
+        color: #be123c;
+    }
+    .co-amenity-pill:has(input:checked) {
+        border-color: var(--owner-primary);
+        background: rgba(var(--owner-primary-rgb), .06);
+        color: var(--owner-primary);
     }
 </style>
 @endpush
 
 @section('colony-owner-content')
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<div class="w-full space-y-5 p-4 sm:p-5 lg:p-6">
 
     <!-- Breadcrumb & Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -56,6 +131,11 @@
             <p class="mt-1 whitespace-pre-line">{{ $colony->rejection_reason ?: 'Please review and correct the colony information.' }}</p>
             <p class="mt-2 text-xs font-semibold">Save your corrections to resubmit. The colony will return to pending review and will not go live automatically.</p>
         </div>
+    @elseif($colony->status === 'active' && $colony->is_verified && $colony->verification_status === 'verified')
+        <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs text-sky-900">
+            <strong class="font-extrabold"><i class="fas fa-circle-info mr-1"></i>Live &amp; Verified Colony</strong>
+            <p class="mt-1 leading-5">Editing critical fields (name, location, RERA/approvals, pricing, total units, or media/brochure) will automatically return this colony to <strong>Pending Verification</strong> for Admin review before going live again.</p>
+        </div>
     @elseif($colony->status === 'pending_verification')
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             This colony is waiting for admin review. Saving changes will keep it pending until it is approved.
@@ -77,12 +157,48 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('colony-owner.colonies.update', $colony) }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('colony-owner.colonies.update', $colony) }}" enctype="multipart/form-data" id="coEditColonyForm" novalidate class="space-y-5">
         @csrf
         @method('PUT')
 
+        {{-- Interactive Free-Jump Single-Line 7-Step Wizard Bar --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3" aria-label="Colony edit steps">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span id="coEditStepBadge" class="owner-theme-soft rounded-full px-3 py-1 text-[11px] font-extrabold">Step 1 of 7</span>
+                    <span id="coEditStepTitle" class="text-xs font-extrabold text-slate-700">Profile &amp; Type</span>
+                    <span class="hidden sm:inline text-[11px] text-slate-400">· Click any step to jump directly</span>
+                </div>
+                <button type="button" id="coEditToggleAllSteps" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fas fa-layer-group text-[10px]"></i>
+                    <span>Show All Steps</span>
+                </button>
+            </div>
+
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div id="coEditStepProgress" class="owner-theme-bg h-full rounded-full transition-all duration-300" style="width: 14.28%;"></div>
+            </div>
+
+            <div class="co-stepper-nav" id="coEditStepperNav">
+                @foreach([
+                    ['1', 'Profile'],
+                    ['2', 'Location'],
+                    ['3', 'Pricing'],
+                    ['4', 'Units'],
+                    ['5', 'Media'],
+                    ['6', 'Amenities'],
+                    ['7', 'Contact'],
+                ] as $idx => [$num, $label])
+                    <button type="button" data-co-step-btn="{{ $idx }}" class="co-step-btn flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[11px] font-bold {{ $idx === 0 ? 'is-active' : '' }}">
+                        <span class="co-step-num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-extrabold text-slate-600">{{ $num }}</span>
+                        <span class="truncate">{{ $label }}</span>
+                    </button>
+                @endforeach
+            </div>
+        </section>
+
         <!-- 1. Basic Information -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card" data-co-step-panel="0" data-step-title="Profile & Type">
             <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-info-circle"></i>
@@ -96,12 +212,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony / Township Name <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" value="{{ old('name', $colony->name) }}" required placeholder="e.g. Royal City Phase 2" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="name" value="{{ old('name', $colony->name) }}" required placeholder="e.g. Royal City Phase 2" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Project Type <span class="text-rose-500">*</span></label>
-                    <select name="project_type" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <select name="project_type" required class="co-field rounded-xl border-slate-200">
                         @foreach($projectTypes as $projectType)
                             <option value="{{ $projectType['key'] }}" {{ old('project_type', $colony->project_type) === $projectType['key'] ? 'selected' : '' }}>{{ $projectType['label'] }}</option>
                         @endforeach
@@ -110,7 +226,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Developer / Colonizer Name</label>
-                    <input type="text" name="developer_name" value="{{ old('developer_name', $colony->developer_name) }}" placeholder="e.g. Royal Buildcon" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="developer_name" value="{{ old('developer_name', $colony->developer_name) }}" placeholder="e.g. Royal Buildcon" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
@@ -126,12 +242,12 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Headline</label>
-                    <input type="text" name="tagline" value="{{ old('tagline', $colony->tagline) }}" placeholder="e.g. Ultra-Luxury Gated Township on 4-Lane Highway" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="tagline" value="{{ old('tagline', $colony->tagline) }}" placeholder="e.g. Ultra-Luxury Gated Township on 4-Lane Highway" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">RERA Registration Number</label>
-                    <input type="text" name="rera_number" value="{{ old('rera_number', $colony->rera_number) }}" placeholder="e.g. P-IND-24-1234" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="rera_number" value="{{ old('rera_number', $colony->rera_number) }}" placeholder="e.g. P-IND-24-1234" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div class="flex items-center gap-6 pt-2">
@@ -149,7 +265,7 @@
                 @else
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Showcase Status</label>
-                        <select name="status" required class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                        <select name="status" required class="co-field rounded-xl border-slate-200">
                             <option value="active" {{ old('status', $colony->status) == 'active' ? 'selected' : '' }}>Active (Approved)</option>
                             <option value="draft" {{ old('status', $colony->status) == 'draft' ? 'selected' : '' }}>Draft</option>
                             <option value="sold_out" {{ old('status', $colony->status) == 'sold_out' ? 'selected' : '' }}>Sold Out</option>
@@ -160,7 +276,7 @@
         </div>
 
         <!-- 2. Location Details -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card hidden" data-co-step-panel="1" data-step-title="Location & Neighborhood">
             <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600 text-sm">
                     <i class="fas fa-location-dot"></i>
@@ -174,7 +290,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">City <span class="text-rose-500">*</span></label>
-                    <input type="text" name="city" list="cities_list" value="{{ old('city', $colony->city) }}" required placeholder="e.g. Indore" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="city" list="cities_list" value="{{ old('city', $colony->city) }}" required placeholder="e.g. Indore" class="co-field rounded-xl border-slate-200">
                     <datalist id="cities_list">
                         @foreach($cities as $c)
                             <option value="{{ $c->name }}"></option>
@@ -184,38 +300,38 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">State</label>
-                    <input type="text" name="state" value="{{ old('state', $colony->state ?? 'Madhya Pradesh') }}" placeholder="e.g. Madhya Pradesh" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="state" value="{{ old('state', $colony->state ?? 'Madhya Pradesh') }}" placeholder="e.g. Madhya Pradesh" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony Address / Location Road <span class="text-rose-500">*</span></label>
-                    <input type="text" name="address" value="{{ old('address', $colony->address) }}" required placeholder="e.g. Super Corridor, Near Symbiosis" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="address" value="{{ old('address', $colony->address) }}" required placeholder="e.g. Super Corridor, Near Symbiosis" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Key Landmark</label>
-                    <input type="text" name="landmark" value="{{ old('landmark', $colony->landmark) }}" placeholder="e.g. 2 min drive from Metro Station" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="landmark" value="{{ old('landmark', $colony->landmark) }}" placeholder="e.g. 2 min drive from Metro Station" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps Embed URL</label>
-                    <input type="text" name="google_map_embed_url" value="{{ old('google_map_embed_url', $colony->google_map_embed_url) }}" placeholder="https://www.google.com/maps/embed?..." class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="google_map_embed_url" value="{{ old('google_map_embed_url', $colony->google_map_embed_url) }}" placeholder="https://www.google.com/maps/embed?..." class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Latitude (Optional)</label>
-                    <input type="number" step="any" name="latitude" value="{{ old('latitude', $colony->latitude) }}" placeholder="e.g. 22.7196" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="latitude" value="{{ old('latitude', $colony->latitude) }}" placeholder="e.g. 22.7196" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Longitude (Optional)</label>
-                    <input type="number" step="any" name="longitude" value="{{ old('longitude', $colony->longitude) }}" placeholder="e.g. 75.8577" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="longitude" value="{{ old('longitude', $colony->longitude) }}" placeholder="e.g. 75.8577" class="co-field rounded-xl border-slate-200">
                 </div>
             </div>
         </div>
 
         <!-- 3. Pricing, Scale & Dimensions -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card hidden" data-co-step-panel="2" data-step-title="Scale, Sizing & Pricing">
             <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 text-sm">
                     <i class="fas fa-indian-rupee-sign"></i>
@@ -229,68 +345,68 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Min Price (₹)</label>
-                    <input type="number" step="any" name="min_price" value="{{ old('min_price', $colony->price_min ?? $colony->min_price) }}" placeholder="e.g. 2000000" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="min_price" value="{{ old('min_price', $colony->price_min ?? $colony->min_price) }}" placeholder="e.g. 2000000" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Max Price (₹)</label>
-                    <input type="number" step="any" name="max_price" value="{{ old('max_price', $colony->price_max ?? $colony->max_price) }}" placeholder="e.g. 7500000" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="max_price" value="{{ old('max_price', $colony->price_max ?? $colony->max_price) }}" placeholder="e.g. 7500000" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Price Prefix</label>
-                    <input type="text" name="price_prefix" value="{{ old('price_prefix', $colony->price_prefix) }}" placeholder="Starting from" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="price_prefix" value="{{ old('price_prefix', $colony->price_prefix) }}" placeholder="Starting from" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Min Rate / Sq.ft (₹)</label>
-                    <input type="number" step="any" name="price_per_sqft_min" value="{{ old('price_per_sqft_min', $colony->price_per_sqft_min) }}" placeholder="e.g. 2200" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="price_per_sqft_min" value="{{ old('price_per_sqft_min', $colony->price_per_sqft_min) }}" placeholder="e.g. 2200" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Max Rate / Sq.ft (₹)</label>
-                    <input type="number" step="any" name="price_per_sqft_max" value="{{ old('price_per_sqft_max', $colony->price_per_sqft_max) }}" placeholder="e.g. 3500" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="price_per_sqft_max" value="{{ old('price_per_sqft_max', $colony->price_per_sqft_max) }}" placeholder="e.g. 3500" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Total Campus Area (Acres)</label>
-                    <input type="number" step="any" name="total_acres" value="{{ old('total_acres', $colony->total_land_area_acres ?? $colony->total_acres) }}" placeholder="e.g. 15" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="total_acres" value="{{ old('total_acres', $colony->total_land_area_acres ?? $colony->total_acres) }}" placeholder="e.g. 15" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Total Plots / Units</label>
-                    <input type="number" name="total_plots" value="{{ old('total_plots', $colony->total_units ?? $colony->total_plots) }}" placeholder="e.g. 120" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" name="total_plots" value="{{ old('total_plots', $colony->total_units ?? $colony->total_plots) }}" placeholder="e.g. 120" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Available Plots / Units</label>
-                    <input type="number" name="available_plots" value="{{ old('available_plots', $colony->available_plots) }}" placeholder="e.g. 35" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" name="available_plots" value="{{ old('available_plots', $colony->available_plots) }}" placeholder="e.g. 35" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Main Road Width (Feet)</label>
-                    <input type="number" name="road_width_ft" value="{{ old('road_width_ft', $colony->road_width_ft) }}" placeholder="e.g. 40 or 60" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" name="road_width_ft" value="{{ old('road_width_ft', $colony->road_width_ft) }}" placeholder="e.g. 40 or 60" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Plot Min Size (Sq.ft)</label>
-                    <input type="number" step="any" name="plot_min_size" value="{{ old('plot_min_size', $colony->plot_min_size) }}" placeholder="e.g. 800" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="plot_min_size" value="{{ old('plot_min_size', $colony->plot_min_size) }}" placeholder="e.g. 800" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Plot Max Size (Sq.ft)</label>
-                    <input type="number" step="any" name="plot_max_size" value="{{ old('plot_max_size', $colony->plot_max_size) }}" placeholder="e.g. 2400" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="number" step="any" name="plot_max_size" value="{{ old('plot_max_size', $colony->plot_max_size) }}" placeholder="e.g. 2400" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Possession Status</label>
-                    <input type="text" name="possession_date" value="{{ old('possession_date', $colony->possession_date) }}" placeholder="e.g. Immediate / Ready" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="possession_date" value="{{ old('possession_date', $colony->possession_date) }}" placeholder="e.g. Immediate / Ready" class="co-field rounded-xl border-slate-200">
                 </div>
             </div>
         </div>
 
         <!-- 4. Dynamic Unit Configurations -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card hidden" data-co-step-panel="3" data-step-title="Unit Configurations">
             <div class="colony-owner-form-header justify-between">
                 <div class="flex items-center gap-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600 text-sm">
@@ -373,7 +489,7 @@
         </div>
 
         <!-- 5. Media, Master Layout Naksha & Brochure -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card hidden" data-co-step-panel="4" data-step-title="Naksha, Photos & Brochure">
             <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 text-sm">
                     <i class="fas fa-images"></i>
@@ -432,7 +548,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">
                         Drone Video Tour / YouTube Link
                     </label>
-                    <input type="text" name="video_tour_url" value="{{ old('video_tour_url', $colony->video_tour_url) }}" placeholder="e.g. https://www.youtube.com/watch?v=..." class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="video_tour_url" value="{{ old('video_tour_url', $colony->video_tour_url) }}" placeholder="e.g. https://www.youtube.com/watch?v=..." class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <!-- Existing Gallery Images -->
@@ -481,7 +597,7 @@
         </div>
 
         <!-- 6. Colony Overview & Amenities -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card hidden" data-co-step-panel="5" data-step-title="Amenities & Overview">
             <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-600 text-sm">
                     <i class="fas fa-tree"></i>
@@ -495,12 +611,12 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Colony Overview & Description</label>
-                    <textarea name="overview" rows="4" placeholder="Explain the colony location, connectivity, investment potential, and neighborhood..." class="w-full rounded-xl border-slate-200 text-xs font-medium focus:border-indigo-500 focus:ring-indigo-500">{{ old('overview', $colony->description ?? $colony->overview) }}</textarea>
+                    <textarea name="overview" rows="4" placeholder="Explain the colony location, connectivity, investment potential, and neighborhood..." class="co-textarea rounded-xl border-slate-200">{{ old('overview', $colony->description ?? $colony->overview) }}</textarea>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Key Highlights (Comma separated)</label>
-                    <input type="text" name="highlights" value="{{ old('highlights', is_array($colony->highlights) ? implode(', ', $colony->highlights) : $colony->highlights) }}" placeholder="Comma separated highlights..." class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="highlights" value="{{ old('highlights', is_array($colony->highlights) ? implode(', ', $colony->highlights) : $colony->highlights) }}" placeholder="Comma separated highlights..." class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
@@ -533,7 +649,7 @@
         </div>
 
         <!-- 7. Contact Details for Direct WhatsApp Leads -->
-        <div class="colony-owner-form-card">
+        <div class="colony-owner-form-card hidden" data-co-step-panel="6" data-step-title="Lead Contact & WhatsApp">
             <div class="colony-owner-form-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50 text-purple-600 text-sm">
                     <i class="fab fa-whatsapp"></i>
@@ -547,29 +663,39 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Sales Contact Person</label>
-                    <input type="text" name="contact_person" value="{{ old('contact_person', $colony->developer_contact_person ?? $colony->contact_person) }}" placeholder="e.g. {{ $owner->name }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_person" value="{{ old('contact_person', $colony->developer_contact_person ?? $colony->contact_person) }}" placeholder="e.g. {{ $owner->name }}" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Calling Phone Number</label>
-                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $colony->developer_phone ?? $colony->contact_phone) }}" placeholder="e.g. {{ $owner->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_phone" value="{{ old('contact_phone', $colony->developer_phone ?? $colony->contact_phone) }}" placeholder="e.g. {{ $owner->phone }}" class="co-field rounded-xl border-slate-200">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number (For Instant Leads)</label>
-                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $colony->developer_whatsapp ?? $colony->contact_whatsapp) }}" placeholder="e.g. {{ $owner->whatsapp_no ?? $owner->phone }}" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $colony->developer_whatsapp ?? $colony->contact_whatsapp) }}" placeholder="e.g. {{ $owner->whatsapp_no ?? $owner->phone }}" class="co-field rounded-xl border-slate-200">
                 </div>
             </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="flex items-center justify-end gap-3 pt-2">
-            <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-                Cancel
-            </a>
-            <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-7 text-xs font-extrabold text-white shadow-md transition">
-                <i class="fas fa-check"></i> {{ $colony->status === 'rejected' ? 'Save & Resubmit for Review' : 'Update Colony Showcase' }}
-            </button>
+        <!-- Sticky Step Navigation & Submit Bar -->
+        <div class="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-lg backdrop-blur">
+            <div class="flex items-center gap-2">
+                <button type="button" id="coEditPrevStepBtn" class="hidden inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                    <i class="fas fa-arrow-left text-[10px]"></i> Previous
+                </button>
+                <a href="{{ route('colony-owner.colonies.index') }}" class="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-500 hover:bg-slate-50 transition">
+                    Cancel
+                </a>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="coEditNextStepBtn" class="owner-theme-bg inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-5 text-xs font-extrabold shadow-sm transition">
+                    <span>Next Step</span> <i class="fas fa-arrow-right text-[10px]"></i>
+                </button>
+                <button type="submit" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 text-xs font-extrabold text-white shadow-sm transition">
+                    <i class="fas fa-check text-[11px]"></i> {{ $colony->status === 'rejected' ? 'Save & Resubmit for Review' : 'Update Colony Showcase' }}
+                </button>
+            </div>
         </div>
     </form>
 </div>
@@ -638,6 +764,73 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+    // ─── Free-Jump 7-Step Wizard Controller ───
+    const wizardForm = document.getElementById('coEditColonyForm');
+    const stepPanels = Array.from(document.querySelectorAll('[data-co-step-panel]'));
+    const stepButtons = Array.from(document.querySelectorAll('[data-co-step-btn]'));
+    const stepBadge = document.getElementById('coEditStepBadge');
+    const stepTitle = document.getElementById('coEditStepTitle');
+    const stepProgress = document.getElementById('coEditStepProgress');
+    const prevBtn = document.getElementById('coEditPrevStepBtn');
+    const nextBtn = document.getElementById('coEditNextStepBtn');
+    const toggleAllBtn = document.getElementById('coEditToggleAllSteps');
+    const totalSteps = stepPanels.length;
+    let currentStep = 0;
+    let showAll = false;
+
+    function goToStep(index, shouldScroll = true) {
+        currentStep = Math.max(0, Math.min(totalSteps - 1, index));
+        showAll = false;
+        if (toggleAllBtn) {
+            toggleAllBtn.querySelector('span').textContent = 'Show All Steps';
+        }
+        stepPanels.forEach((panel, i) => panel.classList.toggle('hidden', i !== currentStep));
+        stepButtons.forEach((btn, i) => btn.classList.toggle('is-active', i === currentStep));
+
+        const activePanel = stepPanels[currentStep];
+        if (stepBadge) stepBadge.textContent = `Step ${currentStep + 1} of ${totalSteps}`;
+        if (stepTitle && activePanel) stepTitle.textContent = activePanel.dataset.stepTitle || '';
+        if (stepProgress) stepProgress.style.width = `${((currentStep + 1) / totalSteps) * 100}%`;
+        if (prevBtn) prevBtn.classList.toggle('hidden', currentStep === 0);
+        if (nextBtn) nextBtn.classList.toggle('hidden', currentStep === totalSteps - 1);
+
+        if (shouldScroll && activePanel) {
+            document.getElementById('coEditStepperNav')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    stepButtons.forEach(btn => btn.addEventListener('click', () => goToStep(parseInt(btn.dataset.coStepBtn, 10))));
+    prevBtn?.addEventListener('click', () => goToStep(currentStep - 1));
+    nextBtn?.addEventListener('click', () => goToStep(currentStep + 1));
+
+    toggleAllBtn?.addEventListener('click', () => {
+        showAll = !showAll;
+        stepPanels.forEach(panel => panel.classList.toggle('hidden', !showAll && Number(panel.dataset.coStepPanel) !== currentStep));
+        toggleAllBtn.querySelector('span').textContent = showAll ? 'Step-by-Step View' : 'Show All Steps';
+        if (prevBtn) prevBtn.classList.toggle('hidden', showAll || currentStep === 0);
+        if (nextBtn) nextBtn.classList.toggle('hidden', showAll || currentStep === totalSteps - 1);
+    });
+
+    wizardForm?.addEventListener('submit', (e) => {
+        stepButtons.forEach(b => b.classList.remove('has-error'));
+        const invalidFields = Array.from(wizardForm.querySelectorAll('input, select, textarea')).filter(el => !el.disabled && !el.checkValidity());
+        if (invalidFields.length > 0) {
+            e.preventDefault();
+            const firstInvalid = invalidFields[0];
+            const parentPanel = firstInvalid.closest('[data-co-step-panel]');
+            invalidFields.forEach(el => {
+                const p = el.closest('[data-co-step-panel]');
+                if (p) stepButtons[Number(p.dataset.coStepPanel)]?.classList.add('has-error');
+            });
+            if (parentPanel) goToStep(Number(parentPanel.dataset.coStepPanel), false);
+            setTimeout(() => {
+                firstInvalid.focus();
+                firstInvalid.reportValidity();
+            }, 50);
+        }
+    });
+
+    goToStep(0, false);
 });
 </script>
 @endpush

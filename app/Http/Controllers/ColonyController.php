@@ -249,10 +249,6 @@ class ColonyController extends Controller
             }
         }
 
-        if ($colony->brochure_url) {
-            return redirect()->away($colony->brochure_url);
-        }
-
         return redirect()->route('colonies.show', $colony->slug)->with('error', 'Brochure is not currently available for this colony.');
     }
 

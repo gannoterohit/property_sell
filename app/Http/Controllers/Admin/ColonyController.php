@@ -261,6 +261,12 @@ class ColonyController extends Controller
         $colony->verified_at = now();
         $colony->save();
 
+        try {
+            \App\Services\NotificationService::notifyColonyApproved($colony);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return redirect()->back()->with('success', "Colony '{$colony->name}' has been verified and published live!");
     }
 
@@ -281,6 +287,12 @@ class ColonyController extends Controller
             'verified_by' => null,
             'verified_at' => null,
         ])->save();
+
+        try {
+            \App\Services\NotificationService::notifyColonyRejected($colony);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->back()->with('success', "Colony '{$colony->name}' was rejected. The owner can correct the details and resubmit.");
     }

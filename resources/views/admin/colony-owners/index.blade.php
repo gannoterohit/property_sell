@@ -51,6 +51,24 @@
         @endforeach
     </section>
 
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        @foreach([
+            ['Total Colonies', $stats['colonies_total'] ?? 0, 'fa-city', 'text-slate-800', 'bg-slate-100', route('admin.colonies.index')],
+            ['Pending Review', $stats['colonies_pending'] ?? 0, 'fa-clock', 'text-amber-700', 'bg-amber-50', route('admin.colonies.index', ['status' => 'pending_verification'])],
+            ['Approved Live', $stats['colonies_approved'] ?? 0, 'fa-circle-check', 'text-emerald-700', 'bg-emerald-50', route('admin.colonies.index', ['status' => 'active'])],
+            ['Rejected', $stats['colonies_rejected'] ?? 0, 'fa-circle-exclamation', 'text-rose-700', 'bg-rose-50', route('admin.colonies.index', ['status' => 'rejected'])],
+            ['Colony Enquiries', $stats['enquiries_total'] ?? 0, 'fa-user-tag', 'text-indigo-700', 'bg-indigo-50', route('admin.colonies.leads')],
+        ] as [$label,$value,$icon,$tone,$bg,$href])
+            <a href="{{ $href }}" class="rounded-2xl border bg-white p-4 shadow-sm transition hover:border-indigo-200 hover:bg-slate-50/40">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{{ $label }}</p>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl {{ $bg }} {{ $tone }}"><i class="fas {{ $icon }} text-xs"></i></span>
+                </div>
+                <p class="mt-2 text-xl font-extrabold {{ $tone }}">{{ $value }}</p>
+            </a>
+        @endforeach
+    </section>
+
     <form class="owner-filter rounded-2xl border bg-white p-4 shadow-sm">
         <div class="relative">
             <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
@@ -61,6 +79,12 @@
             <option value="active" @selected(request('status')==='active')>Active</option>
             <option value="blocked" @selected(request('status')==='blocked')>Deactivated</option>
             <option value="deleted" @selected(request('status')==='deleted')>Deleted</option>
+        </select>
+        <select name="sort" class="h-11 rounded-xl border-slate-200 text-sm">
+            <option value="latest" @selected(request('sort','latest')==='latest')>Newest first</option>
+            <option value="oldest" @selected(request('sort')==='oldest')>Oldest first</option>
+            <option value="name" @selected(request('sort')==='name')>Name (A–Z)</option>
+            <option value="colonies_count" @selected(request('sort')==='colonies_count')>Most colonies</option>
         </select>
         <div class="flex gap-2">
             <button class="h-11 rounded-xl bg-slate-900 px-5 text-xs font-extrabold text-white">Apply</button>

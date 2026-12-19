@@ -1257,7 +1257,7 @@ class NotificationService
                     'colony_lead',
                     "New Colony Lead: {$colony->name}",
                     "{$enquiry->name} ({$enquiry->phone}) submitted {$intentLabel} for '{$colony->name}'.",
-                    route('admin.colonies.leads', ['colony_id' => $colony->id]),
+                    route('admin.colonies.leads', ['colony' => $colony->id]),
                     'fa-map-location-dot'
                 );
             } catch (\Exception $e) {
@@ -1265,6 +1265,109 @@ class NotificationService
             }
         } catch (\Exception $e) {
             Log::error("NotificationService notifyColonyLeadReceived error: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Notify Colony Owner when their colony is approved and published live.
+     */
+    public static function notifyColonyApproved(\App\Models\Colony $colony): void
+    {
+        try {
+            $colony->loadMissing('user');
+            $owner = $colony->user;
+            if (!$owner || $owner->role !== 'colony_owner') {
+                return;
+            }
+
+            UserNotification::send(
+                $owner->id,
+                'colony_approved',
+                "Colony Approved: {$colony->name}",
+                "Great news! Your colony '{$colony->name}' has been verified by Admin and is now live publicly.",
+                route('colony-owner.colonies.show', $colony->id),
+                'fa-circle-check'
+            );
+
+            try {
+                FirebaseService::sendToUser(
+                    $owner,
+                    "Colony Approved & Live! ✅",
+                    "'{$colony->name}' is now visible to buyers.",
+                    ['type' => 'colony_approved', 'colony_id' => (string) $colony->id],
+                    route('colony-owner.colonies.show', $colony->id)
+                );
+            } catch (\Throwable $fbEx) {
+                // Silent push fallback
+            }
+        } catch (\Throwable $e) {
+            Log::warning("NotificationService notifyColonyApproved error: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Notify Colony Owner when their colony submission is rejected.
+     */
+    public static function notifyColonyRejected(\App\Models\Colony $colony): void
+    {
+        try {
+            $colony->loadMissing('user');
+            $owner = $colony->user;
+            if (!$owner || $owner->role !== 'colony_owner') {
+                return;
+            }
+
+            $reason = $colony->rejection_reason ?: 'Please review and update your colony details before resubmitting.';
+            UserNotification::send(
+                $owner->id,
+                'colony_rejected',
+                "Colony Needs Correction: {$colony->name}",
+                "Your colony '{$colony->name}' was rejected by Admin. Reason: {$reason}",
+                route('colony-owner.colonies.edit', $colony->id),
+                'fa-circle-exclamation'
+            );
+
+            try {
+                FirebaseService::sendToUser(
+                    $owner,
+                    "Colony Needs Correction ⚠️",
+                    "'{$colony->name}' requires updates before approval.",
+                    ['type' => 'colony_rejected', 'colony_id' => (string) $colony->id],
+                    route('colony-owner.colonies.edit', $colony->id)
+                );
+            } catch (\Throwable $fbEx) {
+                // Silent push fallback
+            }
+        } catch (\Throwable $e) {
+            Log::warning("NotificationService notifyColonyRejected error: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Notify Colony Owner when their account is blocked/deactivated or reactivated by Admin.
+     */
+    public static function notifyColonyOwnerAccountStatus(User $owner, bool $isBlocked, ?string $reason = null): void
+    {
+        try {
+            if ($owner->role !== 'colony_owner') {
+                return;
+            }
+
+            $title = $isBlocked ? 'Account Deactivated' : 'Account Reactivated';
+            $message = $isBlocked
+                ? 'Your Colony Owner account has been deactivated by an administrator.' . ($reason ? " Reason: {$reason}" : '')
+                : 'Your Colony Owner account has been reactivated. You can now access your colony workspace.';
+
+            UserNotification::send(
+                $owner->id,
+                $isBlocked ? 'account_blocked' : 'account_reactivated',
+                $title,
+                $message,
+                route('colony-owner.dashboard'),
+                $isBlocked ? 'fa-ban' : 'fa-circle-check'
+            );
+        } catch (\Throwable $e) {
+            Log::warning("NotificationService notifyColonyOwnerAccountStatus error: " . $e->getMessage());
         }
     }
 

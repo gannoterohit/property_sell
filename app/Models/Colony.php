@@ -227,6 +227,49 @@ class Colony extends Model
             && $this->verification_status === 'verified';
     }
 
+    /**
+     * Critical fields that require admin re-verification when changed
+     * on an already approved/live colony by its Colony Owner.
+     */
+    public const CRITICAL_MODERATION_FIELDS = [
+        'name',
+        'slug',
+        'project_type',
+        'city_id',
+        'city',
+        'state',
+        'locality',
+        'sub_locality',
+        'pincode',
+        'address',
+        'rera_number',
+        'rera_approved',
+        'tncp_approved',
+        'bank_approved',
+        'approved_banks',
+        'developer_name',
+        'price_starting_from',
+        'price_max',
+        'rate_per_sqft',
+        'plot_min_size',
+        'plot_max_size',
+        'total_units',
+        'total_area',
+        'cover_image',
+        'master_layout_image',
+        'gallery_images',
+        'floor_plan_images',
+        'brochure_file',
+    ];
+
+    /**
+     * Check whether pending updates modify any critical field requiring re-verification.
+     */
+    public function hasCriticalChanges(): bool
+    {
+        return $this->isDirty(self::CRITICAL_MODERATION_FIELDS);
+    }
+
     public function mayPreviewAs(?User $user): bool
     {
         // Turning the Colonies module off must close private preview paths too;

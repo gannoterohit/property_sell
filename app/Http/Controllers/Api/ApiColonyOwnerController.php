@@ -62,6 +62,10 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function options()
     {
+        if (!Setting::isColoniesEnabled()) {
+            return $this->sendError('Colonies module is currently inactive.', [], 404);
+        }
+
         $cities = City::where('is_active', true)->orderBy('name')->get(['id', 'name', 'state']);
         $amenityOptions = RoomOption::where('group', 'colony_amenity')->active()->orderBy('sort_order')->get(['id', 'label', 'icon']);
         $projectTypes = app(\App\Services\ColonyManagementService::class)->getProjectTypesList();
@@ -138,6 +142,7 @@ class ApiColonyOwnerController extends BaseApiController
         $data['user_id']     = $owner->id;
         $data['status']      = 'pending_verification';
         $data['is_verified'] = false;
+        $data['verification_status'] = 'pending';
 
         // Use the Colony Owner's account details as defaults.
         if (empty($data['developer_name'])) {
@@ -164,6 +169,10 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function show($id)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return $this->sendError('Colonies module is currently inactive.', [], 404);
+        }
+
         $owner = Auth::user();
         $colony = Colony::where('id', $id)
             ->where('user_id', $owner->id)
@@ -182,6 +191,10 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function update(Request $request, $id)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return $this->sendError('Colonies module is currently inactive.', [], 404);
+        }
+
         $owner = Auth::user();
         $colony = Colony::where('id', $id)->where('user_id', $owner->id)->first();
 
@@ -245,33 +258,51 @@ class ApiColonyOwnerController extends BaseApiController
 
         $data = $validator->validated();
         $wasRejected = $colony->status === 'rejected';
+        $wasVerifiedActive = $colony->status === 'active' && (bool) $colony->is_verified && $colony->verification_status === 'verified';
         $data = app(\App\Services\ColonyMediaService::class)->handleMediaUploads($request, $data, $colony);
 
-        if ($wasRejected) {
-            $data['status'] = 'pending_verification';
-            $data['is_verified'] = false;
-            $data['verification_status'] = 'pending';
-            $data['rejection_reason'] = null;
-            $data['approved_by'] = null;
-            $data['approved_at'] = null;
-            $data['verified_by'] = null;
-            $data['verified_at'] = null;
-        } elseif (isset($data['status'])) {
-            if ($colony->status === 'pending_verification') {
-                $data['status'] = 'pending_verification';
-            } elseif (!in_array($colony->status, ['active', 'draft', 'sold_out'], true)
-                || !$colony->is_verified
-                || $colony->verification_status !== 'verified') {
-                $data['status'] = $colony->status;
-            } elseif (!in_array($data['status'], ['active', 'draft', 'sold_out', 'inactive'], true)) {
-                unset($data['status']);
+        if (!empty($data['city_id'])) {
+            $cityObj = City::find($data['city_id']);
+            if ($cityObj) {
+                $data['city'] = $cityObj->name;
+                if (empty($data['state']) && !empty($cityObj->state)) {
+                    $data['state'] = $cityObj->state;
+                }
             }
         }
 
-        $colony->update($data);
-        app(\App\Services\ColonyOwnerActivityLogger::class)->record($request, 'updated', $colony);
+        $colony->fill($data);
+        $needsReverification = !$wasRejected && $wasVerifiedActive && $colony->hasCriticalChanges();
 
-        if ($wasRejected) {
+        if ($wasRejected || $needsReverification) {
+            $colony->status = 'pending_verification';
+            $colony->is_verified = false;
+            $colony->verification_status = 'pending';
+            $colony->rejection_reason = null;
+            $colony->approved_by = null;
+            $colony->approved_at = null;
+            $colony->verified_by = null;
+            $colony->verified_at = null;
+        } elseif (isset($data['status'])) {
+            if ($colony->getOriginal('status') === 'pending_verification') {
+                $colony->status = 'pending_verification';
+            } elseif (!in_array($colony->getOriginal('status'), ['active', 'draft', 'sold_out'], true)
+                || !$colony->getOriginal('is_verified')
+                || $colony->getOriginal('verification_status') !== 'verified') {
+                $colony->status = $colony->getOriginal('status');
+            } elseif (!in_array($data['status'], ['active', 'draft', 'sold_out', 'inactive'], true)) {
+                $colony->status = $colony->getOriginal('status');
+            }
+        }
+
+        $colony->save();
+        app(\App\Services\ColonyOwnerActivityLogger::class)->record(
+            $request,
+            ($wasRejected || $needsReverification) ? 'resubmitted' : 'updated',
+            $colony
+        );
+
+        if ($wasRejected || $needsReverification) {
             try {
                 \App\Services\NotificationService::notifyAdminNewColonySubmitted($colony);
             } catch (\Throwable $e) {
@@ -279,9 +310,13 @@ class ApiColonyOwnerController extends BaseApiController
             }
         }
 
-        return $this->sendSuccess(new ColonyResource($colony->fresh()), $wasRejected
+        $message = $wasRejected
             ? 'Colony corrections were resubmitted and are pending admin review.'
-            : 'Colony updated successfully.');
+            : ($needsReverification
+                ? 'Critical colony details were updated. Your colony has been sent back for admin re-verification.'
+                : 'Colony updated successfully.');
+
+        return $this->sendSuccess(new ColonyResource($colony->fresh()), $message);
     }
 
     /**
@@ -289,6 +324,10 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function destroy($id)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return $this->sendError('Colonies module is currently inactive.', [], 404);
+        }
+
         $owner = Auth::user();
         $colony = Colony::where('id', $id)->where('user_id', $owner->id)->first();
 
@@ -357,6 +396,10 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function updateLeadStatus(Request $request, $enquiryId)
     {
+        if (!Setting::isColoniesEnabled()) {
+            return $this->sendError('Colonies module is currently inactive.', [], 404);
+        }
+
         $owner = Auth::user();
 
         $enquiry = ColonyEnquiry::with('colony')->find($enquiryId);

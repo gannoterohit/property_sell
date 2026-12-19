@@ -82,6 +82,14 @@ class ColonyOwnerController extends Controller
             ->when(!auth()->user()?->isSuperAdmin(), fn ($query) => $query->whereIn('id', $visibleOwnerIds))
             ->withCount(['colonies' => fn ($query) => $query->forStaff()]);
 
+        $sort = $request->input('sort', 'latest');
+        $ownersQuery = match ($sort) {
+            'oldest' => $ownersQuery->oldest(),
+            'name' => $ownersQuery->orderBy('name'),
+            'colonies_count' => $ownersQuery->orderByDesc('colonies_count'),
+            default => $ownersQuery->latest(),
+        };
+
         $owners = $ownersQuery
             ->when($request->filled('search'), function ($query) use ($request) {
                 $term = trim((string) $request->input('search'));
@@ -94,18 +102,26 @@ class ColonyOwnerController extends Controller
             ->when($request->input('status') === 'active', fn ($query) => $query->whereNull('deleted_at')->where('is_blocked', false))
             ->when($request->input('status') === 'blocked', fn ($query) => $query->whereNull('deleted_at')->where('is_blocked', true))
             ->when($request->input('status') === 'deleted', fn ($query) => $query->whereNotNull('deleted_at'))
-            ->latest()->paginate(20)->withQueryString();
+            ->paginate(20)->withQueryString();
 
         $statsQuery = User::withTrashed()->where('role', 'colony_owner');
         if (!auth()->user()?->isSuperAdmin()) {
             $statsQuery->whereIn('id', $visibleOwnerIds);
         }
 
+        $scopedColonies = fn () => Colony::query()->forStaff();
+        $scopedColonyIds = fn () => Colony::query()->forStaff()->select('colonies.id');
+
         $stats = [
             'total' => (clone $statsQuery)->whereNull('deleted_at')->count(),
             'active' => (clone $statsQuery)->whereNull('deleted_at')->where('is_blocked', false)->count(),
             'blocked' => (clone $statsQuery)->whereNull('deleted_at')->where('is_blocked', true)->count(),
             'deleted' => (clone $statsQuery)->whereNotNull('deleted_at')->count(),
+            'colonies_total' => $scopedColonies()->count(),
+            'colonies_pending' => $scopedColonies()->where('status', 'pending_verification')->count(),
+            'colonies_approved' => $scopedColonies()->where('status', 'active')->where('is_verified', true)->where('verification_status', 'verified')->count(),
+            'colonies_rejected' => $scopedColonies()->where('status', 'rejected')->count(),
+            'enquiries_total' => \App\Models\ColonyEnquiry::whereIn('colony_id', $scopedColonyIds())->count(),
         ];
 
         return view('admin.colony-owners.index', compact('owners', 'stats'));
@@ -187,10 +203,17 @@ class ColonyOwnerController extends Controller
         $this->authorizeOwnerScope($user);
         $request->validate(['block_reason' => 'nullable|string|max:255']);
         $blocking = !$user->is_blocked;
+        $reason = $blocking ? ($request->input('block_reason') ?: 'Deactivated by administrator') : null;
         $user->update([
             'is_blocked' => $blocking,
-            'block_reason' => $blocking ? ($request->input('block_reason') ?: 'Deactivated by administrator') : null,
+            'block_reason' => $reason,
         ]);
+
+        try {
+            \App\Services\NotificationService::notifyColonyOwnerAccountStatus($user, $blocking, $reason);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return back()->with('success', $blocking ? 'Colony Owner account deactivated.' : 'Colony Owner account activated.');
     }
