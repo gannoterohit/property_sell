@@ -1,11 +1,127 @@
 @extends('layouts.admin')
 @section('title', 'Colony Owners')
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
+<link rel="stylesheet" href="{{ asset('css/admin-list.css') }}">
+@endpush
 @section('admin-content')
 <div class="space-y-5 p-5 lg:p-6">
-    <header><p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-indigo-600">Colony management</p><h1 class="mt-1 text-2xl font-extrabold text-slate-950">Colony Owners</h1><p class="mt-1 text-sm text-slate-500">Review owner accounts and their colony profiles.</p></header>
-    @if(session('success'))<div class="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{{ session('success') }}</div>@endif
-    <form class="flex flex-wrap gap-2 rounded-2xl border bg-white p-4"><input name="search" value="{{ request('search') }}" placeholder="Search name, email or phone" class="min-w-[220px] flex-1 rounded-xl border-slate-200"><select name="status" class="rounded-xl border-slate-200"><option value="">All accounts</option><option value="active" @selected(request('status')==='active')>Active</option><option value="blocked" @selected(request('status')==='blocked')>Deactivated</option></select><button class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">Filter</button></form>
-    <div class="overflow-x-auto rounded-2xl border bg-white"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Owner</th><th class="p-4">Contact</th><th class="p-4">Colonies</th><th class="p-4">Status</th><th class="p-4">Action</th></tr></thead><tbody>@forelse($owners as $owner)<tr class="border-t"><td class="p-4"><a class="font-bold text-indigo-700" href="{{ route('admin.colony-owners.show',$owner) }}">{{ $owner->name }}</a><div class="text-xs text-slate-400">Joined {{ $owner->created_at?->format('d M Y') }}</div></td><td class="p-4">{{ $owner->email }}<div class="text-xs text-slate-500">{{ $owner->phone }}</div></td><td class="p-4">{{ $owner->colonies_count }}</td><td class="p-4">{{ $owner->is_blocked ? 'Deactivated' : 'Active' }}</td><td class="p-4">@if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('users.block'))<form method="POST" action="{{ route('admin.colony-owners.toggle',$owner) }}">@csrf<button class="rounded-lg border px-3 py-1.5 text-xs font-bold">{{ $owner->is_blocked ? 'Activate' : 'Deactivate' }}</button></form>@else<span class="text-xs text-slate-400">—</span>@endif</td></tr>@empty<tr><td colspan="5" class="p-8 text-center text-slate-500">No Colony Owners found.</td></tr>@endforelse</tbody></table></div>
-    {{ $owners->links() }}
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="admin-theme-text text-[10px] font-extrabold uppercase tracking-[.2em]">Colony management</p>
+            <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Colony Owners</h1>
+            <p class="mt-1 text-sm text-slate-500">Manage owner accounts, colonies and account access.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <x-admin.data-actions dataset="colony-owners" />
+            @if(\App\Models\Setting::isColoniesEnabled())
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.create') || auth()->user()->hasAdminPermission('colonies.edit'))
+                    <a href="{{ route('admin.colony-owners.create') }}" class="admin-theme-bg inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold shadow-sm">
+                        <i class="fas fa-user-plus"></i>Add Colony Owner
+                    </a>
+                @endif
+            @else
+                <span class="inline-flex h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 text-xs font-bold text-amber-800"><i class="fas fa-circle-info"></i>Colony Module is OFF</span>
+            @endif
+        </div>
+    </header>
+
+    @include('admin.members.nav')
+
+    @if(session('success'))
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+            <i class="fas fa-circle-check mr-2"></i>{{ session('success') }}
+        </div>
+    @endif
+
+    <section class="people-kpis admin-kpis">
+        @foreach([
+            ['Total owners',$stats['total'],'fa-map-location-dot','admin-theme-text','admin-theme-soft'],
+            ['Active',$stats['active'],'fa-circle-check','text-emerald-600','bg-emerald-50'],
+            ['Deactivated',$stats['blocked'],'fa-ban','text-amber-600','bg-amber-50'],
+            ['Deleted',$stats['deleted'],'fa-trash-arrow-up','text-red-600','bg-red-50'],
+        ] as [$label,$value,$icon,$tone,$bg])
+            <div class="rounded-2xl border bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <p class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{{ $label }}</p>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl {{ $bg }} {{ $tone }}"><i class="fas {{ $icon }}"></i></span>
+                </div>
+                <p class="mt-3 text-2xl font-extrabold {{ $tone }}">{{ $value }}</p>
+            </div>
+        @endforeach
+    </section>
+
+    <form class="owner-filter rounded-2xl border bg-white p-4 shadow-sm">
+        <div class="relative">
+            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+            <input name="search" value="{{ request('search') }}" placeholder="Search name, email or phone..." class="h-11 w-full rounded-xl border-slate-200 pl-10 text-sm">
+        </div>
+        <select name="status" class="h-11 rounded-xl border-slate-200 text-sm">
+            <option value="">All accounts</option>
+            <option value="active" @selected(request('status')==='active')>Active</option>
+            <option value="blocked" @selected(request('status')==='blocked')>Deactivated</option>
+            <option value="deleted" @selected(request('status')==='deleted')>Deleted</option>
+        </select>
+        <div class="flex gap-2">
+            <button class="h-11 rounded-xl bg-slate-900 px-5 text-xs font-extrabold text-white">Apply</button>
+            <a href="{{ route('admin.colony-owners.index') }}" class="inline-flex h-11 items-center rounded-xl border px-4 text-xs font-extrabold text-slate-600">Reset</a>
+        </div>
+    </form>
+
+    <section class="overflow-hidden rounded-2xl border bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b px-5 py-4">
+            <div><h2 class="text-sm font-extrabold">Colony Owner Directory</h2><p class="text-xs text-slate-500">{{ $owners->total() }} accounts match the current filters</p></div>
+            <span class="admin-theme-soft rounded-full px-3 py-1.5 text-[10px] font-extrabold">Page {{ $owners->currentPage() }} / {{ max(1,$owners->lastPage()) }}</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="owners-table admin-table-base">
+                <thead class="bg-slate-50"><tr><th class="px-5 py-3">Owner</th><th class="px-4 py-3">Colonies</th><th class="px-4 py-3">Account</th><th class="px-4 py-3">Joined</th><th class="px-5 py-3 text-right">Actions</th></tr></thead>
+                <tbody class="divide-y">
+                @forelse($owners as $owner)
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-5 py-4 whitespace-nowrap">
+                            <div class="flex min-w-[220px] items-center gap-3">
+                                <span class="admin-theme-soft flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-extrabold">{{ strtoupper(substr($owner->name,0,1)) }}</span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-extrabold text-slate-900">{{ $owner->name }}</p>
+                                    <p class="truncate text-xs text-slate-400">#{{ $owner->id }} - {{ $owner->email }}</p>
+                                    <div class="flex items-center gap-1.5 mt-0.5"><span class="text-[10px] text-slate-400">{{ $owner->phone ?: 'No phone number' }}</span>@if($owner->phone)<x-admin.whatsapp-btn :phone="$owner->phone" :name="$owner->name" context="Colony Owner Account on ApnaNest" size="xs" />@endif</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-4"><p class="admin-theme-text text-lg font-extrabold">{{ $owner->colonies_count }}</p><p class="text-[10px] text-slate-400">colonies</p></td>
+                        <td class="px-4 py-4">
+                            @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('users.block'))
+                                <form method="POST" action="{{ route('admin.colony-owners.toggle',$owner) }}">
+                                    @csrf
+                                    <input type="hidden" name="block_reason" value="Blocked from Colony Owner directory">
+                                    <button class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-extrabold {{ $owner->is_blocked ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700' }}">
+                                        <i class="fas {{ $owner->is_blocked ? 'fa-ban' : 'fa-circle-check' }}"></i>{{ $owner->is_blocked ? 'Deactivated' : 'Active' }}
+                                    </button>
+                                </form>
+                            @else
+                                <span class="rounded-full px-3 py-1.5 text-[10px] font-extrabold {{ $owner->is_blocked ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700' }}">{{ $owner->is_blocked ? 'Deactivated' : 'Active' }}</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-4 text-xs text-slate-500">{{ $owner->created_at?->format('d M Y') }}</td>
+                        <td class="px-5 py-4">
+                            @if($owner->trashed())
+                                <span class="text-xs font-bold text-red-600">Deleted</span>
+                            @else
+                                <div class="flex justify-end gap-2">
+                                    <a href="{{ route('admin.members.index',['q'=>$owner->email,'member_id'=>$owner->id]) }}" title="Member 360" class="admin-theme-soft rounded-lg px-3 py-2 text-xs font-bold"><i class="fas fa-chart-pie"></i></a>
+                                    <x-admin.action-icon variant="view" :href="route('admin.colony-owners.show',$owner)" />
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="p-14 text-center"><i class="fas fa-users-slash text-3xl text-slate-300"></i><p class="mt-3 text-sm font-bold text-slate-600">No colony owners found</p><p class="text-xs text-slate-400">Try changing the filters.</p></td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if($owners->hasPages())<div class="border-t p-4">{{ $owners->withQueryString()->links() }}</div>@endif
+    </section>
 </div>
 @endsection

@@ -61,6 +61,8 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/broadcast/send', [\App\Http\Controllers\Admin\AdminBroadcastController::class, 'send'])->name('broadcast.send');
 
     Route::get('/colony-owners', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'index'])->name('colony-owners.index');
+    Route::get('/colony-owners/create', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'create'])->name('colony-owners.create');
+    Route::post('/colony-owners', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'store'])->name('colony-owners.store');
     Route::get('/colony-owners/{user}', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'show'])->name('colony-owners.show');
     Route::post('/colony-owners/{user}/toggle', [\App\Http\Controllers\Admin\ColonyOwnerController::class, 'toggle'])->name('colony-owners.toggle');
 
@@ -154,6 +156,8 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::post('/owners/{user}/toggle-block', [AdminController::class, 'toggleBlock'])->name('owners.toggleBlock');
     Route::post('/owners/{owner}/remind-kyc', [AdminController::class, 'remindKyc'])->name('owners.remind-kyc');
     Route::get('/brokers', [AdminBrokerController::class, 'index'])->name('brokers.index');
+    Route::get('/brokers/create', [AdminBrokerController::class, 'create'])->name('brokers.create');
+    Route::post('/brokers', [AdminBrokerController::class, 'store'])->name('brokers.store');
     Route::get('/broker-reviews', [AdminBrokerController::class, 'reviewsIndex'])->name('broker-reviews.index');
     Route::get('/brokers/{broker}', [AdminBrokerController::class, 'show'])->name('brokers.show');
     Route::post('/brokers/{broker}/approve', [AdminBrokerController::class, 'approve'])->name('brokers.approve');

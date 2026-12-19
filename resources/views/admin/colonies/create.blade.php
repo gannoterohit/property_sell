@@ -28,11 +28,52 @@
         background-color: #f1f5f9;
         color: #4f46e5;
     }
+    .colony-step-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .5rem;
+    }
+    .colony-step-button {
+        min-height: 68px;
+        border: 1px solid #e2e8f0;
+        border-radius: .875rem;
+        background: #fff;
+        color: #64748b;
+        padding: .75rem;
+        text-align: left;
+        transition: all .2s ease;
+    }
+    .colony-step-button.active {
+        border-color: #818cf8;
+        background: #eef2ff;
+        color: #3730a3;
+        box-shadow: 0 8px 22px rgba(99,102,241,.10);
+    }
+    .colony-step-button.complete {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+        color: #166534;
+    }
+    .colony-wizard-panel {
+        display: none;
+    }
+    .colony-wizard-panel.active {
+        display: block;
+    }
+    @media (max-width: 768px) {
+        .colony-step-nav {
+            display: flex;
+            overflow-x: auto;
+        }
+        .colony-step-button {
+            min-width: 150px;
+        }
+    }
 </style>
 @endpush
 
 @section('admin-content')
-<div class="space-y-6 p-5 lg:p-6 max-w-5xl mx-auto">
+<div class="w-full space-y-6 p-5 lg:p-6">
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -51,17 +92,19 @@
         </div>
     </header>
 
-    <!-- Quick Navigation Bar for large forms -->
-    <nav class="bg-white border border-slate-200/90 rounded-2xl p-2.5 shadow-2xs flex items-center gap-2 overflow-x-auto text-xs font-bold text-slate-600 hide-scrollbar sticky top-4 z-20">
-        <a href="#sec-basic" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-info-circle mr-1 text-indigo-500"></i> 1. Basic Info</a>
-        <a href="#sec-location" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-location-dot mr-1 text-rose-500"></i> 2. Location</a>
-        <a href="#sec-infrastructure" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-city mr-1 text-teal-500"></i> 3. Infrastructure</a>
-        <a href="#sec-legal" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-shield-halved mr-1 text-blue-500"></i> 4. Approvals</a>
-        <a href="#sec-pricing" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-indian-rupee-sign mr-1 text-emerald-500"></i> 5. Pricing & Scale</a>
-        <a href="#sec-cuttings" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-cubes mr-1 text-amber-500"></i> 6. Plot Cuttings</a>
-        <a href="#sec-connectivity" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-route mr-1 text-purple-500"></i> 7. Connectivity</a>
-        <a href="#sec-media" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-images mr-1 text-sky-500"></i> 8. Media & Naksha</a>
-        <a href="#sec-contact" class="quick-nav-pill px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fas fa-handshake mr-1 text-indigo-600"></i> 9. Contact Details</a>
+    <nav class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sticky top-3 z-30">
+        <div class="mb-2 flex items-center justify-between">
+            <span id="colonyStepTitle" class="text-xs font-extrabold text-slate-900">Step 1 of 5</span>
+            <span id="colonyStepPercent" class="text-[10px] font-bold text-indigo-600">20% complete</span>
+        </div>
+        <div class="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div id="colonyStepProgress" class="h-full rounded-full bg-indigo-600 transition-all" style="width:20%"></div></div>
+        <div class="colony-step-nav">
+            <button type="button" class="colony-step-button active" data-colony-step="1"><span class="block text-[10px] font-black uppercase text-indigo-600">Step 1</span><span class="mt-1 flex items-center gap-2 text-xs font-extrabold"><i class="fas fa-building"></i>Identity & Location</span></button>
+            <button type="button" class="colony-step-button" data-colony-step="2"><span class="block text-[10px] font-black uppercase">Step 2</span><span class="mt-1 flex items-center gap-2 text-xs font-extrabold"><i class="fas fa-road"></i>Infrastructure</span></button>
+            <button type="button" class="colony-step-button" data-colony-step="3"><span class="block text-[10px] font-black uppercase">Step 3</span><span class="mt-1 flex items-center gap-2 text-xs font-extrabold"><i class="fas fa-indian-rupee-sign"></i>Pricing & Units</span></button>
+            <button type="button" class="colony-step-button" data-colony-step="4"><span class="block text-[10px] font-black uppercase">Step 4</span><span class="mt-1 flex items-center gap-2 text-xs font-extrabold"><i class="fas fa-images"></i>Media & Access</span></button>
+            <button type="button" class="colony-step-button" data-colony-step="5"><span class="block text-[10px] font-black uppercase">Step 5</span><span class="mt-1 flex items-center gap-2 text-xs font-extrabold"><i class="fas fa-user-tie"></i>Overview & Owner</span></button>
+        </div>
     </nav>
 
     @if(isset($errors) && $errors->any())
@@ -79,7 +122,7 @@
         @csrf
 
         <!-- 1. Basic Information -->
-        <div class="form-section-card" id="sec-basic">
+        <div class="form-section-card colony-wizard-panel active" id="sec-basic" data-colony-panel="1">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-info-circle"></i>
@@ -152,7 +195,7 @@
         </div>
 
         <!-- 2. Location & Address -->
-        <div class="form-section-card" id="sec-location">
+        <div class="form-section-card colony-wizard-panel active" id="sec-location" data-colony-panel="1">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 text-sm">
                     <i class="fas fa-location-dot"></i>
@@ -228,7 +271,7 @@
         </div>
 
         <!-- 3. Infrastructure & Society Specs -->
-        <div class="form-section-card" id="sec-infrastructure">
+        <div class="form-section-card colony-wizard-panel" id="sec-infrastructure" data-colony-panel="2">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600 text-sm">
                     <i class="fas fa-city"></i>
@@ -307,7 +350,7 @@
         </div>
 
         <!-- 4. Legal & Government Approvals -->
-        <div class="form-section-card" id="sec-legal">
+        <div class="form-section-card colony-wizard-panel" id="sec-legal" data-colony-panel="2">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-sm">
                     <i class="fas fa-shield-halved"></i>
@@ -351,7 +394,7 @@
         </div>
 
         <!-- 5. Scale, Sizing & Pricing Overview -->
-        <div class="form-section-card" id="sec-pricing">
+        <div class="form-section-card colony-wizard-panel" id="sec-pricing" data-colony-panel="3">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 text-sm">
                     <i class="fas fa-indian-rupee-sign"></i>
@@ -411,7 +454,7 @@
         </div>
 
         <!-- 6. Dynamic Unit Configurations (Plot Sizes & Models) -->
-        <div class="form-section-card" id="sec-cuttings">
+        <div class="form-section-card colony-wizard-panel" id="sec-cuttings" data-colony-panel="3">
             <div class="form-section-header justify-between">
                 <div class="flex items-center gap-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 text-sm">
@@ -527,7 +570,7 @@
         </div>
 
         <!-- 7. Nearby Places & Connectivity (NEW Scalable Table) -->
-        <div class="form-section-card" id="sec-connectivity">
+        <div class="form-section-card colony-wizard-panel" id="sec-connectivity" data-colony-panel="4">
             <div class="form-section-header justify-between">
                 <div class="flex items-center gap-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600 text-sm">
@@ -609,7 +652,7 @@
         </div>
 
         <!-- 8. Media, Master Layout Naksha & Brochure -->
-        <div class="form-section-card" id="sec-media">
+        <div class="form-section-card colony-wizard-panel" id="sec-media" data-colony-panel="4">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600 text-sm">
                     <i class="fas fa-images"></i>
@@ -678,7 +721,7 @@
         </div>
 
         <!-- 9. Overview, Highlights & Amenities -->
-        <div class="form-section-card">
+        <div class="form-section-card colony-wizard-panel" id="sec-overview" data-colony-panel="5">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600 text-sm">
                     <i class="fas fa-tree"></i>
@@ -723,7 +766,7 @@
         </div>
 
         <!-- 10. Colony Contact Details -->
-        <div class="form-section-card" id="sec-contact">
+        <div class="form-section-card colony-wizard-panel" id="sec-contact" data-colony-panel="5">
             <div class="form-section-header">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 text-sm">
                     <i class="fas fa-handshake"></i>
@@ -735,6 +778,18 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Colony Owner Account</label>
+                    <select name="user_id" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
+                        <option value="">Assign to admin (no colony owner account)</option>
+                        @foreach($users as $user)
+                            <option value="{{ $user->id }}" {{ (string)old('user_id') === (string)$user->id ? 'selected' : '' }}>
+                                {{ $user->name }} - {{ $user->email }} {{ $user->role === 'admin' ? '(Admin)' : '(Colony Owner)' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-[10px] text-slate-400">Only existing admin or Colony Owner accounts can be assigned.</p>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Sales Contact Person</label>
                     <input type="text" name="contact_person" value="{{ old('contact_person') }}" placeholder="e.g. Sales Desk / Manager" class="w-full rounded-xl border-slate-200 text-xs font-semibold focus:border-indigo-500 focus:ring-indigo-500">
@@ -759,8 +814,14 @@
             <a href="{{ route('admin.colonies.index') }}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
                 Cancel
             </a>
-            <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl admin-theme-bg px-8 text-xs font-extrabold text-white shadow-md hover:opacity-95 transition">
-                <i class="fas fa-check"></i> Save & Publish Colony
+            <button type="button" id="colonyStepBack" class="hidden h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-extrabold text-slate-700">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="button" id="colonyStepNext" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl admin-theme-bg px-6 text-xs font-extrabold text-white shadow-md">
+                Next Step <i class="fas fa-arrow-right"></i>
+            </button>
+            <button type="submit" id="colonyStepSubmit" class="hidden h-11 items-center justify-center gap-2 rounded-xl admin-theme-bg px-8 text-xs font-extrabold text-white shadow-md hover:opacity-95 transition">
+                <i class="fas fa-check"></i> Create Colony
             </button>
         </div>
     </form>
@@ -769,6 +830,70 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Guided create-colony wizard
+    const form = document.getElementById('createColonyForm');
+    const stepButtons = Array.from(document.querySelectorAll('[data-colony-step]'));
+    const panels = Array.from(document.querySelectorAll('[data-colony-panel]'));
+    const stepBack = document.getElementById('colonyStepBack');
+    const stepNext = document.getElementById('colonyStepNext');
+    const stepSubmit = document.getElementById('colonyStepSubmit');
+    const stepTitle = document.getElementById('colonyStepTitle');
+    const stepPercent = document.getElementById('colonyStepPercent');
+    const stepProgress = document.getElementById('colonyStepProgress');
+    let colonyStep = 1;
+
+    function showColonyStep(step) {
+        colonyStep = step;
+        panels.forEach(panel => panel.classList.toggle('active', panel.dataset.colonyPanel === String(step)));
+        stepButtons.forEach(button => {
+            const buttonStep = Number(button.dataset.colonyStep);
+            button.classList.toggle('active', buttonStep === step);
+            button.classList.toggle('complete', buttonStep < step);
+        });
+        const percent = step * 20;
+        if (stepTitle) stepTitle.textContent = `Step ${step} of 5`;
+        if (stepPercent) stepPercent.textContent = `${percent}% complete`;
+        if (stepProgress) stepProgress.style.width = `${percent}%`;
+        if (stepBack) {
+            stepBack.classList.toggle('hidden', step === 1);
+            stepBack.classList.toggle('inline-flex', step !== 1);
+        }
+        if (stepNext) stepNext.classList.toggle('hidden', step === 5);
+        if (stepSubmit) {
+            stepSubmit.classList.toggle('hidden', step !== 5);
+            stepSubmit.classList.toggle('inline-flex', step === 5);
+        }
+        window.scrollTo({ top: document.querySelector('.colony-step-nav')?.getBoundingClientRect().top + window.scrollY - 20, behavior: 'smooth' });
+    }
+
+    stepButtons.forEach(button => button.addEventListener('click', () => showColonyStep(Number(button.dataset.colonyStep))));
+    stepBack?.addEventListener('click', () => showColonyStep(Math.max(1, colonyStep - 1)));
+    stepNext?.addEventListener('click', () => {
+        const currentFields = panels.filter(panel => panel.dataset.colonyPanel === String(colonyStep));
+        for (const panel of currentFields) {
+            const requiredFields = Array.from(panel.querySelectorAll('[required]'));
+            for (const field of requiredFields) {
+                if (!field.checkValidity()) {
+                    field.reportValidity();
+                    field.focus();
+                    return;
+                }
+            }
+        }
+        showColonyStep(Math.min(5, colonyStep + 1));
+    });
+
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            if (colonyStep !== 5) {
+                event.preventDefault();
+                showColonyStep(5);
+            }
+        });
+    }
+
+    showColonyStep(1);
+
     // 1. City & State Auto-sync
     const citySelect = document.getElementById('citySelect');
     const cityNameInput = document.getElementById('cityNameInput');
@@ -905,7 +1030,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 4. Live Debounced Duplicate Colony Detection
     const nameInput = document.getElementById('colony_name');
-    const citySelect = document.getElementById('citySelect');
     const duplicateBox = document.getElementById('duplicateAlertBox');
     const duplicateList = document.getElementById('duplicateList');
 

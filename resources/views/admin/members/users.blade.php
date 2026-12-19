@@ -18,9 +18,13 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <x-admin.data-actions dataset="users" />
-            <a href="{{ route('admin.users.create') }}" class="admin-theme-bg inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold shadow-sm">
-                <i class="fas fa-user-plus"></i>Add User
-            </a>
+            @if(\App\Models\Setting::isUserPanelEnabled())
+                <a href="{{ route('admin.users.create') }}" class="admin-theme-bg inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold shadow-sm">
+                    <i class="fas fa-user-plus"></i>Add User
+                </a>
+            @else
+                <span class="inline-flex h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 text-xs font-bold text-amber-800"><i class="fas fa-circle-info"></i>User Module is OFF</span>
+            @endif
         </div>
     </header>
 

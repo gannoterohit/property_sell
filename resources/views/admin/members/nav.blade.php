@@ -3,6 +3,7 @@
         ['admin.members.index','admin.members.index','fa-magnifying-glass-chart','Member 360'],
         ['admin.users','admin.users*','fa-users','Users'],
         ['admin.owners','admin.owners*','fa-user-tie','Owners'],
+        ['admin.colony-owners.index','admin.colony-owners*','fa-map-location-dot','Colony Owners'],
         ['admin.brokers.index','admin.brokers*','fa-handshake','Brokers'],
         ['admin.broker-reviews.index','admin.broker-reviews*','fa-star','Broker Reviews'],
     ] as [$routeName,$match,$icon,$label])

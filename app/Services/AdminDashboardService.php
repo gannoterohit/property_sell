@@ -89,6 +89,7 @@ class AdminDashboardService
             $data = array_merge($data, [
                 'users'        => User::where('role', 'user')->count(),
                 'owners'       => User::where('role', 'owner')->count(),
+                'colonyOwners' => User::where('role', 'colony_owner')->count(),
                 'recentUsers'  => User::where('role', 'user')->latest()->limit(5)->get(),
                 'recentOwners' => User::where('role', 'owner')->withCount('rooms')->latest()->limit(5)->get(),
             ]);

@@ -3,11 +3,23 @@
 @php
     $editing = $member->exists;
     $isOwner = $memberRole === 'owner';
-    $label = $isOwner ? 'Owner' : 'User';
-    $indexRoute = $isOwner ? route('admin.owners') : route('admin.users');
+    $isBroker = $memberRole === 'broker';
+    $isColonyOwner = $memberRole === 'colony_owner';
+    $label = match ($memberRole) {
+        'owner' => 'Owner',
+        'broker' => 'Broker',
+        'colony_owner' => 'Colony Owner',
+        default => 'User',
+    };
+    $indexRoute = match ($memberRole) {
+        'owner' => route('admin.owners'),
+        'broker' => route('admin.brokers.index'),
+        'colony_owner' => route('admin.colony-owners.index'),
+        default => route('admin.users'),
+    };
     $action = $editing
-        ? ($isOwner ? route('admin.owners.update', $member) : route('admin.users.update', $member))
-        : ($isOwner ? route('admin.owners.store') : route('admin.users.store'));
+        ? ($isOwner ? route('admin.owners.update', $member) : ($isBroker ? route('admin.brokers.store', $member) : ($isColonyOwner ? route('admin.colony-owners.store', $member) : route('admin.users.update', $member))))
+        : ($isOwner ? route('admin.owners.store') : ($isBroker ? route('admin.brokers.store') : ($isColonyOwner ? route('admin.colony-owners.store') : route('admin.users.store'))));
 @endphp
 
 @section('title', ($editing ? 'Edit ' : 'Add ') . $label)
@@ -52,6 +64,15 @@
                     <div><label class="text-xs font-bold text-slate-700">Full name *</label><input name="name" value="{{ old('name',$member->name) }}" required class="member-field mt-1.5" placeholder="Full name"></div>
                     <div><label class="text-xs font-bold text-slate-700">Phone number</label><input name="phone" value="{{ old('phone',$member->phone) }}" class="member-field mt-1.5" placeholder="+91 98765 43210"></div>
                     <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-700">Email address *</label><input type="email" name="email" value="{{ old('email',$member->email) }}" required class="member-field mt-1.5" placeholder="name@example.com"></div>
+                    @if(\App\Models\Setting::isEnabled('referral_enabled', true))
+                        <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-700">Referral code <span class="font-normal text-slate-400">(optional)</span></label><input name="referral_code" value="{{ old('referral_code') }}" class="member-field mt-1.5" maxlength="20" placeholder="Enter referrer code"></div>
+                    @endif
+                    @if($isBroker)
+                        <div><label class="text-xs font-bold text-slate-700">Agency name</label><input name="agency_name" value="{{ old('agency_name',$member->agency_name) }}" class="member-field mt-1.5" placeholder="Agency or company name"></div>
+                        <div><label class="text-xs font-bold text-slate-700">Broker license</label><input name="broker_license" value="{{ old('broker_license',$member->broker_license) }}" class="member-field mt-1.5" placeholder="License / registration number"></div>
+                        <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-700">Agency address</label><input name="agency_address" value="{{ old('agency_address',$member->agency_address) }}" class="member-field mt-1.5" placeholder="Business address"></div>
+                        <div><label class="text-xs font-bold text-slate-700">GST number</label><input name="agency_gst" value="{{ old('agency_gst',$member->agency_gst) }}" class="member-field mt-1.5" placeholder="GSTIN"></div>
+                    @endif
                 </div>
             </section>
 
@@ -81,12 +102,21 @@
         <aside class="space-y-4 lg:sticky lg:top-24">
             <section class="rounded-2xl border bg-white p-5 shadow-sm">
                 <h2 class="text-sm font-extrabold">Verification & access</h2>
-                <label class="mt-4 block text-xs font-bold text-slate-700">KYC status</label>
-                <select name="verification_status" class="member-field mt-1.5">
-                    @foreach(['pending','under_review','verified','rejected'] as $status)
-                        <option value="{{ $status }}" @selected(old('verification_status',$member->verification_status ?? ($editing ? 'pending' : 'verified')) === $status)>{{ ucfirst(str_replace('_',' ',$status)) }}</option>
-                    @endforeach
-                </select>
+                @if($isBroker)
+                    <label class="mt-4 block text-xs font-bold text-slate-700">Broker verification status</label>
+                    <select name="broker_verification_status" class="member-field mt-1.5" required>
+                        @foreach(['pending','approved','rejected','suspended'] as $status)
+                            <option value="{{ $status }}" @selected(old('broker_verification_status',$member->broker_verification_status ?? 'pending') === $status)>{{ ucfirst($status) }}</option>
+                        @endforeach
+                    </select>
+                @else
+                    <label class="mt-4 block text-xs font-bold text-slate-700">KYC status</label>
+                    <select name="verification_status" class="member-field mt-1.5">
+                        @foreach(['pending','under_review','verified','rejected'] as $status)
+                            <option value="{{ $status }}" @selected(old('verification_status',$member->verification_status ?? ($editing ? 'pending' : 'verified')) === $status)>{{ ucfirst(str_replace('_',' ',$status)) }}</option>
+                        @endforeach
+                    </select>
+                @endif
                 <div class="mt-4 space-y-3">
                     <label class="flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3">
                         <div><p class="text-xs font-extrabold">Email verified</p><p class="mt-0.5 text-[10px] text-slate-500">Allow verified account features.</p></div>

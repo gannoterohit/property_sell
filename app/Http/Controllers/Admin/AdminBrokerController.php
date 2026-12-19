@@ -9,9 +9,72 @@ use App\Models\Room;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminBrokerController extends Controller
 {
+    public function create(Request $request)
+    {
+        $admin = $request->user();
+        abort_if(!$admin->hasAdminPermission('brokers.create'), 403);
+        $this->ensureBrokerModuleEnabled();
+
+        return view('admin.members.form', ['member' => new User, 'memberRole' => 'broker']);
+    }
+
+    public function store(Request $request)
+    {
+        $admin = $request->user();
+        abort_if(!$admin->hasAdminPermission('brokers.create'), 403);
+        $this->ensureBrokerModuleEnabled();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')],
+            'agency_name' => ['nullable', 'string', 'max:255'],
+            'agency_address' => ['nullable', 'string', 'max:500'],
+            'agency_gst' => ['nullable', 'string', 'max:50'],
+            'broker_license' => ['nullable', 'string', 'max:100'],
+            'broker_verification_status' => ['required', Rule::in(['pending', 'approved', 'rejected', 'suspended'])],
+            'referral_code' => ['nullable', 'string', 'max:20'],
+            'wallet_balance' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'free_unlocks' => ['required', 'integer', 'min:0', 'max:100000'],
+            'admin_notes' => ['nullable', 'string', 'max:5000'],
+            'block_reason' => ['nullable', 'string', 'max:255'],
+            'is_blocked' => ['nullable', 'boolean'],
+            'email_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $status = $data['broker_verification_status'];
+        $referredBy = null;
+        if ($request->filled('referral_code') && Setting::isEnabled('referral_enabled', true)) {
+            $referredBy = User::where('referral_code', trim((string) $request->input('referral_code')))->value('id');
+        }
+        unset($data['email_verified'], $data['referral_code'], $data['broker_verification_status']);
+        $broker = User::create([
+            ...$data,
+            'password' => Hash::make(Str::random(64)),
+            'role' => 'broker',
+            'referred_by_id' => $referredBy,
+            'broker_verification_status' => $status,
+            'verification_status' => $status === 'approved' ? 'verified' : 'pending',
+            'is_verified' => $status === 'approved',
+            'verified_at' => $status === 'approved' ? now() : null,
+            'email_verified_at' => $request->boolean('email_verified') ? now() : null,
+            'is_blocked' => $request->boolean('is_blocked'),
+            'block_reason' => $request->boolean('is_blocked') ? ($request->input('block_reason') ?: 'Blocked by administrator') : null,
+            'is_broker_active' => $status === 'approved' && !$request->boolean('is_blocked'),
+            'broker_verified_at' => $status === 'approved' ? now() : null,
+            'broker_approved_at' => $status === 'approved' ? now() : null,
+        ]);
+
+        return redirect()->route('admin.brokers.show', $broker)
+            ->with('success', 'Broker account created successfully.');
+    }
+
     public function index(Request $request)
     {
         $admin = $request->user();

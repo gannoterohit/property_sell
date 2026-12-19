@@ -27,6 +27,7 @@ class AdminBroadcastController extends Controller
         $totalUsers  = User::where('role', 'user')->count();
         $totalOwners = User::where('role', 'owner')->count();
         $totalBrokers = User::where('role', 'broker')->count();
+        $totalColonyOwners = User::where('role', 'colony_owner')->count();
 
         // Get distinct active operational cities
         $dbCities = \App\Models\City::where('is_active', true)->pluck('name')->toArray();
@@ -34,7 +35,7 @@ class AdminBroadcastController extends Controller
         $cities = array_values(array_unique(array_filter(array_merge($dbCities, $roomCities))));
         sort($cities);
 
-        return view('admin.broadcast.index', compact('pastBroadcasts', 'totalUsers', 'totalOwners', 'totalBrokers', 'cities'));
+        return view('admin.broadcast.index', compact('pastBroadcasts', 'totalUsers', 'totalOwners', 'totalBrokers', 'totalColonyOwners', 'cities'));
     }
 
     /**
@@ -43,7 +44,7 @@ class AdminBroadcastController extends Controller
     public function send(Request $request)
     {
         $request->validate([
-            'target_audience' => 'required|in:all,user,owner,broker',
+            'target_audience' => 'required|in:all,user,owner,broker,colony_owner',
             'target_city'     => 'nullable|string|max:100',
             'channels'        => 'required|array|min:1',
             'channels.*'      => 'in:bell,firebase,email',
@@ -78,6 +79,8 @@ class AdminBroadcastController extends Controller
             $query->where('role', 'owner');
         } elseif ($request->target_audience === 'broker') {
             $query->where('role', 'broker');
+        } elseif ($request->target_audience === 'colony_owner') {
+            $query->where('role', 'colony_owner');
         } else {
             $query->where('role', '!=', 'admin');
         }
@@ -87,7 +90,8 @@ class AdminBroadcastController extends Controller
             $city = $request->target_city;
             $query->where(function ($q) use ($city) {
                 $q->whereHas('rooms', fn($rq) => $rq->where('city', $city))
-                  ->orWhereHas('cityAlerts', fn($aq) => $aq->where('city', $city));
+                  ->orWhereHas('cityAlerts', fn($aq) => $aq->where('city', $city))
+                  ->orWhereHas('colonies', fn($cq) => $cq->where('city', $city));
             });
         }
 
@@ -161,6 +165,7 @@ class AdminBroadcastController extends Controller
             'user'  => 'Renters only',
             'owner' => 'Owners only',
             'broker' => 'Brokers only',
+            'colony_owner' => 'Colony owners only',
             default => 'All Users & Owners',
         };
 

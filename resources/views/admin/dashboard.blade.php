@@ -224,7 +224,7 @@
                 </div>
             </article>
         @endif
-        @if($access['people'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Users & owners</p><p class="mt-2 text-2xl font-extrabold">{{ $users }} <small class="text-xs text-slate-400">users</small></p><p class="text-xs text-slate-500">{{ $owners }} property owners</p></article>@endif
+        @if($access['people'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Users & owners</p><p class="mt-2 text-2xl font-extrabold">{{ $users }} <small class="text-xs text-slate-400">users</small></p><p class="text-xs text-slate-500">{{ $owners }} property owners · {{ $colonyOwners ?? 0 }} colony owners</p></article>@endif
         @if($access['brokers'])<article class="rounded-2xl border bg-white p-4 shadow-sm"><p class="text-[10px] font-bold uppercase text-slate-400">Brokers</p><p class="mt-2 text-2xl font-extrabold">{{ $brokers }} <small class="text-xs text-slate-400">total</small></p><p class="text-xs text-slate-500">{{ $approvedBrokers }} approved · {{ $pendingBrokers }} pending</p></article>@endif
         @if($access['listings'] && \App\Models\Setting::isColoniesEnabled())
         @php

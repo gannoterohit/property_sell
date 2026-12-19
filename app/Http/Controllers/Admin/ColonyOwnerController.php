@@ -6,9 +6,70 @@ use App\Http\Controllers\Controller;
 use App\Models\Colony;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ColonyOwnerController extends Controller
 {
+    public function create(Request $request)
+    {
+        abort_unless(\App\Models\Setting::isColoniesEnabled(), 503);
+        abort_unless(
+            $request->user()->isSuperAdmin()
+                || $request->user()->hasAdminPermission('colonies.create')
+                || $request->user()->hasAdminPermission('colonies.edit'),
+            403
+        );
+
+        return view('admin.members.form', ['member' => new User, 'memberRole' => 'colony_owner']);
+    }
+
+    public function store(Request $request)
+    {
+        abort_unless(\App\Models\Setting::isColoniesEnabled(), 503);
+        abort_unless(
+            $request->user()->isSuperAdmin()
+                || $request->user()->hasAdminPermission('colonies.create')
+                || $request->user()->hasAdminPermission('colonies.edit'),
+            403
+        );
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')],
+            'verification_status' => ['required', Rule::in(['pending', 'under_review', 'verified', 'rejected'])],
+            'referral_code' => ['nullable', 'string', 'max:20'],
+            'wallet_balance' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'free_unlocks' => ['required', 'integer', 'min:0', 'max:100000'],
+            'admin_notes' => ['nullable', 'string', 'max:5000'],
+            'block_reason' => ['nullable', 'string', 'max:255'],
+            'is_blocked' => ['nullable', 'boolean'],
+            'email_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $verified = $data['verification_status'] === 'verified';
+        $referredBy = null;
+        if ($request->filled('referral_code') && \App\Models\Setting::isEnabled('referral_enabled', true)) {
+            $referredBy = User::where('referral_code', trim((string) $request->input('referral_code')))->value('id');
+        }
+        unset($data['email_verified'], $data['referral_code']);
+        $owner = User::create([
+            ...$data,
+            'password' => Hash::make(Str::random(64)),
+            'role' => 'colony_owner',
+            'referred_by_id' => $referredBy,
+            'is_verified' => $verified,
+            'verified_at' => $verified ? now() : null,
+            'email_verified_at' => $request->boolean('email_verified') ? now() : null,
+            'is_blocked' => $request->boolean('is_blocked'),
+            'block_reason' => $request->boolean('is_blocked') ? ($request->input('block_reason') ?: 'Blocked by administrator') : null,
+        ]);
+
+        return redirect()->route('admin.colony-owners.show', $owner)
+            ->with('success', 'Colony Owner account created successfully.');
+    }
     public function index(Request $request)
     {
         $visibleColonies = Colony::query()->forStaff();
@@ -17,7 +78,7 @@ class ColonyOwnerController extends Controller
             ->select('user_id')
             ->distinct();
 
-        $ownersQuery = User::where('role', 'colony_owner')
+        $ownersQuery = User::withTrashed()->where('role', 'colony_owner')
             ->when(!auth()->user()?->isSuperAdmin(), fn ($query) => $query->whereIn('id', $visibleOwnerIds))
             ->withCount(['colonies' => fn ($query) => $query->forStaff()]);
 
@@ -30,11 +91,24 @@ class ColonyOwnerController extends Controller
                         ->orWhere('phone', 'like', "%{$term}%");
                 });
             })
-            ->when($request->input('status') === 'active', fn ($query) => $query->where('is_blocked', false))
-            ->when($request->input('status') === 'blocked', fn ($query) => $query->where('is_blocked', true))
+            ->when($request->input('status') === 'active', fn ($query) => $query->whereNull('deleted_at')->where('is_blocked', false))
+            ->when($request->input('status') === 'blocked', fn ($query) => $query->whereNull('deleted_at')->where('is_blocked', true))
+            ->when($request->input('status') === 'deleted', fn ($query) => $query->whereNotNull('deleted_at'))
             ->latest()->paginate(20)->withQueryString();
 
-        return view('admin.colony-owners.index', compact('owners'));
+        $statsQuery = User::withTrashed()->where('role', 'colony_owner');
+        if (!auth()->user()?->isSuperAdmin()) {
+            $statsQuery->whereIn('id', $visibleOwnerIds);
+        }
+
+        $stats = [
+            'total' => (clone $statsQuery)->whereNull('deleted_at')->count(),
+            'active' => (clone $statsQuery)->whereNull('deleted_at')->where('is_blocked', false)->count(),
+            'blocked' => (clone $statsQuery)->whereNull('deleted_at')->where('is_blocked', true)->count(),
+            'deleted' => (clone $statsQuery)->whereNotNull('deleted_at')->count(),
+        ];
+
+        return view('admin.colony-owners.index', compact('owners', 'stats'));
     }
 
     public function show(User $user)

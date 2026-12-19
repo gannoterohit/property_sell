@@ -13,7 +13,7 @@
     <header>
         <p class="admin-theme-text text-[10px] font-extrabold uppercase tracking-[.2em]">People intelligence</p>
         <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Member 360 Search</h1>
-            <p class="mt-1 text-sm text-slate-500">Search any user, owner or broker and review their complete available account history.</p>
+            <p class="mt-1 text-sm text-slate-500">Search any user, owner, colony owner or broker and review their complete available account history.</p>
     </header>
 
     @include('admin.members.nav')
@@ -63,6 +63,11 @@
                 $editRoute = 'admin.owners.edit';
                 $toggleRoute = 'admin.owners.toggleBlock';
                 $destroyRoute = 'admin.owners.destroy';
+            } elseif ($member->role === 'colony_owner') {
+                $detailRoute = 'admin.colony-owners.show';
+                $editRoute = null;
+                $toggleRoute = 'admin.colony-owners.toggle';
+                $destroyRoute = null;
             } elseif ($member->role === 'broker') {
                 $detailRoute = 'admin.brokers.show';
                 $editRoute = null;
@@ -109,17 +114,38 @@
                             @elseif($member->broker_verification_status === 'suspended')
                                 <form action="{{ route('admin.brokers.activate', $member) }}" method="POST" class="admin-confirm inline" data-confirm-title="Activate broker?" data-confirm-button="Yes, activate">@csrf @method('POST')<button type="submit" class="rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"><i class="fas fa-play mr-1"></i>Activate</button></form>
                             @endif
+                        @elseif($member->role === 'colony_owner')
+                            <form method="POST" action="{{ route($toggleRoute,$member) }}">
+                                @csrf
+                                <input type="hidden" name="block_reason" value="Blocked from Member 360 by administrator">
+                                <button class="rounded-xl px-4 py-2.5 text-xs font-bold {{ $member->is_blocked ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $member->is_blocked ? 'Activate' : 'Deactivate' }}</button>
+                            </form>
+                            <a href="{{ route($detailRoute,$member) }}" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white"><i class="fas fa-map-location-dot mr-1"></i>Colony Owner Profile</a>
                         @else
                             <x-admin.action-icon variant="edit" :href="route($editRoute,$member)" />
                             <form method="POST" action="{{ route($toggleRoute,$member) }}">@csrf<input type="hidden" name="block_reason" value="Blocked from Member 360 by administrator"><button class="rounded-xl px-4 py-2.5 text-xs font-bold {{ $member->is_blocked ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $member->is_blocked ? 'Unblock' : 'Block' }}</button></form>
                         @endif
-                        <form method="POST" action="{{ route($destroyRoute,$member) }}" class="admin-confirm" data-confirm-title="Delete {{ $member->name }}?" data-confirm-text="This account can be restored later." data-confirm-button="Yes, delete account">@csrf @method('DELETE')<x-admin.action-icon variant="delete" type="submit" /></form>
+                        @if($destroyRoute)
+                            <form method="POST" action="{{ route($destroyRoute,$member) }}" class="admin-confirm" data-confirm-title="Delete {{ $member->name }}?" data-confirm-text="This account can be restored later." data-confirm-button="Yes, delete account">@csrf @method('DELETE')<x-admin.action-icon variant="delete" type="submit" /></form>
+                        @endif
                     @endif
                 </div>
             </div>
         </section>
 
         <section class="member-kpis admin-kpis">
+            @if($member->role === 'colony_owner')
+            @foreach([
+                ['Colonies',$member->colonies_count,'fa-map-location-dot','admin-theme-text'],
+                ['Payments',$member->payments_count,'fa-credit-card','text-emerald-600'],
+                ['Subscriptions',$member->subscriptions_count,'fa-id-card','text-slate-600'],
+                ['Leads',$member->enquiries_count,'fa-lock-open','admin-theme-text'],
+                ['Complaints',$member->complaints_count,'fa-shield-halved','text-amber-600'],
+                ['Referrals',$member->referrals_count,'fa-user-plus','text-pink-600'],
+            ] as [$label,$value,$icon,$tone])
+                <div class="rounded-2xl border bg-white p-4 shadow-sm"><div class="flex items-center justify-between"><p class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{{ $label }}</p><i class="fas {{ $icon }} {{ $tone }}"></i></div><p class="mt-2 text-2xl font-extrabold {{ $tone }}">{{ $value }}</p></div>
+            @endforeach
+            @else
             @foreach([
                 ['Listings',$member->rooms_count,'fa-building','admin-theme-text'],
                 ['Payments',$member->payments_count,'fa-credit-card','text-emerald-600'],
@@ -130,11 +156,21 @@
             ] as [$label,$value,$icon,$tone])
                 <div class="rounded-2xl border bg-white p-4 shadow-sm"><div class="flex items-center justify-between"><p class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{{ $label }}</p><i class="fas {{ $icon }} {{ $tone }}"></i></div><p class="mt-2 text-2xl font-extrabold {{ $tone }}">{{ $value }}</p></div>
             @endforeach
+            @endif
         </section>
 
         <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div class="overflow-hidden rounded-2xl border bg-white shadow-sm">
                 <nav class="flex gap-1 overflow-x-auto border-b bg-slate-50 p-2">
+                    @if($member->role === 'colony_owner')
+                    @foreach([
+                        'colonies'=>'Colonies','payments'=>'Payments','subscriptions'=>'Plans','enquiries'=>'Leads',
+                        'complaints'=>'Complaints','wishlists'=>'Wishlist','alerts'=>'City Alerts',
+                        'referrals'=>'Referrals','activities'=>'Admin Log'
+                    ] as $key=>$label)
+                        <button type="button" data-history-tab="{{ $key }}" class="history-tab min-w-max rounded-lg px-3 py-2 text-[11px] font-bold {{ $loop->first ? 'admin-theme-bg' : 'text-slate-600 hover:bg-white' }}">{{ $label }}</button>
+                    @endforeach
+                    @else
                     @foreach([
                         'payments'=>'Payments','listings'=>'Listings','subscriptions'=>'Plans','enquiries'=>'Unlocks',
                         'complaints'=>'Complaints','wishlists'=>'Wishlist','alerts'=>'City Alerts',
@@ -142,15 +178,25 @@
                     ] as $key=>$label)
                         <button type="button" data-history-tab="{{ $key }}" class="history-tab min-w-max rounded-lg px-3 py-2 text-[11px] font-bold {{ $loop->first ? 'admin-theme-bg' : 'text-slate-600 hover:bg-white' }}">{{ $label }}</button>
                     @endforeach
+                    @endif
                 </nav>
 
                 @php
+                    if ($member->role === 'colony_owner') {
+                    $panels = [
+                        'colonies' => $history['colonies'], 'payments' => $history['payments'], 'subscriptions' => $history['subscriptions'],
+                        'enquiries' => $history['enquiries'], 'complaints' => $history['complaints'],
+                        'wishlists' => $history['wishlists'], 'alerts' => $history['city_alerts'], 'referrals' => $history['referrals'],
+                        'activities' => $history['activities'],
+                    ];
+                    } else {
                     $panels = [
                         'payments' => $history['payments'], 'listings' => $history['rooms'], 'subscriptions' => $history['subscriptions'],
                         'enquiries' => $history['enquiries'], 'complaints' => $history['complaints'],
                         'wishlists' => $history['wishlists'], 'alerts' => $history['city_alerts'], 'referrals' => $history['referrals'],
                         'activities' => $history['activities'],
                     ];
+                    }
                 @endphp
                 @foreach($panels as $panelKey=>$records)
                     <div data-history-panel="{{ $panelKey }}" class="history-panel {{ $loop->first ? 'active' : '' }}">
@@ -160,6 +206,7 @@
                                 <div class="flex items-center justify-between gap-4 px-5 py-4">
                                     <div class="min-w-0">
                                         @switch($panelKey)
+                                            @case('colonies') <p class="truncate text-sm font-bold">{{ $record->name }}</p><p class="text-xs text-slate-400">{{ $record->city }} - {{ ucfirst(str_replace('_',' ', $record->status)) }}</p> @break
                                             @case('payments') <p class="truncate text-sm font-bold">{{ ucfirst($record->type) }} - &#8377;{{ number_format($record->amount,2) }}</p><p class="text-xs text-slate-400">{{ $record->gateway ?: 'Manual' }} - {{ $record->transaction_id ?: $record->reference_id ?: 'No reference' }}</p> @break
                                             @case('listings') <p class="truncate text-sm font-bold">{{ $record->title }}</p><p class="text-xs text-slate-400">{{ $record->city }} - &#8377;{{ number_format($record->rent) }}/month</p> @break
                                             @case('subscriptions') <p class="truncate text-sm font-bold">{{ $record->plan?->name ?? 'Deleted plan' }}</p><p class="text-xs text-slate-400">{{ $record->start_date?->format('d M Y') }} to {{ $record->end_date?->format('d M Y') }}</p> @break

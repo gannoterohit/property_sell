@@ -123,6 +123,7 @@
                         <option value="user" @selected(old('target_audience',$offer->target_audience)=='user')>Users Only</option>
                         <option value="owner" @selected(old('target_audience',$offer->target_audience)=='owner')>Owners Only</option>
                         <option value="broker" @selected(old('target_audience',$offer->target_audience)=='broker')>Brokers Only</option>
+                        <option value="colony_owner" @selected(old('target_audience',$offer->target_audience)=='colony_owner')>Colony Owners Only</option>
                     </select>
                 </div>
             </div>

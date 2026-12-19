@@ -59,7 +59,7 @@ class AdminSearchController extends Controller
 
         // 3. Users & Owners
         $users = User::query()
-            ->whereIn('role', ['user', 'owner'])
+            ->whereIn('role', ['user', 'owner', 'colony_owner'])
             ->where(function ($query) use ($q) {
                 $query->where('name', 'like', "%{$q}%")
                       ->orWhere('email', 'like', "%{$q}%")
@@ -73,8 +73,12 @@ class AdminSearchController extends Controller
             $results[] = [
                 'category' => 'Members',
                 'title' => $u->name,
-                'subtitle' => ucfirst($u->role) . ' • ' . ($u->phone ?: $u->email) . ' • KYC: ' . $u->verification_status,
-                'url' => route('admin.users.detail', $u->id),
+                'subtitle' => str_replace('_', ' ', ucfirst($u->role)) . ' • ' . ($u->phone ?: $u->email) . ' • KYC: ' . $u->verification_status,
+                'url' => match ($u->role) {
+                    'owner' => route('admin.owners.detail', $u->id),
+                    'colony_owner' => route('admin.colony-owners.show', $u->id),
+                    default => route('admin.users.detail', $u->id),
+                },
                 'icon' => 'fa-user',
             ];
         }

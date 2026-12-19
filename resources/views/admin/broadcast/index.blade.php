@@ -17,9 +17,9 @@
                 <i class="fas fa-bullhorn text-indigo-600"></i> Marketing & Engagement Center
             </p>
             <h1 class="mt-1 text-2xl font-black text-slate-900 tracking-tight">Push Broadcast Announcement</h1>
-            <p class="text-xs font-semibold text-slate-500 mt-0.5">Send targeted push notifications, offer banners, and email blasts to renters & property owners.</p>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5">Send targeted push notifications, offer banners, and email blasts to renters, owners, brokers and colony owners.</p>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <div class="rounded-2xl border bg-white px-3.5 py-2.5 shadow-sm text-center">
                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Renters</span>
                 <span class="text-base font-black text-slate-800">{{ number_format($totalUsers) }}</span>
@@ -32,9 +32,13 @@
                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Brokers</span>
                 <span class="text-base font-black text-slate-800">{{ number_format($totalBrokers) }}</span>
             </div>
+            <div class="rounded-2xl border bg-white px-3.5 py-2.5 shadow-sm text-center">
+                <span class="block text-[9px] font-bold text-slate-400 uppercase">Colony Owners</span>
+                <span class="text-base font-black text-slate-800">{{ number_format($totalColonyOwners) }}</span>
+            </div>
             <div class="rounded-2xl border bg-indigo-900 px-3.5 py-2.5 text-center text-white shadow-md">
                 <span class="block text-[9px] font-bold text-indigo-300 uppercase">Total Targetable</span>
-                <span class="text-base font-black">{{ number_format($totalUsers + $totalOwners + $totalBrokers) }}</span>
+                <span class="text-base font-black">{{ number_format($totalUsers + $totalOwners + $totalBrokers + $totalColonyOwners) }}</span>
             </div>
         </div>
     </header>
@@ -80,7 +84,7 @@
                 <!-- Target Audience -->
                 <div class="space-y-3">
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Select Target Audience &amp; City</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                         <label class="audience-card active relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
                             <input type="radio" name="target_audience" value="all" checked class="peer sr-only">
                             <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
@@ -108,6 +112,13 @@
                             <span class="badge-icon h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-handshake"></i></span>
                             <span class="text-xs font-black text-slate-800">Brokers Only</span>
                             <span class="text-[10px] font-semibold text-slate-400 mt-0.5">Broker accounts</span>
+                        </label>
+                        <label class="audience-card relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
+                            <input type="radio" name="target_audience" value="colony_owner" class="peer sr-only">
+                            <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
+                            <span class="badge-icon h-10 w-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-map-location-dot"></i></span>
+                            <span class="text-xs font-black text-slate-800">Colony Owners</span>
+                            <span class="text-[10px] font-semibold text-slate-400 mt-0.5">Colony accounts</span>
                         </label>
                     </div>
 

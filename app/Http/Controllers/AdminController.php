@@ -331,10 +331,11 @@ class AdminController extends Controller
         $cityDemand = \App\Models\Enquiry::join('rooms', 'rooms.id', '=', 'enquiries.room_id')->whereBetween('enquiries.created_at', [$from, $to])->selectRaw('rooms.city, COUNT(*) total')->groupBy('rooms.city')->orderByDesc('total')->limit(10)->get();
         $ownerGrowth = User::where('role', 'owner')->whereBetween('created_at', [$from, $to])->count();
         $brokerGrowth = User::where('role', 'broker')->whereBetween('created_at', [$from, $to])->count();
+        $colonyOwnerGrowth = User::where('role', 'colony_owner')->whereBetween('created_at', [$from, $to])->count();
         $listingGrowth = Room::whereBetween('created_at', [$from, $to])->count();
         $resolutionHours = \App\Models\Complaint::whereNotNull('closed_at')->whereBetween('closed_at', [$from, $to])->selectRaw('AVG(TIMESTAMPDIFF(HOUR, created_at, closed_at)) avg_hours')->value('avg_hours');
 
-        return view('admin.analytics.reports', compact('from', 'to', 'revenueByType', 'dailyCollections', 'failedPayments', 'totalUsers', 'unlocks', 'cityDemand', 'ownerGrowth', 'brokerGrowth', 'listingGrowth', 'resolutionHours'));
+        return view('admin.analytics.reports', compact('from', 'to', 'revenueByType', 'dailyCollections', 'failedPayments', 'totalUsers', 'unlocks', 'cityDemand', 'ownerGrowth', 'brokerGrowth', 'colonyOwnerGrowth', 'listingGrowth', 'resolutionHours'));
     }
 
 
@@ -377,7 +378,7 @@ class AdminController extends Controller
 
         if ($term !== '') {
             $matches = User::withTrashed()
-                ->whereIn('role', ['user', 'owner', 'broker'])
+                ->whereIn('role', ['user', 'owner', 'broker', 'colony_owner'])
                 ->where(function ($query) use ($term) {
                     $query->where('name', 'like', "%{$term}%")
                         ->orWhere('email', 'like', "%{$term}%")
@@ -397,12 +398,15 @@ class AdminController extends Controller
         $history = [];
         if ($request->filled('member_id')) {
             $member = User::withTrashed()
-                ->whereIn('role', ['user', 'owner', 'broker'])
-                ->withCount(['rooms', 'payments', 'subscriptions', 'enquiries', 'wishlists', 'complaints', 'cityAlerts', 'referrals'])
+                ->whereIn('role', ['user', 'owner', 'broker', 'colony_owner'])
+                ->withCount(['rooms', 'payments', 'subscriptions', 'enquiries', 'wishlists', 'complaints', 'cityAlerts', 'referrals', 'colonies'])
                 ->findOrFail($request->integer('member_id'));
 
             $history = [
                 'rooms' => Room::where('user_id', $member->id)->latest()->limit(25)->get(),
+                'colonies' => $member->role === 'colony_owner'
+                    ? \App\Models\Colony::query()->forStaff()->where('user_id', $member->id)->latest()->limit(25)->get()
+                    : collect(),
                 'payments' => \App\Models\Payment::where('user_id', $member->id)->latest()->limit(25)->get(),
                 'subscriptions' => \App\Models\Subscription::with('plan')->where('user_id', $member->id)->latest()->limit(25)->get(),
                 'enquiries' => \App\Models\Enquiry::with('room')->where('user_id', $member->id)->latest()->limit(25)->get(),
@@ -664,11 +668,13 @@ class AdminController extends Controller
 
     public function createUser()
     {
+        abort_unless(\App\Models\Setting::isUserPanelEnabled(), 503);
         return view('admin.members.form', ['member' => new User, 'memberRole' => 'user']);
     }
 
     public function storeUser(Request $request)
     {
+        abort_unless(\App\Models\Setting::isUserPanelEnabled(), 503);
         $user = $this->createMember($request, 'user');
 
         return redirect()->route('admin.users.detail', $user)->with('success', 'User account created successfully.');
@@ -771,16 +777,25 @@ class AdminController extends Controller
     private function createMember(Request $request, string $role): User
     {
         $data = $this->validateMember($request);
+        $referralCode = trim((string) $request->input('referral_code', ''));
+        $referredBy = null;
+        if ($referralCode && \App\Models\Setting::isEnabled('referral_enabled', true)) {
+            $referredBy = User::where('referral_code', $referralCode)->value('id');
+        }
         // Members authenticate with an email OTP. Keep an unusable random value only
         // because the legacy users table still requires a non-null password column.
         $data['password'] = Hash::make(Str::random(64));
         $data['role'] = $role;
+        if ($referredBy) {
+            $data['referred_by_id'] = $referredBy;
+        }
         $data['is_verified'] = $data['verification_status'] === 'verified';
         $data['verified_at'] = $data['is_verified'] ? now() : null;
         $data['email_verified_at'] = $request->boolean('email_verified') ? now() : null;
         $data['is_blocked'] = $request->boolean('is_blocked');
         $data['block_reason'] = $data['is_blocked'] ? ($data['block_reason'] ?: 'Blocked by administrator') : null;
         unset($data['email_verified']);
+        unset($data['referral_code']);
 
         return User::create($data);
     }
@@ -794,6 +809,7 @@ class AdminController extends Controller
         $data['is_blocked'] = $request->boolean('is_blocked');
         $data['block_reason'] = $data['is_blocked'] ? ($data['block_reason'] ?: 'Blocked by administrator') : null;
         unset($data['email_verified']);
+        unset($data['referral_code']);
         $member->update($data);
     }
 
@@ -803,6 +819,7 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($member?->id)],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($member?->id)],
+            'referral_code' => ['nullable', 'string', 'max:20'],
             'verification_status' => ['required', Rule::in(['pending', 'under_review', 'verified', 'rejected'])],
             'wallet_balance' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'free_unlocks' => ['required', 'integer', 'min:0', 'max:100000'],
