@@ -31,7 +31,7 @@ Route::get('/sitemap', [SitemapController::class, 'html'])->name('seo.html-sitem
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/cookie-policy', [\App\Http\Controllers\CookieConsentController::class, 'policy'])->name('cookie-policy');
-Route::redirect('/page/cookie-policy', '/cookie-policy', 301);
+Route::get('/page/cookie-policy', fn () => redirect()->route('cookie-policy', [], 301));
 Route::post('/cookie-consent', [\App\Http\Controllers\CookieConsentController::class, 'store'])
     ->middleware('throttle:30,1')
     ->name('cookie-consent.store');
