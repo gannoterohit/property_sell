@@ -38,7 +38,7 @@
     
     <!-- Compact Desktop Navigation -->
     <!-- Desktop Navigation (Redesigned) -->
-    <nav id="main-desktop-nav" class="hidden lg:block bg-white border-b border-slate-100 shadow-sm fixed top-0 left-0 right-0 z-[999] w-full">
+    <nav id="main-desktop-nav" class="hidden lg:block fixed top-0 left-0 right-0 z-[999] w-full {{ request()->routeIs('home') ? 'apna-nav-transparent' : 'bg-white border-b border-slate-100' }}">
         <div class="desktop-navbar-inner">
             <div class="desktop-navbar-row">
                 <!-- Logo -->
@@ -312,6 +312,17 @@
             </div>
         </div>
     </nav>
+    @if(request()->routeIs('home'))
+    <script>
+    (function () {
+        const nav = document.getElementById('main-desktop-nav');
+        if (!nav) return;
+        const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+    </script>
+    @endif
 
     @once
     @push('scripts')

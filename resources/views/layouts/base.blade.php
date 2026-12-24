@@ -48,22 +48,18 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
     
     <style>
+        {!! \App\Models\Setting::themeCssVariables() !!}
         :root {
-            --primary: {{ \App\Models\Setting::get('primary_color', '#4F46E5') }};
-            --primary-dark: {{ \App\Models\Setting::get('primary_color', '#4F46E5') }};
-            --accent: #F59E0B;
-            --secondary: {{ \App\Models\Setting::get('secondary_color', '#10B981') }};
-            --danger: #EF4444;
-            --primary-rgb: {{ implode(',', sscanf(ltrim(\App\Models\Setting::get('primary_color', '#4F46E5'), '#'), '%02x%02x%02x')) }};
-            --secondary-rgb: {{ implode(',', sscanf(ltrim(\App\Models\Setting::get('secondary_color', '#10B981'), '#'), '%02x%02x%02x')) }};
-            --gray-light: #F8FAFC;
-            --bg-premium: #F8FAFC;
-            --text-main: #1E293B;
-            --text-dark: #0F172A;
-            --border: #E2E8F0;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --danger: #C74747;
+            --warning: #D69A32;
+            --gray-light: var(--bg-primary);
+            --bg-premium: var(--bg-primary);
+            --text-main: var(--text-primary);
+            --text-dark: var(--dark-primary);
+            --border: var(--border-subtle);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            --radius: 12px;
+            --radius: 0px;
         }
     </style>
 
@@ -133,6 +129,7 @@
 
 
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/apnanest-design-system.css') }}?v={{ filemtime(public_path('css/apnanest-design-system.css')) }}">
 </head>
 <body class="bg-gray-50 flex flex-col min-h-screen mobile-app-view {{ request()->routeIs('admin.*') ? 'admin-page' : '' }} {{ request()->routeIs('rooms.index', 'rooms.buy', 'rooms.rent') ? 'rooms-listing-page' : '' }}">
     <div id="page-scroll-progress" class="page-scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>

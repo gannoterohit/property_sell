@@ -69,8 +69,7 @@
     }
 @endphp
 <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT) !!}</script>
-<link rel="preload" href="{{ asset('css/room-show.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="{{ asset('css/room-show.css') }}"></noscript>
+<link rel="stylesheet" href="{{ asset('css/room-show.css') }}?v={{ filemtime(public_path('css/room-show.css')) }}">
 @endpush
 
 @section('content')

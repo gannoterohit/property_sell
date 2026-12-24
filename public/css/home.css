@@ -132,3 +132,807 @@
         border-radius: 18px;
     }
 }
+
+
+/* ==========================================================================
+   ApnaNest Editorial Real-Estate Theme (Housing / Airbnb / NoBroker Style)
+   Pure CSS — works dynamically for Rent-only, Rent+Sell, and All Modules
+   ========================================================================== */
+.apna-section {
+    padding: 56px 0;
+    position: relative;
+}
+.apna-section-light {
+    background: #ffffff;
+}
+.apna-section-soft {
+    background: #f8fafc;
+    border-top: 1px solid #eef2f6;
+    border-bottom: 1px solid #eef2f6;
+}
+.apna-section-dark {
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.apna-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+.apna-heading {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.apna-subheading {
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    color: #64748b;
+    font-weight: 450;
+}
+.apna-link-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+.apna-link-more:hover {
+    border-color: var(--primary, #f97316);
+    color: var(--primary, #f97316);
+    transform: translateY(-1px);
+}
+
+/* Segmented Tabs (shown when Rent + Sell are both ON) */
+.apna-seg-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #e2e8f0;
+}
+.apna-seg-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.apna-seg-tab span {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+}
+.apna-seg-tab.is-active {
+    background: #0f172a;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+}
+.apna-seg-tab.is-active span {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+/* Full-Bleed Overlay Category Photo Tiles */
+.apna-cat-grid {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+}
+.apna-cat-grid-1 { grid-template-columns: minmax(0, 1fr); }
+.apna-cat-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.apna-cat-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.apna-cat-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.apna-cat-tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    overflow: hidden;
+    text-decoration: none;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+.apna-cat-grid-2 .apna-cat-tile { aspect-ratio: 21 / 9; }
+.apna-cat-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px -10px rgba(15, 23, 42, 0.28);
+}
+.apna-cat-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1 !important;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.apna-cat-tile:hover img {
+    transform: scale(1.06);
+}
+.apna-cat-fallback-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    color: rgba(255, 255, 255, 0.28);
+}
+.apna-cat-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.18) 45%, rgba(15, 23, 42, 0.82) 100%);
+    z-index: 1;
+}
+.apna-cat-content {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 18px 20px;
+    z-index: 2;
+    color: #fff;
+}
+.apna-cat-count {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 4px;
+}
+.apna-cat-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.apna-cat-title-row h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+}
+.apna-cat-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #fff;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.apna-cat-tile:hover .apna-cat-arrow {
+    background: var(--primary, #f97316);
+    transform: translateX(3px);
+}
+
+/* True Real-Estate Property Listing Cards (Airbnb / Housing Style) */
+.apna-prop-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+.apna-prop-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    background: transparent;
+    transition: transform 0.25s ease;
+}
+.apna-prop-card:hover {
+    transform: translateY(-3px);
+}
+.apna-prop-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #e2e8f0;
+    margin-bottom: 12px;
+}
+.apna-prop-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1 !important;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.apna-prop-card:hover .apna-prop-media img {
+    transform: scale(1.05);
+}
+.apna-prop-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    z-index: 2;
+}
+.apna-badge-verified,
+.apna-badge-type,
+.apna-badge-sale {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+}
+.apna-badge-verified {
+    background: #059669;
+    color: #fff;
+}
+.apna-badge-sale {
+    background: #7c3aed;
+    color: #fff;
+}
+.apna-badge-type {
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+}
+
+.apna-prop-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 2px;
+}
+.apna-prop-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.apna-prop-price {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+.apna-prop-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #059669;
+    background: #ecfdf5;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.apna-prop-title {
+    margin: 2px 0 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.apna-prop-card:hover .apna-prop-title {
+    color: var(--primary, #f97316);
+}
+.apna-prop-loc {
+    margin: 0;
+    font-size: 12.5px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.apna-prop-loc i {
+    color: var(--primary, #f97316);
+    font-size: 11px;
+}
+.apna-prop-specs {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+}
+.apna-prop-specs span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.apna-prop-specs i {
+    color: #94a3b8;
+    font-size: 11px;
+}
+.apna-empty {
+    grid-column: 1 / -1;
+    padding: 48px 20px;
+    text-align: center;
+    color: #64748b;
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+}
+.apna-empty i {
+    font-size: 28px;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+}
+
+/* Wrapping Airy Locality Pills (No Orphan Blank Grid Slots) */
+.apna-locality-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.apna-locality-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    text-decoration: none;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+.apna-locality-pill i {
+    color: var(--primary, #f97316);
+    font-size: 13px;
+}
+.apna-locality-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 800;
+    transition: all 0.2s ease;
+}
+.apna-locality-pill:hover {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.45);
+}
+.apna-locality-pill:hover .apna-locality-badge {
+    background: var(--primary, #f97316);
+    color: #fff;
+}
+
+/* High-Contrast Dark Trust Band */
+.apna-dark-head {
+    max-width: 640px;
+    margin-bottom: 32px;
+}
+.apna-dark-head h2 {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.025em;
+}
+.apna-dark-head p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    color: #94a3b8;
+}
+.apna-dark-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+.apna-dark-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.apna-dark-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(249, 115, 22, 0.16);
+    color: #fb923c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+.apna-dark-item h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+}
+.apna-dark-item p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #94a3b8;
+}
+
+/* Softer Hero Trust Strip (No Heavy Boxy Cards) */
+.market-home .hero-trust-strip .trust-strip-item {
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+    border-color: #eef2f6 !important;
+    padding: 12px 16px !important;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1100px) {
+    .apna-prop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .apna-dark-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+    .apna-cat-grid-4,
+    .apna-cat-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .apna-prop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .apna-section { padding: 40px 0; }
+}
+@media (max-width: 599px) {
+    .apna-cat-grid-4,
+    .apna-cat-grid-3,
+    .apna-cat-grid-2,
+    .apna-prop-grid,
+    .apna-dark-grid { grid-template-columns: minmax(0, 1fr); }
+    .apna-cat-grid-2 .apna-cat-tile { aspect-ratio: 16 / 10; }
+    .apna-section { padding: 32px 0; }
+    .apna-section-head { margin-bottom: 20px; }
+}
+
+
+/* Budget Cards */
+.apna-budget-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+.apna-budget-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 20px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.22s ease;
+}
+.apna-budget-card:hover {
+    border-color: #0f172a;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.16);
+}
+.apna-budget-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.apna-budget-info {
+    flex: 1;
+    min-width: 0;
+}
+.apna-budget-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+.apna-budget-range {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 2px;
+}
+.apna-budget-info small {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+}
+.apna-budget-arrow {
+    color: #94a3b8;
+    font-size: 13px;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.apna-budget-card:hover .apna-budget-arrow {
+    transform: translateX(3px);
+    color: var(--primary, #f97316);
+}
+
+/* 3-Step How It Works */
+.apna-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+.apna-step-card {
+    padding: 32px 28px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    position: relative;
+}
+.apna-step-num {
+    display: inline-block;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--primary, #f97316);
+    line-height: 1;
+    margin-bottom: 14px;
+}
+.apna-step-card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+}
+.apna-step-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #64748b;
+}
+
+/* Editorial FAQ + Guides */
+.apna-editorial-split {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 40px;
+    align-items: start;
+}
+.apna-editorial-split.is-single {
+    grid-template-columns: minmax(0, 860px);
+    justify-content: center;
+}
+.apna-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.apna-faq-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+.apna-faq-item[open] {
+    border-color: var(--primary, #f97316);
+}
+.apna-faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    list-style: none;
+}
+.apna-faq-item summary::-webkit-details-marker { display: none; }
+.apna-faq-item summary i {
+    color: var(--primary, #f97316);
+    font-size: 13px;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+.apna-faq-item[open] summary i { transform: rotate(45deg); }
+.apna-faq-item p {
+    margin: 0;
+    padding: 0 20px 18px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #475569;
+}
+
+.apna-blog-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.apna-blog-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.apna-blog-row:hover {
+    border-color: var(--primary, #f97316);
+    transform: translateY(-2px);
+}
+.apna-blog-row img {
+    width: 84px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.apna-blog-row h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+}
+.apna-blog-row small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Final CTA Banner */
+.apna-section-cta {
+    padding: 16px 0 68px;
+    background: #fff;
+}
+.apna-cta-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 40px 44px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);
+    color: #fff;
+    flex-wrap: wrap;
+}
+.apna-cta-box h2 {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #fff;
+}
+.apna-cta-box p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    color: #cbd5e1;
+    max-width: 560px;
+}
+.apna-cta-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.apna-cta-primary,
+.apna-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+.apna-cta-primary {
+    background: var(--primary, #f97316);
+    color: #fff;
+    box-shadow: 0 10px 24px -8px rgba(249, 115, 22, 0.55);
+}
+.apna-cta-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+}
+.apna-cta-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.apna-cta-secondary:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 1024px) {
+    .apna-budget-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .apna-editorial-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+    .apna-steps-grid { grid-template-columns: minmax(0, 1fr); }
+    .apna-cta-box { padding: 28px 24px; }
+}
+@media (max-width: 560px) {
+    .apna-budget-grid { grid-template-columns: minmax(0, 1fr); }
+    .apna-cta-primary, .apna-cta-secondary { width: 100%; justify-content: center; }
+}
+
+
+/* Hero: Remove heavy dark overlay so real image shines clearly */
+.market-home .market-hero-overlay {
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.36) 0%, rgba(15, 23, 42, 0.14) 48%, rgba(15, 23, 42, 0.02) 100%) !important;
+}
+.market-home .market-hero-slide:after {
+    background: none !important;
+}
+.market-home .market-hero-box {
+    box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.28) !important;
+}
+.market-home .hero-main-title {
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+}
+.market-home .hero-city-highlight {
+    color: #fdba74 !important;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+}
+.market-home .hero-subtext {
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72), 0 1px 2px rgba(0, 0, 0, 0.55) !important;
+}
+.market-home .hero-chip {
+    background: rgba(15, 23, 42, 0.55) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+}
+.market-home .quick-chip-label {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75) !important;
+}

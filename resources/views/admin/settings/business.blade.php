@@ -420,25 +420,147 @@
                              </div>
                          </div>
 
+                         @php
+                             $activeThemePalette = \App\Models\Setting::themePalette();
+                             $themePresets = \App\Models\Setting::THEME_PRESETS;
+                             $themeTokenMeta = \App\Models\Setting::THEME_TOKEN_MAP;
+                         @endphp
                          <div data-appearance-subpanel="colors" class="space-y-6" hidden>
-                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                             <div class="p-4 border border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
                                  <div>
-                                     <label class="block text-sm font-semibold text-gray-700 mb-2">Primary Color</label>
-                                     <div class="flex items-center gap-3">
-                                          <input type="color" id="primary_color" value="{{ \App\Models\Setting::get('primary_color', '#4F46E5') }}" class="h-12 w-16 rounded-lg cursor-pointer border border-gray-200 p-1">
-                                          <input type="text" name="primary_color" value="{{ \App\Models\Setting::get('primary_color', '#4F46E5') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0  transition-colors bg-gray-50 focus:bg-white sm:text-sm font-mono" placeholder="#4F46E5" id="primary_color_text">
-                                     </div>
-                                     <p class="mt-1 text-xs text-gray-500">Main brand color for headers, buttons, links</p>
+                                     <h4 class="text-sm font-bold text-gray-900">Theme Presets &amp; Quick Switch</h4>
+                                     <p class="text-xs text-gray-500">Pick a preset to load into the pickers below, preview live, then click Save Settings.</p>
                                  </div>
-                                 <div>
-                                     <label class="block text-sm font-semibold text-gray-700 mb-2">Secondary Color</label>
-                                     <div class="flex items-center gap-3">
-                                          <input type="color" id="secondary_color" value="{{ \App\Models\Setting::get('secondary_color', '#10B981') }}" class="h-12 w-16 rounded-lg cursor-pointer border border-gray-200 p-1">
-                                          <input type="text" name="secondary_color" value="{{ \App\Models\Setting::get('secondary_color', '#10B981') }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0  transition-colors bg-gray-50 focus:bg-white sm:text-sm font-mono" placeholder="#10B981" id="secondary_color_text">
+                                 <div class="flex flex-wrap gap-2">
+                                     @foreach($themePresets as $presetKey => $preset)
+                                         <button type="button" onclick="applyThemePreset('{{ $presetKey }}')" class="px-3 py-2 text-xs font-bold border border-gray-300 bg-white text-gray-800 hover:border-gray-900 transition flex items-center gap-2">
+                                             <span class="inline-flex">
+                                                 <span style="background: {{ $preset['colors']['primary_color'] }};" class="w-3 h-3 inline-block"></span>
+                                                 <span style="background: {{ $preset['colors']['secondary_color'] }};" class="w-3 h-3 inline-block"></span>
+                                                 <span style="background: {{ $preset['colors']['theme_bg_primary'] }};" class="w-3 h-3 inline-block border border-gray-300"></span>
+                                             </span>
+                                             {{ $preset['label'] }}
+                                         </button>
+                                     @endforeach
+                                     <button type="button" onclick="applyThemePreset('default_luxury_gold')" class="px-3 py-2 text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+                                         <i class="fas fa-rotate-left mr-1"></i> Reset Default
+                                     </button>
+                                 </div>
+                             </div>
+
+                             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                 @foreach($themeTokenMeta as $tokenKey => $meta)
+                                 <div class="p-4 border border-gray-200 bg-white">
+                                     <label class="block text-sm font-bold text-gray-800 mb-1">{{ $meta['label'] }}</label>
+                                     <p class="text-[11px] text-gray-500 mb-3">{{ $meta['hint'] }}</p>
+                                     <div class="flex items-center gap-2">
+                                         <input type="color" id="{{ $tokenKey }}" value="{{ $activeThemePalette[$tokenKey] }}" data-theme-token="{{ $tokenKey }}" class="h-11 w-14 cursor-pointer border border-gray-200 p-0.5 bg-white">
+                                         <input type="text" name="{{ $tokenKey }}" id="{{ $tokenKey }}_text" value="{{ $activeThemePalette[$tokenKey] }}" data-theme-token-text="{{ $tokenKey }}" class="block w-full px-3 py-2.5 border border-gray-200 bg-gray-50 focus:bg-white text-xs font-mono uppercase" placeholder="{{ \App\Models\Setting::THEME_DEFAULTS[$tokenKey] }}">
                                      </div>
-                              <p class="mt-1 text-xs text-gray-500">Accent color for success states, highlights</p>
-                                  </div>
-                              </div>
+                                 </div>
+                                 @endforeach
+                             </div>
+                             <p class="text-xs text-gray-500"><i class="fas fa-wand-magic-sparkles mr-1"></i> Hover shades, dark cards, muted text, and subtle borders are auto-generated harmoniously from these 3 colors across the entire website.</p>
+
+                             {{-- Live Mini Preview --}}
+                             <div class="border border-gray-200 overflow-hidden">
+                                 <div class="px-4 py-2 bg-gray-100 border-b border-gray-200 text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                     Live Theme Preview (updates before saving)
+                                 </div>
+                                 <div id="themeLivePreview" class="p-5 space-y-4" style="background: {{ $activeThemePalette['theme_bg_primary'] }}; color: {{ $activeThemePalette['primary_color'] }};">
+                                     <div id="pvNavbar" class="flex items-center justify-between px-4 py-3 border border-gray-200 bg-white">
+                                         <strong id="pvBrand" class="text-sm font-black" style="color: {{ $activeThemePalette['primary_color'] }};">ApnaNest</strong>
+                                         <div class="flex items-center gap-3 text-xs font-semibold">
+                                             <span id="pvNavLink" style="color: {{ $activeThemePalette['primary_color'] }};">Rent</span>
+                                             <span id="pvNavActive" style="color: {{ $activeThemePalette['secondary_color'] }};">Featured</span>
+                                             <span id="pvBtn" class="px-3 py-1.5 text-xs font-bold" style="background: {{ $activeThemePalette['secondary_color'] }}; color: {{ $activeThemePalette['primary_color'] }};">Explore</span>
+                                         </div>
+                                     </div>
+                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                         <div id="pvCard" class="p-4 border border-gray-200 bg-white">
+                                             <div class="flex items-center justify-between mb-2">
+                                                 <span class="px-2 py-0.5 text-[11px] font-bold" style="background: #EBF5EF; color: #2F6F4E;">Verified</span>
+                                                 <span id="pvPrice" class="text-sm font-extrabold" style="color: {{ $activeThemePalette['secondary_color'] }};">₹13,500/mo</span>
+                                             </div>
+                                             <div id="pvTitle" class="text-sm font-bold" style="color: {{ $activeThemePalette['primary_color'] }};">1BHK Luxury Flat · Arera Colony</div>
+                                             <div id="pvSub" class="text-xs mt-1 text-gray-500">Fully Furnished · 580 sq ft · Family</div>
+                                         </div>
+                                         <div id="pvDarkBanner" class="p-4 flex flex-col justify-between" style="background: {{ $activeThemePalette['primary_color'] }}; color: {{ $activeThemePalette['theme_bg_primary'] }};">
+                                             <div>
+                                                 <div class="text-sm font-bold">Ready to find your next home?</div>
+                                                 <div class="text-xs opacity-80 mt-1">Hero, trust band &amp; footer automatically match.</div>
+                                             </div>
+                                             <div class="mt-3 flex gap-2">
+                                                 <span id="pvDarkBtn" class="px-3 py-1.5 text-xs font-bold" style="background: {{ $activeThemePalette['secondary_color'] }}; color: {{ $activeThemePalette['primary_color'] }};">Explore Rentals</span>
+                                                 <span id="pvDarkCard" class="px-3 py-1.5 text-xs font-semibold" style="background: rgba(255,255,255,0.1); color: {{ $activeThemePalette['theme_bg_primary'] }};">Contact Us</span>
+                                             </div>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+
+                             <script>
+                             (function () {
+                                 const presets = @json($themePresets);
+                                 const tokenKeys = Object.keys(@json($themeTokenMeta));
+
+                                 function val(k) {
+                                     const el = document.getElementById(k + '_text');
+                                     return el ? el.value.trim() : '';
+                                 }
+
+                                 function updatePreview() {
+                                     const pv = document.getElementById('themeLivePreview');
+                                     if (!pv) return;
+                                     const dark = val('primary_color');
+                                     const accent = val('secondary_color');
+                                     const bg = val('theme_bg_primary');
+
+                                     pv.style.background = bg;
+                                     pv.style.color = dark;
+                                     document.getElementById('pvBrand').style.color = dark;
+                                     document.getElementById('pvNavLink').style.color = dark;
+                                     document.getElementById('pvNavActive').style.color = accent;
+                                     document.getElementById('pvBtn').style.background = accent;
+                                     document.getElementById('pvBtn').style.color = dark;
+                                     document.getElementById('pvPrice').style.color = accent;
+                                     document.getElementById('pvTitle').style.color = dark;
+                                     document.getElementById('pvDarkBanner').style.background = dark;
+                                     document.getElementById('pvDarkBanner').style.color = bg;
+                                     document.getElementById('pvDarkBtn').style.background = accent;
+                                     document.getElementById('pvDarkBtn').style.color = dark;
+                                     document.getElementById('pvDarkCard').style.color = bg;
+                                 }
+
+                                 tokenKeys.forEach(function (k) {
+                                     const picker = document.getElementById(k);
+                                     const text = document.getElementById(k + '_text');
+                                     if (!picker || !text) return;
+                                     picker.addEventListener('input', function () {
+                                         text.value = picker.value.toUpperCase();
+                                         updatePreview();
+                                     });
+                                     text.addEventListener('input', function () {
+                                         if (/^#[0-9A-Fa-f]{6}$/.test(text.value.trim())) {
+                                             picker.value = text.value.trim();
+                                             updatePreview();
+                                         }
+                                     });
+                                 });
+
+                                 window.applyThemePreset = function (key) {
+                                     const p = presets[key];
+                                     if (!p || !p.colors) return;
+                                     Object.entries(p.colors).forEach(function ([k, v]) {
+                                         const picker = document.getElementById(k);
+                                         const text = document.getElementById(k + '_text');
+                                         if (picker) picker.value = v;
+                                         if (text) text.value = v.toUpperCase();
+                                     });
+                                     updatePreview();
+                                 };
+                             })();
+                             </script>
 
                               <div class="mt-6 p-5 rounded-xl border border-amber-200 bg-amber-50/60">
                                   <div class="flex items-center gap-2 mb-3">

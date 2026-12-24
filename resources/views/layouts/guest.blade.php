@@ -31,13 +31,9 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="stylesheet" href="{{ asset('css/apnanest-design-system.css') }}?v={{ filemtime(public_path('css/apnanest-design-system.css')) }}">
         <style>
-            :root {
-                --primary: {{ \App\Models\Setting::get('primary_color', '#4F46E5') }};
-                --secondary: {{ \App\Models\Setting::get('secondary_color', '#10B981') }};
-                --primary-rgb: {{ implode(',', sscanf(ltrim(\App\Models\Setting::get('primary_color', '#4F46E5'), '#'), '%02x%02x%02x')) }};
-                --secondary-rgb: {{ implode(',', sscanf(ltrim(\App\Models\Setting::get('secondary_color', '#10B981'), '#'), '%02x%02x%02x')) }};
-            }
+            {!! \App\Models\Setting::themeCssVariables() !!}
             .guest-auth-shell {
                 background: linear-gradient(135deg, #f8fafc 0%, rgba(var(--primary-rgb), .08) 52%, rgba(var(--secondary-rgb), .08) 100%);
             }

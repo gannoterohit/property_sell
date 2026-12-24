@@ -340,7 +340,7 @@ class LandingPageController extends Controller
                 ->where(function($q) {
                     $q->where('purpose', 'rent')->orWhere('rent', '>', 0);
                 })
-                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory'])
+                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
                 ->take(4)
@@ -353,7 +353,7 @@ class LandingPageController extends Controller
                 ->where(function($q) {
                     $q->where('purpose', 'sell')->orWhere('price', '>', 0);
                 })
-                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory'])
+                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
                 ->take(4)

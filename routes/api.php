@@ -35,3 +35,33 @@ Route::prefix('v1')->group(function () {
          ->name('api.webhook.razorpay');
 
 });
+
+// Dynamic Active Theme API (powered by Appearance Settings)
+Route::get('/theme/active', function () {
+    return response()->json([
+        'success' => true,
+        'colors' => \App\Models\Setting::themePalette(),
+        'presets' => \App\Models\Setting::THEME_PRESETS,
+    ]);
+})->name('api.theme.active');
+
+Route::middleware(['auth:sanctum', 'role:admin', 'admin.permission'])
+    ->put('/admin/theme', function (\Illuminate\Http\Request $request) {
+        $rules = [];
+        foreach (array_keys(\App\Models\Setting::THEME_DEFAULTS) as $key) {
+            $rules[$key] = ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'];
+        }
+        $data = $request->validate($rules);
+        foreach ($data as $key => $hex) {
+            if ($hex !== null) {
+                \App\Models\Setting::set($key, strtoupper($hex), 'Updated theme color via API');
+            }
+        }
+        \App\Models\Setting::clearCache();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Theme updated successfully.',
+            'colors' => \App\Models\Setting::themePalette(),
+        ]);
+    })->name('api.admin.theme.update');

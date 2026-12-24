@@ -1,0 +1,537 @@
+/* ==========================================================================
+   ApnaNest Dynamic Global Design System (Clean, Deduplicated Single Source)
+   100% driven by Admin Appearance 3-color master palette injected in <head>:
+     --dark-primary  (primary_color)
+     --accent-gold   (secondary_color)
+     --bg-primary    (theme_bg_primary)
+   All companion shades are auto-computed server-side in Setting.php.
+   ========================================================================== */
+
+:root {
+    --bg-primary: #FAF9F6;
+    --surface-secondary: #FFFFFF;
+    --dark-primary: #14181F;
+    --dark-secondary: #1E242D;
+    --accent-gold: #C8A45D;
+    --accent-gold-hover: #B5914B;
+    --text-primary: #14181F;
+    --text-secondary: #5A626E;
+    --text-on-dark: #FAF9F6;
+    --border-subtle: #E6E2D8;
+    --status-verified-text: #2F6F4E;
+    --status-verified-bg: #EBF5EF;
+    --apna-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Global Base & Sharp Architectural Corners ────────────────────────── */
+html, body {
+    font-family: var(--apna-font);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+body *:not(.fa-spinner):not(.animate-spin):not(.toggle-knob):not(.toggle-track):not(.rounded-full-keep) {
+    border-radius: 0px !important;
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+.apna-btn-primary, .apna-cta-primary, .search-submit-btn,
+.market-room-contact, .owner-btn-primary, .localities-btn, .admin-theme-bg {
+    background: var(--accent-gold) !important;
+    background-image: none !important;
+    color: var(--dark-primary) !important;
+    border: 1px solid var(--accent-gold) !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+.apna-btn-primary:hover, .apna-cta-primary:hover, .search-submit-btn:hover,
+.market-room-contact:hover, .owner-btn-primary:hover, .localities-btn:hover, .admin-theme-bg:hover {
+    background: var(--accent-gold-hover) !important;
+    border-color: var(--accent-gold-hover) !important;
+}
+.apna-btn-dark {
+    background: var(--dark-primary) !important;
+    color: var(--text-on-dark) !important;
+    border: 1px solid var(--dark-primary) !important;
+    font-weight: 700 !important;
+}
+.apna-btn-dark:hover { background: var(--dark-secondary) !important; }
+.apna-btn-outline, .apna-link-more {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-subtle) !important;
+    font-weight: 700 !important;
+}
+.apna-btn-outline:hover, .apna-link-more:hover {
+    background: var(--dark-primary) !important;
+    color: var(--text-on-dark) !important;
+    border-color: var(--dark-primary) !important;
+}
+
+/* ── Forms & Inputs ───────────────────────────────────────────────────── */
+input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+input[type="password"], input[type="url"], input[type="date"], input[type="datetime-local"],
+input[type="search"], select, textarea {
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+    background-color: var(--surface-secondary);
+}
+input:focus, select:focus, textarea:focus {
+    border-color: var(--accent-gold) !important;
+    box-shadow: 0 0 0 1px var(--accent-gold) !important;
+}
+
+/* ── Header & Transparent Glass Navbar (Homepage Top -> Solid on Scroll) ─ */
+#main-desktop-nav {
+    background: var(--surface-secondary) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    box-shadow: none !important;
+    transition: background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+}
+#main-desktop-nav .desktop-navbar-center,
+#main-desktop-nav .desktop-navbar-menu {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    gap: 26px !important;
+}
+#main-desktop-nav .desktop-navbar-menu .nav-tab {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    box-shadow: none !important;
+    padding: 8px 2px !important;
+    font-size: 13.5px !important;
+    transition: color 0.18s ease, border-color 0.18s ease !important;
+}
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) {
+    background: rgba(var(--dark-primary-rgb), 0.18) !important;
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-logo,
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-logo span {
+    color: #FFFFFF !important;
+}
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-menu .nav-tab {
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-menu .nav-tab:hover,
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-menu .nav-tab-active {
+    color: #FFFFFF !important;
+    border-bottom: 2px solid var(--accent-gold) !important;
+}
+#main-desktop-nav.is-scrolled .desktop-navbar-menu .nav-tab,
+#main-desktop-nav:not(.apna-nav-transparent) .desktop-navbar-menu .nav-tab {
+    color: var(--text-secondary) !important;
+}
+#main-desktop-nav.is-scrolled .desktop-navbar-menu .nav-tab:hover,
+#main-desktop-nav.is-scrolled .desktop-navbar-menu .nav-tab-active,
+#main-desktop-nav:not(.apna-nav-transparent) .desktop-navbar-menu .nav-tab:hover,
+#main-desktop-nav:not(.apna-nav-transparent) .desktop-navbar-menu .nav-tab-active {
+    color: var(--text-primary) !important;
+    font-weight: 700 !important;
+    border-bottom: 2px solid var(--accent-gold) !important;
+}
+.desktop-wishlist-btn, .desktop-user-btn {
+    background: var(--surface-secondary) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: var(--text-primary) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+.desktop-wishlist-btn:hover, .desktop-user-btn:hover { border-color: var(--accent-gold) !important; }
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-wishlist-btn,
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-user-btn {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    color: var(--dark-primary) !important;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+footer.bg-slate-900, footer.site-footer, footer[class*="bg-slate-9"] {
+    background-color: var(--dark-primary) !important;
+    color: var(--text-on-dark) !important;
+    border-top: 2px solid var(--accent-gold) !important;
+}
+footer a:hover { color: var(--accent-gold) !important; }
+
+/* ── Hero (Left-Side Shadow Gradient + Bright Right Photo) ────────────── */
+.market-home { background: var(--bg-primary) !important; color: var(--text-primary) !important; }
+.apna-mockup-hero { padding: 0 !important; background: var(--bg-primary) !important; }
+.market-home .market-hero-box {
+    background: var(--dark-primary) !important;
+    box-shadow: none !important;
+    min-height: 460px !important;
+    justify-content: center !important;
+}
+.market-home .market-hero-slide { background-position: right center !important; }
+.market-home .market-hero-slide:after { background: none !important; }
+.market-home .market-hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(var(--dark-primary-rgb), 0.96) 0%,
+        rgba(var(--dark-primary-rgb), 0.88) 28%,
+        rgba(var(--dark-primary-rgb), 0.52) 48%,
+        rgba(var(--dark-primary-rgb), 0.12) 64%,
+        rgba(var(--dark-primary-rgb), 0) 78%
+    ) !important;
+}
+.market-home .market-hero-container { padding-top: 64px !important; padding-bottom: 64px !important; gap: 22px !important; }
+.apna-mockup-hero .hero-main-title {
+    font-size: clamp(32px, 3.8vw, 52px) !important;
+    line-height: 1.08 !important;
+    font-weight: 800 !important;
+    color: var(--text-on-dark) !important;
+    text-shadow: none !important;
+}
+.market-home .hero-city-highlight { color: var(--accent-gold) !important; text-shadow: none !important; }
+.market-home .hero-subtext {
+    max-width: 520px !important;
+    font-size: 15px !important;
+    color: var(--text-on-dark) !important;
+    opacity: 0.86 !important;
+    text-shadow: none !important;
+}
+.apna-compact-search {
+    max-width: 680px !important;
+    padding: 6px 6px 6px 14px !important;
+    background: var(--surface-secondary) !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+.apna-hero-search-icon {
+    width: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.market-home .hero-purpose-tabs {
+    background: rgba(var(--dark-primary-rgb), 0.9) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb), 0.35) !important;
+    border-bottom: 0 !important;
+}
+.market-home .hero-purpose-tab.is-active {
+    background: var(--surface-secondary) !important;
+    color: var(--text-primary) !important;
+    border-top: 2px solid var(--accent-gold) !important;
+}
+.market-home .hero-purpose-tab.is-active i { color: var(--accent-gold) !important; }
+.apna-hero-inline-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-on-dark);
+    opacity: 0.9;
+}
+.apna-hero-inline-trust span { display: inline-flex; align-items: center; gap: 6px; }
+.apna-hero-inline-trust i { color: var(--accent-gold); font-size: 11px; }
+
+/* ── Editorial Sections ───────────────────────────────────────────────── */
+.apna-section { padding: 38px 0 !important; }
+.apna-section-light, .apna-section-soft, .apna-section-cta { background: var(--bg-primary) !important; border: 0 !important; }
+.apna-section-head { margin-bottom: 20px !important; }
+.apna-heading { color: var(--text-primary) !important; }
+.apna-subheading { color: var(--text-secondary) !important; }
+
+/* Categories */
+.apna-cat-tile { border: 1px solid var(--border-subtle); box-shadow: none !important; }
+.apna-cat-tile:hover { border-color: var(--accent-gold); }
+
+/* Property Cards */
+.apna-prop-card { background: var(--surface-secondary) !important; border: 1px solid var(--border-subtle) !important; }
+.apna-prop-card:hover { border-color: var(--accent-gold) !important; }
+.apna-prop-media { margin-bottom: 0 !important; }
+.apna-prop-body { padding: 14px 16px 16px !important; }
+.apna-prop-title { color: var(--text-primary) !important; }
+.apna-prop-card:hover .apna-prop-title { color: var(--accent-gold) !important; }
+.apna-prop-price { color: var(--accent-gold) !important; }
+.apna-prop-loc { color: var(--text-secondary) !important; }
+.apna-prop-loc i { color: var(--accent-gold) !important; }
+.apna-dot-sep { color: var(--border-subtle); margin: 0 2px; }
+.apna-badge-verified {
+    background: var(--status-verified-bg) !important;
+    color: var(--status-verified-text) !important;
+    border: 1px solid rgba(47, 111, 78, 0.2);
+}
+.apna-badge-sale { background: var(--dark-primary) !important; color: var(--text-on-dark) !important; }
+.apna-badge-type { background: var(--surface-secondary) !important; color: var(--text-primary) !important; border: 1px solid var(--border-subtle); }
+
+/* Budget Strips */
+.apna-budget-card { background: var(--surface-secondary) !important; border: 1px solid var(--border-subtle) !important; }
+.apna-budget-card:hover { border-color: var(--accent-gold) !important; }
+.apna-budget-compact { display: flex !important; align-items: center !important; gap: 12px !important; padding: 16px 18px !important; }
+.apna-budget-glyph, .apna-budget-arrow { color: var(--accent-gold) !important; }
+.apna-budget-compact .apna-budget-range { flex: 1; font-size: 14px; font-weight: 700; color: var(--text-primary) !important; margin: 0; }
+
+/* Inline 01 / 3-Step Cards */
+.apna-step-card { background: var(--surface-secondary) !important; border: 1px solid var(--border-subtle) !important; }
+.apna-step-inline { display: flex !important; align-items: flex-start !important; gap: 10px !important; padding: 20px 22px !important; }
+.apna-step-inline .apna-step-num { font-size: 20px !important; font-weight: 700 !important; color: var(--accent-gold) !important; margin: 0 !important; line-height: 1.2; }
+.apna-step-slash { color: var(--border-subtle); font-size: 18px; line-height: 1.2; }
+.apna-step-inline h3 { font-size: 14.5px !important; color: var(--text-primary) !important; margin: 0 0 3px !important; }
+.apna-step-inline p { font-size: 12.5px !important; color: var(--text-secondary) !important; line-height: 1.45 !important; }
+
+/* Locality Pills */
+.apna-locality-pill { background: var(--surface-secondary) !important; border: 1px solid var(--border-subtle) !important; color: var(--text-primary) !important; }
+.apna-locality-pill i { color: var(--accent-gold) !important; }
+.apna-locality-badge { background: var(--bg-primary) !important; color: var(--text-secondary) !important; }
+.apna-locality-pill:hover { background: var(--dark-primary) !important; border-color: var(--dark-primary) !important; color: var(--text-on-dark) !important; }
+.apna-locality-pill:hover .apna-locality-badge { background: var(--accent-gold) !important; color: var(--dark-primary) !important; }
+
+/* Dark Trust Band */
+.apna-section-dark { background: var(--dark-primary) !important; border-top: 2px solid var(--accent-gold); border-bottom: 2px solid var(--accent-gold); }
+.apna-dark-head h2, .apna-dark-item h3 { color: var(--text-on-dark) !important; }
+.apna-dark-head p, .apna-dark-item p { color: var(--text-on-dark) !important; opacity: 0.78; }
+.apna-dark-item { background: var(--dark-secondary) !important; border: 1px solid rgba(var(--accent-gold-rgb), 0.25) !important; }
+.apna-dark-icon { background: rgba(var(--accent-gold-rgb), 0.16) !important; color: var(--accent-gold) !important; }
+
+/* 2-Column FAQ & Centered Luxury CTA */
+.apna-faq-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.apna-faq-item { border: 1px solid var(--border-subtle) !important; background: var(--surface-secondary) !important; }
+.apna-faq-item[open] { border-color: var(--accent-gold) !important; border-left: 3px solid var(--accent-gold) !important; }
+.apna-faq-item summary { color: var(--text-primary) !important; }
+.apna-faq-item summary i { color: var(--accent-gold) !important; }
+.apna-faq-item p { color: var(--text-secondary) !important; }
+.apna-cta-box { background: var(--dark-primary) !important; background-image: none !important; border-top: 2px solid var(--accent-gold) !important; color: var(--text-on-dark) !important; }
+.apna-cta-centered { flex-direction: column !important; align-items: center !important; text-align: center !important; padding: 46px 32px !important; }
+.apna-cta-centered p { margin: 8px auto 0 !important; max-width: 520px !important; color: var(--text-on-dark) !important; opacity: 0.85; }
+.apna-cta-centered .apna-cta-actions { justify-content: center !important; margin-top: 8px; }
+.apna-cta-secondary { background: var(--dark-secondary) !important; color: var(--text-on-dark) !important; border: 1px solid rgba(var(--accent-gold-rgb), 0.35) !important; }
+
+/* ── Admin Panel & Dashboards ─────────────────────────────────────────── */
+.admin-theme-text, .owner-theme-text { color: var(--dark-primary) !important; }
+.admin-shell, .owner-workspace { background: var(--bg-primary) !important; }
+.admin-sidebar, .owner-sidebar { background: var(--surface-secondary) !important; border-right: 1px solid var(--border-subtle) !important; }
+.admin-sidebar a.active, .owner-sidebar a.active, .admin-sidebar .admin-nav-active, .owner-sidebar .owner-nav-active {
+    background: var(--dark-primary) !important;
+    color: var(--text-on-dark) !important;
+    border-left: 3px solid var(--accent-gold) !important;
+}
+.bg-emerald-600, .bg-orange-500, .bg-orange-600, .bg-indigo-600 { background-color: var(--dark-primary) !important; }
+.hover\:bg-emerald-700:hover, .hover\:bg-orange-600:hover, .hover\:bg-orange-700:hover, .hover\:bg-indigo-700:hover { background-color: var(--dark-secondary) !important; }
+.text-emerald-600, .text-orange-500, .text-orange-600, .text-indigo-600 { color: var(--accent-gold) !important; }
+.bg-emerald-50, .bg-orange-50, .bg-indigo-50 { background-color: var(--status-verified-bg) !important; }
+.text-emerald-700, .text-emerald-800 { color: var(--status-verified-text) !important; }
+.border-emerald-200, .border-orange-200, .border-indigo-200 { border-color: var(--border-subtle) !important; }
+table thead th { background-color: var(--bg-primary) !important; color: var(--text-primary) !important; border-bottom: 1px solid var(--border-subtle) !important; }
+table tbody tr { border-bottom: 1px solid var(--border-subtle) !important; }
+nav[aria-label="Pagination Navigation"] span[aria-current="page"] > span,
+.pagination .active .page-link { background: var(--dark-primary) !important; border-color: var(--dark-primary) !important; color: var(--text-on-dark) !important; }
+
+/* ── Responsive ───────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+    body:has(#main-desktop-nav.apna-nav-transparent) main { padding-top: 0 !important; }
+    .apna-mockup-hero .market-hero-container { padding-top: 120px !important; padding-bottom: 72px !important; }
+    .apna-mockup-hero .market-hero-box { min-height: 520px !important; }
+}
+@media (max-width: 768px) {
+    .apna-faq-grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .apna-compact-search { max-width: 100% !important; }
+    .market-home .market-hero-box { min-height: 360px !important; }
+    .market-home .market-hero-slide { background-position: center center !important; }
+    .market-home .market-hero-overlay {
+        background: linear-gradient(180deg, rgba(var(--dark-primary-rgb), 0.78) 0%, rgba(var(--dark-primary-rgb), 0.62) 60%, rgba(var(--dark-primary-rgb), 0.85) 100%) !important;
+    }
+}
+
+
+/* ── Calm Luxury Neutralization for Inner Pages (/rooms, /contact-us, etc.) ── */
+/* Eliminates loud/bright rainbow accents (yellow, pink, rose, purple, blue, orange) */
+.bg-amber-400, .bg-amber-500, .bg-yellow-400, .bg-yellow-500,
+.bg-orange-400, .bg-orange-500, .bg-orange-600 {
+    background-color: var(--accent-gold) !important;
+    color: var(--dark-primary) !important;
+}
+.bg-blue-600, .bg-sky-600, .bg-purple-600, .bg-violet-600,
+.bg-rose-600, .bg-pink-600, .bg-teal-600, .bg-cyan-600 {
+    background-color: var(--dark-primary) !important;
+    color: var(--text-on-dark) !important;
+}
+.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100,
+.bg-purple-50, .bg-purple-100, .bg-violet-50, .bg-violet-100,
+.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-yellow-100,
+.bg-rose-50, .bg-rose-100, .bg-pink-50, .bg-pink-100,
+.bg-teal-50, .bg-teal-100, .bg-cyan-50, .bg-cyan-100,
+.bg-emerald-100, .bg-green-50, .bg-green-100, .bg-indigo-100 {
+    background-color: var(--bg-primary) !important;
+    border-color: var(--border-subtle) !important;
+}
+.text-blue-500, .text-blue-600, .text-blue-700, .text-sky-500, .text-sky-600,
+.text-purple-500, .text-purple-600, .text-purple-700, .text-violet-500, .text-violet-600,
+.text-amber-500, .text-amber-600, .text-amber-700, .text-yellow-500, .text-yellow-600,
+.text-rose-500, .text-rose-600, .text-rose-700, .text-pink-500, .text-pink-600,
+.text-teal-500, .text-teal-600, .text-cyan-500, .text-cyan-600,
+.text-green-600, .text-green-700, .text-indigo-500, .text-indigo-600, .text-indigo-700 {
+    color: var(--accent-gold) !important;
+}
+.border-blue-100, .border-blue-200, .border-sky-100, .border-sky-200,
+.border-purple-100, .border-purple-200, .border-violet-100, .border-violet-200,
+.border-amber-100, .border-amber-200, .border-yellow-100, .border-yellow-200,
+.border-rose-100, .border-rose-200, .border-pink-100, .border-pink-200,
+.border-teal-100, .border-teal-200, .border-cyan-100, .border-cyan-200,
+.border-emerald-100, .border-green-100, .border-green-200, .border-indigo-100 {
+    border-color: var(--border-subtle) !important;
+}
+/* Room Detail & Gallery Protection: keep overlays transparent and titles readable */
+.room-hero-media img,
+#mainRoomImage,
+#galleryMainImage,
+.room-gallery img {
+    opacity: 1 !important;
+    position: relative;
+    z-index: 1;
+}
+/* Do NOT flatten gradient overlays inside image containers or cards */
+[class*="bg-gradient-to-"].inset-0,
+[class*="bg-gradient-to-"].absolute,
+.room-show-header [class*="bg-gradient-to-"] {
+    background-color: transparent !important;
+}
+/* Keep dark-surface headings/text always light & readable */
+.bg-slate-900, .bg-slate-900 *,
+.bg-slate-950, .bg-slate-950 * {
+    color: var(--text-on-dark);
+}
+.bg-slate-900 .bg-white, .bg-slate-900 .bg-white *,
+.bg-slate-950 .bg-white, .bg-slate-950 .bg-white * {
+    color: var(--text-primary);
+}
+/* Ensure Make Featured button & gold accents have high contrast */
+button[class*="bg-white"], a[class*="bg-white"] {
+    color: var(--text-primary);
+}
+
+
+/* ── Room Detail Page Responsive, Exact Navbar Width & Crisp Photo Title ─ */
+.room-detail-page {
+    background: var(--bg-primary) !important;
+    background-image: none !important;
+    overflow-x: clip !important;
+    width: 100% !important;
+    padding-top: 20px !important;
+}
+.room-detail-page > .container {
+    width: min(1600px, calc(100% - 48px)) !important;
+    max-width: 1600px !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+}
+.room-detail-grid {
+    display: grid !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 24px !important;
+}
+.room-detail-grid > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere;
+}
+/* Ensure bottom scrim behind photo title stays rich & dark, and title stays pure white */
+.room-detail-page .relative > .absolute.bottom-0,
+.room-detail-page .relative > .absolute.inset-x-0.bottom-0,
+.room-detail-page .relative > .absolute.inset-0[class*="bg-gradient-to-t"] {
+    background: linear-gradient(180deg, rgba(var(--dark-primary-rgb), 0) 0%, rgba(var(--dark-primary-rgb), 0.72) 55%, rgba(var(--dark-primary-rgb), 0.92) 100%) !important;
+}
+.room-detail-page .relative > .absolute h1,
+.room-detail-page .relative > .absolute h2,
+.room-detail-page .relative > .absolute p,
+.room-detail-page .relative > .absolute span.text-white {
+    color: #FFFFFF !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
+}
+.room-detail-page .leaflet-container,
+.room-detail-page iframe,
+.room-detail-page img {
+    max-width: 100% !important;
+}
+.room-detail-page [class*="grid-cols-"] > * {
+    min-width: 0 !important;
+}
+@media (max-width: 1023px) {
+    .room-detail-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+    }
+    .room-detail-page > .container {
+        width: calc(100% - 32px) !important;
+    }
+}
+@media (max-width: 640px) {
+    .room-detail-page > .container {
+        width: calc(100% - 24px) !important;
+    }
+    .room-detail-page .flex-wrap {
+        gap: 8px !important;
+    }
+}
+
+
+/* ── Global Brand Text Selection (replaces default browser blue) ───────── */
+::selection {
+    background-color: var(--accent-gold);
+    color: var(--dark-primary);
+}
+::-moz-selection {
+    background-color: var(--accent-gold);
+    color: var(--dark-primary);
+}
+
+/* ── Room Detail: Square Contact Card & Luxury Commute Calculator ─────── */
+#unlock-card-mobile,
+#unlock-card-mobile *,
+.room-detail-page .rounded-xl,
+.room-detail-page .rounded-2xl,
+.room-detail-page .rounded-lg,
+.room-detail-page .rounded-full {
+    border-radius: 0px !important;
+}
+#unlock-card-mobile {
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow: 0 4px 16px rgba(var(--dark-primary-rgb), 0.08) !important;
+}
+#commuteResultCard {
+    background: var(--dark-primary) !important;
+    background-image: none !important;
+    border: 1px solid rgba(var(--accent-gold-rgb), 0.3) !important;
+    border-top: 2px solid var(--accent-gold) !important;
+    box-shadow: none !important;
+}
+#commuteResultCard #commuteDistanceKm {
+    color: var(--accent-gold) !important;
+}
+#commuteResultCard .grid > div {
+    background: var(--dark-secondary) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb), 0.2) !important;
+    backdrop-filter: none !important;
+}
+#commuteResultCard .grid > div > div:first-child {
+    background: rgba(var(--accent-gold-rgb), 0.14) !important;
+    color: var(--accent-gold) !important;
+}
+#commuteResultCard #commuteBikeTime,
+#commuteResultCard #commuteCarTime,
+#commuteResultCard #commuteWalkTime,
+#commuteResultCard #commuteTargetName {
+    color: var(--text-on-dark) !important;
+}

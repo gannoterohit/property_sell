@@ -31,9 +31,11 @@
     @include('home.partials.categories')
     @include('home.partials.dual-properties-showcase')
     @include('home.partials.featured-colonies')
+    @include('home.partials.budget-and-steps')
     @include('home.partials.owner-cta-banner')
     @include('home.partials.localities-guide')
     @include('home.partials.why-choose-us')
+    @include('home.partials.faq-guides')
     @include('home.partials.testimonials')
     @include('home.partials.app-download')
 </div>

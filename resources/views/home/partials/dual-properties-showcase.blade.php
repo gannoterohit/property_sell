@@ -4,199 +4,139 @@
     $defaultShowcaseTab = $rentOn ? 'rent' : 'sell';
 @endphp
 @if($rentOn || $sellOn)
-<section class="market-section py-14 bg-slate-50/70 border-y border-slate-200/80">
+<section class="apna-section apna-section-soft">
     <div class="market-wrap">
-        <!-- Section Header with Interactive Purpose Switcher Tabs -->
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div class="apna-section-head">
             <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider border border-emerald-200">
-                    <i class="fas fa-star text-emerald-600"></i> Handpicked Properties
-                </span>
-                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 tracking-tight">
-                    Featured Properties @if($displayCity)in {{ $displayCity }}@endif
+                <h2 class="apna-heading">
+                    Featured stays &amp; homes @if($displayCity)in {{ $displayCity }}@endif
                 </h2>
-                <p class="text-sm text-slate-600 mt-1 font-medium">Explore hand-verified flats, independent houses, PGs &amp; villas.</p>
+                <p class="apna-subheading">Hand-verified listings with real photos, clear pricing, and zero middlemen.</p>
             </div>
 
-            <!-- Modern Segmented Tabs -->
             @if($rentOn && $sellOn)
-            <div class="flex items-center gap-1 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm self-start sm:self-auto">
-                <button type="button" onclick="switchShowcaseTab('rent')" id="tabBtnRent" class="px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
-                    <i class="fas fa-key text-[11px]"></i>
-                    <span>For Rent</span>
-                    <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[10px]">{{ $rentRooms->count() }}</span>
+            <div class="apna-seg-tabs">
+                <button type="button" onclick="switchShowcaseTab('rent')" id="tabBtnRent" class="apna-seg-tab is-active">
+                    For Rent <span>{{ $rentRooms->count() }}</span>
                 </button>
-                <button type="button" onclick="switchShowcaseTab('sell')" id="tabBtnSell" class="px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-                    <i class="fas fa-tag text-[11px]"></i>
-                    <span>For Sale (Buy)</span>
-                    <span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]">{{ $sellRooms->count() }}</span>
+                <button type="button" onclick="switchShowcaseTab('sell')" id="tabBtnSell" class="apna-seg-tab">
+                    For Sale <span>{{ $sellRooms->count() }}</span>
                 </button>
             </div>
+            @else
+                <a href="{{ route('rooms.index', ['purpose' => $defaultShowcaseTab]) }}" class="apna-link-more">
+                    Explore all <i class="fas fa-arrow-right"></i>
+                </a>
             @endif
         </div>
 
-        <!-- Tab Panel 1: Rent Properties (Full-Width 4-Column Responsive Grid) -->
         @if($rentOn)
         <div id="showcaseRentPanel" class="showcase-tab-content">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 property-showcase-grid gap-6">
+            <div class="apna-prop-grid">
                 @forelse($rentRooms as $room)
                     @php
                         $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
+                        $primaryLocality = is_array($room->landmarks) && !empty($room->landmarks[0])
+                            ? trim((string) preg_replace('/\s*[-–]\s*\d+(\.\d+)?\s*(m|km|meter|meters|min|mins)\s*$/iu', '', $room->landmarks[0]))
+                            : null;
+                        $locationLine = trim(implode(', ', array_filter([$primaryLocality, $room->city ?: $displayCity])));
+                        $furnishLabel = $room->furnishingOption?->label;
+                        $tenantLabel = $room->tenantOption?->label;
+                        $areaLabel = $room->area_sqft ? number_format((float) $room->area_sqft) . ' sq ft' : null;
+                        $catLabel = $room->propertyCategory?->name ?: $room->propertyType?->name;
                     @endphp
-                    <div class="modern-property-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                        <!-- Card Image Box -->
-                        <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                            <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">
-                                <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="250" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            </a>
-                            <!-- Badges -->
-                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                <span class="bg-blue-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider shadow">
-                                    Rent
-                                </span>
-                                @if($room->is_featured || $room->is_verified ?? true)
-                                    <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow flex items-center gap-1">
-                                        <i class="fas fa-shield-check text-[9px]"></i> Verified
-                                    </span>
+                    <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="apna-prop-card">
+                        <div class="apna-prop-media">
+                            <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="300" loading="lazy" decoding="async" class="loaded">
+                            <div class="apna-prop-badges">
+                                @if($room->is_featured)
+                                    <span class="apna-badge-verified"><i class="fas fa-check-circle"></i> Verified</span>
+                                @endif
+                                @if($catLabel)
+                                    <span class="apna-badge-type">{{ $catLabel }}</span>
                                 @endif
                             </div>
-                            
-                            @if($room->propertyType)
-                                <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">
-                                    {{ $room->propertyType->name }}
-                                </span>
-                            @endif
-
-                            <div class="absolute bottom-3 left-3 bg-slate-900/90 backdrop-blur text-white px-3 py-1 rounded-xl shadow">
-                                <span class="text-base font-black">{{ $room->displayPrice() }}</span>
-                            </div>
                         </div>
 
-                        <!-- Card Content -->
-                        <div class="p-4 flex-1 flex flex-col justify-between">
-                            <div>
-                                <h3 class="font-extrabold text-sm text-slate-900 line-clamp-1 group-hover:text-emerald-600 transition">
-                                    <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">{{ $room->title }}</a>
-                                </h3>
-                                <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5 truncate">
-                                    <i class="fas fa-location-dot text-emerald-600 text-[11px]"></i>
-                                    <span>{{ $room->locality ?: ($room->city ?: ($displayCity ?: 'Verified Location')) }}</span>
-                                </p>
-
-                                <!-- Specs Pills -->
-                                <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600">
-                                    @if($room->room_type)
-                                        <span class="flex items-center gap-1"><i class="fas fa-door-open text-slate-500"></i> {{ $room->room_type }}</span>
-                                    @endif
-                                    @if($room->furnishing_status)
-                                        <span class="flex items-center gap-1"><i class="fas fa-couch text-slate-500"></i> {{ ucfirst($room->furnishing_status) }}</span>
-                                    @else
-                                        <span class="flex items-center gap-1"><i class="fas fa-shield text-slate-500"></i> Direct Owner</span>
-                                    @endif
-                                </div>
+                        <div class="apna-prop-body">
+                            <h3 class="apna-prop-title">{{ $room->title }}</h3>
+                            <div class="apna-prop-price-row">
+                                <span class="apna-prop-price">{{ $room->displayPrice() }}</span>
                             </div>
-
-                            <!-- Card Action Button -->
-                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-500">Zero Brokerage</span>
-                                <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-extrabold text-xs transition duration-200">
-                                    View Details <i class="fas fa-arrow-right text-[10px]"></i>
-                                </a>
-                            </div>
+                            <p class="apna-prop-loc">
+                                <i class="fas fa-location-dot"></i>
+                                <span>{{ $locationLine ?: 'Verified Location' }}</span>
+                                @if($areaLabel)
+                                    <span class="apna-dot-sep">·</span><span>{{ $areaLabel }}</span>
+                                @endif
+                                @if($furnishLabel)
+                                    <span class="apna-dot-sep">·</span><span>{{ $furnishLabel }}</span>
+                                @endif
+                            </p>
                         </div>
-                    </div>
+                    </a>
                 @empty
-                    <div class="col-span-full py-12 text-center text-sm text-slate-500 bg-white border border-dashed rounded-2xl">
-                        <i class="fas fa-home text-3xl text-slate-300 mb-2 block"></i>
-                        No rental properties found in this location.
+                    <div class="apna-empty">
+                        <i class="fas fa-home"></i>
+                        <p>No rental properties listed in this city yet.</p>
                     </div>
                 @endforelse
-            </div>
-
-            <div class="mt-8 text-center">
-                <a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition shadow-md">
-                    Explore All Rental Properties <i class="fas fa-arrow-right text-xs"></i>
-                </a>
             </div>
         </div>
         @endif
 
-        <!-- Tab Panel 2: Sell / Buy Properties (Full-Width 4-Column Responsive Grid) -->
         @if($sellOn)
         <div id="showcaseSellPanel" class="showcase-tab-content {{ $defaultShowcaseTab === 'sell' ? '' : 'hidden' }}">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 property-showcase-grid gap-6">
+            <div class="apna-prop-grid">
                 @forelse($sellRooms as $room)
                     @php
                         $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
+                        $primaryLocality = is_array($room->landmarks) && !empty($room->landmarks[0])
+                            ? trim((string) preg_replace('/\s*[-–]\s*\d+(\.\d+)?\s*(m|km|meter|meters|min|mins)\s*$/iu', '', $room->landmarks[0]))
+                            : null;
+                        $locationLine = trim(implode(', ', array_filter([$primaryLocality, $room->city ?: $displayCity])));
+                        $areaLabel = $room->area_sqft ? number_format((float) $room->area_sqft) . ' sq ft' : null;
+                        $catLabel = $room->propertyCategory?->name ?: $room->propertyType?->name;
                     @endphp
-                    <div class="modern-property-card group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
-                        <!-- Card Image Box -->
-                        <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                            <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">
-                                <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="250" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            </a>
-                            <!-- Badges -->
-                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                <span class="bg-purple-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider shadow">
-                                    BUY / SALE
-                                </span>
-                                <span class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md shadow flex items-center gap-1">
-                                    <i class="fas fa-fire text-[9px]"></i> HOT
-                                </span>
-                            </div>
-                            
-                            @if($room->propertyType)
-                                <span class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">
-                                    {{ $room->propertyType->name }}
-                                </span>
-                            @endif
-
-                            <div class="absolute bottom-3 left-3 bg-slate-900/90 backdrop-blur text-white px-3 py-1 rounded-xl shadow">
-                                <span class="text-base font-black">
-                                    {{ $room->displayPrice() }}
-                                </span>
+                    <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="apna-prop-card">
+                        <div class="apna-prop-media">
+                            <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="300" loading="lazy" decoding="async" class="loaded">
+                            <div class="apna-prop-badges">
+                                <span class="apna-badge-sale">For Sale</span>
+                                @if($catLabel)
+                                    <span class="apna-badge-type">{{ $catLabel }}</span>
+                                @endif
                             </div>
                         </div>
 
-                        <!-- Card Content -->
-                        <div class="p-4 flex-1 flex flex-col justify-between">
-                            <div>
-                                <h3 class="font-extrabold text-sm text-slate-900 line-clamp-1 group-hover:text-purple-600 transition">
-                                    <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}">{{ $room->title }}</a>
-                                </h3>
-                                <p class="text-xs text-slate-600 mt-1.5 flex items-center gap-1.5 truncate">
-                                    <i class="fas fa-location-dot text-purple-600 text-[11px]"></i>
-                                    <span>{{ $room->locality ?: ($room->city ?: ($displayCity ?: 'Prime Location')) }}</span>
-                                </p>
-
-                                <!-- Specs Pills -->
-                                <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600">
-                                    <span class="flex items-center gap-1"><i class="fas fa-house-chimney text-slate-500"></i> Ready to Move</span>
-                                    <span class="flex items-center gap-1"><i class="fas fa-certificate text-slate-500"></i> Freehold</span>
-                                </div>
+                        <div class="apna-prop-body">
+                            <div class="apna-prop-price-row">
+                                <span class="apna-prop-price">{{ $room->displayPrice() }}</span>
+                                <span class="apna-prop-tag">Verified Seller</span>
                             </div>
 
-                            <!-- Card Action Button -->
-                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-600">Verified Seller</span>
-                                <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white font-extrabold text-xs transition duration-200">
-                                    View Details <i class="fas fa-arrow-right text-[10px]"></i>
-                                </a>
+                            <h3 class="apna-prop-title">{{ $room->title }}</h3>
+
+                            <p class="apna-prop-loc">
+                                <i class="fas fa-location-dot"></i>
+                                <span>{{ $locationLine ?: 'Prime Location' }}</span>
+                            </p>
+
+                            <div class="apna-prop-specs">
+                                @if($areaLabel)
+                                    <span><i class="fas fa-ruler-combined"></i> {{ $areaLabel }}</span>
+                                @endif
+                                <span><i class="fas fa-circle-check"></i> Freehold</span>
+                                <span><i class="fas fa-house"></i> Ready to Move</span>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 @empty
-                    <div class="col-span-full py-12 text-center text-sm text-slate-500 bg-white border border-dashed rounded-2xl">
-                        <i class="fas fa-building text-3xl text-slate-300 mb-2 block"></i>
-                        No properties for sale listed yet.
+                    <div class="apna-empty">
+                        <i class="fas fa-building"></i>
+                        <p>No properties for sale listed yet.</p>
                     </div>
                 @endforelse
-            </div>
-
-            <div class="mt-8 text-center">
-                <a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition shadow-md">
-                    Explore All Properties For Sale <i class="fas fa-arrow-right text-xs"></i>
-                </a>
             </div>
         </div>
         @endif
@@ -215,13 +155,13 @@ function switchShowcaseTab(tab) {
     if (tab === 'rent') {
         rentPanel.classList.remove('hidden');
         sellPanel.classList.add('hidden');
-        tabBtnRent.className = 'px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 bg-emerald-600 text-white shadow-sm';
-        tabBtnSell.className = 'px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+        tabBtnRent.classList.add('is-active');
+        tabBtnSell.classList.remove('is-active');
     } else {
         rentPanel.classList.add('hidden');
         sellPanel.classList.remove('hidden');
-        tabBtnSell.className = 'px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 bg-purple-600 text-white shadow-sm';
-        tabBtnRent.className = 'px-5 py-2 rounded-xl text-xs font-black transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+        tabBtnSell.classList.add('is-active');
+        tabBtnRent.classList.remove('is-active');
     }
 }
 </script>
