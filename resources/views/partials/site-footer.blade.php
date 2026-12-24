@@ -3,9 +3,9 @@
     if (!isset($footerData)) {
         $websiteName = \App\Models\Setting::get('website_name', 'ApnaNest');
         $footerLogo = \App\Models\Setting::get('footer_logo');
-        $contactPhone = \App\Models\Setting::get('contact_phone', '');
-        $contactEmail = \App\Models\Setting::get('contact_email', '');
-        $businessHours = \App\Models\Setting::get('business_hours', '');
+        $contactPhone = trim((string) \App\Models\Setting::get('contact_phone', ''));
+        $contactEmail = trim((string) \App\Models\Setting::get('contact_email', ''));
+        $businessHours = trim((string) \App\Models\Setting::get('business_hours', ''));
         $playStoreUrl = trim((string) \App\Models\Setting::get('play_store_url'));
         $appStoreUrl = trim((string) \App\Models\Setting::get('app_store_url'));
 
@@ -36,243 +36,183 @@
         );
     }
     extract($footerData);
+
+    $rentOn = \App\Models\Setting::isRentEnabled();
+    $sellOn = \App\Models\Setting::isSellEnabled();
+    $coloniesOn = \App\Models\Setting::isColoniesEnabled();
+    $brokerOn = \App\Models\Setting::isBrokerModuleEnabled();
+
     $footerDescription = trim((string) \App\Models\Setting::get('footer_description'));
     if ($footerDescription === '') {
-        $footerDescription = "India's most trusted real estate platform to rent and buy verified properties. Connect directly with verified owners"
-            . (\App\Models\Setting::isBrokerModuleEnabled() ? ' and trusted agents' : '')
+        $actionPhrase = match (true) {
+            $rentOn && $sellOn => 'rent and buy verified properties',
+            $sellOn => 'buy verified properties',
+            default => 'rent verified rooms, PGs & flats',
+        };
+        $footerDescription = "Trusted real estate platform to {$actionPhrase}. Connect directly with verified owners"
+            . ($brokerOn ? ' and trusted agents' : '')
             . ' with zero hassle.';
     }
+
+    $legalSlugs = $legalCmsPages->pluck('slug')->map(fn ($s) => strtolower((string) $s))->all();
+    $footerCityContext = \App\Services\CityOperations::resolve(request('city'), session('user_city'));
+    $currentFooterCity = $footerCityContext['activeCityName'] ?? $footerCityContext['defaultCityName'] ?? 'Bhopal';
+    $currentCityLocalities = \App\Services\CityOperations::getPopularLocalities($currentFooterCity, 10);
+    $otherCities = \App\Models\City::where('is_active', true)
+        ->where('name', '!=', $currentFooterCity)
+        ->orderBy('sort_order')
+        ->get();
 @endphp
 
-<footer class="bg-slate-900 text-slate-400 pt-12 pb-6">
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-8 mb-10">
-
-            <!-- Brand -->
-            <div class="space-y-4">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
+<footer class="apna-footer">
+    <div class="apna-footer-wrap">
+        <div class="apna-footer-grid">
+            <div class="apna-footer-brand-col">
+                <a href="{{ route('home') }}" class="apna-footer-brand">
                     @if($footerLogo)
-                        <img src="{{ \App\Models\Setting::mediaUrl($footerLogo) }}" alt="{{ $websiteName }}" width="160" height="40" loading="lazy" decoding="async" class="h-10 w-auto">
+                        <img src="{{ \App\Models\Setting::mediaUrl($footerLogo) }}" alt="{{ $websiteName }}" width="160" height="40" loading="lazy" decoding="async" style="height: 38px; width: auto;">
                     @else
-                        <div class="flex items-center gap-2">
-                            <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
-                                <i class="fas fa-home text-white text-lg"></i>
-                            </div>
-                            <span class="text-xl font-black text-white">{{ $websiteName }}</span>
-                        </div>
+                        <span class="apna-footer-brand-icon"><i class="fas fa-home"></i></span>
+                        <span class="apna-footer-brand-name">{{ $websiteName }}</span>
                     @endif
                 </a>
-                <p class="text-sm leading-relaxed">
-                    {{ $footerDescription }}
-                </p>
+                <p class="apna-footer-desc">{{ $footerDescription }}</p>
                 @if(count($social))
-                <div class="flex gap-3">
-                    @foreach($social as $platform => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer"
-                           class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition"
-                           aria-label="{{ ucfirst($platform) }}">
-                            <i class="fab fa-{{ $platform === 'facebook' ? 'facebook-f' : ($platform === 'linkedin' ? 'linkedin-in' : $platform) }}"></i>
-                        </a>
-                    @endforeach
-                </div>
+                    <div class="apna-footer-social">
+                        @foreach($social as $platform => $url)
+                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($platform) }}">
+                                <i class="fab fa-{{ $platform === 'facebook' ? 'facebook-f' : ($platform === 'linkedin' ? 'linkedin-in' : $platform) }}"></i>
+                            </a>
+                        @endforeach
+                    </div>
                 @endif
             </div>
 
-            <!-- Quick Links -->
-            <div>
-                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
-                <ul class="space-y-2.5 text-sm">
-                    @if(\App\Models\Setting::isSellEnabled())
-                    <li><a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="text-purple-400 hover:text-white transition font-bold flex items-center gap-1.5"><i class="fas fa-tag text-xs"></i> Properties For Sale (Buy)</a></li>
+            <div class="apna-footer-col">
+                <h3>Quick Links</h3>
+                <ul class="apna-footer-list">
+                    @if($sellOn)
+                        <li><a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="{{ request()->fullUrlIs('*purpose=sell*') ? 'is-active' : '' }}"><i class="fas fa-tag"></i> Properties For Sale</a></li>
                     @endif
-                    @if(\App\Models\Setting::isRentEnabled())
-                    <li><a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="text-slate-400 hover:text-white transition flex items-center gap-1.5"><i class="fas fa-key text-xs"></i> Properties For Rent</a></li>
+                    @if($rentOn)
+                        <li><a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="{{ request()->routeIs('rooms.index') && request('purpose') === 'rent' ? 'is-active' : '' }}"><i class="fas fa-key"></i> Properties For Rent</a></li>
                     @endif
-                    @if(\App\Models\Setting::isColoniesEnabled())
-                    <li><a href="{{ route('colonies.index') }}" class="text-emerald-400 hover:text-white transition font-bold flex items-center gap-1.5"><i class="fas fa-map-location-dot text-xs"></i> Colonies & Townships</a></li>
+                    @if($coloniesOn)
+                        <li><a href="{{ route('colonies.index') }}" class="{{ request()->routeIs('colonies.*') ? 'is-active' : '' }}"><i class="fas fa-map-location-dot"></i> Colonies &amp; Townships</a></li>
                     @endif
-                    @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
-                    <li><a href="{{ route('rooms.index') }}" class="text-slate-400 hover:text-white transition">All Properties Directory</a></li>
+                    @if($rentOn || $sellOn)
+                        <li><a href="{{ route('rooms.index') }}" class="{{ request()->routeIs('rooms.index') && !request('purpose') ? 'is-active' : '' }}">All Properties Directory</a></li>
                     @endif
-                    <li><a href="{{ route('pages.how-it-works') }}" class="{{ request()->routeIs('pages.how-it-works') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">How It Works</a></li>
-                    <li><a href="{{ route('pages.faq') }}" class="{{ request()->routeIs('pages.faq') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">FAQ</a></li>
-                    <li><a href="{{ route('blogs.index') }}" class="text-slate-400 hover:text-white transition">Blog</a></li>
-                    <li><a href="{{ route('seo.html-sitemap') }}" class="{{ request()->routeIs('seo.html-sitemap') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">Sitemap</a></li>
+                    <li><a href="{{ route('pages.how-it-works') }}" class="{{ request()->routeIs('pages.how-it-works') ? 'is-active' : '' }}">How It Works</a></li>
+                    <li><a href="{{ route('pages.faq') }}" class="{{ request()->routeIs('pages.faq') ? 'is-active' : '' }}">FAQ</a></li>
+                    <li><a href="{{ route('blogs.index') }}" class="{{ request()->routeIs('blogs.*') ? 'is-active' : '' }}">Blog</a></li>
+                    <li><a href="{{ route('seo.html-sitemap') }}" class="{{ request()->routeIs('seo.html-sitemap') ? 'is-active' : '' }}">Sitemap</a></li>
                 </ul>
             </div>
 
-            <!-- Legal & Policies -->
-            <div>
-                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Legal &amp; Policies</h3>
-                @php
-                    $legalSlugs = $legalCmsPages->pluck('slug')->map(fn ($s) => strtolower((string) $s))->all();
-                @endphp
-                <ul class="space-y-2.5 text-sm">
+            <div class="apna-footer-col">
+                <h3>Legal &amp; Policies</h3>
+                <ul class="apna-footer-list">
                     @foreach($legalCmsPages as $cmsPage)
-                        <li>
-                            <a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/'.$cmsPage->slug) ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
-                                {{ $cmsPage->title }}
-                            </a>
-                        </li>
+                        <li><a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/' . $cmsPage->slug) ? 'is-active' : '' }}">{{ $cmsPage->title }}</a></li>
                     @endforeach
                     @unless(in_array('privacy-policy', $legalSlugs, true))
-                        <li>
-                            <a href="{{ route('pages.show', ['slug' => 'privacy-policy']) }}" class="{{ request()->is('page/privacy-policy') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
-                                Privacy Policy
-                            </a>
-                        </li>
+                        <li><a href="{{ route('pages.show', ['slug' => 'privacy-policy']) }}" class="{{ request()->is('page/privacy-policy') ? 'is-active' : '' }}">Privacy Policy</a></li>
                     @endunless
                     @unless(in_array('terms-and-conditions', $legalSlugs, true) || in_array('terms', $legalSlugs, true))
-                        <li>
-                            <a href="{{ route('pages.show', ['slug' => 'terms-and-conditions']) }}" class="{{ request()->is('page/terms-and-conditions') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
-                                Terms &amp; Conditions
-                            </a>
-                        </li>
+                        <li><a href="{{ route('pages.show', ['slug' => 'terms-and-conditions']) }}" class="{{ request()->is('page/terms-and-conditions') ? 'is-active' : '' }}">Terms &amp; Conditions</a></li>
                     @endunless
-                    <li>
-                        <a href="{{ route('cookie-policy') }}" class="{{ request()->routeIs('cookie-policy') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
-                            Cookie Policy
-                        </a>
-                    </li>
-                    <li>
-                        <button type="button" data-cookie-open-prefs onclick="if(window.apnaCookieOpenModal){ window.apnaCookieOpenModal(); }" class="text-slate-400 hover:text-white transition cursor-pointer text-left">
-                            Cookie Settings
-                        </button>
-                    </li>
+                    <li><a href="{{ route('cookie-policy') }}" class="{{ request()->routeIs('cookie-policy') ? 'is-active' : '' }}">Cookie Policy</a></li>
+                    <li><button type="button" data-cookie-open-prefs onclick="if(window.apnaCookieOpenModal){ window.apnaCookieOpenModal(); }">Cookie Settings</button></li>
                 </ul>
             </div>
 
-            <!-- Guides & Support -->
-            <div>
-                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Guides &amp; Support</h3>
-                <ul class="space-y-2.5 text-sm">
+            <div class="apna-footer-col">
+                <h3>Guides &amp; Support</h3>
+                <ul class="apna-footer-list">
                     @forelse($guidesCmsPages as $cmsPage)
-                        <li>
-                            <a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/'.$cmsPage->slug) ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
-                                {{ $cmsPage->title }}
-                            </a>
-                        </li>
+                        <li><a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/' . $cmsPage->slug) ? 'is-active' : '' }}">{{ $cmsPage->title }}</a></li>
                     @empty
-                        <li class="text-slate-500 text-xs">No pages available</li>
+                        <li><a href="{{ route('pages.contact') }}" class="{{ request()->routeIs('pages.contact') ? 'is-active' : '' }}">Support Center</a></li>
                     @endforelse
                 </ul>
             </div>
 
-            <!-- Contact -->
-            <div>
-                <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Contact Us</h3>
-                <ul class="space-y-3 text-sm">
+            <div class="apna-footer-col">
+                <h3>Contact Us</h3>
+                <ul class="apna-footer-list">
                     @if($contactPhone)
-                        <li class="flex items-center gap-3">
-                            <i class="fas fa-phone-alt text-indigo-400 w-4"></i>
-                            <a href="tel:{{ $contactPhone }}" class="text-slate-400 hover:text-white transition">{{ $contactPhone }}</a>
-                        </li>
+                        <li><a href="tel:{{ $contactPhone }}"><i class="fas fa-phone-alt"></i> {{ $contactPhone }}</a></li>
                     @endif
                     @if($contactEmail)
-                        <li class="flex items-center gap-3">
-                            <i class="far fa-envelope text-indigo-400 w-4"></i>
-                            <a href="mailto:{{ $contactEmail }}" class="text-slate-400 hover:text-white transition">{{ $contactEmail }}</a>
-                        </li>
+                        <li><a href="mailto:{{ $contactEmail }}"><i class="far fa-envelope"></i> {{ $contactEmail }}</a></li>
                     @endif
                     @if($businessHours)
-                        <li class="flex items-center gap-3 text-slate-400">
-                            <i class="far fa-clock text-indigo-400 w-4"></i>
+                        <li style="display:flex; align-items:flex-start; gap:7px; color:rgba(250,249,246,0.7); font-size:13px;">
+                            <i class="far fa-clock" style="color:var(--accent-gold, #C8A45D); font-size:11px; margin-top:4px; width:14px; text-align:center;"></i>
                             <span>{{ $businessHours }}</span>
                         </li>
                     @endif
-                </ul>
-
-                @if($playStoreUrl || $appStoreUrl)
-                <div class="mt-6">
-                    <h4 class="text-white font-bold mb-3 text-xs uppercase tracking-wider">Get the App</h4>
-                    <div class="flex flex-wrap gap-2">
-                        @if($playStoreUrl)
-                            <a href="{{ $playStoreUrl }}" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white hover:bg-white/10 transition">
-                                <i class="fab fa-google-play"></i> Google Play
-                            </a>
-                        @endif
-                        @if($appStoreUrl)
-                            <a href="{{ $appStoreUrl }}" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white hover:bg-white/10 transition">
-                                <i class="fab fa-apple"></i> App Store
-                            </a>
-                        @endif
-                    </div>
-                </div>
-                @endif
-            </div>
-        </div>
-
-        <!-- Popular Property Destinations (Active City Specific) -->
-        @php
-            $footerCityContext = \App\Services\CityOperations::resolve(request('city'), session('user_city'));
-            $currentFooterCity = $footerCityContext['activeCityName'] ?? $footerCityContext['defaultCityName'] ?? 'Bhopal';
-            $currentCityLocalities = \App\Services\CityOperations::getPopularLocalities($currentFooterCity, 10);
-            $otherCities = \App\Models\City::where('is_active', true)
-                ->where('name', '!=', $currentFooterCity)
-                ->orderBy('sort_order')
-                ->get();
-        @endphp
-        @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled() || \App\Models\Setting::isColoniesEnabled())
-        <div class="py-6 border-t border-slate-800/80">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
-                <h4 class="text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="fas fa-location-dot text-indigo-400 text-xs"></i>
-                    Popular Property Destinations in {{ $currentFooterCity }}
-                </h4>
-                @if($otherCities->isNotEmpty())
-                    <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2">
-                        <span class="text-slate-500">Other Cities:</span>
-                        @foreach($otherCities as $otherCity)
-                            <a href="{{ route('rooms.index', ['city' => $otherCity->name]) }}" class="text-slate-400 hover:text-indigo-400 underline decoration-slate-600 transition">
-                                {{ $otherCity->name }}
-                            </a>
-                        @endforeach
-                    </div>
+                    @if(!$contactPhone && !$contactEmail && !$businessHours)
+                        <li style="color:rgba(250,249,246,0.65); font-size:12.5px; line-height:1.5;">Have a question about a listing or need help? Reach out to our team.</li>
                     @endif
-            </div>
-
-            <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                <a href="{{ route('rooms.index', ['city' => $currentFooterCity]) }}" class="text-indigo-400 font-semibold hover:text-white transition">
-                    Properties in {{ $currentFooterCity }}
+                </ul>
+                <a href="{{ route('pages.contact') }}" class="apna-footer-contact-btn">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Contact Support</span>
                 </a>
-                @if(\App\Models\Setting::isRentEnabled())
-                <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'rent']) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                    Rent in {{ $currentFooterCity }}
-                </a>
+                @if($playStoreUrl || $appStoreUrl)
+                    <div style="margin-top: 18px;">
+                        <h4 style="color:var(--text-on-dark, #FAF9F6); font-size:10.5px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; margin:0 0 8px;">Get the App</h4>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                            @if($playStoreUrl)
+                                <a href="{{ $playStoreUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid rgba(250,249,246,0.18); background:rgba(255,255,255,0.05); color:#FAF9F6; font-size:11.5px; font-weight:700; text-decoration:none;"><i class="fab fa-google-play"></i> Google Play</a>
+                            @endif
+                            @if($appStoreUrl)
+                                <a href="{{ $appStoreUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid rgba(250,249,246,0.18); background:rgba(255,255,255,0.05); color:#FAF9F6; font-size:11.5px; font-weight:700; text-decoration:none;"><i class="fab fa-apple"></i> App Store</a>
+                            @endif
+                        </div>
+                    </div>
                 @endif
-                @if(\App\Models\Setting::isSellEnabled())
-                <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'sell']) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                    Buy in {{ $currentFooterCity }}
-                </a>
-                @endif
-                @if(\App\Models\Setting::isColoniesEnabled())
-                <a href="{{ route('colonies.index', ['city' => $currentFooterCity]) }}" class="text-slate-400 hover:text-emerald-400 transition">
-                    Colonies in {{ $currentFooterCity }}
-                </a>
-                @endif
-                @foreach($currentCityLocalities as $loc)
-                    <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'q' => $loc]) }}" class="text-slate-400 hover:text-indigo-400 transition">
-                        {{ $loc }} ({{ $currentFooterCity }})
-                    </a>
-                @endforeach
             </div>
         </div>
+
+        @if($rentOn || $sellOn || $coloniesOn)
+            <div class="apna-footer-destinations">
+                <div class="apna-footer-dest-head">
+                    <h4><i class="fas fa-location-dot"></i> Popular Property Destinations in {{ $currentFooterCity }}</h4>
+                    @if($otherCities->isNotEmpty())
+                        <div style="font-size:12px; color:rgba(250,249,246,0.58); display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                            <span>Other Cities:</span>
+                            @foreach($otherCities as $otherCity)
+                                <a href="{{ route('rooms.index', ['city' => $otherCity->name]) }}" style="color:rgba(250,249,246,0.82); text-decoration:underline;">{{ $otherCity->name }}</a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+                <div class="apna-footer-dest-links">
+                    <a href="{{ route('rooms.index', ['city' => $currentFooterCity]) }}" class="is-primary">Properties in {{ $currentFooterCity }}</a>
+                    @if($rentOn)
+                        <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'rent']) }}">Rent in {{ $currentFooterCity }}</a>
+                    @endif
+                    @if($sellOn)
+                        <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'purpose' => 'sell']) }}">Buy in {{ $currentFooterCity }}</a>
+                    @endif
+                    @if($coloniesOn)
+                        <a href="{{ route('colonies.index', ['city' => $currentFooterCity]) }}">Colonies in {{ $currentFooterCity }}</a>
+                    @endif
+                    @foreach($currentCityLocalities as $loc)
+                        <a href="{{ route('rooms.index', ['city' => $currentFooterCity, 'q' => $loc]) }}">{{ $loc }} ({{ $currentFooterCity }})</a>
+                    @endforeach
+                </div>
+            </div>
         @endif
 
-        <!-- Bottom Bar -->
-        <div class="pt-6 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p class="text-sm">
-                &copy; {{ date('Y') }} {{ $websiteName }}. All rights reserved.
-            </p>
-            <div class="flex items-center gap-4 text-xs">
-                <span class="flex items-center gap-1.5">
-                    <i class="fas fa-shield-alt text-emerald-500"></i> Secure Payments
-                </span>
-                <span class="flex items-center gap-1.5">
-                    <i class="fas fa-check-circle text-indigo-400"></i> Verified Listings
-                </span>
+        <div class="apna-footer-bottom">
+            <p style="margin:0;">&copy; {{ date('Y') }} {{ $websiteName }}. All rights reserved.</p>
+            <div class="apna-footer-trust">
+                <span><i class="fas fa-shield-alt"></i> Secure Payments</span>
+                <span><i class="fas fa-check-circle"></i> Verified Listings</span>
             </div>
         </div>
     </div>

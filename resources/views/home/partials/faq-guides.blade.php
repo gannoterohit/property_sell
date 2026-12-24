@@ -1,18 +1,18 @@
 @php
-    $faqList = isset($faqs) && $faqs->count() > 0 ? $faqs->take(6) : collect([
-        ['question' => 'How do I schedule a property visit?', 'answer' => 'Open any listing, unlock or send a direct enquiry, and coordinate your preferred visit time directly with the host.'],
-        ['question' => 'Are utilities included in the monthly rent?', 'answer' => 'Utility inclusion varies by property. Check the property description and amenities section or confirm during your visit.'],
-        ['question' => 'Should I pay advance money before visiting?', 'answer' => 'Never pay any token money, visit charges, or deposit before physically inspecting the property.'],
-        ['question' => 'How is property verification handled?', 'answer' => 'Listings go through manual review for accurate rent, location, photos, and availability before appearing live.'],
-    ]);
-    $siteNameLocal = \App\Models\Setting::get('website_name', 'ApnaNest');
+    $faqList = isset($faqs) && $faqs->count() > 0 ? $faqs->take(6) : collect();
+    $faqTitle = trim((string) \App\Models\Setting::get('home_faq_title', 'Frequently asked questions'));
+    $ctaTitle = trim((string) \App\Models\Setting::get('home_cta_title', ''));
+    $ctaSubtitle = trim((string) \App\Models\Setting::get('home_cta_subtitle', ''));
+    $ctaPrimaryText = trim((string) \App\Models\Setting::get('home_cta_primary_text', ''));
+    $ctaSecondaryText = trim((string) \App\Models\Setting::get('home_cta_secondary_text', ''));
 @endphp
 
+@if($faqList->isNotEmpty())
 <section class="apna-section apna-section-light">
     <div class="market-wrap">
         <div class="apna-section-head">
             <div>
-                <h2 class="apna-heading">Frequently asked questions</h2>
+                <h2 class="apna-heading">{{ $faqTitle !== '' ? $faqTitle : 'Frequently asked questions' }}</h2>
             </div>
         </div>
         <div class="apna-faq-grid-2">
@@ -34,20 +34,31 @@
         </div>
     </div>
 </section>
+@endif
 
+@if($ctaTitle !== '' || $ctaSubtitle !== '')
 <section class="apna-section apna-section-cta">
     <div class="market-wrap">
         <div class="apna-cta-box apna-cta-centered">
-            <h2>Ready to find your next home @if(!empty($displayCity))in {{ $displayCity }}@endif?</h2>
-            <p>Discover curated living spaces on {{ $siteNameLocal }} with honest details, real photos, and direct enquiries.</p>
+            @if($ctaTitle !== '')
+                <h2>{{ $ctaTitle }}@if(!empty($displayCity)) in {{ $displayCity }}@endif?</h2>
+            @endif
+            @if($ctaSubtitle !== '')
+                <p>{{ $ctaSubtitle }}</p>
+            @endif
             <div class="apna-cta-actions">
-                <a href="{{ route('rooms.index', array_filter(['city' => $displayCity, 'purpose' => \App\Models\Setting::isRentEnabled() ? 'rent' : null])) }}" class="apna-cta-primary">
-                    Explore Rentals
-                </a>
-                <a href="{{ route('rooms.map') }}" class="apna-cta-secondary">
-                    Explore on Map
-                </a>
+                @if($ctaPrimaryText !== '')
+                    <a href="{{ route('rooms.index', array_filter(['city' => $displayCity, 'purpose' => \App\Models\Setting::isRentEnabled() ? 'rent' : (\App\Models\Setting::isSellEnabled() ? 'sell' : null)])) }}" class="apna-cta-primary">
+                        {{ $ctaPrimaryText }}
+                    </a>
+                @endif
+                @if($ctaSecondaryText !== '')
+                    <a href="{{ route('rooms.map') }}" class="apna-cta-secondary">
+                        {{ $ctaSecondaryText }}
+                    </a>
+                @endif
             </div>
         </div>
     </div>
 </section>
+@endif

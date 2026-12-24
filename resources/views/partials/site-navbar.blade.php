@@ -85,45 +85,16 @@
                         </a>
                         @endif
 
-                        @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled() || \App\Models\Setting::isColoniesEnabled())
-                        <div class="relative" id="browse-dropdown-wrapper">
-                            <button id="browse-dropdown-btn" type="button" class="nav-tab {{ request()->routeIs('rooms.*') && !request()->filled('purpose') ? 'nav-tab-active' : '' }}">
-                                Browse <i class="fas fa-chevron-down nav-dropdown-icon"></i>
-                            </button>
-                            <div id="browse-dropdown-panel" class="hidden absolute left-1/2 -translate-x-1/2 mt-2 w-56 rounded-2xl border border-slate-100 bg-white shadow-xl z-50 overflow-hidden py-1">
-                                @if(\App\Models\Setting::isColoniesEnabled())
-                                <a href="{{ route('colonies.index') }}" class="flex items-center justify-between px-4 py-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition">
-                                    <span class="flex items-center gap-2"><i class="fas fa-map-location-dot text-emerald-600 w-4"></i> Colonies & Townships</span>
-                                    <span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-black">VIP</span>
-                                </a>
-                                @endif
-                                @if(\App\Models\Setting::isSellEnabled())
-                                <a href="{{ route('rooms.index', ['purpose' => 'sell']) }}" class="flex items-center justify-between px-4 py-2.5 text-xs font-bold text-purple-700 hover:bg-purple-50 transition border-t border-slate-50">
-                                    <span class="flex items-center gap-2"><i class="fas fa-tag text-purple-600 w-4"></i> Properties For Sale</span>
-                                    <span class="bg-purple-100 text-purple-700 text-[9px] px-1.5 py-0.5 rounded font-black">BUY</span>
-                                </a>
-                                @endif
-                                @if(\App\Models\Setting::isRentEnabled())
-                                <a href="{{ route('rooms.index', ['purpose' => 'rent']) }}" class="flex items-center justify-between px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
-                                    <span class="flex items-center gap-2"><i class="fas fa-key text-indigo-500 w-4"></i> Properties For Rent</span>
-                                    <span class="bg-indigo-50 text-indigo-700 text-[9px] px-1.5 py-0.5 rounded font-bold">RENT</span>
-                                </a>
-                                @endif
-                                @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
-                                <a href="{{ route('rooms.index') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
-                                    <i class="fas fa-th-list text-slate-400 w-4"></i> All Properties
-                                </a>
-                                <a href="{{ route('rooms.map') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
-                                    <i class="fas fa-map-marked-alt text-indigo-500 w-4"></i> Map View
-                                </a>
-                                @endif
-                                @if(\App\Models\Setting::isBrokerModuleEnabled())
-                                <a href="{{ route('agencies.index') }}" class="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-700 hover:bg-slate-50 transition border-t border-slate-50">
-                                    <i class="fas fa-building-user text-indigo-500 w-4"></i> Verified Agencies
-                                </a>
-                                @endif
-                            </div>
-                        </div>
+                        @if(\App\Models\Setting::isRentEnabled() || \App\Models\Setting::isSellEnabled())
+                        <a href="{{ route('rooms.map') }}" class="nav-tab {{ request()->routeIs('rooms.map') ? 'nav-tab-active' : '' }}">
+                            Map View
+                        </a>
+                        @endif
+
+                        @if(\App\Models\Setting::isBrokerModuleEnabled())
+                        <a href="{{ route('agencies.index') }}" class="nav-tab {{ request()->routeIs('agencies.*') || request()->routeIs('agency.*') ? 'nav-tab-active' : '' }}">
+                            Agencies
+                        </a>
                         @endif
 
                         @if(\App\Models\Setting::isOwnerModuleEnabled())
@@ -323,29 +294,3 @@
     })();
     </script>
     @endif
-
-    @once
-    @push('scripts')
-    <script>
-    (function () {
-        var btn = document.getElementById('browse-dropdown-btn');
-        var panel = document.getElementById('browse-dropdown-panel');
-        var wrapper = document.getElementById('browse-dropdown-wrapper');
-        if (!btn || !panel || !wrapper) return;
-
-        function open() { panel.classList.remove('hidden'); }
-        function close() { panel.classList.add('hidden'); }
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            panel.classList.contains('hidden') ? open() : close();
-        });
-        document.addEventListener('click', function (e) {
-            if (!wrapper.contains(e.target)) close();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') close();
-        });
-    })();
-    </script>
-    @endpush
-    @endonce

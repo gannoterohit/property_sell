@@ -92,11 +92,19 @@
                 </form>
                 @endif
 
+                @php
+                    $heroTrustRaw = trim((string) \App\Models\Setting::get('home_hero_trust_items', ''));
+                    $heroTrustItems = $heroTrustRaw !== ''
+                        ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $heroTrustRaw))))
+                        : [];
+                @endphp
+                @if(!empty($heroTrustItems))
                 <div class="apna-hero-inline-trust">
-                    <span><i class="fas fa-check"></i> 100% Verified Properties</span>
-                    <span><i class="fas fa-check"></i> Zero Hidden Fees</span>
-                    <span><i class="fas fa-check"></i> Direct Owner Contact</span>
+                    @foreach($heroTrustItems as $trustItem)
+                        <span><i class="fas fa-check"></i> {{ $trustItem }}</span>
+                    @endforeach
                 </div>
+                @endif
             </div>
         </div>
     </div>
