@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Room extends Model
 {
-    use SoftDeletes, \App\Traits\HasStaffScope;
+    use SoftDeletes, \App\Traits\HasStaffScope, \App\Models\Concerns\ClearsSitemapCache;
     protected $fillable = [
         'slug',
         'user_id',

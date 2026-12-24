@@ -97,22 +97,48 @@
                     <li><a href="{{ route('pages.how-it-works') }}" class="{{ request()->routeIs('pages.how-it-works') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">How It Works</a></li>
                     <li><a href="{{ route('pages.faq') }}" class="{{ request()->routeIs('pages.faq') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">FAQ</a></li>
                     <li><a href="{{ route('blogs.index') }}" class="text-slate-400 hover:text-white transition">Blog</a></li>
+                    <li><a href="{{ route('seo.html-sitemap') }}" class="{{ request()->routeIs('seo.html-sitemap') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">Sitemap</a></li>
                 </ul>
             </div>
 
             <!-- Legal & Policies -->
             <div>
                 <h3 class="text-white font-bold mb-4 text-sm uppercase tracking-wider">Legal &amp; Policies</h3>
+                @php
+                    $legalSlugs = $legalCmsPages->pluck('slug')->map(fn ($s) => strtolower((string) $s))->all();
+                @endphp
                 <ul class="space-y-2.5 text-sm">
-                    @forelse($legalCmsPages as $cmsPage)
+                    @foreach($legalCmsPages as $cmsPage)
                         <li>
                             <a href="{{ route('pages.show', ['slug' => $cmsPage->slug]) }}" class="{{ request()->is('page/'.$cmsPage->slug) ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
                                 {{ $cmsPage->title }}
                             </a>
                         </li>
-                    @empty
-                        <li class="text-slate-500 text-xs">No pages available</li>
-                    @endforelse
+                    @endforeach
+                    @unless(in_array('privacy-policy', $legalSlugs, true))
+                        <li>
+                            <a href="{{ route('pages.show', ['slug' => 'privacy-policy']) }}" class="{{ request()->is('page/privacy-policy') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
+                                Privacy Policy
+                            </a>
+                        </li>
+                    @endunless
+                    @unless(in_array('terms-and-conditions', $legalSlugs, true) || in_array('terms', $legalSlugs, true))
+                        <li>
+                            <a href="{{ route('pages.show', ['slug' => 'terms-and-conditions']) }}" class="{{ request()->is('page/terms-and-conditions') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
+                                Terms &amp; Conditions
+                            </a>
+                        </li>
+                    @endunless
+                    <li>
+                        <a href="{{ route('cookie-policy') }}" class="{{ request()->routeIs('cookie-policy') ? 'text-indigo-400 font-semibold' : 'text-slate-400' }} hover:text-white transition">
+                            Cookie Policy
+                        </a>
+                    </li>
+                    <li>
+                        <button type="button" data-cookie-open-prefs onclick="if(window.apnaCookieOpenModal){ window.apnaCookieOpenModal(); }" class="text-slate-400 hover:text-white transition cursor-pointer text-left">
+                            Cookie Settings
+                        </button>
+                    </li>
                 </ul>
             </div>
 

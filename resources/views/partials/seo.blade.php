@@ -40,18 +40,23 @@
 <link rel="canonical" href="{{ $canonical }}">
 
 <!-- Open Graph -->
+<meta property="og:locale" content="en_IN">
 <meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:title" content="{{ $ogTitle }}">
 <meta property="og:description" content="{{ $ogDescription }}">
 <meta property="og:url" content="{{ $ogUrl }}">
+@if($ogImage)
 <meta property="og:image" content="{{ $ogImage }}">
-<meta property="og:type" content="website">
+@endif
+<meta property="og:type" content="@yield('og_type', 'website')">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $ogTitle }}">
 <meta name="twitter:description" content="{{ $ogDescription }}">
+@if($ogImage)
 <meta name="twitter:image" content="{{ $ogImage }}">
+@endif
 
 <!-- Sitemap link -->
 <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">

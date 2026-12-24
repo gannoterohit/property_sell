@@ -35,6 +35,7 @@
 @section('layout-bottom-navigation')
     @include('partials.mobile-bottom-nav')
     @include('partials.guest-incentive-modal')
+    @include('partials.cookie-consent')
     <x-compare-bar />
 @endsection
 

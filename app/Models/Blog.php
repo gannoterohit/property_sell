@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class Blog extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\ClearsSitemapCache;
 
     protected $fillable = [
         'title',

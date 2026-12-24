@@ -123,6 +123,17 @@ return [
                 'settings.security'    => ['label' => 'Security & Admin Auth Key', 'desc' => 'Secret access keys & rate limits', 'sensitive' => true],
             ],
         ],
+        'cookies' => [
+            'label' => 'Cookie Consent & Privacy',
+            'icon' => 'fa-cookie-bite',
+            'permissions' => [
+                'cookie-settings.view'     => ['label' => 'View Cookie Settings', 'desc' => 'View banner configuration and cookie inventory', 'sensitive' => false],
+                'cookie-settings.edit'     => ['label' => 'Edit Cookie Settings', 'desc' => 'Update banner text, version, expiry & toggle', 'sensitive' => false],
+                'cookie-categories.manage' => ['label' => 'Manage Categories & Cookies', 'desc' => 'Edit categories and add/edit/delete cookies', 'sensitive' => false],
+                'cookie-policy.manage'     => ['label' => 'Manage Cookie Policy', 'desc' => 'Update HTML Cookie Policy content & version date', 'sensitive' => false],
+                'cookie-consents.view'     => ['label' => 'View Consent Logs', 'desc' => 'Inspect anonymized visitor consent statistics', 'sensitive' => false],
+            ],
+        ],
         'administration' => [
             'label' => 'Administration & Staff',
             'icon' => 'fa-user-shield',
@@ -229,6 +240,13 @@ return [
         'settings.payment'     => ['Settings: Payment Gateway', 'Update payment keys [Sensitive]'],
         'settings.maintenance' => ['Settings: Maintenance Mode', 'Toggle maintenance mode [Sensitive]'],
         'settings.security'    => ['Settings: Security', 'Manage security configs [Sensitive]'],
+
+        // Cookie Consent & Privacy
+        'cookie-settings.view'     => ['Cookies: View Settings', 'View cookie consent settings and inventory'],
+        'cookie-settings.edit'     => ['Cookies: Edit Settings', 'Update cookie banner texts, expiry and policy version'],
+        'cookie-categories.manage' => ['Cookies: Manage Categories', 'Edit cookie categories and manage individual cookies'],
+        'cookie-policy.manage'     => ['Cookies: Manage Policy', 'Edit Cookie Policy HTML content'],
+        'cookie-consents.view'     => ['Cookies: View Consents', 'View anonymized visitor consent statistics'],
 
         // Granular Staff & Administration
         'staff.view'           => ['Staff: View', 'View staff accounts and workloads'],

@@ -27,8 +27,14 @@ Route::get('auth/{provider}/callback', [SocialAuthController::class, 'callback']
 // Public pages and discovery
 Route::get('/', [LandingPageController::class, 'index'])->name('home');
 Route::get('/set-city', [RoomController::class, 'setCity'])->name('set-city');
+Route::get('/sitemap', [SitemapController::class, 'html'])->name('seo.html-sitemap');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::get('/cookie-policy', [\App\Http\Controllers\CookieConsentController::class, 'policy'])->name('cookie-policy');
+Route::redirect('/page/cookie-policy', '/cookie-policy', 301);
+Route::post('/cookie-consent', [\App\Http\Controllers\CookieConsentController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('cookie-consent.store');
 Route::post('/analytics/events', [AnalyticsEventController::class, 'store'])
     ->middleware('throttle:60,1')
     ->name('analytics.events.store');

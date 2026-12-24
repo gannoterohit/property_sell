@@ -51,6 +51,7 @@
         ]],
         'settings' => ['label' => 'Settings', 'icon' => 'fa-gear', 'items' => [
             ['route' => 'admin.settings', 'match' => 'admin.settings', 'icon' => 'fa-cog', 'label' => 'Business Settings'],
+            ['route' => 'admin.cookies.index', 'match' => 'admin.cookies*', 'icon' => 'fa-cookie-bite', 'label' => 'Cookie Management'],
             ['route' => 'admin.cities.index', 'match' => 'admin.cities*', 'icon' => 'fa-map-location-dot', 'label' => 'Operational Cities'],
             ['route' => 'admin.maintenance', 'match' => 'admin.maintenance*', 'icon' => 'fa-screwdriver-wrench', 'label' => 'Maintenance'],
             ['route' => 'admin.settings.history', 'match' => 'admin.settings.history*', 'icon' => 'fa-clock-rotate-left', 'label' => 'Settings History'],
@@ -134,9 +135,11 @@
                             : ($adminUser->hasAdminPermission('finance.view') || $adminUser->hasAdminPermission('finance.manage')),
                         'content' => $adminUser->hasAdminPermission('content.view') || $adminUser->hasAdminPermission('content.manage'),
                         'reports' => $adminUser->hasAdminPermission('reports.view') || $adminUser->hasAdminPermission('settings.manage'),
-                        'settings' => (str_starts_with($item['route'], 'admin.system-health') || str_starts_with($item['route'], 'admin.settings.history'))
-                            ? ($adminUser->hasAdminPermission('settings.view') || $adminUser->hasAdminPermission('settings.manage') || $adminUser->isSuperAdmin())
-                            : ($adminUser->hasAdminPermission('settings.manage') || $adminUser->hasAdminPermission('brokers.settings') || $adminUser->hasAdminPermission('brokers.manage')),
+                        'settings' => (str_starts_with($item['route'], 'admin.cookies'))
+                            ? ($adminUser->hasAdminPermission('cookie-settings.view') || $adminUser->hasAdminPermission('cookie-settings.edit') || $adminUser->hasAdminPermission('cookie-categories.manage') || $adminUser->hasAdminPermission('cookie-policy.manage') || $adminUser->hasAdminPermission('cookie-consents.view') || $adminUser->isSuperAdmin())
+                            : ((str_starts_with($item['route'], 'admin.system-health') || str_starts_with($item['route'], 'admin.settings.history'))
+                                ? ($adminUser->hasAdminPermission('settings.view') || $adminUser->hasAdminPermission('settings.manage') || $adminUser->isSuperAdmin())
+                                : ($adminUser->hasAdminPermission('settings.manage') || $adminUser->hasAdminPermission('brokers.settings') || $adminUser->hasAdminPermission('brokers.manage'))),
                         'administration' => match(true) {
                             str_starts_with($item['route'], 'admin.activity') => $adminUser->hasAdminPermission('activity.view'),
                             str_starts_with($item['route'], 'admin.tasks') => $adminUser->hasAdminPermission('tasks.manage') || $adminUser->hasAdminPermission('dashboard.view'),

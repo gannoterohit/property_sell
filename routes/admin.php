@@ -72,6 +72,14 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::patch('blogs/{blog}/toggle-status', [\App\Http\Controllers\Admin\BlogController::class, 'toggleStatus'])->name('blogs.toggle-status');
     Route::resource('blogs', \App\Http\Controllers\Admin\BlogController::class)->except(['show']);
     Route::get('/settings', [BusinessSettingsController::class, 'index'])->name('settings');
+    Route::get('/cookies', [\App\Http\Controllers\Admin\CookieManagementController::class, 'index'])->name('cookies.index');
+    Route::post('/cookies/settings', [\App\Http\Controllers\Admin\CookieManagementController::class, 'updateSettings'])->name('cookies.settings.update');
+    Route::put('/cookies/categories/{category}', [\App\Http\Controllers\Admin\CookieManagementController::class, 'updateCategory'])->name('cookies.categories.update');
+    Route::post('/cookies/entries', [\App\Http\Controllers\Admin\CookieManagementController::class, 'storeEntry'])->name('cookies.entries.store');
+    Route::put('/cookies/entries/{entry}', [\App\Http\Controllers\Admin\CookieManagementController::class, 'updateEntry'])->name('cookies.entries.update');
+    Route::delete('/cookies/entries/{entry}', [\App\Http\Controllers\Admin\CookieManagementController::class, 'destroyEntry'])->name('cookies.entries.destroy');
+    Route::post('/cookies/policy', [\App\Http\Controllers\Admin\CookieManagementController::class, 'updatePolicy'])->name('cookies.policy.update');
+    Route::get('/cookies/export', [\App\Http\Controllers\Admin\CookieManagementController::class, 'exportConsents'])->name('cookies.export');
     Route::get('/settings/history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings.history');
     Route::get('/settings-history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings-history.index');
     Route::get('/system-health', [\App\Http\Controllers\Admin\AdminSystemHealthController::class, 'index'])->name('system-health.index');

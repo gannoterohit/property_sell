@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 
 class City extends Model
 {
+    use \App\Models\Concerns\ClearsSitemapCache;
+
     protected $fillable = [
         'name',
         'slug',

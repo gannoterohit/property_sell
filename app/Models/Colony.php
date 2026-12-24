@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Colony extends Model
 {
-    use HasFactory, SoftDeletes, \App\Traits\HasStaffScope;
+    use HasFactory, SoftDeletes, \App\Traits\HasStaffScope, \App\Models\Concerns\ClearsSitemapCache;
 
     protected $fillable = [
         'user_id',
