@@ -123,7 +123,7 @@
         $pendingListings = \App\Models\Room::where('listing_status', 'pending')->count();
         $activeStaffLogins = \App\Models\AdminLoginHistory::where('status', 'success')->where('created_at', '>=', now()->subHours(24))->distinct('user_id')->count('user_id');
     @endphp
-    <section class="rounded-2xl border border-indigo-100 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 text-white shadow-xl">
+    <section class="admin-ops-center rounded-2xl border p-5 text-white">
         <div class="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-indigo-800/60">
             <div class="flex items-center gap-3">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">

@@ -35,7 +35,7 @@
                 <a href="{{ route('rooms.index', array_filter(array_merge(['city' => $bCity], $band['params']))) }}" class="apna-budget-card apna-budget-compact">
                     <i class="fas {{ $band['icon'] }} apna-budget-glyph"></i>
                     <strong class="apna-budget-range">{{ $band['range'] }}</strong>
-                    <i class="fas fa-arrow-right apna-budget-arrow"></i>
+                    <span class="apna-budget-arrow-box"><i class="fas fa-arrow-right"></i></span>
                 </a>
             @endforeach
         </div>

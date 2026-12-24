@@ -98,6 +98,9 @@
                         <div class="apna-cat-title-row">
                             <h3>{{ $card['name'] }}</h3>
                         </div>
+                        <span class="apna-cat-sub">
+                            {{ $card['count'] > 0 ? 'Explore ' . $card['count'] . ' ' . ($card['count'] === 1 ? 'verified listing' : 'verified listings') : 'Explore ' . strtolower($card['name']) . ' options' }}
+                        </span>
                     </div>
                 </a>
                 @endforeach

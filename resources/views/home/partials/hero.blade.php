@@ -28,19 +28,27 @@
             </div>
 
             <div class="market-search-wrap">
-                @if(($heroRentEnabled && $heroSellEnabled) || $heroColoniesEnabled)
-                <div class="hero-purpose-tabs">
+                @php
+                    $quickTypes = isset($propertyTypes)
+                        ? $propertyTypes->whereIn('slug', ['pg', 'flat', 'house', 'room'])->values()->take(3)
+                        : collect();
+                @endphp
+                <div class="apna-hero-quick-tabs">
                     @if($heroRentEnabled)
-                    <button type="button" id="heroTabRent" onclick="setHeroPurpose('rent')" class="hero-purpose-tab {{ $defaultPurpose === 'rent' ? 'is-active' : '' }}">Rent</button>
+                    <button type="button" id="heroTabRent" onclick="selectHeroQuickType('', 'rent', this)" class="apna-quick-tab is-active">Rent</button>
                     @endif
                     @if($heroSellEnabled)
-                    <button type="button" id="heroTabSell" onclick="setHeroPurpose('sell')" class="hero-purpose-tab {{ $defaultPurpose === 'sell' ? 'is-active' : '' }}">Buy / Sale</button>
+                    <button type="button" id="heroTabSell" onclick="selectHeroQuickType('', 'sell', this)" class="apna-quick-tab {{ !$heroRentEnabled ? 'is-active' : '' }}">Buy / Sale</button>
+                    @endif
+                    @if($heroRentEnabled)
+                        @foreach($quickTypes as $qt)
+                        <button type="button" onclick="selectHeroQuickType('{{ $qt->id }}', 'rent', this)" class="apna-quick-tab">{{ $qt->name }}</button>
+                        @endforeach
                     @endif
                     @if($heroColoniesEnabled)
-                    <a href="{{ route('colonies.index') }}" class="hero-purpose-tab">Townships</a>
+                    <a href="{{ route('colonies.index') }}" class="apna-quick-tab">Townships</a>
                     @endif
                 </div>
-                @endif
 
                 @if($heroRentEnabled || $heroSellEnabled)
                 <form action="{{ route('rooms.index') }}" method="GET" class="market-search-box apna-compact-search" id="heroSearchForm">
@@ -63,7 +71,7 @@
                         </div>
 
                         <div class="search-field" id="heroBudgetRent" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
-                            <label for="max_rent">Budget Range</label>
+                            <label for="max_rent">Budget / Price Range</label>
                             <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max ₹ / month" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
                         </div>
 
@@ -75,8 +83,9 @@
                         @endif
 
                         <div class="search-submit-wrap">
-                            <button type="submit" id="heroSearchBtn" class="search-submit-btn apna-hero-search-icon" aria-label="Search">
+                            <button type="submit" id="heroSearchBtn" class="search-submit-btn apna-hero-search-cta">
                                 <i class="fas fa-magnifying-glass"></i>
+                                <span>Search Properties</span>
                             </button>
                         </div>
                     </div>
@@ -108,6 +117,13 @@
 </section>
 
 <script>
+function selectHeroQuickType(typeId, purpose, btn) {
+    setHeroPurpose(purpose);
+    const select = document.getElementById('property_type_id');
+    if (select) select.value = typeId;
+    document.querySelectorAll('.apna-quick-tab').forEach(el => el.classList.remove('is-active'));
+    if (btn) btn.classList.add('is-active');
+}
 function setHeroPurpose(purpose) {
     const isSell = purpose === 'sell';
     const pInput = document.getElementById('heroPurposeInput');

@@ -58,21 +58,43 @@
                             </div>
                         </div>
 
+                        @php
+                            $rawAmenities = is_array($room->amenities) ? $room->amenities : [];
+                            $specBadges = [];
+                            foreach ($rawAmenities as $am) {
+                                $al = strtolower((string) $am);
+                                if (str_contains($al, 'wifi') || str_contains($al, 'wi-fi')) { $specBadges[] = ['fa-wifi', 'Wi-Fi']; }
+                                elseif (str_contains($al, 'air') || preg_match('/\bac\b/', $al)) { $specBadges[] = ['fa-snowflake', 'AC']; }
+                                elseif (str_contains($al, 'parking')) { $specBadges[] = ['fa-square-parking', 'Parking']; }
+                                elseif (str_contains($al, 'power')) { $specBadges[] = ['fa-bolt', 'Backup']; }
+                                elseif (str_contains($al, 'lift')) { $specBadges[] = ['fa-elevator', 'Lift']; }
+                                if (count($specBadges) >= 3) break;
+                            }
+                            if ($furnishLabel) {
+                                $specBadges[] = ['fa-couch', str_replace(' Furnished', '', $furnishLabel) === $furnishLabel ? $furnishLabel : str_replace(' Furnished', ' Furn.', $furnishLabel)];
+                            }
+                            $specBadges = array_slice($specBadges, 0, 4);
+                        @endphp
                         <div class="apna-prop-body">
                             <h3 class="apna-prop-title">{{ $room->title }}</h3>
                             <div class="apna-prop-price-row">
                                 <span class="apna-prop-price">{{ $room->displayPrice() }}</span>
+                                @if($areaLabel)
+                                    <span class="apna-prop-area">{{ $areaLabel }}</span>
+                                @endif
                             </div>
                             <p class="apna-prop-loc">
                                 <i class="fas fa-location-dot"></i>
                                 <span>{{ $locationLine ?: 'Verified Location' }}</span>
-                                @if($areaLabel)
-                                    <span class="apna-dot-sep">·</span><span>{{ $areaLabel }}</span>
-                                @endif
-                                @if($furnishLabel)
-                                    <span class="apna-dot-sep">·</span><span>{{ $furnishLabel }}</span>
-                                @endif
                             </p>
+                            @if(!empty($specBadges))
+                            <div class="apna-prop-amenity-row">
+                                @foreach($specBadges as [$sIcon, $sLabel])
+                                    <span><i class="fas {{ $sIcon }}"></i> {{ $sLabel }}</span>
+                                @endforeach
+                            </div>
+                            @endif
+                            <span class="apna-prop-cta-btn">View Details</span>
                         </div>
                     </a>
                 @empty

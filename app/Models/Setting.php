@@ -142,6 +142,12 @@ class Setting extends Model
             . "    --secondary: {$accent};\n"
             . "    --secondary-rgb: {$accentRgb};\n"
             . "    --accent: {$accent};\n"
+            . "    --admin-primary: {$primary};\n"
+            . "    --admin-primary-rgb: {$primaryRgb};\n"
+            . "    --admin-accent: {$accent};\n"
+            . "    --admin-accent-rgb: {$accentRgb};\n"
+            . "    --owner-primary: {$primary};\n"
+            . "    --owner-primary-rgb: {$primaryRgb};\n"
             . "}";
     }
 
