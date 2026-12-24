@@ -1,4 +1,4 @@
-/* ==========================================================================
+pen /* ==========================================================================
    ApnaNest Dynamic Global Design System (Clean, Deduplicated Single Source)
    100% driven by Admin Appearance 3-color master palette injected in <head>:
      --dark-primary  (primary_color)
@@ -1844,4 +1844,223 @@ body:has(.apna-reg-page) {
 @media (max-width: 640px) {
     .apna-reg-nav-actions span { display: none; }
     .apna-reg-paths, .apna-reg-grid-2 { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* =====================================================================
+   Global Mobile & Tablet Theme + Responsive Polish (< 1024px)
+   Unified Charcoal (#14181F) + Champagne Gold (#C8A45D) + Alabaster
+   ===================================================================== */
+@media (max-width: 1023px) {
+    html, body {
+        overflow-x: clip !important;
+        max-width: 100vw !important;
+    }
+    body:not(:has(.apna-reg-page)) {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* Mobile / Tablet App Header */
+    .mobile-app-header {
+        background: #FFFFFF !important;
+        border-bottom: 1px solid var(--border-subtle, #E6E2D8) !important;
+        box-shadow: 0 1px 0 rgba(20, 24, 31, 0.04) !important;
+        height: 62px !important;
+        padding: 0 16px !important;
+    }
+    .mobile-app-header .app-icon {
+        width: 38px !important;
+        height: 38px !important;
+        background: var(--dark-primary, #14181F) !important;
+        background-image: none !important;
+        color: var(--accent-gold, #C8A45D) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+    .mobile-app-header .app-icon i {
+        color: var(--accent-gold, #C8A45D) !important;
+        font-size: 16px !important;
+    }
+    .mobile-app-header .mobile-brand-name {
+        color: var(--dark-primary, #14181F) !important;
+        font-weight: 900 !important;
+        font-size: 18px !important;
+        letter-spacing: -0.02em !important;
+    }
+    .mobile-app-header .menu-toggle {
+        width: 38px !important;
+        height: 38px !important;
+        background: var(--bg-primary, #FAF9F6) !important;
+        border: 1px solid var(--border-subtle, #E6E2D8) !important;
+        border-radius: 0 !important;
+        color: var(--dark-primary, #14181F) !important;
+        box-shadow: none !important;
+    }
+    .mobile-app-header .menu-toggle i {
+        color: var(--dark-primary, #14181F) !important;
+    }
+
+    /* Mobile / Tablet Bottom Navigation */
+    .bottom-nav.apna-bottom-nav {
+        background: #FFFFFF !important;
+        border-top: 1px solid var(--border-subtle, #E6E2D8) !important;
+        box-shadow: 0 -6px 20px rgba(20, 24, 31, 0.06) !important;
+        height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .bottom-nav .bottom-nav-item {
+        position: relative !important;
+        color: var(--text-secondary, #5A626E) !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+        gap: 3px !important;
+        text-decoration: none !important;
+    }
+    .bottom-nav .bottom-nav-item::before,
+    .bottom-nav .bottom-nav-item::after {
+        display: none !important;
+        content: none !important;
+    }
+    .bottom-nav .bottom-nav-item .nav-icon {
+        font-size: 16px !important;
+        color: var(--text-secondary, #5A626E) !important;
+        background: transparent !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+    .bottom-nav .bottom-nav-item .nav-label {
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: var(--text-secondary, #5A626E) !important;
+        letter-spacing: 0.02em !important;
+        line-height: 1.1 !important;
+        margin-top: 2px !important;
+    }
+    .bottom-nav .bottom-nav-item.active {
+        color: var(--dark-primary, #14181F) !important;
+        background: var(--bg-primary, #FAF9F6) !important;
+        border-top: 2px solid var(--accent-gold, #C8A45D) !important;
+    }
+    .bottom-nav .bottom-nav-item.active .nav-icon {
+        color: var(--accent-gold, #C8A45D) !important;
+    }
+    .bottom-nav .bottom-nav-item.active .nav-label {
+        color: var(--dark-primary, #14181F) !important;
+        font-weight: 800 !important;
+    }
+
+    /* Mobile Drawer Theme Polish */
+    #mobile-app-menu {
+        border-radius: 0 !important;
+        border-right: 1px solid var(--border-subtle, #E6E2D8) !important;
+    }
+    #mobile-app-menu > div:first-child {
+        background: var(--dark-primary, #14181F) !important;
+        border-bottom: 2px solid var(--accent-gold, #C8A45D) !important;
+    }
+    #mobile-app-menu .rounded-xl,
+    #mobile-app-menu .rounded-2xl,
+    #mobile-app-menu .rounded-full {
+        border-radius: 0 !important;
+    }
+    #mobile-app-menu .bg-indigo-50,
+    #mobile-app-menu .bg-indigo-100 {
+        background: var(--bg-primary, #FAF9F6) !important;
+        border: 1px solid var(--border-subtle, #E6E2D8) !important;
+    }
+    #mobile-app-menu .text-indigo-500,
+    #mobile-app-menu .text-indigo-600 {
+        color: var(--accent-gold, #C8A45D) !important;
+    }
+    #mobile-app-menu .text-indigo-900 {
+        color: var(--dark-primary, #14181F) !important;
+    }
+
+    /* Rooms Listing Mobile Filter & Empty State Polish */
+    .filter-pill,
+    .locality-chip,
+    .mobile-search-box,
+    .mobile-filter-btn {
+        border-radius: 0 !important;
+    }
+    .rooms-empty-state,
+    .empty-state-card {
+        border-radius: 0 !important;
+        border: 1px solid var(--border-subtle, #E6E2D8) !important;
+        border-top: 3px solid var(--accent-gold, #C8A45D) !important;
+        margin-bottom: 24px !important;
+    }
+
+    /* Cookie Banner Safe Offset Above Bottom Nav */
+    #apnaCookieBanner {
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: 390px !important;
+    }
+}
+
+/* Tablet Layout Refinements (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .market-home .market-wrap,
+    .market-home .market-hero-container,
+    .apna-footer-wrap,
+    .apna-sitemap-container,
+    .apna-hiw-wrap,
+    .apna-blog-wrap,
+    .ms-container {
+        width: 100% !important;
+        padding-left: 28px !important;
+        padding-right: 28px !important;
+        box-sizing: border-box !important;
+    }
+    .apna-prop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+    }
+    .apna-cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+    }
+    .apna-budget-grid,
+    .apna-steps-grid,
+    .apna-dark-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    .apna-faq-grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Small Mobile Refinements (< 640px) */
+@media (max-width: 639px) {
+    .market-home .market-wrap,
+    .market-home .market-hero-container,
+    .apna-footer-wrap,
+    .apna-sitemap-container,
+    .apna-hiw-wrap,
+    .apna-blog-wrap,
+    .ms-container {
+        width: 100% !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        box-sizing: border-box !important;
+    }
+    .apna-prop-grid,
+    .apna-budget-grid,
+    .apna-steps-grid,
+    .apna-dark-grid,
+    .apna-faq-grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+    .apna-cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
 }
