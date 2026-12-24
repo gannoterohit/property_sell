@@ -135,7 +135,7 @@ class SocialAuthController extends Controller
         if ($user->role === 'owner' && !\App\Models\Setting::isOwnerModuleEnabled()) {
             return redirect()->route('login')->with('status', 'Owner access is currently unavailable.');
         }
-        if ($user->role === 'colony_owner' && !\App\Models\Setting::isColoniesEnabled()) {
+        if ($user->role === 'colony_owner' && (!\App\Models\Setting::isColoniesEnabled() || !\App\Models\Setting::isColonyOwnerModuleEnabled())) {
             return redirect()->route('login')->with('status', 'Colony Owner access is currently unavailable.');
         }
 

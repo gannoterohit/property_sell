@@ -44,7 +44,7 @@ class OtpController extends Controller
             if ($role === 'broker' && !Setting::isBrokerModuleEnabled()) {
                 return response()->json(['success' => false, 'message' => 'Broker registration is currently unavailable.'], 503);
             }
-            if ($role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            if ($role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
                 return response()->json(['success' => false, 'message' => 'Colony Owner registration is currently unavailable.'], 503);
             }
             if ($role === 'user' && !Setting::isUserPanelEnabled()) {
@@ -61,7 +61,7 @@ class OtpController extends Controller
         if ($existingUser?->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Broker access is currently unavailable.'], 503);
         }
-        if ($existingUser?->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($existingUser?->role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return response()->json(['success' => false, 'message' => 'Colony Owner access is currently unavailable.'], 503);
         }
         if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
@@ -140,7 +140,7 @@ class OtpController extends Controller
         if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Broker access is currently unavailable.'], 503);
         }
-        if ($user->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($user->role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return response()->json(['success' => false, 'message' => 'Colony Owner access is currently unavailable.'], 503);
         }
         if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
@@ -183,7 +183,7 @@ class OtpController extends Controller
             ], 403);
         }
 
-        if ($request->input('role') === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($request->input('role') === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return response()->json(['success' => false, 'message' => 'Colony Owner registration is currently unavailable.'], 403);
         }
 

@@ -130,7 +130,7 @@
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard')) : route('register', ['role' => 'owner']) }}" class="nav-tab {{ request()->routeIs('owner.*') || (request()->routeIs('register') && request('role') === 'owner') ? 'nav-tab-active' : '' }}">For Owners</a>
                         @endif
 
-                        @if(\App\Models\Setting::isColoniesEnabled())
+                        @if(\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())
                         <a href="{{ Auth::check() ? (Auth::user()->role === 'colony_owner' ? route('colony-owner.dashboard') : route('register', ['role' => 'colony_owner'])) : route('register', ['role' => 'colony_owner']) }}" class="nav-tab {{ request()->routeIs('colony-owner.*') || (request()->routeIs('register') && request('role') === 'colony_owner') ? 'nav-tab-active' : '' }}">For Colony Owners</a>
                         @endif
 

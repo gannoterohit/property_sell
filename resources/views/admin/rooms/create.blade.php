@@ -107,17 +107,17 @@
                 {{-- Account Holder Selector --}}
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Listing Account Holder (Owner or Broker) *
+                        Listing Account Holder (Leave empty for Admin Team)
                     </label>
-                    <select name="owner_id" id="adminUserSelect" required class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800" onchange="syncUserRole(this)">
-                        <option value="">-- Choose registered user --</option>
+                    <select name="owner_id" id="adminUserSelect" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800" onchange="syncUserRole(this)">
+                        <option value="">-- Admin Team (No Owner / Broker) --</option>
                         @foreach($owners as $owner)
                             <option value="{{ $owner->id }}" data-role="{{ $owner->role }}" @selected(old('owner_id', request('owner_id')) == $owner->id)>
                                 [{{ strtoupper($owner->role) }}] {{ $owner->name }} ({{ $owner->email }})
                             </option>
                         @endforeach
                     </select>
-                    <p class="text-[11px] text-slate-500 mt-1">Listing ownership and permissions will be linked to this account.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Leave empty to publish directly under your Admin account, or choose an Owner/Broker if applicable.</p>
                 </div>
 
                 {{-- Purpose Cards (Rent vs Sell) --}}

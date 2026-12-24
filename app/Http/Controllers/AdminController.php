@@ -164,17 +164,49 @@ class AdminController extends Controller
 
     public function bulkRooms(Request $request)
     {
-        $data = $request->validate(['room_ids' => 'required|array|min:1', 'room_ids.*' => 'exists:rooms,id', 'action' => 'required|in:approve,suspend,activate,mark_reported']);
-        $updates = match ($data['action']) {
-            'approve' => ['listing_status' => 'approved', 'status' => 'active', 'moderation_status' => 'normal'],'suspend' => ['moderation_status' => 'suspended'],'activate' => ['moderation_status' => 'normal', 'status' => 'active'],'mark_reported' => ['moderation_status' => 'reported']
-        };
-        Room::whereIn('id', $data['room_ids'])->update($updates);
+        $data = $request->validate([
+            'room_ids' => 'required|array|min:1',
+            'room_ids.*' => 'exists:rooms,id',
+            'action' => 'required|in:approve,suspend,activate,mark_reported',
+        ]);
 
-        return back()->with('success', count($data['room_ids']).' listings updated.');
+        $ids = array_values(array_unique(array_map('intval', $data['room_ids'])));
+        $scopedQuery = Room::forStaff()->whereIn('id', $ids);
+        if ($scopedQuery->count() !== count($ids)) {
+            abort(403, 'One or more selected listings are outside your assigned staff scope.');
+        }
+
+        $updates = match ($data['action']) {
+            'approve' => [
+                'listing_status' => 'approved',
+                'status' => 'active',
+                'moderation_status' => 'normal',
+                'approved_by' => auth()->id(),
+                'approved_at' => now(),
+            ],
+            'suspend' => ['moderation_status' => 'suspended', 'status' => 'inactive'],
+            'activate' => ['moderation_status' => 'normal', 'status' => 'active'],
+            'mark_reported' => ['moderation_status' => 'reported'],
+        };
+        Room::forStaff()->whereIn('id', $ids)->update($updates);
+
+        return back()->with('success', count($ids).' listings updated.');
+    }
+
+    private function authorizeRoomScope(Room $room): void
+    {
+        if (!$room->exists) {
+            return;
+        }
+
+        if (!Room::withTrashed()->forStaff()->whereKey($room->id)->exists()) {
+            abort(403, 'You do not have access to this listing.');
+        }
     }
 
     public function approveRoom(Room $room)
     {
+        $this->authorizeRoomScope($room);
         try {
             // Update room status and audit trail
             $room->listing_status = 'approved';
@@ -220,6 +252,7 @@ class AdminController extends Controller
 
     public function rejectRoom(Request $request, Room $room)
     {
+        $this->authorizeRoomScope($room);
         try {
             $request->validate([
                 'reasons' => 'required_without:customReason|array|min:1',
@@ -272,6 +305,7 @@ class AdminController extends Controller
 
     public function deleteRoom(Room $room)
     {
+        $this->authorizeRoomScope($room);
         try {
             $this->roomManagementService->deleteRoom($room);
 
@@ -294,6 +328,7 @@ class AdminController extends Controller
     public function restoreRoom(int $id)
     {
         $room = Room::onlyTrashed()->findOrFail($id);
+        $this->authorizeRoomScope($room);
         $room->restore();
 
         return redirect()->back()->with('success', "Room '{$room->title}' restored successfully.");
@@ -301,6 +336,7 @@ class AdminController extends Controller
 
     public function toggleRoomStatus(Request $request, Room $room)
     {
+        $this->authorizeRoomScope($room);
         try {
             $room->update([
                 'status' => $room->status === 'active' ? 'booked' : 'active',
@@ -866,7 +902,7 @@ class AdminController extends Controller
         if (!\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
             abort(503, 'Property listing modules are currently disabled.');
         }
-        $owners = User::whereIn('role', ['owner', 'broker'])->orderBy('role')->orderBy('name')->get();
+        $owners = User::whereIn('role', ['admin', 'owner', 'broker'])->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
         $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
         return view('admin.rooms.create', compact('owners', 'propertyTypes'));
@@ -882,7 +918,7 @@ class AdminController extends Controller
         }
 
         $data = $request->validate([
-            'owner_id' => ['required', Rule::exists('users', 'id')->whereIn('role', ['owner', 'broker'])],
+            'owner_id' => ['nullable', Rule::exists('users', 'id')->whereIn('role', ['admin', 'owner', 'broker'])],
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'property_type_id' => ['required', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
@@ -921,7 +957,10 @@ class AdminController extends Controller
             'listing_fee_paid' => 'nullable|boolean',
         ]);
 
-        $data['user_id'] = $request->owner_id;
+        $data['user_id'] = $request->filled('owner_id') ? $request->owner_id : auth()->id();
+        if (!$request->filled('owner_id')) {
+            $data['listed_by'] = 'admin';
+        }
         unset($data['owner_id']);
 
         try {
@@ -936,13 +975,14 @@ class AdminController extends Controller
 
     public function editRoom(Room $room)
     {
+        $this->authorizeRoomScope($room);
         if ($room->isForSell() && !\App\Models\Setting::isSellEnabled()) {
             abort(403, 'Property sale module is currently disabled.');
         }
         if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
             abort(403, 'Property rental module is currently disabled.');
         }
-        $owners = User::whereIn('role', ['owner', 'broker'])->orderBy('role')->orderBy('name')->get();
+        $owners = User::whereIn('role', ['admin', 'owner', 'broker'])->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
         $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
         return view('admin.rooms.edit', compact('room', 'owners', 'propertyTypes'));
@@ -950,6 +990,7 @@ class AdminController extends Controller
 
     public function updateRoom(Request $request, Room $room)
     {
+        $this->authorizeRoomScope($room);
         $targetPurpose = $request->input('purpose', $room->purpose ?? 'rent');
         if (($targetPurpose === 'sell' || $room->isForSell()) && !\App\Models\Setting::isSellEnabled()) {
             abort(403, 'Property sale module is currently disabled.');
@@ -959,7 +1000,7 @@ class AdminController extends Controller
         }
 
         $data = $request->validate([
-            'owner_id' => ['required', Rule::exists('users', 'id')->whereIn('role', ['owner', 'broker'])],
+            'owner_id' => ['nullable', Rule::exists('users', 'id')->whereIn('role', ['admin', 'owner', 'broker'])],
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'property_type_id' => ['required', 'integer', Rule::exists('property_types', 'id')->where('status', true)],
@@ -1000,7 +1041,7 @@ class AdminController extends Controller
             'status' => 'nullable|in:active,booked',
         ]);
 
-        $data['user_id'] = $request->owner_id;
+        $data['user_id'] = $request->filled('owner_id') ? $request->owner_id : ($room->user_id ?: auth()->id());
         unset($data['owner_id']);
 
         try {
@@ -1015,6 +1056,7 @@ class AdminController extends Controller
 
     public function showRoom(Room $room)
     {
+        $this->authorizeRoomScope($room);
         $isUnlocked = true;
         $isOwner = true;
         $subscriptionRemaining = 0;
@@ -1307,6 +1349,7 @@ class AdminController extends Controller
      */
     public function handleRoomModeration(Request $request, Room $room)
     {
+        $this->authorizeRoomScope($room);
         $request->validate([
             'action' => 'required|in:dismiss_report,suspend_listing,warn_host',
             'note'   => 'nullable|string|max:1000',

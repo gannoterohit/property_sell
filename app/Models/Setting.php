@@ -164,6 +164,11 @@ class Setting extends Model
         return self::isEnabled('module_colonies_enabled', true);
     }
 
+    public static function isColonyOwnerModuleEnabled(): bool
+    {
+        return self::isEnabled('colony_owner_module_enabled', true);
+    }
+
     public static function isOwnerModuleEnabled(): bool
     {
         return self::isEnabled('owner_module_enabled', true);

@@ -97,7 +97,7 @@ class ApiAuthController extends BaseApiController
             if ($role === 'broker' && !Setting::isBrokerModuleEnabled()) {
                 return $this->sendError('Broker registration is currently unavailable.', [], 503);
             }
-            if ($role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+            if ($role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
                 return $this->sendError('Colony Owner registration is currently unavailable.', [], 503);
             }
             if ($role === 'user' && !Setting::isUserPanelEnabled()) {
@@ -117,7 +117,7 @@ class ApiAuthController extends BaseApiController
         if ($existingUser?->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker access is currently unavailable.', [], 503);
         }
-        if ($existingUser?->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($existingUser?->role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
         }
         if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
@@ -185,7 +185,7 @@ class ApiAuthController extends BaseApiController
         if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker access is currently unavailable.', [], 503);
         }
-        if ($user->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($user->role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
         }
         if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
@@ -216,7 +216,7 @@ class ApiAuthController extends BaseApiController
         if ($request->input('role', 'user') === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker registration is currently unavailable.', [], 403);
         }
-        if ($request->input('role', 'user') === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($request->input('role', 'user') === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return $this->sendError('Colony Owner registration is currently unavailable.', [], 403);
         }
         if ($request->input('role', 'user') === 'user' && !Setting::isUserPanelEnabled()) {
@@ -432,7 +432,7 @@ class ApiAuthController extends BaseApiController
         if ($user && $user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
             return $this->sendError('Broker access is currently unavailable.', [], 503);
         }
-        if ($user && $user->role === 'colony_owner' && !Setting::isColoniesEnabled()) {
+        if ($user && $user->role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
             return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
         }
         if ($user && $user->role === 'user' && !Setting::isUserPanelEnabled()) {

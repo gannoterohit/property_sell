@@ -14,7 +14,7 @@
     $userModuleEnabled = \App\Models\Setting::isUserPanelEnabled();
     $ownerModuleEnabled = \App\Models\Setting::isOwnerModuleEnabled();
     $brokerModuleEnabled = \App\Models\Setting::isBrokerModuleEnabled();
-    $colonyOwnerModuleEnabled = \App\Models\Setting::isColoniesEnabled();
+    $colonyOwnerModuleEnabled = \App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled();
     $registrationRoles = [];
     if ($userModuleEnabled) {
         $registrationRoles['user'] = true;

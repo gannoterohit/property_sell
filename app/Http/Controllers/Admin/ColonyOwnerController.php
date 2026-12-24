@@ -14,7 +14,7 @@ class ColonyOwnerController extends Controller
 {
     public function create(Request $request)
     {
-        abort_unless(\App\Models\Setting::isColoniesEnabled(), 503);
+        abort_unless(\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled(), 503);
         abort_unless(
             $request->user()->isSuperAdmin()
                 || $request->user()->hasAdminPermission('colonies.create')
@@ -27,7 +27,7 @@ class ColonyOwnerController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless(\App\Models\Setting::isColoniesEnabled(), 503);
+        abort_unless(\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled(), 503);
         abort_unless(
             $request->user()->isSuperAdmin()
                 || $request->user()->hasAdminPermission('colonies.create')

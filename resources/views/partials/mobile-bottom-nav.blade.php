@@ -36,7 +36,7 @@
     <!-- 5. Account -->
     @auth
         @if((Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
-            && (Auth::user()->role !== 'colony_owner' || \App\Models\Setting::isColoniesEnabled()))
+            && (Auth::user()->role !== 'colony_owner' || (\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())))
             @php
                 $accountRoute = match (Auth::user()->role) {
                     'broker' => route('agent.dashboard'),

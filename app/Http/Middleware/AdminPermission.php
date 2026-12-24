@@ -86,10 +86,11 @@ class AdminPermission
         if ($route === 'admin.rooms.moderation-action') return 'properties.approve';
         if ($route === 'admin.rooms.destroy' || $route === 'admin.rooms.restore') return 'properties.delete';
         if ($route === 'admin.rooms.bulk') {
-            $action = $request->input('bulk_action');
+            $action = $request->input('action', $request->input('bulk_action'));
             if ($action === 'approve') return 'properties.approve';
             if ($action === 'reject') return 'properties.reject';
             if ($action === 'delete') return 'properties.delete';
+            if (in_array($action, ['suspend', 'activate'], true)) return 'properties.publish';
             return 'properties.edit';
         }
         if ($route === 'admin.rooms.list' || $route === 'admin.all-rooms' || $route === 'admin.rooms.show') return 'properties.view';

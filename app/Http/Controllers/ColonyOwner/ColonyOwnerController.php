@@ -19,7 +19,7 @@ class ColonyOwnerController extends Controller
 
     public function dashboard()
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         $colonies = Colony::where('user_id', Auth::id());
         $stats = [
             'total' => (clone $colonies)->count(),
@@ -57,13 +57,13 @@ class ColonyOwnerController extends Controller
 
     public function profile()
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         return view('colony-owner.profile');
     }
 
     public function updateProfile(Request $request)
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20|unique:users,phone,' . Auth::id(),
@@ -75,7 +75,7 @@ class ColonyOwnerController extends Controller
 
     public function notifications()
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         $notifications = \App\Models\UserNotification::where('user_id', Auth::id())
             ->latest()
             ->paginate(20);
@@ -85,7 +85,7 @@ class ColonyOwnerController extends Controller
 
     public function markNotificationRead(\App\Models\UserNotification $notification)
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         abort_unless((int) $notification->user_id === (int) Auth::id(), 403);
         $notification->markAsRead();
 
@@ -94,7 +94,7 @@ class ColonyOwnerController extends Controller
 
     public function activities()
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         $activities = \App\Models\AdminActivityLog::where('actor_id', Auth::id())
             ->where('action', 'like', 'colony_owner.%')
             ->latest()
@@ -105,7 +105,7 @@ class ColonyOwnerController extends Controller
 
     public function checkDuplicate(Request $request)
     {
-        abort_unless(Setting::isColoniesEnabled(), 404);
+        abort_unless(Setting::isColoniesEnabled() && Setting::isColonyOwnerModuleEnabled(), 404);
         $request->validate(['name' => 'required|string|max:190', 'city' => 'nullable|string|max:100', 'city_id' => 'nullable|integer|exists:cities,id']);
         $duplicates = app(\App\Services\ColonyManagementService::class)->findDuplicates(
             $request->string('name')->toString(),
@@ -121,7 +121,7 @@ class ColonyOwnerController extends Controller
      */
     public function index(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -160,7 +160,7 @@ class ColonyOwnerController extends Controller
      */
     public function create()
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -177,7 +177,7 @@ class ColonyOwnerController extends Controller
      */
     public function store(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -228,7 +228,7 @@ class ColonyOwnerController extends Controller
      */
     public function show(Colony $colony)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -245,7 +245,7 @@ class ColonyOwnerController extends Controller
      */
     public function edit(Colony $colony)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -264,7 +264,7 @@ class ColonyOwnerController extends Controller
      */
     public function update(Request $request, Colony $colony)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -356,7 +356,7 @@ class ColonyOwnerController extends Controller
      */
     public function destroy(Colony $colony)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -385,7 +385,7 @@ class ColonyOwnerController extends Controller
      */
     public function leads(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -430,7 +430,7 @@ class ColonyOwnerController extends Controller
      */
     public function updateLeadStatus(Request $request, ColonyEnquiry $enquiry)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 
@@ -453,7 +453,7 @@ class ColonyOwnerController extends Controller
      */
     public function exportLeads(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return redirect()->route('colony-owner.dashboard')->with('error', 'Colonies module is currently inactive.');
         }
 

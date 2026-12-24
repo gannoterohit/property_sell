@@ -58,6 +58,7 @@
     subscription_enabled: {{ $on('subscription_enabled', '1') ? 'true' : 'false' }},
     payments_enabled: {{ $on('payments_enabled', '1') ? 'true' : 'false' }},
     owner_module_enabled: {{ $on('owner_module_enabled', '1') ? 'true' : 'false' }},
+    colony_owner_module_enabled: {{ $on('colony_owner_module_enabled', '1') ? 'true' : 'false' }},
     user_panel_enabled: {{ $on('user_panel_enabled', '1') ? 'true' : 'false' }},
     broker_module_enabled: {{ $brokerOn('broker_module_enabled', '1') ? 'true' : 'false' }},
     broker_verification_enabled: {{ $brokerOn('broker_verification_enabled', '1') ? 'true' : 'false' }},
@@ -134,11 +135,12 @@
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="mb-4">
                 <h2 class="font-extrabold text-slate-900">Member modules</h2>
-                <p class="mt-1 text-sm text-slate-500">Enable or pause owner, user, and broker workspaces.</p>
+                <p class="mt-1 text-sm text-slate-500">Enable or pause owner, colony owner, user, and broker workspaces.</p>
             </div>
             <div class="grid gap-3 lg:grid-cols-2">
                 @foreach([
                     ['owner_module_enabled','Owner Module','ON enables owner sign-up, login, dashboard, and listing management. OFF blocks owner workspace access; already-published public listings remain visible.','fa-house-user'],
+                    ['colony_owner_module_enabled','Colony Owner Module','ON enables colony owner sign-up, login, dashboard, and panel access. OFF blocks colony owner workspace access; admin colony management and public colonies remain active.','fa-map-location-dot'],
                     ['user_panel_enabled','User Panel','Controls the complete user dashboard, profile, wallet, wishlist, complaints and user APIs.','fa-users'],
                     ['broker_module_enabled','Broker Module','Controls broker/agent registration, login, dashboard, listings and broker APIs.','fa-handshake'],
                 ] as [$key,$label,$description,$icon])

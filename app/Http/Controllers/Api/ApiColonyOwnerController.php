@@ -20,7 +20,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function index(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -62,7 +62,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function options()
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -82,7 +82,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function store(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -169,7 +169,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function show($id)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -191,7 +191,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function update(Request $request, $id)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -324,7 +324,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function destroy($id)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -354,7 +354,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function leads(Request $request)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 
@@ -396,7 +396,7 @@ class ApiColonyOwnerController extends BaseApiController
      */
     public function updateLeadStatus(Request $request, $enquiryId)
     {
-        if (!Setting::isColoniesEnabled()) {
+        if (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled()) {
             return $this->sendError('Colonies module is currently inactive.', [], 404);
         }
 

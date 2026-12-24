@@ -67,6 +67,13 @@ class PlatformAvailability
             return $this->unavailable($request, 'owner_module');
         }
 
+        if (!$this->enabled('colony_owner_module_enabled', true)
+            && (($request->is('register') && $request->query('role') === 'colony_owner')
+                || ($request->is('verify-registration-otp') && $request->input('role') === 'colony_owner')
+                || ($request->is('api/v1/auth/register') && $request->input('role') === 'colony_owner'))) {
+            return $this->unavailable($request, 'colony_owner_module');
+        }
+
         if (!Setting::isBrokerModuleEnabled()
             && ($request->is('register/broker')
                 || ($request->is('register') && $request->query('role') === 'broker'))) {
@@ -123,6 +130,11 @@ class PlatformAvailability
         if ($user?->role === 'owner' && !$this->enabled('owner_module_enabled', true)
             && $this->isOwnerWorkspace($request)) {
             return $this->unavailable($request, 'owner_module');
+        }
+
+        if (!$this->enabled('colony_owner_module_enabled', true)
+            && $this->isColonyOwnerWorkspace($request, $user)) {
+            return $this->unavailable($request, 'colony_owner_module');
         }
 
         if ($user?->role === 'user' && !$this->enabled('user_panel_enabled', true)
@@ -303,6 +315,16 @@ class PlatformAvailability
         })->exists();
     }
 
+    private function isColonyOwnerWorkspace(Request $request, $user): bool
+    {
+        if ($request->routeIs('colony-owner.*')
+            || $request->is('colony-owner', 'colony-owner/*', 'api/v1/colony-owner*')) {
+            return true;
+        }
+
+        return $user?->role === 'colony_owner' && $this->isUserWorkspace($request);
+    }
+
     private function isBrokerPublicRoute(Request $request): bool
     {
         return $request->routeIs('register.broker', 'agencies.index', 'agency.*')
@@ -318,6 +340,7 @@ class PlatformAvailability
             'wallet' => ['Wallet is temporarily unavailable', 'Wallet balance and wallet payments are currently disabled by the administrator.'],
             'referral' => ['Referral system is temporarily unavailable', 'Referral rewards and referral statistics are currently disabled by the administrator.'],
             'owner_module' => ['Owner module is disabled', 'Owner registration, login, and workspace access are currently disabled. Existing public listings remain available.'],
+            'colony_owner_module' => ['Colony Owner module is disabled', 'Colony Owner registration, login, and workspace access are currently disabled. Public colonies and admin colony management remain available.'],
             'user_panel' => ['User panel is temporarily unavailable', 'User workspace access is paused while we complete essential maintenance.'],
             'broker_module' => ['Broker module is temporarily unavailable', 'Broker registration, dashboard, agencies directory and listings are currently disabled by the administrator.'],
             'mobile_api' => ['Mobile API is temporarily unavailable', 'Mobile API service is currently paused for scheduled maintenance.'],

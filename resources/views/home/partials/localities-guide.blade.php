@@ -64,10 +64,10 @@
                                     </div>
                                     <div>
                                         <strong>{{ $hub->name }}</strong>
-                                        <small>{{ $hub->type ?? 'Verified Hub' }}</small>
+                                        <small>{{ $hub->total }} {{ $hub->total === 1 ? 'Property' : 'Properties' }}</small>
                                     </div>
                                 </div>
-                                <span class="locality-pill-count">{{ $hub->total }}+</span>
+                                <span class="locality-pill-count">{{ $hub->total }}</span>
                             </a>
                         @empty
                             <div class="col-span-full py-6 text-center text-slate-500">

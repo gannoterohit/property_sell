@@ -201,24 +201,27 @@ class LandingPageController extends Controller
 
             $localityCounts = [];
             foreach ($rooms as $room) {
-                $landmarks = is_array($room->landmarks) ? $room->landmarks : [];
-                foreach ($landmarks as $landmark) {
-                    $name = trim((string) $landmark);
-                    if ($name === '' || mb_strlen($name) < 3) continue;
-                    $localityCounts[$name] = ($localityCounts[$name] ?? 0) + 1;
-                }
+                $landmarks = is_array($room->landmarks) ? array_values(array_filter(array_map('trim', $room->landmarks))) : [];
+                if (empty($landmarks)) continue;
+
+                // Use only the primary locality (first entry) so nearby malls/stations don't inflate the list
+                $name = trim((string) preg_replace('/\s*[-–]\s*\d+(\.\d+)?\s*(m|km|meter|meters|min|mins)\s*$/iu', '', $landmarks[0]));
+                if ($name === '' || mb_strlen($name) < 3) continue;
+                $localityCounts[$name] = ($localityCounts[$name] ?? 0) + 1;
             }
 
-            // Also include colonies
-            $coloniesQuery = \App\Models\Colony::where('status', 'active');
-            if ($city) {
-                $coloniesQuery->where('city', 'like', '%' . $city . '%');
-            }
-            $colonies = $coloniesQuery->select('name')->get();
-            foreach ($colonies as $col) {
-                $cName = trim((string) $col->name);
-                if (!isset($localityCounts[$cName])) {
-                    $localityCounts[$cName] = 1;
+            // Also include colonies only when Colonies module is enabled
+            if (\App\Models\Setting::isColoniesEnabled()) {
+                $coloniesQuery = \App\Models\Colony::where('status', 'active');
+                if ($city) {
+                    $coloniesQuery->where('city', 'like', '%' . $city . '%');
+                }
+                $colonies = $coloniesQuery->select('name')->get();
+                foreach ($colonies as $col) {
+                    $cName = trim((string) $col->name);
+                    if ($cName !== '' && !isset($localityCounts[$cName])) {
+                        $localityCounts[$cName] = 1;
+                    }
                 }
             }
 

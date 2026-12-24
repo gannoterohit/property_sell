@@ -118,7 +118,7 @@ class BusinessSettingsController extends Controller
         $booleanKeys = [
             'maintenance_mode', 'new_listings_enabled',
             'property_enquiry_enabled', 'contact_unlock_enabled', 'subscription_enabled',
-            'payments_enabled', 'owner_module_enabled', 'user_panel_enabled', 'mobile_api_enabled',
+            'payments_enabled', 'owner_module_enabled', 'colony_owner_module_enabled', 'user_panel_enabled', 'mobile_api_enabled',
             'module_rent_enabled', 'module_sell_enabled', 'module_colonies_enabled',
             'referral_enabled', 'wallet_enabled', 'promo_enabled',
         ];

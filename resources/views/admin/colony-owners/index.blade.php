@@ -14,14 +14,16 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <x-admin.data-actions dataset="colony-owners" />
-            @if(\App\Models\Setting::isColoniesEnabled())
+            @if(\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())
                 @if(auth()->user()->isSuperAdmin() || auth()->user()->hasAdminPermission('colonies.create') || auth()->user()->hasAdminPermission('colonies.edit'))
                     <a href="{{ route('admin.colony-owners.create') }}" class="admin-theme-bg inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold shadow-sm">
                         <i class="fas fa-user-plus"></i>Add Colony Owner
                     </a>
                 @endif
-            @else
+            @elseif(!\App\Models\Setting::isColoniesEnabled())
                 <span class="inline-flex h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 text-xs font-bold text-amber-800"><i class="fas fa-circle-info"></i>Colony Module is OFF</span>
+            @else
+                <span class="inline-flex h-11 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 text-xs font-bold text-amber-800"><i class="fas fa-circle-info"></i>Colony Owner Module is OFF</span>
             @endif
         </div>
     </header>

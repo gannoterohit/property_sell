@@ -50,6 +50,7 @@ class ApiSettingsController extends BaseApiController
                 'payments_enabled' => filter_var(Setting::get('payments_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'owner_panel_enabled' => Setting::isOwnerModuleEnabled(), // Legacy API alias; Owner Module is the single source of truth.
                 'owner_module_enabled' => Setting::isOwnerModuleEnabled(),
+                'colony_owner_module_enabled' => Setting::isColonyOwnerModuleEnabled(),
                 'user_panel_enabled' => filter_var(Setting::get('user_panel_enabled', '1'), FILTER_VALIDATE_BOOLEAN),
                 'broker_module_enabled' => Setting::isBrokerModuleEnabled(),
                 'broker_verification_enabled' => Setting::isBrokerApprovalEnabled(),

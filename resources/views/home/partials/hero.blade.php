@@ -207,7 +207,7 @@
                 [4, 'fa-comments text-blue-600', 'bg-blue-50 text-blue-600 border border-blue-200', 'Direct Instant Chat & Call', 'No middlemen, no hidden fees'],
             ]));
         @endphp
-        <div class="hero-trust-strip">
+        <div class="hero-trust-strip hero-trust-strip-{{ count($trustCards) }}">
             @foreach($trustCards as [$tIdx, $tIcon, $tIconCls, $tDefTitle, $tDefDesc])
                 <div class="trust-strip-item">
                     <div class="trust-icon {{ $tIconCls }}">

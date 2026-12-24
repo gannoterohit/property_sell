@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class Otp extends Model
 {
     use HasFactory;
+
+    public const MAX_VERIFY_ATTEMPTS = 5;
 
     protected $fillable = ['email', 'phone', 'identifier', 'code', 'expires_at', 'used'];
 
@@ -78,14 +81,23 @@ class Otp extends Model
                 return false;
             }
 
+            $attemptKey = 'otp_attempts:' . $otp->id;
             $valid = str_starts_with($otp->code, '$')
                 ? Hash::check($cleanCode, $otp->code)
                 : hash_equals((string) $otp->code, $cleanCode);
 
             if (!$valid) {
+                $attempts = (int) Cache::get($attemptKey, 0) + 1;
+                if ($attempts >= self::MAX_VERIFY_ATTEMPTS) {
+                    $otp->update(['used' => true]);
+                    Cache::forget($attemptKey);
+                } else {
+                    Cache::put($attemptKey, $attempts, now()->addMinutes(15));
+                }
                 return false;
             }
 
+            Cache::forget($attemptKey);
             $otp->update(['used' => true]);
             return true;
         });
@@ -112,14 +124,23 @@ class Otp extends Model
                 return false;
             }
 
+            $attemptKey = 'otp_attempts:' . $otp->id;
             $valid = str_starts_with($otp->code, '$')
                 ? Hash::check($code, $otp->code)
                 : hash_equals((string) $otp->code, $code);
 
             if (!$valid) {
+                $attempts = (int) Cache::get($attemptKey, 0) + 1;
+                if ($attempts >= self::MAX_VERIFY_ATTEMPTS) {
+                    $otp->update(['used' => true]);
+                    Cache::forget($attemptKey);
+                } else {
+                    Cache::put($attemptKey, $attempts, now()->addMinutes(15));
+                }
                 return false;
             }
 
+            Cache::forget($attemptKey);
             $otp->update(['used' => true]);
             return true;
         });

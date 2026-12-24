@@ -13,6 +13,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'module_rent_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Rent Module'],
             ['key' => 'module_sell_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Sell Module'],
             ['key' => 'module_colonies_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Colonies Module'],
+            ['key' => 'colony_owner_module_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Colony Owner Module'],
             ['key' => 'owner_module_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable Owner Module'],
             ['key' => 'user_panel_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Enable User Panel'],
             ['key' => 'new_listings_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'business', 'description' => 'Allow new property submissions'],

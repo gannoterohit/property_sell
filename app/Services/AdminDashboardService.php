@@ -48,18 +48,19 @@ class AdminDashboardService
         $quickLinks = [];
 
         if ($access['listings']) {
-            $pendingRooms = Room::where('listing_status', 'pending')->count();
-            $reportedRooms = Room::where('moderation_status', 'reported')->count();
+            $roomBase = Room::query()->forStaff();
+            $pendingRooms = (clone $roomBase)->where('listing_status', 'pending')->count();
+            $reportedRooms = (clone $roomBase)->where('moderation_status', 'reported')->count();
             $data = array_merge($data, [
-                'rooms'           => Room::where('listing_fee_paid', true)->count(),
-                'activeRooms'     => Room::where('status', 'active')->where('listing_fee_paid', true)->count(),
-                'activeRentRooms' => Room::where('status', 'active')->where('purpose', 'rent')->count(),
-                'activeSellRooms' => Room::where('status', 'active')->where('purpose', 'sell')->count(),
-                'approvedRooms'   => Room::where('listing_status', 'approved')->count(),
+                'rooms'           => (clone $roomBase)->count(),
+                'activeRooms'     => (clone $roomBase)->where('status', 'active')->where('listing_status', 'approved')->where('listing_fee_paid', true)->count(),
+                'activeRentRooms' => (clone $roomBase)->where('status', 'active')->where('listing_status', 'approved')->where('purpose', 'rent')->count(),
+                'activeSellRooms' => (clone $roomBase)->where('status', 'active')->where('listing_status', 'approved')->where('purpose', 'sell')->count(),
+                'approvedRooms'   => (clone $roomBase)->where('listing_status', 'approved')->count(),
                 'pendingRooms'    => $pendingRooms,
                 'reportedRooms'   => $reportedRooms,
-                'rejectedRooms'   => Room::where('listing_status', 'rejected')->count(),
-                'recentRooms'     => Room::with('owner')->latest()->limit(5)->get(),
+                'rejectedRooms'   => (clone $roomBase)->where('listing_status', 'rejected')->count(),
+                'recentRooms'     => (clone $roomBase)->with('owner')->latest()->limit(5)->get(),
             ]);
 
             $actionQueues[] = [
