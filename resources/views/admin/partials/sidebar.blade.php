@@ -1,68 +1,74 @@
 @php
     $adminSiteName = \App\Models\Setting::get('website_name', config('app.name', 'ApnaNest'));
     $adminLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo');
+    $brokerOn = \App\Models\Setting::isBrokerModuleEnabled();
+    $coloniesOn = \App\Models\Setting::isColoniesEnabled();
     $navGroups = [
-        'property' => ['label' => 'Property Management', 'icon' => 'fa-building', 'items' => [
+        'property' => ['label' => 'Rentals & Properties', 'icon' => 'fa-building', 'items' => [
             ['route' => 'admin.all-rooms', 'match' => 'admin.all-rooms', 'icon' => 'fa-building', 'label' => 'All Rooms'],
             ['route' => 'admin.unlocks.index', 'match' => 'admin.unlocks*', 'icon' => 'fa-unlock-keyhole', 'label' => 'Contact Unlocks (Leads)'],
-            ...( \App\Models\Setting::isColoniesEnabled() ? [
+            ...( $coloniesOn ? [
                 ['route' => 'admin.colonies.index', 'match' => 'admin.colonies*', 'icon' => 'fa-map-marked-alt', 'label' => 'Colonies / Townships'],
                 ['route' => 'admin.colonies.leads', 'match' => 'admin.colonies.leads*', 'icon' => 'fa-user-tag', 'label' => 'Colony Leads'],
             ] : [] ),
             ['route' => 'admin.property-types.index', 'match' => 'admin.property-types*', 'icon' => 'fa-layer-group', 'label' => 'Property Types'],
             ['route' => 'admin.property-categories.index', 'match' => 'admin.property-categories*', 'icon' => 'fa-list-ul', 'label' => 'Property Categories'],
-            ['route' => 'admin.room-options.index', 'match' => 'admin.room-options*', 'icon' => 'fa-sliders-h', 'label' => 'Property Options'],
+            ['route' => 'admin.room-options.index', 'match' => 'admin.room-options*', 'icon' => 'fa-sliders-h', 'label' => 'Amenities & Options'],
             ['route' => 'admin.rejection-reasons.index', 'match' => 'admin.rejection-reasons*', 'icon' => 'fa-clipboard-list', 'label' => 'Rejection Reasons'],
         ]],
-        'people' => ['label' => 'People Management', 'icon' => 'fa-users', 'items' => [
-            ['route' => 'admin.members.index', 'match' => 'admin.members.index', 'icon' => 'fa-magnifying-glass-chart', 'label' => 'Member 360'],
+        'people' => ['label' => 'Users & Owners', 'icon' => 'fa-users', 'items' => [
+            ['route' => 'admin.users', 'match' => 'admin.users*', 'icon' => 'fa-users', 'label' => 'Users'],
             ['route' => 'admin.owners', 'match' => 'admin.owners*', 'icon' => 'fa-user-tie', 'label' => 'Owners'],
-            ...( \App\Models\Setting::isColoniesEnabled() ? [
+            ['route' => 'admin.members.index', 'match' => 'admin.members.index', 'icon' => 'fa-magnifying-glass-chart', 'label' => 'Member 360'],
+            ...( $coloniesOn ? [
                 ['route' => 'admin.colony-owners.index', 'match' => 'admin.colony-owners*', 'icon' => 'fa-map-location-dot', 'label' => 'Colony Owners'],
             ] : [] ),
-            ['route' => 'admin.brokers.index', 'match' => 'admin.brokers*', 'icon' => 'fa-handshake', 'label' => 'Brokers'],
-            ['route' => 'admin.broker-reviews.index', 'match' => 'admin.broker-reviews*', 'icon' => 'fa-star', 'label' => 'Broker Reviews'],
-            ['route' => 'admin.users', 'match' => 'admin.users*', 'icon' => 'fa-users', 'label' => 'Users'],
+            ...( $brokerOn ? [
+                ['route' => 'admin.brokers.index', 'match' => 'admin.brokers*', 'icon' => 'fa-handshake', 'label' => 'Brokers'],
+                ['route' => 'admin.broker-reviews.index', 'match' => 'admin.broker-reviews*', 'icon' => 'fa-star', 'label' => 'Broker Reviews'],
+            ] : [] ),
         ]],
-        'support' => ['label' => 'Support & Push', 'icon' => 'fa-headset', 'items' => [
-            ['route' => 'admin.broadcast.index', 'match' => 'admin.broadcast*', 'icon' => 'fa-bullhorn', 'label' => 'Push Broadcast'],
-            ['route' => 'admin.complaints.index', 'match' => 'admin.complaints*', 'icon' => 'fa-shield-halved', 'label' => 'Complaints'],
+        'support' => ['label' => 'Support & Enquiries', 'icon' => 'fa-headset', 'items' => [
             ['route' => 'admin.contact-messages.index', 'match' => 'admin.contact-messages*', 'icon' => 'fa-inbox', 'label' => 'Contact Enquiries'],
+            ['route' => 'admin.complaints.index', 'match' => 'admin.complaints*', 'icon' => 'fa-shield-halved', 'label' => 'Complaints'],
             ['route' => 'admin.city-alerts.index', 'match' => 'admin.city-alerts*', 'icon' => 'fa-bell', 'label' => 'City Alerts'],
             ['route' => 'admin.subscribers.index', 'match' => 'admin.subscribers*', 'icon' => 'fa-envelope', 'label' => 'Subscribers'],
+            ['route' => 'admin.broadcast.index', 'match' => 'admin.broadcast*', 'icon' => 'fa-bullhorn', 'label' => 'Push Broadcast'],
         ]],
         'finance' => ['label' => 'Finance & Plans', 'icon' => 'fa-wallet', 'items' => [
             ['route' => 'admin.payments.index', 'match' => 'admin.payments*', 'icon' => 'fa-credit-card', 'label' => 'Payments'],
             ['route' => 'admin.plans.index', 'match' => 'admin.plans*', 'icon' => 'fa-tags', 'label' => 'Subscription Plans'],
-            ['route' => 'admin.broker-plans.index', 'match' => 'admin.broker-plans*', 'icon' => 'fa-id-card-clip', 'label' => 'Broker Plans'],
+            ...( $brokerOn ? [
+                ['route' => 'admin.broker-plans.index', 'match' => 'admin.broker-plans*', 'icon' => 'fa-id-card-clip', 'label' => 'Broker Plans'],
+            ] : [] ),
             ['route' => 'admin.offers.index', 'match' => 'admin.offers*', 'icon' => 'fa-ticket', 'label' => 'Coupons & Offers'],
         ]],
-        'content' => ['label' => 'Content Management', 'icon' => 'fa-pen-to-square', 'items' => [
+        'content' => ['label' => 'Website & Content', 'icon' => 'fa-pen-to-square', 'items' => [
             ['route' => 'admin.blogs.index', 'match' => 'admin.blogs*', 'icon' => 'fa-newspaper', 'label' => 'Blogs'],
             ['route' => 'admin.cms-pages.index', 'match' => 'admin.cms-pages*', 'icon' => 'fa-file-lines', 'label' => 'CMS Pages'],
             ['route' => 'admin.pages.faq', 'match' => 'admin.pages.faq*', 'icon' => 'fa-circle-question', 'label' => 'FAQ'],
-            ['route' => 'admin.home-features.index', 'match' => 'admin.home-features*', 'icon' => 'fa-circle-check', 'label' => 'Why Choose Us'],
             ['route' => 'admin.how-it-works.index', 'match' => 'admin.how-it-works*', 'icon' => 'fa-route', 'label' => 'How It Works'],
+            ['route' => 'admin.home-features.index', 'match' => 'admin.home-features*', 'icon' => 'fa-circle-check', 'label' => 'Why Choose Us'],
             ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials*', 'icon' => 'fa-star', 'label' => 'Testimonials'],
         ]],
         'reports' => ['label' => 'Reports & Analytics', 'icon' => 'fa-chart-line', 'items' => [
             ['route' => 'admin.reports', 'match' => 'admin.reports', 'icon' => 'fa-chart-pie', 'label' => 'Reports'],
             ['route' => 'admin.analytics', 'match' => 'admin.analytics', 'icon' => 'fa-chart-simple', 'label' => 'Analytics'],
         ]],
-        'settings' => ['label' => 'Settings', 'icon' => 'fa-gear', 'items' => [
+        'settings' => ['label' => 'Settings & Privacy', 'icon' => 'fa-gear', 'items' => [
             ['route' => 'admin.settings', 'match' => 'admin.settings', 'icon' => 'fa-cog', 'label' => 'Business Settings'],
-            ['route' => 'admin.cookies.index', 'match' => 'admin.cookies*', 'icon' => 'fa-cookie-bite', 'label' => 'Cookie Management'],
             ['route' => 'admin.cities.index', 'match' => 'admin.cities*', 'icon' => 'fa-map-location-dot', 'label' => 'Operational Cities'],
-            ['route' => 'admin.maintenance', 'match' => 'admin.maintenance*', 'icon' => 'fa-screwdriver-wrench', 'label' => 'Maintenance'],
+            ['route' => 'admin.cookies.index', 'match' => 'admin.cookies*', 'icon' => 'fa-cookie-bite', 'label' => 'Cookie & Privacy'],
+            ['route' => 'admin.maintenance', 'match' => 'admin.maintenance*', 'icon' => 'fa-screwdriver-wrench', 'label' => 'Module Controls'],
             ['route' => 'admin.settings.history', 'match' => 'admin.settings.history*', 'icon' => 'fa-clock-rotate-left', 'label' => 'Settings History'],
             ['route' => 'admin.system-health.index', 'match' => 'admin.system-health*', 'icon' => 'fa-heart-pulse', 'label' => 'System Health'],
-            ['route' => 'admin.data-maintenance.index', 'match' => 'admin.data-maintenance*', 'icon' => 'fa-database', 'label' => 'Data Maintenance'],
+            ['route' => 'admin.data-maintenance.index', 'match' => 'admin.data-maintenance*', 'icon' => 'fa-database', 'label' => 'Backup & Cleanup'],
         ]],
-        'administration' => ['label' => 'Administration', 'icon' => 'fa-user-shield', 'items' => [
+        'administration' => ['label' => 'Team & Security', 'icon' => 'fa-user-shield', 'items' => [
             ['route' => 'admin.tasks.index', 'match' => 'admin.tasks*', 'icon' => 'fa-list-check', 'label' => 'Internal Tasks'],
-            ['route' => 'admin.security.index', 'match' => 'admin.security*', 'icon' => 'fa-shield-halved', 'label' => 'Security Center'],
             ['route' => 'admin.staff.index', 'match' => 'admin.staff*', 'icon' => 'fa-user-gear', 'label' => 'Admin Staff'],
             ['route' => 'admin.roles.index', 'match' => 'admin.roles*', 'icon' => 'fa-key', 'label' => 'Roles & Permissions'],
+            ['route' => 'admin.security.index', 'match' => 'admin.security*', 'icon' => 'fa-shield-halved', 'label' => 'Security Center'],
             ['route' => 'admin.activity.index', 'match' => 'admin.activity*', 'icon' => 'fa-clock-rotate-left', 'label' => 'Activity Logs'],
         ]],
     ];

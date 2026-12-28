@@ -178,6 +178,7 @@ class AdminPermission
         if (str_starts_with($route, 'admin.cookies.policy')) return $write ? 'cookie-policy.manage' : 'cookie-settings.view';
         if (str_starts_with($route, 'admin.cookies.categories') || str_starts_with($route, 'admin.cookies.entries')) return 'cookie-categories.manage';
         if ($route === 'admin.cookies.consents' || $route === 'admin.cookies.export') return 'cookie-consents.view';
+        if ($route === 'admin.cookies.logs.prune') return 'cookie-settings.edit';
         if ($route === 'admin.cookies.settings.update') return 'cookie-settings.edit';
         if (str_starts_with($route, 'admin.cookies')) return $write ? 'cookie-settings.edit' : 'cookie-settings.view';
         if ($route === 'admin.data-maintenance.backup') return 'data.backup';

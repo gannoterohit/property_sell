@@ -3,8 +3,8 @@
 @section('title', 'Cookie Management')
 @section('page-title', 'Cookie Consent & Policy')
 
-@section('content')
-<div class="space-y-6">
+@section('admin-content')
+<div class="space-y-6 p-5 lg:p-6">
     <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 p-5">
         <div>
@@ -312,12 +312,55 @@
                         </a>
                     @endforeach
                 </div>
-                <a href="{{ route('admin.cookies.export', ['range' => $range ?? 'all']) }}"
-                   class="admin-theme-outline-btn inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold">
-                    <i class="fas fa-file-csv"></i>
-                    <span>Export CSV</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <form action="{{ route('admin.cookies.logs.prune') }}" method="POST" class="inline-flex items-center gap-1.5" onsubmit="return confirm('Delete old consent logs permanently?');">
+                        @csrf
+                        <select name="days" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-200 bg-white">
+                            <option value="180">Older than 180d</option>
+                            <option value="365" selected>Older than 1 yr</option>
+                            <option value="730">Older than 2 yrs</option>
+                        </select>
+                        <button type="submit" class="px-3 py-1.5 text-xs font-bold border border-red-200 text-red-700 bg-red-50 hover:bg-red-100">
+                            <i class="fas fa-broom mr-1"></i> Prune
+                        </button>
+                    </form>
+                    <a href="{{ route('admin.cookies.export', ['range' => $range ?? 'all']) }}"
+                       class="admin-theme-outline-btn inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold">
+                        <i class="fas fa-file-csv"></i>
+                        <span>Export CSV</span>
+                    </a>
+                </div>
             </div>
+
+            @php
+                $totalLogs = max(1, (int) $consentStats['total']);
+                $pctAccept = $consentStats['total'] > 0 ? round(($consentStats['accepted_all'] / $totalLogs) * 100, 1) : 0;
+                $pctCustom = $consentStats['total'] > 0 ? round(($consentStats['custom'] / $totalLogs) * 100, 1) : 0;
+                $pctReject = $consentStats['total'] > 0 ? round(($consentStats['rejected_optional'] / $totalLogs) * 100, 1) : 0;
+            @endphp
+            @if($consentStats['total'] > 0)
+                <div class="bg-white border border-slate-200 p-4 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                        <span class="text-slate-800 uppercase tracking-wider text-[11px]">Consent Breakdown</span>
+                        <div class="flex flex-wrap gap-4 text-[11px]">
+                            <span class="text-emerald-700">Accepted All: {{ $pctAccept }}%</span>
+                            <span class="text-amber-700">Custom: {{ $pctCustom }}%</span>
+                            <span class="text-slate-600">Rejected Optional: {{ $pctReject }}%</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 flex overflow-hidden border border-slate-200">
+                        @if($pctAccept > 0)
+                            <div style="width: {{ $pctAccept }}%; background: #047857;" title="Accepted All: {{ $pctAccept }}%"></div>
+                        @endif
+                        @if($pctCustom > 0)
+                            <div style="width: {{ $pctCustom }}%; background: var(--accent-gold, #C8A45D);" title="Custom: {{ $pctCustom }}%"></div>
+                        @endif
+                        @if($pctReject > 0)
+                            <div style="width: {{ $pctReject }}%; background: var(--dark-primary, #14181F);" title="Rejected Optional: {{ $pctReject }}%"></div>
+                        @endif
+                    </div>
+                </div>
+            @endif
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white border border-slate-200 p-4">

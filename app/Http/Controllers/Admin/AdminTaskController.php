@@ -71,7 +71,22 @@ class AdminTaskController extends Controller
         $data['assigned_by'] = auth()->id();
         $data['status'] = 'pending';
 
-        AdminTask::create($data);
+        $task = AdminTask::create($data);
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('admin_notifications') && (int) $data['assigned_to'] !== (int) auth()->id()) {
+                \App\Models\AdminNotification::create([
+                    'type' => 'task_assigned',
+                    'title' => 'New Task Assigned: ' . $task->title,
+                    'message' => 'Priority: ' . strtoupper($task->priority) . ($task->due_at ? ' • Due: ' . $task->due_at->format('d M Y') : ''),
+                    'link' => route('admin.tasks.index'),
+                    'icon' => 'fa-list-check',
+                    'is_read' => false,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Never block task creation if notification logging fails
+        }
 
         return back()->with('success', 'Operational task assigned successfully.');
     }
@@ -86,15 +101,23 @@ class AdminTaskController extends Controller
         $data = $request->validate([
             'status' => 'required|in:pending,in_progress,completed,rejected',
             'notes' => 'nullable|string|max:2000',
+            'title' => 'sometimes|required|string|max:200',
+            'description' => 'sometimes|nullable|string|max:2000',
+            'task_type' => 'sometimes|required|string|in:verify_property,verify_colony,verify_broker,support_followup,general',
+            'assigned_to' => 'sometimes|required|exists:users,id',
+            'priority' => 'sometimes|required|in:low,medium,high,urgent',
+            'due_at' => 'sometimes|nullable|date',
         ]);
 
         if ($data['status'] === 'completed' && $task->status !== 'completed') {
             $data['completed_at'] = now();
+        } elseif ($data['status'] !== 'completed') {
+            $data['completed_at'] = null;
         }
 
         $task->update($data);
 
-        return back()->with('success', 'Task status updated.');
+        return back()->with('success', 'Task updated successfully.');
     }
 
     public function destroy(AdminTask $task)

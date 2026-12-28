@@ -243,4 +243,17 @@ class CookieManagementController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
+
+    public function pruneConsents(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'days' => ['required', 'integer', 'min:30', 'max:1825'],
+        ]);
+
+        $deleted = CookieConsentLog::where('consented_at', '<', now()->subDays((int) $validated['days']))->delete();
+
+        return redirect()
+            ->route('admin.cookies.index', ['tab' => 'consents'])
+            ->with('success', "Deleted {$deleted} consent log(s) older than {$validated['days']} days.");
+    }
 }

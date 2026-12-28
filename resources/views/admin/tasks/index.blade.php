@@ -6,7 +6,7 @@
 @endpush
 
 @section('admin-content')
-<div class="space-y-6 p-5 lg:p-7" x-data="{ showCreateModal: false }">
+<div class="space-y-6 p-5 lg:p-7" x-data="{ showCreateModal: false, showEditModal: false, editTask: {} }">
     {{-- Header --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -152,6 +152,21 @@
                                         <option value="rejected" @selected($t->status === 'rejected')>Rejected</option>
                                     </select>
                                 </form>
+                                <button type="button"
+                                        @click='editTask = @json([
+                                            "url" => route("admin.tasks.update", $t),
+                                            "title" => $t->title,
+                                            "description" => $t->description,
+                                            "task_type" => $t->task_type,
+                                            "assigned_to" => $t->assigned_to,
+                                            "priority" => $t->priority,
+                                            "status" => $t->status,
+                                            "due_at" => optional($t->due_at)->format("Y-m-d"),
+                                            "notes" => $t->notes,
+                                        ]); showEditModal = true'
+                                        class="p-1.5 text-slate-400 hover:text-slate-900 transition" title="Edit task / Notes">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
                                 @if(auth()->user()->isSuperAdmin() || $t->assigned_by === auth()->id())
                                     <form action="{{ route('admin.tasks.destroy', $t) }}" method="POST" class="inline admin-confirm" data-confirm-title="Delete this task?">
                                         @csrf
@@ -242,6 +257,76 @@
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                     <button @click="showCreateModal = false" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
                     <button type="submit" class="admin-theme-bg px-5 py-2 rounded-xl text-xs font-bold text-white shadow-sm">Assign Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Edit Task & Notes Modal --}}
+    <div x-show="showEditModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div @click.away="showEditModal = false" class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 class="text-base font-extrabold text-slate-900">Edit Task &amp; Notes</h3>
+                <button @click="showEditModal = false" type="button" class="text-slate-400 hover:text-slate-600"><i class="fas fa-xmark"></i></button>
+            </div>
+
+            <form :action="editTask.url" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Task Title *</label>
+                    <input type="text" name="title" x-model="editTask.title" required class="w-full rounded-xl border-slate-200 text-xs px-3 py-2.5">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status *</label>
+                        <select name="status" x-model="editTask.status" required class="w-full rounded-xl border-slate-200 text-xs px-3 py-2.5">
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Priority *</label>
+                        <select name="priority" x-model="editTask.priority" required class="w-full rounded-xl border-slate-200 text-xs px-3 py-2.5">
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                            <option value="urgent">Urgent Priority</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Assigned To *</label>
+                        <select name="assigned_to" x-model="editTask.assigned_to" required class="w-full rounded-xl border-slate-200 text-xs px-3 py-2.5">
+                            @foreach($staffMembers as $sm)
+                                <option value="{{ $sm->id }}">{{ $sm->name }} ({{ $sm->adminRole?->name ?? 'Admin' }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Due Date</label>
+                        <input type="date" name="due_at" x-model="editTask.due_at" class="w-full rounded-xl border-slate-200 text-xs px-3 py-2">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Instructions / Description</label>
+                    <textarea name="description" x-model="editTask.description" rows="2" class="w-full rounded-xl border-slate-200 text-xs px-3 py-2"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Follow-up Notes</label>
+                    <textarea name="notes" x-model="editTask.notes" rows="2" placeholder="Add verification remarks or follow-up outcome..." class="w-full rounded-xl border-slate-200 text-xs px-3 py-2"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button @click="showEditModal = false" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="admin-theme-bg px-5 py-2 rounded-xl text-xs font-bold text-white shadow-sm">Save Changes</button>
                 </div>
             </form>
         </div>

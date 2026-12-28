@@ -80,6 +80,7 @@ Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
     Route::delete('/cookies/entries/{entry}', [\App\Http\Controllers\Admin\CookieManagementController::class, 'destroyEntry'])->name('cookies.entries.destroy');
     Route::post('/cookies/policy', [\App\Http\Controllers\Admin\CookieManagementController::class, 'updatePolicy'])->name('cookies.policy.update');
     Route::get('/cookies/export', [\App\Http\Controllers\Admin\CookieManagementController::class, 'exportConsents'])->name('cookies.export');
+    Route::post('/cookies/logs/prune', [\App\Http\Controllers\Admin\CookieManagementController::class, 'pruneConsents'])->name('cookies.logs.prune');
     Route::get('/settings/history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings.history');
     Route::get('/settings-history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings-history.index');
     Route::get('/system-health', [\App\Http\Controllers\Admin\AdminSystemHealthController::class, 'index'])->name('system-health.index');
