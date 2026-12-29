@@ -77,83 +77,85 @@
 
     {{-- Custom Destination Input --}}
     <div class="mb-5 pt-3 border-t border-slate-100">
-        <label for="customDestinationInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+        <label for="customDestinationInput" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5" style="color:#5A626E;">
             Or Type Any Destination (Office / College / Coaching / Landmark):
         </label>
         <div class="flex items-center gap-2">
             <div class="relative flex-1">
-                <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color:#5A626E;"></i>
                 <input type="text"
                        id="customDestinationInput"
                        placeholder="e.g. My Office, Hospital, Coaching, IT Park..."
-                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+                       class="w-full pl-9 pr-3 py-2.5 rounded-none border text-xs outline-none transition"
+                       style="border-color:#E6E2D8;color:#14181F;background:#FFFFFF;"
                        onkeydown="if(event.key === 'Enter'){ searchCustomDestination(); }">
             </div>
             <button type="button"
                     onclick="searchCustomDestination()"
                     id="searchCommuteBtn"
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer">
+                    class="px-5 py-2.5 rounded-none text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    style="background:#14181F;color:#FAF9F6;border:1px solid #14181F;">
                 <span>Check</span>
                 <i class="fas fa-arrow-right text-[10px]"></i>
             </button>
         </div>
-        <p id="commuteSearchStatus" class="hidden text-[11px] mt-1.5 text-indigo-600 font-medium"></p>
+        <p id="commuteSearchStatus" class="hidden text-[11px] mt-1.5 font-medium" style="color:#5A626E;"></p>
     </div>
 
     {{-- Active Result Card --}}
-    <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4.5 sm:p-5 shadow-lg relative overflow-hidden" id="commuteResultCard">
+    <div class="rounded-none p-5 relative overflow-hidden" id="commuteResultCard" style="background:#14181F;border:1px solid #14181F;border-top:3px solid #C8A45D;color:#FAF9F6;">
         <div class="relative z-10">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3" style="border-bottom:1px solid rgba(250,249,246,0.14);">
                 <div class="min-w-0">
-                    <span class="text-[10px] uppercase font-bold text-indigo-300 tracking-wider block">Estimated Commute To:</span>
-                    <h3 class="text-sm sm:text-base font-black text-white truncate flex items-center gap-1.5 mt-0.5" id="commuteTargetName">
-                        <i class="fas fa-location-dot text-rose-400 text-xs"></i>
+                    <span class="text-[10px] uppercase font-bold tracking-wider block" style="color:#C8A45D;">Estimated Commute To:</span>
+                    <h3 class="text-sm sm:text-base font-black truncate flex items-center gap-1.5 mt-0.5" style="color:#FAF9F6;" id="commuteTargetName">
+                        <i class="fas fa-location-dot text-xs" style="color:#C8A45D;"></i>
                         <span>{{ $initialLandmark }}</span>
                     </h3>
                 </div>
                 <div class="text-right">
-                    <span class="text-xl sm:text-2xl font-black text-emerald-400" id="commuteDistanceKm">Calculating...</span>
-                    <span class="text-xs text-white/70 font-semibold block" id="commuteDistanceSub">road distance</span>
+                    <span class="text-xl sm:text-2xl font-black" style="color:#C8A45D;" id="commuteDistanceKm">Calculating...</span>
+                    <span class="text-xs font-semibold block" style="color:rgba(250,249,246,0.72);" id="commuteDistanceSub">road distance</span>
                 </div>
             </div>
 
             {{-- 3 Commute Modes Grid --}}
             <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
                 {{-- Bike / 2 Wheeler --}}
-                <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10 hover:bg-white/15 transition">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center text-sm mb-1.5">
+                <div class="rounded-none p-3 transition" style="background:#1E242D;border:1px solid rgba(250,249,246,0.12);">
+                    <div class="w-8 h-8 rounded-none mx-auto flex items-center justify-center text-sm mb-1.5" style="background:rgba(200,164,93,0.14);color:#C8A45D;border:1px solid rgba(200,164,93,0.35);">
                         <i class="fas fa-motorcycle"></i>
                     </div>
-                    <div class="text-[10px] text-white/70 font-bold uppercase tracking-wider">Bike / Scooter</div>
-                    <div class="text-base sm:text-lg font-black text-white mt-0.5" id="commuteBikeTime">--</div>
-                    <div class="text-[9px] text-emerald-300 font-semibold mt-0.5">Fastest Commute</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider" style="color:rgba(250,249,246,0.78);">Bike / Scooter</div>
+                    <div class="text-base sm:text-lg font-black mt-0.5" style="color:#FAF9F6;" id="commuteBikeTime">--</div>
+                    <div class="text-[10px] font-semibold mt-0.5" style="color:#C8A45D;">Fastest Commute</div>
                 </div>
 
                 {{-- Car / Auto --}}
-                <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10 hover:bg-white/15 transition">
-                    <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 mx-auto flex items-center justify-center text-sm mb-1.5">
+                <div class="rounded-none p-3 transition" style="background:#1E242D;border:1px solid rgba(250,249,246,0.12);">
+                    <div class="w-8 h-8 rounded-none mx-auto flex items-center justify-center text-sm mb-1.5" style="background:rgba(200,164,93,0.14);color:#C8A45D;border:1px solid rgba(200,164,93,0.35);">
                         <i class="fas fa-car-side"></i>
                     </div>
-                    <div class="text-[10px] text-white/70 font-bold uppercase tracking-wider">Car / Cab / Auto</div>
-                    <div class="text-base sm:text-lg font-black text-white mt-0.5" id="commuteCarTime">--</div>
-                    <div class="text-[9px] text-indigo-200 font-semibold mt-0.5">Normal Traffic</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider" style="color:rgba(250,249,246,0.78);">Car / Cab / Auto</div>
+                    <div class="text-base sm:text-lg font-black mt-0.5" style="color:#FAF9F6;" id="commuteCarTime">--</div>
+                    <div class="text-[10px] font-semibold mt-0.5" style="color:#C8A45D;">Normal Traffic</div>
                 </div>
 
                 {{-- Walking --}}
-                <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/10 hover:bg-white/15 transition">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center text-sm mb-1.5">
+                <div class="rounded-none p-3 transition" style="background:#1E242D;border:1px solid rgba(250,249,246,0.12);">
+                    <div class="w-8 h-8 rounded-none mx-auto flex items-center justify-center text-sm mb-1.5" style="background:rgba(200,164,93,0.14);color:#C8A45D;border:1px solid rgba(200,164,93,0.35);">
                         <i class="fas fa-person-walking"></i>
                     </div>
-                    <div class="text-[10px] text-white/70 font-bold uppercase tracking-wider">Walking</div>
-                    <div class="text-base sm:text-lg font-black text-white mt-0.5" id="commuteWalkTime">--</div>
-                    <div class="text-[9px] text-amber-200 font-semibold mt-0.5">Pedestrian</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider" style="color:rgba(250,249,246,0.78);">Walking</div>
+                    <div class="text-base sm:text-lg font-black mt-0.5" style="color:#FAF9F6;" id="commuteWalkTime">--</div>
+                    <div class="text-[10px] font-semibold mt-0.5" style="color:#C8A45D;">Pedestrian</div>
                 </div>
             </div>
 
             {{-- Turn-by-Turn Google Maps Button --}}
-            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                <span class="text-[11px] text-slate-300 font-medium hidden sm:inline">
-                    <i class="fas fa-satellite text-indigo-400 mr-1"></i> Live road estimate based on geometry & city traffic
+            <div class="mt-4 pt-3 flex items-center justify-between gap-3" style="border-top:1px solid rgba(250,249,246,0.14);">
+                <span class="text-[11px] font-medium hidden sm:inline" style="color:rgba(250,249,246,0.72);">
+                    <i class="fas fa-satellite mr-1" style="color:#C8A45D;"></i> Live road estimate based on geometry &amp; city traffic
                 </span>
                 <a id="commuteGoogleMapsLink"
                    href="https://www.google.com/maps/dir/?api=1&origin={{ urlencode($propertyAddress) }}&destination={{ urlencode($initialLandmark . ', ' . $cityName) }}"

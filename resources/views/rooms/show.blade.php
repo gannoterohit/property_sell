@@ -1054,12 +1054,12 @@
                                             @endif
                                         </div>
                                         @else
-                                        <div class="mt-3 p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl shadow-2xs">
-                                            <div class="flex items-center gap-2">
-                                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white text-xs"><i class="fas fa-shield-check"></i></span>
+                                        <div class="mt-3 p-3 bg-[#FAF9F6] border border-[#E6E2D8] rounded-none">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-none bg-[#14181F] text-[#C8A45D] text-xs"><i class="fas fa-shield-halved"></i></span>
                                                 <div>
-                                                    <p class="text-xs font-bold text-emerald-950">Direct Owner Listing</p>
-                                                    <p class="text-[10px] text-emerald-700 font-semibold">100% Zero Brokerage • Deal directly with homeowner</p>
+                                                    <p class="text-xs font-bold text-[#14181F]">Direct Owner Listing</p>
+                                                    <p class="text-[10.5px] text-[#5A626E] font-medium">100% Zero Brokerage &bull; Deal directly with homeowner</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -1260,14 +1260,15 @@
                     {{-- COMPACT FEATURED CARD --}}
                     @auth
                         @if(Auth::id() === $room->user_id && !$room->is_featured)
-                        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl p-4 text-white shadow-xl">
-                            <div class="flex items-center gap-2 mb-2">
-                                <i class="fas fa-rocket text-xl"></i>
-                                <h3 class="font-bold">Feature This</h3>
+                        <div class="rounded-none p-5 text-[#FAF9F6]" style="background:#14181F;border:1px solid #14181F;border-top:3px solid #C8A45D;">
+                            <div class="flex items-center gap-2.5 mb-2">
+                                <i class="fas fa-rocket text-base" style="color:#C8A45D;"></i>
+                                <h3 class="font-bold text-sm uppercase tracking-wider" style="color:#FAF9F6;">Feature This</h3>
                             </div>
-                            <p class="text-xs mb-3 text-white/90">10x visibility for ₹{{ \App\Models\Setting::get('featured_fee', 99) }}</p>
+                            <p class="text-xs mb-4" style="color:rgba(250,249,246,0.75);">10x visibility for ₹{{ \App\Models\Setting::get('featured_fee', 99) }}</p>
                             <button onclick="makeFeatured({{ $room->id }})"
-                                    class="w-full bg-white text-yellow-600 font-bold py-2 px-4 rounded-lg hover:bg-yellow-50 transition text-sm">
+                                    class="w-full font-bold py-2.5 px-4 rounded-none transition text-xs uppercase tracking-wider cursor-pointer"
+                                    style="background:#C8A45D;color:#14181F;border:0;">
                                 <i class="fas fa-star mr-2"></i>Make Featured
                             </button>
                         </div>
