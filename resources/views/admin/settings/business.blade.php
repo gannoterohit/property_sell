@@ -561,15 +561,6 @@
                                  };
                              })();
                              </script>
-
-                              <div class="mt-6 p-5 rounded-xl border border-amber-200 bg-amber-50/60">
-                                  <div class="flex items-center gap-2 mb-3">
-                                      <i class="fas fa-shield-halved text-amber-600"></i>
-                                      <label class="block text-sm font-bold text-gray-800">Admin Portal Access Key</label>
-                                  </div>
-                                  <input type="text" name="admin_access_key" value="{{ \App\Models\Setting::get('admin_access_key') ? '••••••••••••' : '' }}" class="block w-full px-4 py-3 border-gray-200 rounded-lg focus:ring-0 transition-colors bg-white focus:bg-white sm:text-sm font-mono" placeholder="Enter secret passkey for admin portal">
-                                  <p class="mt-2 text-xs text-gray-600">This passkey is required before entering admin credentials at <code class="bg-white px-1.5 py-0.5 rounded border border-gray-200 text-amber-700">/portal/access-check</code>. Leave blank to keep the current key unchanged. Admin accounts use this as a first layer of protection.</p>
-                              </div>
                           </div>
 
                          <div data-appearance-subpanel="contact" class="space-y-6" hidden>

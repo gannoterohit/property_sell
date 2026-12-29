@@ -35,7 +35,7 @@ class BusinessSettingsController extends Controller
             'theme_accent_hover', 'theme_text_primary', 'theme_text_secondary',
             'theme_text_on_dark', 'theme_border_subtle', 'theme_status_verified_text',
             'theme_status_verified_bg',
-            'admin_access_key', 'facebook_url',
+            'facebook_url',
             'twitter_url', 'instagram_url', 'linkedin_url', 'navbar_logo', 'footer_logo', 'website_logo',
             'website_favicon', 'owner_cta_image', 'default_hero_image', 'auth_modal_image',
             'registration_image', 'contact_phone', 'contact_email', 'company_address', 'business_hours',
@@ -188,7 +188,6 @@ class BusinessSettingsController extends Controller
             'theme_border_subtle' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme_status_verified_text' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme_status_verified_bg' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'admin_access_key' => ['nullable', 'string', 'max:255'],
             'facebook_url' => ['nullable', 'url', 'max:500'],
             'twitter_url' => ['nullable', 'url', 'max:500'],
             'instagram_url' => ['nullable', 'url', 'max:500'],
@@ -347,14 +346,10 @@ class BusinessSettingsController extends Controller
             $data[$booleanKey] = $request->boolean($booleanKey) ? '1' : '0';
         }
 
-        foreach (['mail_password', 'razorpay_secret', 'razorpay_webhook_secret', 'firebase_server_key', 'firebase_service_account_json', 'sms_api_key', 'admin_access_key'] as $secretKey) {
+        foreach (['mail_password', 'razorpay_secret', 'razorpay_webhook_secret', 'firebase_server_key', 'firebase_service_account_json', 'sms_api_key'] as $secretKey) {
             if (($data[$secretKey] ?? '') === '' || ($data[$secretKey] ?? '') === '••••••••••••') {
                 unset($data[$secretKey]);
             }
-        }
-
-        if (!empty($data['admin_access_key'])) {
-            $data['admin_access_key'] = bcrypt($data['admin_access_key']);
         }
 
         $newFiles = [];
