@@ -1,7 +1,7 @@
 @php
     $locVal = fn (string $k, string $d = '') => ($v = trim((string) \App\Models\Setting::get($k))) !== '' ? $v : $d;
     $locationsList = (isset($popularLocations) && $popularLocations->count() > 0)
-        ? $popularLocations->take(12)
+        ? $popularLocations->take(10)
         : collect();
 @endphp
 @if($locationsList->count() > 0)
@@ -21,12 +21,15 @@
             </a>
         </div>
 
-        <div class="apna-locality-wrap">
+        <div class="apna-locality-grid">
             @foreach($locationsList as $hub)
-                <a href="{{ route('rooms.index', array_filter(['city' => $displayCity, 'search' => $hub->name])) }}" class="apna-locality-pill">
-                    <i class="fas fa-location-dot"></i>
-                    <span class="apna-locality-name">{{ $hub->name }}</span>
-                    <span class="apna-locality-badge">{{ $hub->total }}</span>
+                <a href="{{ route('rooms.index', array_filter(['city' => $displayCity, 'search' => $hub->name])) }}" class="apna-locality-card">
+                    <span class="apna-locality-card-icon"><i class="fas fa-location-dot"></i></span>
+                    <div class="apna-locality-card-body">
+                        <strong>{{ $hub->name }}</strong>
+                        <small>{{ $hub->total }} {{ (int) $hub->total === 1 ? 'verified listing' : 'verified listings' }}</small>
+                    </div>
+                    <i class="fas fa-arrow-right apna-locality-card-arrow"></i>
                 </a>
             @endforeach
         </div>

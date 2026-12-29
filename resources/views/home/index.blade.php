@@ -35,6 +35,7 @@
     @include('home.partials.owner-cta-banner')
     @include('home.partials.localities-guide')
     @include('home.partials.why-choose-us')
+    @include('home.partials.latest-blogs')
     @include('home.partials.faq-guides')
     @include('home.partials.testimonials')
     @include('home.partials.app-download')

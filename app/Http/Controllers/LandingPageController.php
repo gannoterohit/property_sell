@@ -343,7 +343,7 @@ class LandingPageController extends Controller
                 ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
-                ->take(4)
+                ->take(8)
                 ->get();
         });
 
@@ -356,7 +356,7 @@ class LandingPageController extends Controller
                 ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
-                ->take(4)
+                ->take(8)
                 ->get();
         });
 

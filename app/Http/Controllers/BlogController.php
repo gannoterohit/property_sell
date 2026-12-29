@@ -47,6 +47,23 @@ class BlogController extends Controller
             ->take(4)
             ->get();
 
-        return view('blogs.show', compact('blog', 'recentBlogs'));
+        $excludeIds = $recentBlogs->pluck('id')->push($blog->id)->all();
+        $suggestedBlogs = Blog::published()
+            ->whereNotIn('id', $excludeIds)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        if ($suggestedBlogs->count() < 3) {
+            $fallback = Blog::published()
+                ->where('id', '!=', $blog->id)
+                ->whereNotIn('id', $suggestedBlogs->pluck('id')->all())
+                ->latest()
+                ->take(3 - $suggestedBlogs->count())
+                ->get();
+            $suggestedBlogs = $suggestedBlogs->concat($fallback);
+        }
+
+        return view('blogs.show', compact('blog', 'recentBlogs', 'suggestedBlogs'));
     }
 }

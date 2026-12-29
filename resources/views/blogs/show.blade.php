@@ -14,7 +14,7 @@
     <strong>{{ $blog->title }}</strong>
 </div>
 
-<main class="article-page">
+<div class="article-page">
     <div class="article-wrap">
         <nav class="article-breadcrumb" aria-label="Breadcrumb">
             <a href="{{ route('home') }}">Home</a><i class="fas fa-chevron-right text-[8px]"></i>
@@ -24,12 +24,14 @@
     </div>
 
     <header class="article-header">
-        <div class="article-wrap article-header-inner">
-            <span class="article-label"><i class="fas fa-book-open"></i>Rental guide</span>
-            <h1>{{ $blog->title }}</h1>
-            @if($blog->meta_description)
-                <p class="article-summary">{{ $blog->meta_description }}</p>
-            @endif
+        <div class="article-wrap">
+            <div class="article-header-inner">
+                <span class="article-label"><i class="fas fa-book-open"></i>Rental guide</span>
+                <h1>{{ $blog->title }}</h1>
+                @if($blog->meta_description)
+                    <p class="article-summary">{{ $blog->meta_description }}</p>
+                @endif
+            </div>
             <div class="article-meta">
                 <div class="article-author">
                     <span class="article-author-icon"><i class="fas fa-pen-nib"></i></span>
@@ -48,22 +50,24 @@
     </header>
 
     <div class="article-wrap">
-        <figure class="article-feature">
-            @if($blog->featured_image)
-                <img src="{{ $blog->featured_image }}" alt="{{ $blog->title }}" width="1200" height="800" fetchpriority="high">
-            @else
-                <div class="article-feature-empty"><i class="fas fa-newspaper"></i></div>
-            @endif
-        </figure>
-
         <div class="article-layout">
-            <article class="article-main">
-                <div class="article-body">{!! \App\Services\HtmlSanitizer::clean($blog->content) !!}</div>
-                <div class="article-thanks">
-                    <div><strong>Was this guide helpful?</strong><p>Explore more verified rooms and practical rental guides on ApnaNest.</p></div>
-                    <a href="{{ route('rooms.index') }}">Browse verified rooms</a>
-                </div>
-            </article>
+            <div class="min-w-0">
+                <figure class="article-feature">
+                    @if($blog->featured_image)
+                        <img src="{{ $blog->featured_image }}" alt="{{ $blog->title }}" width="1200" height="675" fetchpriority="high">
+                    @else
+                        <div class="article-feature-empty"><i class="fas fa-newspaper"></i></div>
+                    @endif
+                </figure>
+
+                <article class="article-main">
+                    <div class="article-body">{!! \App\Services\HtmlSanitizer::clean($blog->content) !!}</div>
+                    <div class="article-thanks">
+                        <div><strong>Was this guide helpful?</strong><p>Explore more verified rooms and practical rental guides on ApnaNest.</p></div>
+                        <a href="{{ route('rooms.index', ['purpose' => \App\Models\Setting::isRentEnabled() ? 'rent' : null]) }}">Browse verified rooms</a>
+                    </div>
+                </article>
+            </div>
 
             <aside class="article-sidebar">
                 @if($recentBlogs->isNotEmpty())
@@ -90,6 +94,39 @@
                 </section>
             </aside>
         </div>
+
+        @if(isset($suggestedBlogs) && $suggestedBlogs->isNotEmpty())
+            <section class="article-suggested" aria-label="Recommended guides">
+                <div class="article-suggested-head">
+                    <div>
+                        <span class="article-suggested-eyebrow">Continue Reading</span>
+                        <h2>Recommended Guides</h2>
+                    </div>
+                    <a href="{{ route('blogs.index') }}" class="article-suggested-all">View All Articles <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="article-suggested-grid">
+                    @foreach($suggestedBlogs as $suggested)
+                        <article class="article-suggested-card">
+                            <a href="{{ route('blogs.show', $suggested->slug) }}" class="article-suggested-media">
+                                @if($suggested->featured_image)
+                                    <img src="{{ $suggested->featured_image }}" alt="{{ $suggested->title }}" loading="lazy" decoding="async">
+                                @else
+                                    <div class="article-suggested-empty"><i class="fas fa-newspaper"></i></div>
+                                @endif
+                            </a>
+                            <div class="article-suggested-body">
+                                <h3><a href="{{ route('blogs.show', $suggested->slug) }}">{{ $suggested->title }}</a></h3>
+                                <p>{{ Str::limit(strip_tags($suggested->content), 100) }}</p>
+                                <div class="article-suggested-foot">
+                                    <span>{{ $suggested->created_at->format('d M Y') }}</span>
+                                    <span><i class="far fa-clock"></i> {{ max(1, (int) ceil(str_word_count(strip_tags($suggested->content)) / 200)) }} min read</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
-</main>
+</div>
 @endsection

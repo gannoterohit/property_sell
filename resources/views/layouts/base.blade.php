@@ -111,7 +111,7 @@
         .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
         main { flex: 1; overflow: visible !important; max-height: none; overflow-y: visible !important; }
         @media (min-width: 1024px) {
-            main { padding-top: var(--desktop-header-height, 68px); }
+            body > main { padding-top: var(--desktop-header-height, 68px); }
         }
         footer { }
     </style>
