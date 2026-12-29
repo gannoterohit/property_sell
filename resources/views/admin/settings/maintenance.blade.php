@@ -64,7 +64,7 @@
     broker_verification_enabled: {{ $brokerOn('broker_verification_enabled', '1') ? 'true' : 'false' }},
     mobile_api_enabled: {{ $on('mobile_api_enabled', '1') ? 'true' : 'false' }},
     module_rent_enabled: {{ $on('module_rent_enabled', '1') ? 'true' : 'false' }},
-    module_sell_enabled: {{ $on('module_sell_enabled', '0') ? 'true' : 'false' }},
+    module_sell_enabled: {{ $on('module_sell_enabled', '1') ? 'true' : 'false' }},
     module_colonies_enabled: {{ $on('module_colonies_enabled', '1') ? 'true' : 'false' }},
     referral_enabled: {{ $on('referral_enabled', '1') ? 'true' : 'false' }},
     wallet_enabled: {{ $on('wallet_enabled', '1') ? 'true' : 'false' }},

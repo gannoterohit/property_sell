@@ -9,7 +9,7 @@
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 tracking-tight">
                     What Our Users Say @if(!empty($displayCity))in {{ $displayCity }}@endif
                 </h2>
-                <p class="text-sm text-slate-600 mt-1 font-medium">Real experiences from verified property owners, tenants &amp; buyers.</p>
+                <p class="text-sm text-slate-600 mt-1 font-medium">Real experiences from verified {{ \App\Models\Setting::isSellEnabled() ? 'tenants, owners & buyers' : 'tenants & residents' }}.</p>
             </div>
         </div>
 

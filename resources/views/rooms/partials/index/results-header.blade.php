@@ -1,12 +1,12 @@
             <!-- Header bar inside list -->
             <div class="rooms-results-head flex items-center justify-between mb-5 flex-wrap gap-3">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
                         Properties
                         @if($cityContext['activeCityName'] ?? $displayCity ?? false)
                             in <span class="text-emerald-600">{{ $cityContext['activeCityName'] ?? $displayCity }}</span>
                         @endif
-                    </h2>
+                    </h1>
                     <div class="flex items-center gap-2 mt-1.5">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold">
                             <i class="fas fa-check-circle text-[10px]"></i>

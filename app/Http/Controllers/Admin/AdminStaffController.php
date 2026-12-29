@@ -88,6 +88,7 @@ class AdminStaffController extends Controller
     public function update(Request $request, User $staff)
     {
         abort_unless($staff->role === 'admin', 404);
+        abort_if($staff->isSuperAdmin() && ! auth()->user()?->isSuperAdmin(), 403, 'Only a Super Admin can modify another Super Admin.');
         $this->guardSuperAdminAssignment($request);
 
         $data = $this->validated($request, $staff);
@@ -106,6 +107,7 @@ class AdminStaffController extends Controller
     {
         abort_unless($staff->role === 'admin', 404);
         abort_if(auth()->id() === $staff->id, 422, 'You cannot disable your own account.');
+        abort_if($staff->isSuperAdmin() && ! auth()->user()?->isSuperAdmin(), 403, 'Only a Super Admin can disable another Super Admin.');
 
         $staff->update(['is_staff_active' => ! $staff->is_staff_active]);
 
@@ -116,6 +118,7 @@ class AdminStaffController extends Controller
     {
         abort_unless($staff->role === 'admin', 404);
         abort_if(auth()->id() === $staff->id, 422, 'You cannot delete your own account.');
+        abort_if($staff->isSuperAdmin() && ! auth()->user()?->isSuperAdmin(), 403, 'Only a Super Admin can delete another Super Admin.');
 
         $staff->delete();
 

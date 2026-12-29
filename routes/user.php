@@ -15,8 +15,11 @@ Route::middleware('auth')->group(function () {
     // Profile Management (User and Owner; Broker has agent.profile but can also access this)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->middleware('throttle:5,1')
+        ->name('profile.destroy');
     Route::post('/profile/otp-delete', [ProfileController::class, 'sendDeleteOtp'])
+        ->middleware('throttle:3,1')
         ->name('profile.send-delete-otp');
 
     // Complaints / Support Tickets (Accessible to all authenticated members)

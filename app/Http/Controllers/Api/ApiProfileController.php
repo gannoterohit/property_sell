@@ -36,7 +36,7 @@ class ApiProfileController extends BaseApiController
         $rules = [
             'name'   => 'required|string|max:255',
             'phone'  => 'nullable|string|max:15',
-            'avatar' => 'nullable|image|max:2048',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
 
         // Broker-specific fields (matches web BrokerDashboardController@updateProfile)
@@ -78,7 +78,11 @@ class ApiProfileController extends BaseApiController
     {
         $user = Auth::user();
         $otp = random_int(100000, 999999);
-        Cache::put('delete_otp_' . $user->id, (string) $otp, now()->addMinutes(10));
+        Cache::put(
+            'delete_otp_' . $user->id,
+            ['hash' => \Illuminate\Support\Facades\Hash::make((string) $otp), 'attempts' => 0],
+            now()->addMinutes(10)
+        );
         Setting::setMailConfig();
 
         try {
@@ -106,14 +110,24 @@ class ApiProfileController extends BaseApiController
         $request->validate([
             'otp' => ['required', 'digits:6'],
         ]);
-        $cachedOtp = Cache::get('delete_otp_' . $user->id);
-        if (!$cachedOtp || !hash_equals((string) $cachedOtp, (string) $request->otp)) {
+        $cacheKey = 'delete_otp_' . $user->id;
+        $record = Cache::get($cacheKey);
+        if (!is_array($record) || empty($record['hash'])) {
+            return $this->sendError('Invalid or expired OTP', [], 422);
+        }
+        if (($record['attempts'] ?? 0) >= 5) {
+            Cache::forget($cacheKey);
+            return $this->sendError('Too many invalid attempts. Please request a new OTP.', [], 429);
+        }
+        if (!\Illuminate\Support\Facades\Hash::check((string) $request->otp, $record['hash'])) {
+            $record['attempts'] = ($record['attempts'] ?? 0) + 1;
+            Cache::put($cacheKey, $record, now()->addMinutes(10));
             return $this->sendError('Invalid or expired OTP', [], 422);
         }
 
         $user->tokens()->delete();
         $user->delete();
-        Cache::forget('delete_otp_' . $user->id);
+        Cache::forget($cacheKey);
 
         return $this->sendSuccess([], 'Account deleted successfully');
     }

@@ -133,7 +133,7 @@ class AdminController extends Controller
         $commercialSql = count($commercialTypeIds) ? 'property_type_id IN (' . implode(',', array_map('intval', $commercialTypeIds)) . ')' : '0 = 1';
         $plotSql = count($plotTypeIds) ? 'property_type_id IN (' . implode(',', array_map('intval', $plotTypeIds)) . ')' : '0 = 1';
 
-        $aggQuery = Room::query();
+        $aggQuery = Room::query()->forStaff();
         if (!\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
             $aggQuery->whereRaw('1 = 0');
         } elseif (!\App\Models\Setting::isRentEnabled()) {
@@ -902,7 +902,10 @@ class AdminController extends Controller
         if (!\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
             abort(503, 'Property listing modules are currently disabled.');
         }
-        $owners = User::whereIn('role', ['admin', 'owner', 'broker'])->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
+        $allowedRoles = ['admin'];
+        if (\App\Models\Setting::isOwnerModuleEnabled()) $allowedRoles[] = 'owner';
+        if (\App\Models\Setting::isBrokerModuleEnabled()) $allowedRoles[] = 'broker';
+        $owners = User::whereIn('role', $allowedRoles)->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
         $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
         return view('admin.rooms.create', compact('owners', 'propertyTypes'));
@@ -963,10 +966,18 @@ class AdminController extends Controller
         }
         unset($data['owner_id']);
 
-        try {
-            $this->roomManagementService->createRoom(auth()->user(), $data, $request, true);
+        $adminUser = auth()->user();
+        $canApprove = $adminUser->hasAdminPermission('properties.approve') || $adminUser->isSuperAdmin();
+        $canPublish = $adminUser->hasAdminPermission('properties.publish') || $adminUser->isSuperAdmin();
 
-            return redirect()->route('admin.all-rooms')->with('success', 'Room created successfully by Admin!');
+        try {
+            $this->roomManagementService->createRoom($adminUser, $data, $request, true, $canApprove, $canPublish);
+
+            $msg = ($canApprove && $canPublish)
+                ? 'Listing created and published successfully!'
+                : 'Listing created and submitted for approval.';
+
+            return redirect()->route('admin.all-rooms')->with('success', $msg);
         } catch (\Throwable $e) {
             report($e);
             return back()->withInput()->with('error', 'The room could not be created. Please try again.');
@@ -982,7 +993,10 @@ class AdminController extends Controller
         if ($room->isForRent() && !\App\Models\Setting::isRentEnabled()) {
             abort(403, 'Property rental module is currently disabled.');
         }
-        $owners = User::whereIn('role', ['admin', 'owner', 'broker'])->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
+        $allowedRoles = ['admin'];
+        if (\App\Models\Setting::isOwnerModuleEnabled() || $room->owner?->role === 'owner') $allowedRoles[] = 'owner';
+        if (\App\Models\Setting::isBrokerModuleEnabled() || $room->owner?->role === 'broker') $allowedRoles[] = 'broker';
+        $owners = User::whereIn('role', $allowedRoles)->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
         $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
 
         return view('admin.rooms.edit', compact('room', 'owners', 'propertyTypes'));

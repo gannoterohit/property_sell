@@ -110,11 +110,9 @@
                 <a href="{{ route('blogs.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('blogs.*') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-newspaper w-5 text-indigo-500"></i> Blog
                 </a>
-                @if($cmsPageLive('how-it-works'))
                 <a href="{{ route('pages.how-it-works') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('pages.how-it-works') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-lightbulb w-5 text-indigo-500"></i> How It Works
                 </a>
-                @endif
                 @if(\App\Models\Setting::isOwnerModuleEnabled())
                 <a href="{{ route('register', ['role' => 'owner']) }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('register') && request('role') === 'owner' ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-user-plus w-5 text-indigo-500"></i> For Owners
@@ -127,6 +125,7 @@
                 @endif
                 @auth
                     @if(in_array(Auth::user()->role, ['admin', 'broker', 'colony_owner'], true)
+                        && (Auth::user()->role !== 'broker' || \App\Models\Setting::isBrokerModuleEnabled())
                         && (Auth::user()->role !== 'colony_owner' || (\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())))
                         <a href="{{ match(Auth::user()->role) { 'broker' => route('agent.dashboard'), 'colony_owner' => route('colony-owner.dashboard'), 'admin' => route('admin.dashboard'), default => route('dashboard') } }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('dashboard', 'agent.dashboard', 'colony-owner.dashboard', 'admin.dashboard') ? 'bg-indigo-50 text-indigo-600' : '' }}">
                             <i class="fas fa-tachometer-alt w-5 text-indigo-500"></i> {{ Auth::user()->role === 'colony_owner' ? 'Colony Owner Dashboard' : 'Dashboard' }}
@@ -168,17 +167,19 @@
                     @if(Auth::user()->role === 'owner')
                         @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                         <a href="{{ route('owner.rooms.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
-                            <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Rent / Sell)
+                            <i class="fas fa-plus-circle w-5 text-green-500"></i> {{ \App\Models\Setting::isSellEnabled() ? 'Post Property (Rent / Sell)' : 'Post Rental Property' }}
                         </a>
                         @endif
                     @elseif(Auth::user()->role === 'broker')
                         @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
-                        <a href="{{ route('agent.properties.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
+                        <a href="{{ route('agent.rooms.create') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-green-50 transition text-gray-700 font-bold">
                             <i class="fas fa-plus-circle w-5 text-green-500"></i> Post Property (Agent)
                         </a>
                         @endif
                     @endif
-                    @if(Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+                    @if((Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+                        && (Auth::user()->role !== 'broker' || \App\Models\Setting::isBrokerModuleEnabled())
+                        && (Auth::user()->role !== 'colony_owner' || (\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())))
                         @if(\App\Models\Setting::isEnabled('referral_enabled', true))
                             <a href="{{ route('referral.index') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-emerald-50 transition text-gray-700 font-bold">
                                 <i class="fas fa-gift w-5 text-emerald-500"></i> Refer & Earn
@@ -202,21 +203,27 @@
         <div>
             <p class="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-3 ml-2">App Info & Support</p>
             <div class="space-y-1">
-                @if($cmsPageLive('contact-us'))<a href="{{ route('pages.contact') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                <a href="{{ route('pages.contact') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-headset w-5 text-blue-500"></i> Support Center
-                </a>@endif
-                @if($cmsPageLive('owner-guidelines') && \App\Models\Setting::isOwnerModuleEnabled())<a href="{{ url('/owner-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                </a>
+                @if($cmsPageLive('owner-guidelines') && \App\Models\Setting::isOwnerModuleEnabled())<a href="{{ route('pages.show', 'owner-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-house-user w-5 text-indigo-500"></i> Owner Guidelines
                 </a>@endif
-                @if($cmsPageLive('user-guidelines'))<a href="{{ url('/user-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                @if($cmsPageLive('user-guidelines'))<a href="{{ route('pages.show', 'user-guidelines') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-person-circle-check w-5 text-indigo-500"></i> User Guidelines
                 </a>@endif
-                @if($cmsPageLive('privacy-policy'))<a href="{{ url('/page/privacy-policy') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                @if($cmsPageLive('privacy-policy'))<a href="{{ route('pages.show', 'privacy-policy') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-shield-alt w-5 text-teal-500"></i> Privacy Policy
                 </a>@endif
-                @if($cmsPageLive('terms-and-conditions'))<a href="{{ url('/page/terms-and-conditions') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                @if($cmsPageLive('terms-and-conditions'))<a href="{{ route('pages.show', 'terms-and-conditions') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
                     <i class="fas fa-file-contract w-5 text-amber-500"></i> Terms of Service
                 </a>@endif
+                <a href="{{ route('cookie-policy') }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                    <i class="fas fa-cookie-bite w-5 text-slate-500"></i> Cookie Policy
+                </a>
+                <button type="button" data-open-cookie-settings class="w-full text-left flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold">
+                    <i class="fas fa-sliders-h w-5 text-slate-500"></i> Cookie Settings
+                </button>
             </div>
         </div>
     </div>

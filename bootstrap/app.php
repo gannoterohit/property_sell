@@ -19,10 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        if ($trustedProxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)));
+        }
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        $middleware->append(\App\Http\Middleware\PlatformAvailability::class);
-        $middleware->append(\App\Http\Middleware\RejectBlockedUser::class);
+        $middleware->web(append: [
+            \App\Http\Middleware\PlatformAvailability::class,
+            \App\Http\Middleware\RejectBlockedUser::class,
+        ]);
         $middleware->api(append: [
+            \App\Http\Middleware\PlatformAvailability::class,
+            \App\Http\Middleware\RejectBlockedUser::class,
             \App\Http\Middleware\NormalizeApiResponse::class,
         ]);
         $middleware->alias([

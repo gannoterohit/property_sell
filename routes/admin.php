@@ -30,8 +30,10 @@ Route::middleware(['auth', 'role:admin', '2fa', 'admin.permission', 'admin.activ
     Route::post('/2fa/verify', [\App\Http\Controllers\Admin\TwoFactorController::class, 'verifySubmit'])
         ->middleware('throttle:strict_login')->name('2fa.verify.submit');
     Route::get('/2fa/setup', [\App\Http\Controllers\Admin\TwoFactorController::class, 'setup'])->name('2fa.setup');
-    Route::post('/2fa/enable', [\App\Http\Controllers\Admin\TwoFactorController::class, 'enable'])->name('2fa.enable');
-    Route::post('/2fa/disable', [\App\Http\Controllers\Admin\TwoFactorController::class, 'disable'])->name('2fa.disable');
+    Route::post('/2fa/enable', [\App\Http\Controllers\Admin\TwoFactorController::class, 'enable'])
+        ->middleware('throttle:strict_login')->name('2fa.enable');
+    Route::post('/2fa/disable', [\App\Http\Controllers\Admin\TwoFactorController::class, 'disable'])
+        ->middleware('throttle:strict_login')->name('2fa.disable');
 
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'index'])->name('staff.index');

@@ -198,7 +198,7 @@ class CookieManagementController extends Controller
         ]);
 
         Setting::set('cookie_policy_intro', (string) ($validated['cookie_policy_intro'] ?? ''));
-        Setting::set('cookie_policy_custom_html', (string) ($validated['cookie_policy_custom_html'] ?? ''));
+        Setting::set('cookie_policy_custom_html', \App\Services\HtmlSanitizer::clean((string) ($validated['cookie_policy_custom_html'] ?? '')));
         Setting::set('cookie_policy_updated_at', $validated['cookie_policy_updated_at']);
 
         CookieCategory::clearCache();

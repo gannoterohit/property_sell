@@ -23,6 +23,7 @@ class TwoFactorAuth extends Model
     ];
 
     protected $casts = [
+        'secret' => 'encrypted',
         'is_enabled' => 'boolean',
         'recovery_codes' => 'array',
         'enabled_at' => 'datetime',

@@ -138,7 +138,7 @@ class PageController extends Controller
             route('rooms.index'),
             route('register', ['role' => 'owner']),
             route('plans'),
-            url('/safety-tips'),
+            route('pages.show', 'safety-tips'),
         ], $content);
     }
 

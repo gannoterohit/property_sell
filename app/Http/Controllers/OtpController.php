@@ -152,6 +152,7 @@ class OtpController extends Controller
         }
 
         auth()->login($user);
+        $request->session()->regenerate();
 
         $redirect = match ($user->role) {
             'admin'  => route('admin.dashboard'),
@@ -318,6 +319,7 @@ class OtpController extends Controller
 
         // Log in the user
         auth()->login($user);
+        $request->session()->regenerate();
 
         $msg = 'Registration successful!';
         if ($initialFreeUnlocks > 0) {

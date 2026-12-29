@@ -21,6 +21,7 @@
             <table class="w-full text-sm min-w-[640px]">
                 <thead class="bg-slate-50 border-b border-slate-200">
                     <tr>
+                        <th class="text-left px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Image</th>
                         <th class="text-left px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Name</th>
                         <th class="text-left px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Slug</th>
                         <th class="text-left px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Status</th>
@@ -30,6 +31,15 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($types as $type)
                         <tr class="hover:bg-slate-50/70 transition">
+                            <td class="px-5 py-3">
+                                @if($type->image_url)
+                                    <img src="{{ $type->image_url }}" alt="{{ $type->name }}" class="w-16 h-11 rounded-lg object-cover border border-slate-200 shadow-sm" loading="lazy">
+                                @else
+                                    <div class="w-16 h-11 rounded-lg bg-slate-100 border border-dashed border-slate-300 flex items-center justify-center text-slate-400">
+                                        <i class="fas fa-image text-sm"></i>
+                                    </div>
+                                @endif
+                            </td>
                             <td class="px-5 py-3.5 font-bold text-slate-900">{{ $type->name }}</td>
                             <td class="px-5 py-3.5"><code class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs">{{ $type->slug }}</code></td>
                             <td class="px-5 py-3.5">
@@ -47,7 +57,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="px-5 py-12 text-center text-sm text-slate-500">No property types found.</td></tr>
+                        <tr><td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">No property types found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

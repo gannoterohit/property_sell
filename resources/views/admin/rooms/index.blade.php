@@ -218,11 +218,14 @@
                                     <span class="inline-flex items-center gap-1 rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 mt-0.5">
                                         {{ $room->owner->agency_name ?: 'Broker' }}
                                     </span>
-                                @elseif($room->owner)
+                                @elseif($room->owner && $room->owner->role === 'owner' && $room->listed_by !== 'admin')
                                     <a href="{{ route('admin.owners.detail',$room->owner) }}" class="admin-theme-hover-text text-xs font-bold text-slate-800 block">{{ $room->owner->name }}</a>
                                     <p class="text-[10px] {{ $room->owner->verification_status==='verified'?'text-emerald-600':'text-amber-600' }}">{{ ucfirst(str_replace('_',' ',$room->owner->verification_status)) }}</p>
                                 @else
-                                    <span class="text-xs text-slate-400">Direct / Admin</span>
+                                    <span class="text-xs font-bold text-slate-800 block">{{ $room->owner?->name ?: 'Admin Team' }}</span>
+                                    <span class="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 mt-0.5">
+                                        <i class="fas fa-shield-halved text-[8px]"></i> Admin Team
+                                    </span>
                                 @endif
                             </td>
                             <td class="px-4">

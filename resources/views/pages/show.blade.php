@@ -8,7 +8,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 px-5 py-5 md:px-6">
-                <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-indigo-600">RoomNest policy</p>
+                <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-indigo-600">{{ \App\Models\Setting::get('website_name', 'ApnaNest') }} policy</p>
                 <h1 class="mt-2 text-2xl font-black text-slate-950 md:text-3xl">{{ $pageTitle ?? $title }}</h1>
                 @if(!empty($updatedAt))
                     <p class="mt-2 text-[11px] font-semibold text-slate-400">Last updated {{ $updatedAt->format('d M Y') }}</p>

@@ -166,6 +166,7 @@
                             $accountHome = match(Auth::user()->role) {
                                 'owner' => route('owner.dashboard'),
                                 'broker' => route('agent.dashboard'),
+                                'colony_owner' => route('colony-owner.dashboard'),
                                 'admin' => route('admin.dashboard'),
                                 default => route('home'),
                             };
@@ -229,7 +230,9 @@
                                         <i class="fas fa-headset text-blue-400 w-4 text-sm"></i> Support Tickets
                                     </a>
                                 @elseif(Auth::user()->role !== 'user'
-                                    && (Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
+                                    && (Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled())
+                                    && (Auth::user()->role !== 'broker' || \App\Models\Setting::isBrokerModuleEnabled())
+                                    && (Auth::user()->role !== 'colony_owner' || (\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())))
                                     <a href="{{ $accountHome }}" class="theme-account-link flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
                                         <i class="theme-account-icon fas fa-tachometer-alt w-4 text-sm"></i> Dashboard
                                     </a>
@@ -259,7 +262,7 @@
                             @endif
                         @elseif(Auth::user()->role === 'broker')
                             @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
-                            <a href="{{ route('agent.properties.create') }}"
+                            <a href="{{ route('agent.rooms.create') }}"
                                class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-plus text-xs"></i> Post Property
                             </a>

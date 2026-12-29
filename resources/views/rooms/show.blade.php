@@ -14,7 +14,7 @@
 @php
     $publicAmenities = $room->publicAmenities();
     $propertyCategoryName = $room->propertyCategory?->name ?? 'Apartment';
-    $schemaType = $room->isCommercial() ? 'CommercialRealEstate' : ($room->isPlot() ? 'LandPlots' : 'SingleFamilyResidence');
+    $schemaType = ($room->isCommercial() || $room->isPlot()) ? 'Place' : ($room->propertyType?->slug === 'house' ? 'SingleFamilyResidence' : 'Apartment');
     $priceValue = $room->isForSell() ? ($room->price ?? 0) : ($room->rent ?? 0);
     $priceFormatted = (string) $priceValue;
     
@@ -1022,7 +1022,7 @@
                                                         @endif
                                                     </div>
                                                 </div>
-                                                @if($room->owner)
+                                                @if($room->owner && \App\Models\Setting::isBrokerModuleEnabled())
                                                 <a href="{{ route('agency.show', $room->owner) }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 hover:text-amber-950 hover:underline shrink-0">
                                                     <span>Profile</span>
                                                     <i class="fas fa-arrow-right text-[9px]"></i>
@@ -1044,7 +1044,7 @@
                                                 @endif
                                                 <span class="text-[10px] text-amber-700 block mt-0.5">(Payable only after successful deal closing)</span>
                                             </div>
-                                            @if($room->owner)
+                                            @if($room->owner && \App\Models\Setting::isBrokerModuleEnabled())
                                             <div class="mt-2.5 pt-2 border-t border-amber-200/60">
                                                 <a href="{{ route('agency.show', $room->owner) }}" class="flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-amber-100/90 hover:bg-amber-200/90 text-amber-950 text-xs font-bold transition-colors">
                                                     <i class="fas fa-building text-amber-700"></i>
@@ -1057,10 +1057,17 @@
                                         <div class="mt-3 p-3 bg-[#FAF9F6] border border-[#E6E2D8] rounded-none">
                                             <div class="flex items-center gap-2.5">
                                                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-none bg-[#14181F] text-[#C8A45D] text-xs"><i class="fas fa-shield-halved"></i></span>
+                                                @if($room->listed_by === 'admin' || !\App\Models\Setting::isOwnerModuleEnabled())
+                                                <div>
+                                                    <p class="text-xs font-bold text-[#14181F]">Verified Team Listing</p>
+                                                    <p class="text-[10.5px] text-[#5A626E] font-medium">Checked &amp; managed by {{ \App\Models\Setting::get('website_name', 'ApnaNest') }} team</p>
+                                                </div>
+                                                @else
                                                 <div>
                                                     <p class="text-xs font-bold text-[#14181F]">Direct Owner Listing</p>
                                                     <p class="text-[10.5px] text-[#5A626E] font-medium">100% Zero Brokerage &bull; Deal directly with homeowner</p>
                                                 </div>
+                                                @endif
                                             </div>
                                         </div>
                                         @endif

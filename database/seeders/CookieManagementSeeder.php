@@ -25,7 +25,7 @@ class CookieManagementSeeder extends Seeder
             'cookie_consent_days' => '180',
             'cookie_policy_version' => '1.0',
             'cookie_policy_updated_at' => now()->toDateString(),
-            'cookie_policy_intro' => "This Cookie Policy explains how {$siteName} uses cookies and similar browser storage technologies when you visit our website, browse rental or sale listings, or interact with our services.",
+            'cookie_policy_intro' => "This Cookie Policy explains how {$siteName} uses cookies and similar browser storage technologies when you visit our website, browse rental listings, or interact with our services.",
         ];
 
         foreach ($defaults as $key => $value) {

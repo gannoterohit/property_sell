@@ -163,15 +163,36 @@ function setHeroPurpose(purpose) {
         const q = this.value.trim();
         if (q.length < 2) { dropdown.style.display = 'none'; dropdown.innerHTML = ''; return; }
         timer = setTimeout(() => {
-            fetch(`/api/localities/suggest?q=${encodeURIComponent(q)}`)
+            fetch(`{{ route('api.localities.suggest') }}?q=${encodeURIComponent(q)}`)
                 .then(r => r.json())
                 .then(data => {
-                    if (!Array.isArray(data) || data.length === 0) { dropdown.style.display = 'none'; dropdown.innerHTML = ''; return; }
-                    dropdown.innerHTML = data.map(item => `
-                        <div class="locality-item" onclick="selectHeroLocality('${item.name.replace(/'/g, "\\'")}')">
-                            <span class="locality-item-name"><i class="fas fa-location-dot"></i> ${item.name} <small>(${item.city})</small></span>
-                            <span class="locality-item-count">${item.count}</span>
-                        </div>`).join('');
+                    dropdown.textContent = '';
+                    if (!Array.isArray(data) || data.length === 0) { dropdown.style.display = 'none'; return; }
+                    data.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = 'locality-item';
+                        row.addEventListener('click', () => window.selectHeroLocality(String(item.name || '')));
+
+                        const nameWrap = document.createElement('span');
+                        nameWrap.className = 'locality-item-name';
+                        const icon = document.createElement('i');
+                        icon.className = 'fas fa-location-dot';
+                        nameWrap.appendChild(icon);
+                        nameWrap.appendChild(document.createTextNode(' ' + String(item.name || '') + ' '));
+                        if (item.city) {
+                            const cityEl = document.createElement('small');
+                            cityEl.textContent = `(${String(item.city)})`;
+                            nameWrap.appendChild(cityEl);
+                        }
+
+                        const countEl = document.createElement('span');
+                        countEl.className = 'locality-item-count';
+                        countEl.textContent = String(item.count ?? '');
+
+                        row.appendChild(nameWrap);
+                        row.appendChild(countEl);
+                        dropdown.appendChild(row);
+                    });
                     dropdown.style.display = 'block';
                 }).catch(() => { dropdown.style.display = 'none'; });
         }, 220);

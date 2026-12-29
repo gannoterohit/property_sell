@@ -404,6 +404,26 @@ class ApiAuthController extends BaseApiController
                 ]);
                 \App\Services\NotificationService::notifyWelcome($user);
             } else {
+                // Verify role & module eligibility BEFORE mutating user or linking social account
+                if ($user->is_blocked) {
+                    return $this->sendError('Your account has been suspended. Please contact support.', [], 403);
+                }
+                if ($user->role === 'admin') {
+                    return $this->sendError('Administrators must use the admin email and password login.', [], 403);
+                }
+                if ($user->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
+                    return $this->sendError('Owner access is currently unavailable.', [], 503);
+                }
+                if ($user->role === 'broker' && !Setting::isBrokerModuleEnabled()) {
+                    return $this->sendError('Broker access is currently unavailable.', [], 503);
+                }
+                if ($user->role === 'colony_owner' && (!Setting::isColoniesEnabled() || !Setting::isColonyOwnerModuleEnabled())) {
+                    return $this->sendError('Colony Owner access is currently unavailable.', [], 503);
+                }
+                if ($user->role === 'user' && !Setting::isUserPanelEnabled()) {
+                    return $this->sendError('User panel is currently unavailable.', [], 503);
+                }
+
                 $user->update([
                     'provider' => $provider,
                     'provider_id' => $socialUser->getId(),

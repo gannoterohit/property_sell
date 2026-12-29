@@ -1,15 +1,15 @@
 @extends('layouts.public')
 
 @php
-    $siteName = \App\Models\Setting::get('website_name', 'RoomNest');
-    $phone = \App\Models\Setting::get('contact_phone', '+91 9340058914');
-    $email = \App\Models\Setting::get('contact_email', 'support@roomrental.com');
-    $address = \App\Models\Setting::get('company_address', 'Indore, Madhya Pradesh, India');
+    $siteName = \App\Models\Setting::get('website_name', 'ApnaNest');
+    $phone = \App\Models\Setting::get('contact_phone');
+    $email = \App\Models\Setting::get('contact_email');
+    $address = \App\Models\Setting::get('company_address');
     $businessHours = \App\Models\Setting::get('business_hours', 'Mon - Sun: 9AM - 8PM');
 @endphp
 
 @section('title', 'Contact Us | ' . $siteName)
-@section('description', 'Contact RoomNest support for room listing help, owner contact unlocks, complaints and general assistance.')
+@section('description', 'Contact ' . $siteName . ' support for rental listing help, enquiries, complaints and general assistance.')
 
 @section('content')
 <div class="bg-slate-50 py-8 md:py-10">

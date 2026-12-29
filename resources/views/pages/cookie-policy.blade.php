@@ -1,6 +1,9 @@
 @extends('layouts.public')
 
 @section('title', $seo['title'])
+@if(!empty($seo['description']))@section('description', $seo['description'])@endif
+@if(!empty($seo['canonical']))@section('canonical', $seo['canonical'])@endif
+@if(!empty($seo['robots']))@section('robots', $seo['robots'])@endif
 
 @section('content')
 <section class="py-12 md:py-16" style="background: var(--bg-primary, #FAF9F6);">
@@ -140,7 +143,7 @@
 
                 @if($customHtml !== '')
                     <section class="pt-4 border-t" style="border-color: var(--border-subtle, #E6E2D8);">
-                        {!! $customHtml !!}
+                        {!! \App\Services\HtmlSanitizer::clean($customHtml) !!}
                     </section>
                 @endif
 

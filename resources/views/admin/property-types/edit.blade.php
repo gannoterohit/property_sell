@@ -5,7 +5,16 @@
 @section('admin-content')
 <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-5">
     <h2 class="text-xl font-bold text-slate-900">Edit Property Type</h2>
-    <form action="{{ route('admin.property-types.update', $propertyType) }}" method="POST" class="mt-4 space-y-4">
+    @if($errors->any())
+        <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+            <ul class="list-disc pl-4 space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    <form action="{{ route('admin.property-types.update', $propertyType) }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
         @csrf
         @method('PUT')
         <div>
@@ -15,6 +24,24 @@
         <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Slug</label>
             <input type="text" name="slug" value="{{ old('slug', $propertyType->slug) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2" required>
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Image</label>
+            <div class="flex flex-wrap items-start gap-4">
+                <div id="imagePreviewWrap" class="{{ $propertyType->image_url ? '' : 'hidden' }} shrink-0">
+                    <img id="imagePreview" src="{{ $propertyType->image_url ?? '' }}" alt="{{ $propertyType->name }}" class="w-32 h-20 rounded-xl object-cover border border-slate-200 shadow-sm">
+                </div>
+                <div class="flex-1 min-w-[200px] space-y-2">
+                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp" onchange="previewPropertyTypeImage(this)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-slate-700 hover:file:bg-slate-200">
+                    <p class="text-[11px] text-slate-400">JPG, PNG, or WEBP up to 4 MB. Recommended: 1200×800 landscape.</p>
+                    @if($propertyType->image)
+                        <label class="inline-flex items-center gap-2 text-xs font-medium text-red-600 cursor-pointer">
+                            <input type="checkbox" name="remove_image" value="1" class="rounded border-slate-300 text-red-600 focus:ring-red-500">
+                            <span>Remove current image</span>
+                        </label>
+                    @endif
+                </div>
+            </div>
         </div>
         <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
@@ -29,4 +56,18 @@
         </div>
     </form>
 </div>
+<script>
+function previewPropertyTypeImage(input) {
+    const wrap = document.getElementById('imagePreviewWrap');
+    const img = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            img.src = e.target.result;
+            wrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
 @endsection

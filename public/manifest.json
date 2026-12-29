@@ -1,23 +1,29 @@
 {
-    "name": "ApnaNest - Property Rental & Sale",
-    "short_name": "ApnaNest",
-    "description": "Find verified rooms, flats, plots, and commercial properties for rent and sale.",
-    "start_url": "./",
-    "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#171B22",
-    "orientation": "portrait-primary",
-    "icons": [
-        {
-            "src": "assets/images/default-room.svg",
-            "sizes": "192x192 512x512",
-            "type": "image/svg+xml",
-            "purpose": "any maskable"
-        }
-    ],
-    "categories": [
-        "real estate",
-        "lifestyle",
-        "utilities"
-    ]
+  "name": "ApnaNest - Verified Rooms, Flats & PGs",
+  "short_name": "ApnaNest",
+  "description": "Find verified rooms, flats, and PGs for rent with real photos and direct enquiries.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#14181F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/images/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

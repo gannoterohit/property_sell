@@ -27,7 +27,7 @@
                         <span>{{ $q }}</span>
                         <i class="fas fa-plus"></i>
                     </summary>
-                    <p>{{ $a }}</p>
+                    <div class="apna-faq-answer">{!! \App\Services\HtmlSanitizer::clean($a) !!}</div>
                 </details>
                 @endif
             @endforeach

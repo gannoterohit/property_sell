@@ -214,7 +214,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">City *</label>
-                        <input type="text" name="city" id="adminCityInput" value="{{ old('city', 'Indore') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold">
+                        <input type="text" name="city" id="adminCityInput" value="{{ old('city', \App\Models\City::where('is_default', true)->value('name') ?: 'Bhopal') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">State</label>
@@ -728,7 +728,6 @@ function validateCurrentStep(step) {
         const cat = document.getElementById('propertyCategorySelect').value;
         const desc = document.getElementById('adminDescInput').value.trim();
 
-        if (!user) { toastr.warning('Please select an account holder (Owner or Broker)'); return false; }
         if (!title) { toastr.warning('Please enter a property title'); return false; }
         if (!type) { toastr.warning('Please select a property type'); return false; }
         if (!cat) { toastr.warning('Please select a property category'); return false; }

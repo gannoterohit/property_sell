@@ -1,6 +1,9 @@
 @extends('layouts.public')
 
 @section('title', $seo['title'])
+@if(!empty($seo['description']))@section('description', $seo['description'])@endif
+@if(!empty($seo['canonical']))@section('canonical', $seo['canonical'])@endif
+@if(!empty($seo['robots']))@section('robots', $seo['robots'])@endif
 
 @section('content')
 <section class="apna-sitemap-page">

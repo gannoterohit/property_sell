@@ -76,7 +76,7 @@ Route::get('/properties-for-rent', function () {
     }
     return redirect()->route('rooms.index', ['purpose' => 'rent']);
 });
-Route::get('/api/localities/suggest', [RoomController::class, 'suggestLocalities'])->name('api.localities.suggest');
+Route::get('/api/localities/suggest', [RoomController::class, 'suggestLocalities'])->middleware('throttle:60,1')->name('api.localities.suggest');
 Route::get('/rooms/compare', [RoomController::class, 'compare'])->name('rooms.compare');
 Route::get('/rooms/{room}/brochure', [RoomController::class, 'brochure'])->name('rooms.brochure');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
@@ -86,7 +86,7 @@ Route::get('/map-search', [MapSearchController::class, 'index'])->name('rooms.ma
 Route::get('/agencies', [\App\Http\Controllers\AgencyController::class, 'index'])->name('agencies.index');
 Route::redirect('/agencies-list', '/agencies', 301);
 Route::get('/agency/{user}', [\App\Http\Controllers\AgencyController::class, 'show'])->name('agency.show');
-Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview'])->name('agency.review.store');
+Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview'])->middleware(['auth', 'throttle:10,1'])->name('agency.review.store');
 
 // Dedicated Colony / Township / Society Showcase Module
 Route::get('/colonies', [\App\Http\Controllers\ColonyController::class, 'index'])->name('colonies.index');
@@ -132,7 +132,7 @@ require __DIR__.'/broker.php';
 require __DIR__.'/user.php';
 
 // Public content
-Route::post('/unlock/{room}', [UnlockController::class, 'unlock'])->name('unlock.contact');
+Route::post('/unlock/{room}', [UnlockController::class, 'unlock'])->middleware('throttle:10,1')->name('unlock.contact');
 Route::get('/blog', [BlogController::class, 'index'])->name('blogs.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blogs.show');
 
@@ -163,11 +163,14 @@ Route::post('/webhook/razorpay', [RazorpayController::class, 'webhook'])->name('
 require __DIR__.'/auth.php';
 
 Route::get('/youtube-proxy/{videoId}', function ($videoId) {
-    $response = Http::get("https://img.youtube.com/vi/{$videoId}/hqdefault.jpg");
+    $response = Http::timeout(8)->get("https://img.youtube.com/vi/{$videoId}/hqdefault.jpg");
     abort_unless($response->successful(), 404, 'YouTube thumbnail not found');
-    return response($response->body())->header('Content-Type', $response->header('Content-Type'))
+    $contentType = strtolower((string) $response->header('Content-Type'));
+    abort_unless(str_starts_with($contentType, 'image/'), 404, 'Invalid thumbnail content');
+    return response($response->body())
+        ->header('Content-Type', 'image/jpeg')
         ->header('Cache-Control', 'public, max-age=31536000');
-})->name('youtube.proxy');
+})->where('videoId', '[A-Za-z0-9_-]{6,20}')->middleware('throttle:30,1')->name('youtube.proxy');
 
 // ── SEO City Landing Pages (Rent, Sell, Flats, Plots) ─────────
 Route::get('/{citySlug}/properties-for-sale', function ($citySlug) {

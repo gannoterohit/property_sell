@@ -29,6 +29,7 @@
 @extends('layouts.public')
 @section('title', $cfg['title'].' · '.$websiteName)
 @section('description', $cfg['description'])
+@section('robots', 'noindex, nofollow')
 
 @push('styles')
 <style>

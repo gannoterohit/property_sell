@@ -3,6 +3,33 @@
 @section('title', $blog->meta_title ?: $blog->title)
 @section('description', $blog->meta_description ?: Str::limit(strip_tags($blog->content), 160))
 @section('keywords', $blog->meta_keywords)
+@section('canonical', route('blogs.show', $blog->slug))
+@section('og_type', 'article')
+@if($blog->featured_image)
+@section('og_image', $blog->featured_image)
+@endif
+
+@push('head')
+@php
+    $blogJsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BlogPosting',
+        'headline' => $blog->title,
+        'description' => $blog->meta_description ?: Str::limit(strip_tags($blog->content), 160),
+        'datePublished' => optional($blog->created_at)->toIso8601String(),
+        'dateModified' => optional($blog->updated_at)->toIso8601String(),
+        'mainEntityOfPage' => route('blogs.show', $blog->slug),
+        'author' => [
+            '@type' => 'Organization',
+            'name' => \App\Models\Setting::get('website_name', 'ApnaNest'),
+        ],
+    ];
+    if ($blog->featured_image) {
+        $blogJsonLd['image'] = [$blog->featured_image];
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode($blogJsonLd, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@endpush
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/blog-show.css') }}">

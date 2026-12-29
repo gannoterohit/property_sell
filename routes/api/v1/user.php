@@ -26,8 +26,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profile
     Route::get('/profile',              [ApiProfileController::class, 'show']);
     Route::post('/profile/update',       [ApiProfileController::class, 'update']);
-    Route::post('/profile/delete-otp',   [ApiProfileController::class, 'sendDeleteOtp']);
-    Route::delete('/profile',            [ApiProfileController::class, 'destroy']);
+    Route::post('/profile/delete-otp',   [ApiProfileController::class, 'sendDeleteOtp'])->middleware('throttle:3,1');
+    Route::delete('/profile',            [ApiProfileController::class, 'destroy'])->middleware('throttle:5,1');
 
     // Push Notifications & FCM
     Route::post('/fcm-token',            [ApiFcmTokenController::class, 'store']);
@@ -68,7 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/wishlist/toggle/{roomId}', [ApiWishlistController::class, 'toggle']);
 
     // Broker / Agency Review
-    Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview']);
+    Route::post('/agency/{user}/reviews', [\App\Http\Controllers\AgencyController::class, 'storeReview'])->middleware('throttle:10,1');
 
     // City Selection & Alerts (Available for all authenticated roles)
     Route::post('/rooms/set-city',        [ApiRoomController::class, 'setCity']);

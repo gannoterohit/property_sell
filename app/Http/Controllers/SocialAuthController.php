@@ -100,6 +100,22 @@ class SocialAuthController extends Controller
                 ]);
                 \App\Services\NotificationService::notifyWelcome($user);
             } else {
+                if ($user->is_blocked) {
+                    return redirect()->route('login')->with('status', 'Your account has been blocked. Please contact support.');
+                }
+                if ($user->role === 'admin') {
+                    return redirect()->route('login')->with('status', 'Administrators must use the admin login page.');
+                }
+                if ($user->role === 'owner' && !\App\Models\Setting::isOwnerModuleEnabled()) {
+                    return redirect()->route('login')->with('status', 'Owner access is currently unavailable.');
+                }
+                if ($user->role === 'broker' && !\App\Models\Setting::isBrokerModuleEnabled()) {
+                    return redirect()->route('login')->with('status', 'Broker access is currently unavailable.');
+                }
+                if ($user->role === 'colony_owner' && (!\App\Models\Setting::isColoniesEnabled() || !\App\Models\Setting::isColonyOwnerModuleEnabled())) {
+                    return redirect()->route('login')->with('status', 'Colony Owner access is currently unavailable.');
+                }
+
                 $userUpdate = [
                     'provider' => $provider,
                     'provider_id' => $socialUser->getId(),
@@ -135,11 +151,15 @@ class SocialAuthController extends Controller
         if ($user->role === 'owner' && !\App\Models\Setting::isOwnerModuleEnabled()) {
             return redirect()->route('login')->with('status', 'Owner access is currently unavailable.');
         }
+        if ($user->role === 'broker' && !\App\Models\Setting::isBrokerModuleEnabled()) {
+            return redirect()->route('login')->with('status', 'Broker access is currently unavailable.');
+        }
         if ($user->role === 'colony_owner' && (!\App\Models\Setting::isColoniesEnabled() || !\App\Models\Setting::isColonyOwnerModuleEnabled())) {
             return redirect()->route('login')->with('status', 'Colony Owner access is currently unavailable.');
         }
 
         Auth::login($user, true);
+        request()->session()->regenerate();
 
         return match ($user->role) {
             'broker' => redirect()->route('agent.dashboard'),

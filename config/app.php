@@ -52,14 +52,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', (function() {
-        if (!isset($_SERVER['HTTP_HOST'])) return 'http://localhost';
-        $protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http");
-        $host = $_SERVER['HTTP_HOST'];
-        $script = $_SERVER['SCRIPT_NAME'];
-        $path = str_replace('/index.php', '', $script);
-        return $protocol . "://" . $host . $path;
-    })()),
+    'url' => env('APP_URL', 'http://localhost'),
 
     /*
     |--------------------------------------------------------------------------
@@ -72,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),
 
     /*
     |--------------------------------------------------------------------------

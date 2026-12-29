@@ -113,7 +113,7 @@ HTML,
                 'content' => <<<HTML
 <p>All property details, monthly rent figures, deposit terms, floor areas, amenities, and photographs published on <strong>{$siteName}</strong> are provided for informational purposes only.</p>
 <h2>Independent Verification</h2>
-<p>Prospective tenants and buyers are strongly advised to independently verify property ownership documents, exact measurements, utility charges, local regulations, and physical condition before entering into any financial commitment or rental agreement.</p>
+<p>Prospective tenants and seekers are strongly advised to independently verify property ownership documents, exact measurements, utility charges, local regulations, and physical condition before entering into any financial commitment or rental agreement.</p>
 <h2>No Offline Payment Endorsement</h2>
 <p>{$siteName} never asks users to pay visit charges, gate passes, or token advances before visiting a property in person.</p>
 <h2>External Links</h2>

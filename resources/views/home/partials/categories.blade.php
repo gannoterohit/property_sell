@@ -39,10 +39,7 @@
             ->take(4)
             ->values()
             ->map(function ($type, $idx) use ($typeCounts, $typeIcons, $typeGradients, $singlePurpose) {
-                $localImgPath = "categories/{$type->slug}.jpg";
-                $imageUrl = \Illuminate\Support\Facades\Storage::disk('public')->exists($localImgPath)
-                    ? asset('storage/' . $localImgPath)
-                    : null;
+                $imageUrl = $type->image_url;
 
                 return [
                     'id' => $type->id,

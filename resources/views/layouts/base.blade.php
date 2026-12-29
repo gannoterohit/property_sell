@@ -9,28 +9,27 @@
     @vite(['resources/css/app.css', 'resources/css/mobile-app.css', 'resources/js/app.js'])
     <link rel="preload" href="{{ asset('css/auth-modal-reference.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="{{ asset('css/auth-modal-reference.css') }}"></noscript>
-    <title>@yield('title', \App\Models\Setting::get('website_name', 'RoomRental') . ' - Find Your Perfect Room')</title>
-    <meta name="description" content="@yield('description', \App\Models\Setting::get('seo_meta_description', 'Find your perfect room in your city. Browse verified room listings.'))">
-    <meta name="keywords" content="@yield('keywords', \App\Models\Setting::get('seo_meta_keywords', 'room rental, apartment, house, property'))">
-    <meta name="author" content="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}">
-    <meta name="robots" content="@yield('robots', request()->routeIs('admin.*', 'owner.*', 'colony-owner.*', 'dashboard', 'profile.*', 'wallet', 'referral.*', 'wishlist.*', 'complaints.*') ? 'noindex, nofollow' : 'index, follow')">
-    <meta name="theme-color" content="{{ \App\Models\Setting::get('primary_color', '#4F46E5') }}">
+    <title>@yield('title', \App\Models\Setting::get('website_name', 'ApnaNest') . ' - Find Verified Rooms & Flats for Rent')</title>
+    <meta name="description" content="@yield('description', \App\Models\Setting::get('seo_meta_description', 'Find verified rooms, flats, and PGs for rent in your city.'))">
+    <meta name="keywords" content="@yield('keywords', \App\Models\Setting::get('seo_meta_keywords', 'room for rent, flat for rent, pg, rental property'))">
+    <meta name="author" content="{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}">
+    <meta name="robots" content="@yield('robots', request()->routeIs('admin.*', 'owner.*', 'colony-owner.*', 'broker.*', 'agent.*', 'login', 'register', 'password.*', 'rooms.compare', 'dashboard', 'profile.*', 'wallet', 'referral.*', 'wishlist.*', 'complaints.*') ? 'noindex, nofollow' : 'index, follow')">
+    <meta name="theme-color" content="{{ \App\Models\Setting::get('primary_color', '#14181F') }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="ApnaNest">
+    <meta name="apple-mobile-web-app-title" content="{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/images/apple-touch-icon.png') }}">
     
     
     <!-- Favicon -->
     @php
         $favicon = \App\Models\Setting::get('website_favicon');
-        $faviconUrl = \App\Models\Setting::mediaUrl($favicon);
+        $faviconUrl = \App\Models\Setting::mediaUrl($favicon) ?: asset('favicon.ico');
     @endphp
-    @if($faviconUrl)
-        <link rel="icon" type="image/x-icon" href="{{ $faviconUrl }}">
-        <link rel="shortcut icon" href="{{ $faviconUrl }}">
-    @endif
+    <link rel="icon" type="image/x-icon" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
     
     @yield('layout-seo')
     @yield('layout-structured-data')
@@ -63,34 +62,7 @@
         }
     </style>
 
-    <!-- Anti-Inspection Shield (Only for guests/users in production) -->
-    @if(app()->environment('production'))
-        @auth
-            @if(!in_array(Auth::user()->role, ['admin', 'owner', 'broker', 'staff'], true))
-                <script>
-                    document.addEventListener('contextmenu', event => event.preventDefault());
-                    document.onkeydown = function(e) {
-                        if(e.keyCode == 123) return false; // F12
-                        if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false; 
-                        if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false; 
-                        if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; 
-                        if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; 
-                    };
-                </script>
-            @endif
-        @else
-            <script>
-                document.addEventListener('contextmenu', event => event.preventDefault());
-                document.onkeydown = function(e) {
-                    if(e.keyCode == 123) return false; 
-                    if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false; 
-                    if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false; 
-                    if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; 
-                    if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; 
-                };
-            </script>
-        @endauth
-    @endif
+    {{-- Accessibility & UX: right-click / DevTools shortcuts remain enabled --}}
 
     
     <!-- Critical Inline CSS (Prevents FOUC when Tailwind is deferred) - Mobile Optimized -->

@@ -39,8 +39,8 @@ class AdminDashboardService
             'finance_manage'  => $allowed('finance.manage'),
             'content_manage'  => $allowed('content.manage'),
             'reports_manage'  => $allowed('reports.manage'),
-            'brokers'         => $allowed('brokers.view'),
-            'brokers_manage'  => $allowed('brokers.manage'),
+            'brokers'         => \App\Models\Setting::isBrokerModuleEnabled() && $allowed('brokers.view'),
+            'brokers_manage'  => \App\Models\Setting::isBrokerModuleEnabled() && $allowed('brokers.manage'),
         ];
 
         $data = ['access' => $access, 'revenueData' => array_fill(0, 12, 0)];
@@ -86,25 +86,31 @@ class AdminDashboardService
             }
         }
 
+        $coloniesOn = \App\Models\Setting::isColoniesEnabled();
+        $brokerOn = \App\Models\Setting::isBrokerModuleEnabled();
+        $ownerOn = \App\Models\Setting::isOwnerModuleEnabled();
+
         if ($access['people']) {
             $data = array_merge($data, [
                 'users'           => User::where('role', 'user')->count(),
-                'owners'          => User::where('role', 'owner')->count(),
-                'colonyOwners'    => User::where('role', 'colony_owner')->count(),
+                'owners'          => $ownerOn ? User::where('role', 'owner')->count() : 0,
+                'colonyOwners'    => $coloniesOn ? User::where('role', 'colony_owner')->count() : 0,
                 'blockedAccounts' => User::whereIn('role', ['user', 'owner', 'broker', 'colony_owner'])->where('is_blocked', true)->count(),
                 'recentUsers'     => User::where('role', 'user')->latest()->limit(5)->get(),
-                'recentOwners'    => User::where('role', 'owner')->withCount('rooms')->latest()->limit(5)->get(),
+                'recentOwners'    => $ownerOn ? User::where('role', 'owner')->withCount('rooms')->latest()->limit(5)->get() : collect(),
             ]);
 
-            $actionQueues[] = [
-                'label' => 'Pending owner KYC',
-                'count' => User::where('role', 'owner')->where('verification_status', 'pending')->count(),
-                'route' => route('admin.owners', ['verification_status' => 'pending']),
-                'icon'  => 'fa-id-card',
-            ];
+            if ($ownerOn) {
+                $actionQueues[] = [
+                    'label' => 'Pending owner KYC',
+                    'count' => User::where('role', 'owner')->where('verification_status', 'pending')->count(),
+                    'route' => route('admin.owners', ['verification_status' => 'pending']),
+                    'icon'  => 'fa-id-card',
+                ];
+            }
 
-            $quickLinks[] = ['label' => 'Users & owners', 'route' => route('admin.members.index'), 'icon' => 'fa-users'];
-            if ($access['people_manage']) {
+            $quickLinks[] = ['label' => 'Users & members', 'route' => route('admin.members.index'), 'icon' => 'fa-users'];
+            if ($ownerOn && $access['people_manage']) {
                 $quickLinks[] = ['label' => 'Add owner', 'route' => route('admin.owners.create'), 'icon' => 'fa-user-plus'];
             }
         }
@@ -292,21 +298,23 @@ class AdminDashboardService
             $quickLinks[] = ['label' => 'Activity logs', 'route' => route('admin.activity.index'), 'icon' => 'fa-clock-rotate-left'];
         }
 
-        // Today's Operational Business Snapshot
-        $todaySnapshot = Cache::remember('admin_today_snapshot', 60, function () {
+        // Today's Operational Business Snapshot (scoped per staff restrictions)
+        $snapshotCacheKey = 'admin_today_snapshot_' . ($admin?->id ?? 'guest') . '_' . ($brokerOn ? 'b1' : 'b0');
+        $todaySnapshot = Cache::remember($snapshotCacheKey, 60, function () use ($brokerOn) {
             $todayUsers = User::where('role', 'user')->whereDate('created_at', today())->count();
             $yesterdayUsers = User::where('role', 'user')->whereDate('created_at', today()->subDay())->count();
 
-            $todayRooms = Room::whereDate('created_at', today())->count();
-            $yesterdayRooms = Room::whereDate('created_at', today()->subDay())->count();
+            $roomBase = Room::query()->forStaff();
+            $todayRooms = (clone $roomBase)->whereDate('created_at', today())->count();
+            $yesterdayRooms = (clone $roomBase)->whereDate('created_at', today()->subDay())->count();
 
             $todayUnlocks = Enquiry::where('unlocked', true)->whereDate('unlocked_at', today())->count();
             $yesterdayUnlocks = Enquiry::where('unlocked', true)->whereDate('unlocked_at', today()->subDay())->count();
 
             $todayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today())->sum('amount')
-                + BrokerPayment::where('status', 'completed')->whereDate('created_at', today())->sum('amount');
+                + ($brokerOn ? BrokerPayment::where('status', 'completed')->whereDate('created_at', today())->sum('amount') : 0);
             $yesterdayRevenue = Payment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount')
-                + BrokerPayment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount');
+                + ($brokerOn ? BrokerPayment::where('status', 'completed')->whereDate('created_at', today()->subDay())->sum('amount') : 0);
 
             return [
                 'users'   => ['today' => $todayUsers, 'yesterday' => $yesterdayUsers, 'diff' => $todayUsers - $yesterdayUsers],
@@ -318,12 +326,12 @@ class AdminDashboardService
 
         $data['todaySnapshot'] = $todaySnapshot;
 
-        // Stale SLA Alerts
+        // Stale SLA Alerts (scoped for staff)
         $staleComplaints = Complaint::whereNull('assigned_to')
             ->whereNotIn('status', ['resolved', 'rejected', 'closed'])
             ->where('created_at', '<', now()->subHours(24))
             ->count();
-        $staleRooms = Room::where('listing_status', 'pending')
+        $staleRooms = Room::query()->forStaff()->where('listing_status', 'pending')
             ->where('created_at', '<', now()->subHours(24))
             ->count();
         $overdueComplaints = Complaint::whereNotIn('status', ['resolved', 'rejected', 'closed'])

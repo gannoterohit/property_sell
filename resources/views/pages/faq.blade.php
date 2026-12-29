@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', $title)
-@section('description', $metaDescription ?? 'Answers to common RoomNest questions about owner contact, brokerage, payments and safety.')
+@section('description', $metaDescription ?? 'Answers to common ' . \App\Models\Setting::get('website_name', 'ApnaNest') . ' questions about contact unlocks, visits, deposits and safety.')
 
 @section('content')
 <div class="bg-slate-50 py-8 md:py-10">
@@ -42,10 +42,7 @@
 
         <div class="mt-6 rounded-xl border border-indigo-100 bg-white px-4 py-3 text-center text-sm text-slate-600">
             Still need help?
-            @php $contactPageLive = \App\Models\CmsPage::published()->where('slug', 'contact-us')->exists(); @endphp
-            @if($contactPageLive)
-                <a href="{{ url('/contact-us') }}" class="font-bold text-indigo-600 hover:text-indigo-700">Contact support</a>
-            @endif
+            <a href="{{ route('pages.contact') }}" class="font-bold text-indigo-600 hover:text-indigo-700">Contact support</a>
         </div>
     </div>
 </div>

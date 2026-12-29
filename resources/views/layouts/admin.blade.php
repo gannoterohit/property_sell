@@ -255,6 +255,11 @@ document.addEventListener('DOMContentLoaded', () => {
         @php
             $maintenanceActive = filter_var(\App\Models\Setting::get('maintenance_mode', '0'), FILTER_VALIDATE_BOOLEAN);
             $pausedModules = collect([
+                'Rent module' => 'module_rent_enabled',
+                'Sell module' => 'module_sell_enabled',
+                'Colonies module' => 'module_colonies_enabled',
+                'Colony owner module' => 'colony_owner_module_enabled',
+                'Broker module' => 'broker_module_enabled',
                 'New listings' => 'new_listings_enabled',
                 'Payments & unlocks' => 'payments_enabled',
                 'Owner module' => 'owner_module_enabled',

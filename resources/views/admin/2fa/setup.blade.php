@@ -66,15 +66,14 @@
         <div style="background:#FFFFFF; border:1px solid #E6E2D8; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));">
             <!-- Left: QR Code -->
             <div style="padding:28px; background:#FAF9F6; border-right:1px solid #E6E2D8; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px;">
-                <span style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; color:#5A626E;">Step 1 &middot; Scan QR Code</span>
-                <div style="padding:14px; background:#FFFFFF; border:1px solid #E6E2D8; box-shadow:0 4px 14px rgba(20,24,31,0.06);">
-                    @if($qrUri)
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($qrUri) }}"
-                             alt="Scan QR code in Authenticator app" width="200" height="200" style="display:block; width:200px; height:200px;">
-                    @endif
+                <span style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; color:#5A626E;">Step 1 &middot; Add Setup Key</span>
+                <div style="width:180px; height:180px; padding:16px; background:#FFFFFF; border:1px solid #E6E2D8; box-shadow:0 4px 14px rgba(20,24,31,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+                    <i class="fas fa-shield-halved" style="font-size:44px; color:#C8A45D;"></i>
+                    <span style="font-size:11px; font-weight:800; color:#14181F; line-height:1.4;">Private Local Setup</span>
+                    <span style="font-size:10px; color:#5A626E; line-height:1.35;">Secret key is never sent to any external QR service.</span>
                 </div>
                 <p style="margin:0; max-width:240px; font-size:12px; color:#5A626E; line-height:1.5;">
-                    Open <strong>Google Authenticator</strong>, <strong>Authy</strong>, or <strong>Microsoft Authenticator</strong> and scan this code.
+                    Open <strong>Google Authenticator</strong>, <strong>Authy</strong>, or <strong>Microsoft Authenticator</strong>, tap <strong>Enter a setup key</strong>, and paste the key on the right (Time-based / TOTP).
                 </p>
             </div>
 

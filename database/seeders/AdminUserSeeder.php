@@ -16,13 +16,18 @@ class AdminUserSeeder extends Seeder
     {
         $this->call(AdminRoleSeeder::class);
 
-        $adminPassword = env('ADMIN_PASSWORD', '122905');
+        $adminEmail = trim((string) (config('app.admin_email') ?: env('ADMIN_EMAIL', '')));
+        $adminPassword = (string) (config('app.admin_password') ?: env('ADMIN_PASSWORD', ''));
+        if ($adminEmail === '' || strlen($adminPassword) < 8) {
+            $this->command?->warn('Skipping AdminUserSeeder: set ADMIN_EMAIL and a strong ADMIN_PASSWORD (min 8 chars) in .env.');
+            return;
+        }
         $superAdminRole = AdminRole::where('slug', 'super_admin')->first();
 
         User::updateOrCreate(
-            ['email' => 'rohitgannote9009@gmail.com'],
+            ['email' => $adminEmail],
             [
-                'name' => 'Rohit',
+                'name' => 'Admin',
                 'password' => Hash::make($adminPassword),
                 'role' => 'admin',
                 'is_staff_active' => true,

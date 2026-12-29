@@ -75,13 +75,14 @@
     ];
     $pagesOpen = false;
 
+    $brokerOnSidebar = \App\Models\Setting::isBrokerModuleEnabled();
     $unreadContactCount = \App\Models\AdminNotification::where('type', 'contact_inquiry')->where('is_read', false)->count();
     $unreadRoomsCount = \App\Models\AdminNotification::where('type', 'room_posted')->where('is_read', false)->count();
-    $reportedRoomsCount = \App\Models\Room::where('moderation_status', 'reported')->count();
+    $reportedRoomsCount = \App\Models\Room::query()->forStaff()->where('moderation_status', 'reported')->count();
     $unreadComplaintsCount = \App\Models\AdminNotification::where('type', 'complaint_submitted')->where('is_read', false)->count();
-    $pendingBrokersCount = \App\Models\User::where('role', 'broker')->where('broker_verification_status', 'pending')->count();
+    $pendingBrokersCount = $brokerOnSidebar ? \App\Models\User::where('role', 'broker')->where('broker_verification_status', 'pending')->count() : 0;
     $pendingColoniesCount = \App\Models\Setting::isColoniesEnabled() ? \App\Models\Colony::query()->forStaff()->where('status', 'pending_verification')->count() : 0;
-    $pendingReviewsCount = \Illuminate\Support\Facades\Schema::hasTable('broker_reviews') ? \App\Models\BrokerReview::where('status', 'pending')->count() : 0;
+    $pendingReviewsCount = ($brokerOnSidebar && \Illuminate\Support\Facades\Schema::hasTable('broker_reviews')) ? \App\Models\BrokerReview::where('status', 'pending')->count() : 0;
 @endphp
 
 <div id="adminSidebarBackdrop" class="hidden lg:hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[55]"></div>

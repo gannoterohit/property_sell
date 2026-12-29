@@ -152,7 +152,7 @@ class RoomManagementService
     /**
      * Create a new room with transactional media handling and post-save triggers.
      */
-    public function createRoom(User $creator, array $data, Request $request, bool $isAdmin = false): Room
+    public function createRoom(User $creator, array $data, Request $request, bool $isAdmin = false, bool $canApprove = true, bool $canPublish = true): Room
     {
         $targetUser = $isAdmin && isset($data['user_id']) ? (User::find($data['user_id']) ?? $creator) : $creator;
         $this->assertBrokerListingEnabled(
@@ -173,6 +173,7 @@ class RoomManagementService
             $data['user_id'] = $targetUser->id;
 
             $isBroker = $targetUser->role === 'broker' || ($request->input('listing_type') === 'broker');
+            $isAdminListed = ($data['listed_by'] ?? null) === 'admin' || ($isAdmin && $targetUser->role === 'admin');
             if ($isBroker) {
                 $data['colony_id'] = null;
                 $data['broker_id'] = $targetUser->id;
@@ -180,6 +181,10 @@ class RoomManagementService
                 $data['listing_type'] = 'broker';
                 $data['broker_fee'] = $request->input('broker_fee', 0);
                 $data['expires_at'] = null;
+            } elseif ($isAdminListed) {
+                $data['listed_by'] = 'admin';
+                $data['listing_type'] = 'owner';
+                $data['broker_fee'] = 0;
             } else {
                 $data['listed_by'] = 'owner';
                 $data['listing_type'] = 'owner';
@@ -191,10 +196,20 @@ class RoomManagementService
             }
 
             if ($isAdmin) {
-                $data['listing_status'] = 'approved';
                 $data['listing_fee_paid'] = true;
-                $data['status'] = 'active';
                 $data['is_featured'] = $request->has('is_featured');
+                if ($canApprove && $canPublish) {
+                    $data['listing_status'] = 'approved';
+                    $data['moderation_status'] = 'approved';
+                    $data['status'] = 'active';
+                    $data['approved_by'] = $creator->id;
+                    $data['approved_at'] = now();
+                    $data['published_at'] = now();
+                } else {
+                    $data['listing_status'] = 'pending';
+                    $data['moderation_status'] = 'pending';
+                    $data['status'] = 'inactive';
+                }
             } else {
                 $data = array_merge($data, app(ListingStatusPolicy::class)->forNewSubmission());
             }

@@ -105,6 +105,12 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'fcm_token',
+        'web_push_token',
+        'admin_notes',
+        'block_reason',
+        'provider_id',
+        'broker_rejected_reason',
     ];
 
     /**

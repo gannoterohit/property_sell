@@ -19,7 +19,7 @@
 @endphp
 
 @section('content')
-<main class="apna-hiw-page">
+<div class="apna-hiw-page">
     <section class="apna-hiw-hero">
         @if(count($hiwHeroImageUrls))
             <div class="apna-hiw-hero-slides" aria-hidden="true">
@@ -150,7 +150,7 @@
             </div>
         </div>
     </section>
-</main>
+</div>
 
 @push('scripts')
 <script>

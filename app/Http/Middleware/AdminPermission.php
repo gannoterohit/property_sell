@@ -163,8 +163,10 @@ class AdminPermission
         if (str_starts_with($route, 'admin.security')) return 'security.manage';
         if (str_starts_with($route, 'admin.tasks')) return 'tasks.manage';
 
-        // Activity Logs
-        if (str_starts_with($route, 'admin.activity')) return 'activity.view';
+        // Activity Logs (separate view vs delete so view-only staff cannot purge audit trail)
+        if (str_starts_with($route, 'admin.activity')) {
+            return $write ? 'activity.delete' : 'activity.view';
+        }
 
         // Support & Broadcast
         if (str_starts_with($route, 'admin.broadcast')) return 'support.broadcast';

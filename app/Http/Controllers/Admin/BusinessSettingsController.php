@@ -148,6 +148,19 @@ class BusinessSettingsController extends Controller
         Cache::forget('home.rent_rooms');
         Cache::forget('home.sell_rooms');
         Cache::forget('home.other_rooms');
+        Cache::forget('site.sitemap.xml');
+        Cache::forget('property-types.active');
+        if (config('cache.default') === 'database' && \Illuminate\Support\Facades\Schema::hasTable('cache')) {
+            \Illuminate\Support\Facades\DB::table('cache')
+                ->where(function ($q) {
+                    $q->where('key', 'like', '%home.%')
+                      ->orWhere('key', 'like', '%rooms.filter-stats:%')
+                      ->orWhere('key', 'like', '%api.home_feed.%')
+                      ->orWhere('key', 'like', '%site.sitemap%')
+                      ->orWhere('key', 'like', '%admin_today_snapshot%');
+                })
+                ->delete();
+        }
 
         if ($request->expectsJson()) {
             return response()->json([

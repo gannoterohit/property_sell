@@ -53,17 +53,21 @@ class ProfileController extends Controller
     public function sendDeleteOtp(Request $request)
     {
         $user = $request->user();
-        $otp = rand(100000, 999999);
-        
-        // Cache OTP for 10 minutes
-        \Illuminate\Support\Facades\Cache::put('delete_otp_' . $user->id, $otp, now()->addMinutes(10));
-        
+        $otp = random_int(100000, 999999);
+
+        // Cache hashed OTP + attempt counter for 10 minutes
+        \Illuminate\Support\Facades\Cache::put(
+            'delete_otp_' . $user->id,
+            ['hash' => \Illuminate\Support\Facades\Hash::make((string) $otp), 'attempts' => 0],
+            now()->addMinutes(10)
+        );
+
         // Apply dynamic SMTP configuration from settings
         \App\Models\Setting::setMailConfig();
-        
+
         // Send Email
         \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\AccountDeletionOtpMail($otp));
-        
+
         return response()->json(['message' => 'OTP sent successfully']);
     }
 
@@ -73,20 +77,32 @@ class ProfileController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         $request->validate([
-            'otp' => ['required', 'numeric'],
+            'otp' => ['required', 'digits:6'],
         ]);
 
         $user = $request->user();
-        $cachedOtp = \Illuminate\Support\Facades\Cache::get('delete_otp_' . $user->id);
+        $cacheKey = 'delete_otp_' . $user->id;
+        $record = \Illuminate\Support\Facades\Cache::get($cacheKey);
 
-        if (!$cachedOtp || $cachedOtp != $request->otp) {
+        if (!is_array($record) || empty($record['hash'])) {
+            return back()->with('error', 'Invalid or expired verification code.');
+        }
+
+        if (($record['attempts'] ?? 0) >= 5) {
+            \Illuminate\Support\Facades\Cache::forget($cacheKey);
+            return back()->with('error', 'Too many invalid attempts. Please request a new verification code.');
+        }
+
+        if (!\Illuminate\Support\Facades\Hash::check((string) $request->otp, $record['hash'])) {
+            $record['attempts'] = ($record['attempts'] ?? 0) + 1;
+            \Illuminate\Support\Facades\Cache::put($cacheKey, $record, now()->addMinutes(10));
             return back()->with('error', 'Invalid or expired verification code.');
         }
 
         Auth::logout();
 
         $user->delete();
-        \Illuminate\Support\Facades\Cache::forget('delete_otp_' . $user->id);
+        \Illuminate\Support\Facades\Cache::forget($cacheKey);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -96,6 +96,10 @@
                                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-full shrink-0">
                                                 <i class="fas fa-certificate text-indigo-500 text-[8px]"></i> Agent
                                             </span>
+                                        @elseif($room->listed_by === 'admin' || !\App\Models\Setting::isOwnerModuleEnabled())
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
+                                                <i class="fas fa-shield-halved text-emerald-500 text-[8px]"></i> Verified Listing
+                                            </span>
                                         @else
                                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
                                                 <i class="fas fa-shield-halved text-emerald-500 text-[8px]"></i> Direct Owner

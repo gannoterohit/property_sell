@@ -1,8 +1,8 @@
 @php
-    $siteName = \App\Models\Setting::get('website_name', 'RoomRental');
-    $defaultDescription = \App\Models\Setting::get('seo_meta_description', 'Find your perfect room in your city. Browse verified room listings.');
-    $defaultKeywords = \App\Models\Setting::get('seo_meta_keywords', 'room rental, apartment, house, property');
-    $defaultImage = \App\Models\Setting::mediaUrl(\App\Models\Setting::get('website_logo'));
+    $siteName = \App\Models\Setting::get('website_name', 'ApnaNest');
+    $defaultDescription = \App\Models\Setting::get('seo_meta_description', 'Find verified rooms, flats, and PGs for rent in your city.');
+    $defaultKeywords = \App\Models\Setting::get('seo_meta_keywords', 'room for rent, flat for rent, pg, rental property');
+    $defaultImage = \App\Models\Setting::mediaUrl(\App\Models\Setting::get('website_logo')) ?: asset('assets/images/og-image.jpg');
     $siteUrl = trim((string) \App\Models\Setting::get('website_url', ''));
     $siteBase = $siteUrl !== '' ? rtrim($siteUrl, '/') : null;
     $toPublicUrl = function ($url) use ($siteBase) {

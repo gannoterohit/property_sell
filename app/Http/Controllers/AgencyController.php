@@ -133,10 +133,24 @@ class AgencyController extends Controller
             ->count();
 
         if ($request->wantsJson() || $request->ajax() || $request->is('api/*')) {
+            $safeAgencies = $agencies->through(fn ($agency) => [
+                'id' => $agency->id,
+                'name' => $agency->name,
+                'agency_name' => $agency->agency_name,
+                'avatar' => $agency->avatar ? asset('storage/' . ltrim($agency->avatar, '/')) : null,
+                'agency_logo' => $agency->agency_logo ? asset('storage/' . ltrim($agency->agency_logo, '/')) : null,
+                'city' => $agency->city,
+                'is_featured_agency' => (bool) $agency->is_featured_agency,
+                'rating' => $agency->rating ?? null,
+                'reviews_count' => (int) ($agency->reviews_count ?? 0),
+                'active_rooms_count' => (int) ($agency->active_rooms_count ?? 0),
+                'profile_url' => route('agency.show', $agency),
+            ]);
+
             return response()->json([
                 'success' => true,
                 'data' => [
-                    'agencies' => $agencies,
+                    'agencies' => $safeAgencies,
                     'available_cities' => $availableCities,
                     'total_agencies' => $totalAgenciesCount,
                     'total_properties' => $totalBrokerProperties,
