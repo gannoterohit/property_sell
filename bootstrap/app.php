@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'broker.active' => \App\Http\Middleware\BrokerActive::class,
             'admin.permission' => \App\Http\Middleware\AdminPermission::class,
             'admin.activity' => \App\Http\Middleware\LogAdminActivity::class,
+            '2fa' => \App\Http\Middleware\EnsureTwoFactorVerified::class,
         ]);
         
         $middleware->validateCsrfTokens(except: [

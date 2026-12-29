@@ -66,9 +66,10 @@
         ]],
         'administration' => ['label' => 'Team & Security', 'icon' => 'fa-user-shield', 'items' => [
             ['route' => 'admin.tasks.index', 'match' => 'admin.tasks*', 'icon' => 'fa-list-check', 'label' => 'Internal Tasks'],
+            ['route' => 'admin.2fa.setup', 'match' => 'admin.2fa*', 'icon' => 'fa-shield-halved', 'label' => 'Two-Factor Auth (2FA)'],
             ['route' => 'admin.staff.index', 'match' => 'admin.staff*', 'icon' => 'fa-user-gear', 'label' => 'Admin Staff'],
             ['route' => 'admin.roles.index', 'match' => 'admin.roles*', 'icon' => 'fa-key', 'label' => 'Roles & Permissions'],
-            ['route' => 'admin.security.index', 'match' => 'admin.security*', 'icon' => 'fa-shield-halved', 'label' => 'Security Center'],
+            ['route' => 'admin.security.index', 'match' => 'admin.security*', 'icon' => 'fa-lock', 'label' => 'Security Center'],
             ['route' => 'admin.activity.index', 'match' => 'admin.activity*', 'icon' => 'fa-clock-rotate-left', 'label' => 'Activity Logs'],
         ]],
     ];
@@ -147,6 +148,7 @@
                                 ? ($adminUser->hasAdminPermission('settings.view') || $adminUser->hasAdminPermission('settings.manage') || $adminUser->isSuperAdmin())
                                 : ($adminUser->hasAdminPermission('settings.manage') || $adminUser->hasAdminPermission('brokers.settings') || $adminUser->hasAdminPermission('brokers.manage'))),
                         'administration' => match(true) {
+                            str_starts_with($item['route'], 'admin.2fa') => true,
                             str_starts_with($item['route'], 'admin.activity') => $adminUser->hasAdminPermission('activity.view'),
                             str_starts_with($item['route'], 'admin.tasks') => $adminUser->hasAdminPermission('tasks.manage') || $adminUser->hasAdminPermission('dashboard.view'),
                             str_starts_with($item['route'], 'admin.security') => $adminUser->hasAdminPermission('security.manage') || $adminUser->isSuperAdmin(),

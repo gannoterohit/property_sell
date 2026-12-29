@@ -3,21 +3,29 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminLoginHistory;
+use App\Models\TwoFactorAuth;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
-use App\Models\User;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    private const SESSION_PASSKEY = 'admin_passkey_verified';
-
     public function adminAccess(Request $request): RedirectResponse|View
     {
         if (Auth::guard('web')->check() && Auth::user()?->role === 'admin') {
+            $user = Auth::user();
+            if (Schema::hasTable('two_factor_auth')) {
+                $tf = TwoFactorAuth::where('user_id', $user->id)->first();
+                if ($tf && $tf->is_enabled && !$request->session()->get('2fa_verified.' . $user->id, false)) {
+                    return redirect()->route('admin.2fa.verify');
+                }
+            }
             return redirect()->route('admin.dashboard');
         }
 
@@ -27,56 +35,21 @@ class AuthenticatedSessionController extends Controller
             $request->session()->regenerateToken();
         }
 
-        if ($request->has('reset_passkey')) {
-            $request->session()->forget(self::SESSION_PASSKEY);
-            return redirect()->route('admin.login-access');
-        }
-
-        $passed = $request->session()->get(self::SESSION_PASSKEY, false);
-
-        return view('auth.admin-login', ['passkeyValidated' => (bool) $passed]);
+        return view('auth.admin-login');
     }
 
-    public function adminAuthenticate(Request $request): RedirectResponse|View
+    public function adminAuthenticate(Request $request): RedirectResponse
     {
-        $request->validate([
-            'access_passkey' => 'nullable|string',
-            'email' => 'nullable|email',
-            'password' => 'nullable|string',
-            'remember' => 'nullable|bool',
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+            'remember' => ['nullable', 'boolean'],
         ]);
-
-        if ($request->filled('access_passkey')) {
-            $stored = \App\Models\Setting::get('admin_access_key');
-            $provided = $request->input('access_passkey');
-            $bootstrap = (string) config('app.admin_bootstrap_passkey', '');
-            $isValid = (filled($stored) && Hash::check($provided, (string) $stored))
-                || ($bootstrap !== '' && hash_equals($bootstrap, (string) $provided));
-
-            if (!$isValid) {
-                throw ValidationException::withMessages([
-                    'access_passkey' => 'Invalid access key.',
-                ]);
-            }
-
-            $request->session()->put(self::SESSION_PASSKEY, true);
-
-            return back()->withInput($request->only('email'))
-                ->with('status', 'Access key verified. Enter your credentials.');
-        }
-
-        if (!$request->session()->get(self::SESSION_PASSKEY, false)) {
-            return back()->withInput()->withErrors([
-                'access_passkey' => 'Please verify your access key first.',
-            ]);
-        }
-
-        $credentials = $request->only('email', 'password');
 
         $user = User::where('email', $credentials['email'])->first();
 
         if (!$user || $user->role !== 'admin' || !Hash::check($credentials['password'], (string) $user->password)) {
-            \App\Models\AdminLoginHistory::create([
+            AdminLoginHistory::create([
                 'user_id' => $user?->id,
                 'email' => (string) $credentials['email'],
                 'ip_address' => $request->ip(),
@@ -86,12 +59,12 @@ class AuthenticatedSessionController extends Controller
             ]);
 
             throw ValidationException::withMessages([
-                'email' => 'Invalid credentials.',
+                'email' => 'Invalid email or password.',
             ]);
         }
 
         if (!$user->is_staff_active || $user->is_blocked) {
-            \App\Models\AdminLoginHistory::create([
+            AdminLoginHistory::create([
                 'user_id' => $user->id,
                 'email' => $user->email,
                 'ip_address' => $request->ip(),
@@ -105,20 +78,27 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        $request->session()->forget(self::SESSION_PASSKEY);
-
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+        $request->session()->forget('2fa_verified.' . $user->id);
         $request->session()->put('admin_logged_in_at', now()->timestamp);
         $user->forceFill(['last_admin_login_at' => now()])->save();
 
-        \App\Models\AdminLoginHistory::create([
+        AdminLoginHistory::create([
             'user_id' => $user->id,
             'email' => $user->email,
             'ip_address' => $request->ip(),
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
             'status' => 'success',
         ]);
+
+        if (Schema::hasTable('two_factor_auth')) {
+            $twoFactor = TwoFactorAuth::where('user_id', $user->id)->first();
+            if ($twoFactor && $twoFactor->is_enabled) {
+                $request->session()->put('2fa_user_id', $user->id);
+                return redirect()->route('admin.2fa.verify');
+            }
+        }
 
         return redirect()->intended(route('admin.dashboard'));
     }
@@ -130,10 +110,14 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        $userId = Auth::id();
         Auth::guard('web')->logout();
+        if ($userId) {
+            $request->session()->forget('2fa_verified.' . $userId);
+        }
+        $request->session()->forget('2fa_user_id');
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        $request->session()->forget(self::SESSION_PASSKEY);
 
         return redirect('/');
     }

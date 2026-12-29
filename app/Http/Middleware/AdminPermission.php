@@ -42,6 +42,9 @@ class AdminPermission
         }
 
         $routeName = (string) $request->route()?->getName();
+        if (str_starts_with($routeName, 'admin.2fa.')) {
+            return $next($request);
+        }
         if (in_array($routeName, ['admin.colony-owners.create', 'admin.colony-owners.store'], true)) {
             if ($user->hasAdminPermission('colonies.create') || $user->hasAdminPermission('colonies.edit')) {
                 return $next($request);

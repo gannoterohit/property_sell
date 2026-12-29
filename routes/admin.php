@@ -19,13 +19,20 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PlanController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/portal/access-check', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'adminAccess'])
+Route::get('/portal/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'adminAccess'])
     ->name('admin.login-access');
-Route::post('/portal/access-check', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'adminAuthenticate'])
+Route::post('/portal/login', [\App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'adminAuthenticate'])
     ->middleware('throttle:strict_login')->name('admin.login.submit');
 
-Route::middleware(['auth', 'role:admin', 'admin.permission', 'admin.activity'])
+Route::middleware(['auth', 'role:admin', '2fa', 'admin.permission', 'admin.activity'])
     ->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/2fa/verify', [\App\Http\Controllers\Admin\TwoFactorController::class, 'verify'])->name('2fa.verify');
+    Route::post('/2fa/verify', [\App\Http\Controllers\Admin\TwoFactorController::class, 'verifySubmit'])
+        ->middleware('throttle:strict_login')->name('2fa.verify.submit');
+    Route::get('/2fa/setup', [\App\Http\Controllers\Admin\TwoFactorController::class, 'setup'])->name('2fa.setup');
+    Route::post('/2fa/enable', [\App\Http\Controllers\Admin\TwoFactorController::class, 'enable'])->name('2fa.enable');
+    Route::post('/2fa/disable', [\App\Http\Controllers\Admin\TwoFactorController::class, 'disable'])->name('2fa.disable');
+
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'index'])->name('staff.index');
     Route::post('/staff', [\App\Http\Controllers\Admin\AdminStaffController::class, 'store'])->name('staff.store');
