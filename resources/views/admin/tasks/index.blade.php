@@ -152,18 +152,21 @@
                                         <option value="rejected" @selected($t->status === 'rejected')>Rejected</option>
                                     </select>
                                 </form>
+                                @php
+                                    $editTaskPayload = [
+                                        'url' => route('admin.tasks.update', $t),
+                                        'title' => $t->title,
+                                        'description' => $t->description,
+                                        'task_type' => $t->task_type,
+                                        'assigned_to' => $t->assigned_to,
+                                        'priority' => $t->priority,
+                                        'status' => $t->status,
+                                        'due_at' => optional($t->due_at)->format('Y-m-d'),
+                                        'notes' => $t->notes,
+                                    ];
+                                @endphp
                                 <button type="button"
-                                        @click='editTask = @json([
-                                            "url" => route("admin.tasks.update", $t),
-                                            "title" => $t->title,
-                                            "description" => $t->description,
-                                            "task_type" => $t->task_type,
-                                            "assigned_to" => $t->assigned_to,
-                                            "priority" => $t->priority,
-                                            "status" => $t->status,
-                                            "due_at" => optional($t->due_at)->format("Y-m-d"),
-                                            "notes" => $t->notes,
-                                        ]); showEditModal = true'
+                                        @click='editTask = @json($editTaskPayload); showEditModal = true'
                                         class="p-1.5 text-slate-400 hover:text-slate-900 transition" title="Edit task / Notes">
                                     <i class="fas fa-pen text-xs"></i>
                                 </button>
