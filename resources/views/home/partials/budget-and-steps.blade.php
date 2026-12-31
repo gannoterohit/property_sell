@@ -3,7 +3,10 @@
     $bSellOn = \App\Models\Setting::isSellEnabled();
     $bCity = $cityContext['activeCityName'] ?? $displayCity ?? null;
 
-    $budgetTitle = trim((string) \App\Models\Setting::get('home_budget_title', 'Shop by your monthly budget'));
+    $budgetTitle = trim((string) \App\Models\Setting::get('home_budget_title', 'Browse by monthly budget'));
+    if (stripos($budgetTitle, 'Shop by') === 0) {
+        $budgetTitle = 'Browse by monthly budget';
+    }
     $budgetSubtitle = trim((string) \App\Models\Setting::get('home_budget_subtitle', 'Find properties in your ideal price tier'));
     $budgetBands = [];
 

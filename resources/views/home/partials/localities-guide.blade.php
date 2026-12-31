@@ -1,7 +1,7 @@
 @php
     $locVal = fn (string $k, string $d = '') => ($v = trim((string) \App\Models\Setting::get($k))) !== '' ? $v : $d;
     $locationsList = (isset($popularLocations) && $popularLocations->count() > 0)
-        ? $popularLocations->take(10)
+        ? $popularLocations->take(8)
         : collect();
 @endphp
 @if($locationsList->count() > 0)

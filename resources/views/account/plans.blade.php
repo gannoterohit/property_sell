@@ -129,7 +129,6 @@
     </div>
 </div>
 @include('account.partials.page-styles')
-<link rel="stylesheet" href="{{ asset('css/account-plans.css') }}">
 <div id="planPaymentModal" class="fixed inset-0 z-[1100] hidden items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-white p-6 shadow-2xl space-y-4">
         <div class="flex items-start justify-between gap-4">

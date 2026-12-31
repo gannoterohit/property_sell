@@ -169,8 +169,34 @@ class LandingPageController extends Controller
                 ->values();
         });
 
-        $latestBlogs = FacadesCache::remember('home.latest_blogs', 600, function () {
-            return \App\Models\Blog::published()->orderBy('created_at', 'desc')->take(3)->get();
+        $activeCityLower = strtolower(trim((string) ($cityContext['activeCityName'] ?? '')));
+        $otherCityNames = collect(CityOperations::selectorCities())
+            ->pluck('name')
+            ->map(fn ($n) => strtolower(trim((string) $n)))
+            ->filter(fn ($n) => $n !== '' && $n !== $activeCityLower)
+            ->values()
+            ->all();
+
+        $latestBlogs = FacadesCache::remember('home.latest_blogs.' . md5($activeCityLower ?: 'all'), 600, function () use ($activeCityLower, $otherCityNames) {
+            $all = \App\Models\Blog::published()->orderBy('created_at', 'desc')->take(20)->get();
+
+            $scored = $all->map(function ($blog) use ($activeCityLower, $otherCityNames) {
+                $haystack = strtolower($blog->title . ' ' . ($blog->slug ?? ''));
+                $score = 1; // general rental guide (neutral)
+                if ($activeCityLower !== '' && str_contains($haystack, $activeCityLower)) {
+                    $score = 2; // exact city match first
+                } else {
+                    foreach ($otherCityNames as $other) {
+                        if (str_contains($haystack, $other)) {
+                            $score = 0; // another city's guide goes last
+                            break;
+                        }
+                    }
+                }
+                return ['blog' => $blog, 'score' => $score];
+            });
+
+            return $scored->sortByDesc('score')->pluck('blog')->take(3)->values();
         });
         $faqs = json_decode((string) \App\Models\Setting::get('faq_content', '[]'), true);
         $faqs = is_array($faqs) ? collect($faqs)->filter(fn ($faq) => !empty($faq['question']) && !empty($faq['answer']))->values() : collect();
@@ -334,16 +360,36 @@ class LandingPageController extends Controller
                 ->get();
         });
 
-        $rentRooms = FacadesCache::remember('home.rent_rooms.' . md5(($cityContext['activeCityName'] ?? 'all') . $moduleKey), 600, function () use ($cityContext) {
+        $commercialTypeIds = \App\Models\PropertyType::whereIn('slug', ['shop', 'office', 'showroom', 'warehouse', 'plot-land'])->pluck('id')->all();
+
+        $rentRooms = FacadesCache::remember('home.rent_rooms.res.' . md5(($cityContext['activeCityName'] ?? 'all') . $moduleKey), 600, function () use ($cityContext, $commercialTypeIds) {
             return Room::publicVisible()
                 ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
                 ->where(function($q) {
                     $q->where('purpose', 'rent')->orWhere('rent', '>', 0);
                 })
+                ->when(!empty($commercialTypeIds), fn($q) => $q->whereNotIn('property_type_id', $commercialTypeIds))
                 ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
-                ->take(8)
+                ->take(6)
+                ->get();
+        });
+
+        $commercialRentRooms = FacadesCache::remember('home.rent_rooms.comm.' . md5(($cityContext['activeCityName'] ?? 'all') . $moduleKey), 600, function () use ($cityContext, $commercialTypeIds) {
+            if (empty($commercialTypeIds)) {
+                return collect();
+            }
+            return Room::publicVisible()
+                ->when($cityContext['activeCityName'], fn($q) => $q->where('city', 'like', '%' . $cityContext['activeCityName'] . '%'))
+                ->where(function($q) {
+                    $q->where('purpose', 'rent')->orWhere('rent', '>', 0);
+                })
+                ->whereIn('property_type_id', $commercialTypeIds)
+                ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
+                ->orderByDesc('is_featured')
+                ->orderByDesc('created_at')
+                ->take(3)
                 ->get();
         });
 
@@ -356,7 +402,7 @@ class LandingPageController extends Controller
                 ->with(['user:id,name,avatar', 'propertyType', 'propertyCategory', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
-                ->take(8)
+                ->take(6)
                 ->get();
         });
 
@@ -366,7 +412,7 @@ class LandingPageController extends Controller
             'faqs',
             'heroRoom', 'totalRooms', 'totalOwners', 'totalUsers', 'totalAreas',
             'cityContext', 'hiwItems', 'ownerCtaItems', 'topAgencies',
-            'featuredColonies', 'rentRooms', 'sellRooms'
+            'featuredColonies', 'rentRooms', 'commercialRentRooms', 'sellRooms'
         ));
     }
 }

@@ -41,13 +41,14 @@
                             : null;
                         $locationLine = trim(implode(', ', array_filter([$primaryLocality, $room->city ?: $displayCity])));
                         $furnishLabel = $room->furnishingOption?->label;
-                        $tenantLabel = $room->tenantOption?->label;
+                        $shortFurnish = $furnishLabel ? str_replace(' Furnished', ' Furn.', $furnishLabel) : null;
                         $areaLabel = $room->area_sqft ? number_format((float) $room->area_sqft) . ' sq ft' : null;
                         $catLabel = $room->propertyCategory?->name ?: $room->propertyType?->name;
+                        $specLine = implode(' · ', array_filter([$catLabel, $areaLabel, $shortFurnish]));
                     @endphp
                     <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="apna-prop-card">
                         <div class="apna-prop-media">
-                            <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="400" height="300" loading="lazy" decoding="async" class="loaded">
+                            <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="480" height="320" loading="lazy" decoding="async" class="loaded">
                             <div class="apna-prop-badges">
                                 @if($room->is_featured)
                                     <span class="apna-badge-verified"><i class="fas fa-check-circle"></i> Verified</span>
@@ -58,31 +59,17 @@
                             </div>
                         </div>
 
-                        @php
-                            $rawAmenities = is_array($room->amenities) ? $room->amenities : [];
-                            $specBadges = [];
-                            foreach ($rawAmenities as $am) {
-                                $al = strtolower((string) $am);
-                                if (str_contains($al, 'wifi') || str_contains($al, 'wi-fi')) { $specBadges[] = ['fa-wifi', 'Wi-Fi']; }
-                                elseif (str_contains($al, 'air') || preg_match('/\bac\b/', $al)) { $specBadges[] = ['fa-snowflake', 'AC']; }
-                                elseif (str_contains($al, 'parking')) { $specBadges[] = ['fa-square-parking', 'Parking']; }
-                                elseif (str_contains($al, 'power')) { $specBadges[] = ['fa-bolt', 'Backup']; }
-                                elseif (str_contains($al, 'lift')) { $specBadges[] = ['fa-elevator', 'Lift']; }
-                                if (count($specBadges) >= 3) break;
-                            }
-                            if ($furnishLabel) {
-                                $specBadges[] = ['fa-couch', str_replace(' Furnished', '', $furnishLabel) === $furnishLabel ? $furnishLabel : str_replace(' Furnished', ' Furn.', $furnishLabel)];
-                            }
-                            $specBadges = array_slice($specBadges, 0, 4);
-                        @endphp
                         <div class="apna-prop-body">
-                            <h3 class="apna-prop-title">{{ $room->title }}</h3>
                             <div class="apna-prop-price-row">
                                 <span class="apna-prop-price">{{ $room->displayPrice() }}</span>
-                                @if($areaLabel)
-                                    <span class="apna-prop-area">{{ $areaLabel }}</span>
+                                @if($room->listing_type === 'owner')
+                                    <span class="apna-prop-owner-pill">Zero Brokerage</span>
                                 @endif
                             </div>
+                            <h3 class="apna-prop-title">{{ $room->title }}</h3>
+                            @if($specLine)
+                                <p class="apna-prop-inline-specs">{{ $specLine }}</p>
+                            @endif
                             <p class="apna-prop-loc">
                                 <span class="apna-prop-loc-text">
                                     <i class="fas fa-location-dot"></i>
@@ -95,23 +82,82 @@
                                     </span>
                                 @endif
                             </p>
-                            @if(!empty($specBadges))
-                            <div class="apna-prop-amenity-row">
-                                @foreach($specBadges as [$sIcon, $sLabel])
-                                    <span><i class="fas {{ $sIcon }}"></i> {{ $sLabel }}</span>
-                                @endforeach
+                            <div class="apna-prop-foot">
+                                <span>{{ $room->tenantOption?->label ?: 'Direct Owner' }}</span>
+                                <span class="apna-prop-foot-arrow">Explore <i class="fas fa-arrow-right"></i></span>
                             </div>
-                            @endif
-                            <span class="apna-prop-cta-btn">View Details</span>
                         </div>
                     </a>
                 @empty
                     <div class="apna-empty">
                         <i class="fas fa-home"></i>
-                        <p>No rental properties listed in this city yet.</p>
+                        <p>No residential properties listed in this city yet.</p>
                     </div>
                 @endforelse
             </div>
+
+            @if(isset($commercialRentRooms) && $commercialRentRooms->isNotEmpty())
+                <div class="apna-comm-block">
+                    <div class="apna-section-head apna-comm-head">
+                        <div>
+                            <span class="apna-comm-eyebrow">Commercial Real Estate</span>
+                            <h3 class="apna-comm-title">Offices &amp; retail spaces @if($displayCity)in {{ $displayCity }}@endif</h3>
+                        </div>
+                        <a href="{{ route('rooms.index', array_filter(['purpose' => 'rent', 'city' => $displayCity])) }}" class="apna-link-more">
+                            All commercial <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="apna-prop-grid">
+                        @foreach($commercialRentRooms as $room)
+                            @php
+                                $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
+                                $primaryLocality = is_array($room->landmarks) && !empty($room->landmarks[0])
+                                    ? trim((string) preg_replace('/\s*[-–]\s*\d+(\.\d+)?\s*(m|km|meter|meters|min|mins)\s*$/iu', '', $room->landmarks[0]))
+                                    : null;
+                                $locationLine = trim(implode(', ', array_filter([$primaryLocality, $room->city ?: $displayCity])));
+                                $areaLabel = $room->area_sqft ? number_format((float) $room->area_sqft) . ' sq ft' : null;
+                                $catLabel = $room->propertyCategory?->name ?: $room->propertyType?->name;
+                                $shortFurnish = $room->furnishingOption?->label ? str_replace(' Furnished', ' Furn.', $room->furnishingOption->label) : null;
+                                $specLine = implode(' · ', array_filter([$catLabel, $areaLabel, $shortFurnish]));
+                            @endphp
+                            <a href="{{ route('rooms.show', $room->slug ?: $room->id) }}" class="apna-prop-card">
+                                <div class="apna-prop-media">
+                                    <img src="{{ $roomImg }}" alt="{{ $room->title }}" width="480" height="320" loading="lazy" decoding="async" class="loaded">
+                                    <div class="apna-prop-badges">
+                                        <span class="apna-badge-type">{{ $room->propertyType?->name ?: 'Commercial' }}</span>
+                                    </div>
+                                </div>
+                                <div class="apna-prop-body">
+                                    <div class="apna-prop-price-row">
+                                        <span class="apna-prop-price">{{ $room->displayPrice() }}</span>
+                                        <span class="apna-prop-owner-pill">Commercial</span>
+                                    </div>
+                                    <h3 class="apna-prop-title">{{ $room->title }}</h3>
+                                    @if($specLine)
+                                        <p class="apna-prop-inline-specs">{{ $specLine }}</p>
+                                    @endif
+                                    <p class="apna-prop-loc">
+                                        <span class="apna-prop-loc-text">
+                                            <i class="fas fa-location-dot"></i>
+                                            <span>{{ $locationLine ?: 'Verified Location' }}</span>
+                                        </span>
+                                        @if($room->latitude && $room->longitude)
+                                            <span class="distance-tag apna-prop-dist hidden" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}" title="Distance from your current location">
+                                                <i class="fas fa-route"></i>
+                                                <span class="distance-km">--</span>
+                                            </span>
+                                        @endif
+                                    </p>
+                                    <div class="apna-prop-foot">
+                                        <span>{{ $room->tenantOption?->label ?: 'Company Lease' }}</span>
+                                        <span class="apna-prop-foot-arrow">Explore <i class="fas fa-arrow-right"></i></span>
+                                    </div>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
         @endif
 

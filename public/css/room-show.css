@@ -644,3 +644,92 @@
         height: 180px;
     }
 }
+
+/* =====================================================================
+   Phase 2 Standardized Classes: Commute Calculator & Related Rooms
+   Migrated from inline styles (commute-calculator.blade.php, related-rooms.blade.php)
+   ===================================================================== */
+.commute-label { color: var(--text-secondary, #5A626E); }
+.commute-input-icon { color: var(--text-secondary, #5A626E); }
+.commute-input {
+    border-color: var(--border-subtle, #E6E2D8);
+    color: var(--text-primary, #14181F);
+    background: #FFFFFF;
+}
+.commute-input:focus { border-color: var(--accent-gold, #C8A45D); }
+.commute-suggestions {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle, #E6E2D8);
+    border-top: 2px solid var(--accent-gold, #C8A45D);
+    box-shadow: 0 12px 28px rgba(20, 24, 31, 0.12);
+}
+.commute-submit-btn {
+    background: var(--dark-primary, #14181F);
+    color: var(--text-on-dark, #FAF9F6);
+    border: 1px solid var(--dark-primary, #14181F);
+}
+.commute-submit-btn:hover { background: var(--accent-gold, #C8A45D); color: var(--dark-primary, #14181F); border-color: var(--accent-gold, #C8A45D); }
+.commute-status { color: var(--text-secondary, #5A626E); }
+
+.commute-result-card {
+    background: var(--dark-primary, #14181F);
+    border: 1px solid var(--dark-primary, #14181F);
+    border-top: 3px solid var(--accent-gold, #C8A45D);
+    color: var(--text-on-dark, #FAF9F6);
+}
+.commute-result-head { border-bottom: 1px solid rgba(250, 249, 246, 0.14); }
+.commute-result-eyebrow { color: var(--accent-gold, #C8A45D); }
+.commute-result-title { color: var(--text-on-dark, #FAF9F6); }
+.commute-result-icon { color: var(--accent-gold, #C8A45D); }
+.commute-result-km { color: var(--accent-gold, #C8A45D); }
+.commute-result-sub { color: rgba(250, 249, 246, 0.72); }
+
+.commute-mode-tile {
+    background: #1E242D;
+    border: 1px solid rgba(250, 249, 246, 0.12);
+}
+.commute-mode-icon {
+    background: rgba(200, 164, 93, 0.14);
+    color: var(--accent-gold, #C8A45D);
+    border: 1px solid rgba(200, 164, 93, 0.35);
+}
+.commute-mode-label { color: rgba(250, 249, 246, 0.78); }
+.commute-mode-time { color: var(--text-on-dark, #FAF9F6); }
+.commute-mode-note { color: var(--accent-gold, #C8A45D); }
+.commute-result-foot { border-top: 1px solid rgba(250, 249, 246, 0.14); }
+.commute-result-foot-text { color: rgba(250, 249, 246, 0.72); }
+
+/* Related rooms luxury square overrides */
+.rel-tag { background: var(--dark-primary, #14181F); color: var(--accent-gold, #C8A45D); }
+.rel-heading { color: var(--dark-primary, #14181F); }
+.rel-subtitle { color: var(--text-secondary, #5A626E); }
+.rel-view-all { color: var(--dark-primary, #14181F); border-bottom: 2px solid var(--accent-gold, #C8A45D); }
+.rel-view-all:hover { color: var(--accent-gold, #C8A45D); }
+.rel-badge-dark { background: var(--dark-primary, #14181F); color: var(--text-on-dark, #FAF9F6); }
+.rel-badge-gold { background: var(--accent-gold, #C8A45D); color: var(--dark-primary, #14181F); }
+.rel-badge-less { background: var(--dark-primary, #14181F); color: var(--accent-gold, #C8A45D); }
+.rel-price-sub { color: rgba(250, 249, 246, 0.75); }
+.rel-price-gold { color: var(--accent-gold, #C8A45D); }
+.rel-meta { color: var(--text-secondary, #5A626E); }
+.rel-meta-accent { color: var(--accent-gold, #C8A45D); }
+.rel-title { color: var(--dark-primary, #14181F); text-decoration: none; }
+.rel-title:hover { color: var(--accent-gold, #C8A45D); }
+.rel-view-btn { background: var(--dark-primary, #14181F); color: var(--text-on-dark, #FAF9F6); }
+.rel-view-btn:hover { background: var(--accent-gold, #C8A45D); color: var(--dark-primary, #14181F); }
+
+/* Feature This sidebar card (migrated from rooms/show.blade.php) */
+.feature-this-card {
+    background: var(--dark-primary, #14181F);
+    border: 1px solid var(--dark-primary, #14181F);
+    border-top: 3px solid var(--accent-gold, #C8A45D);
+    color: var(--text-on-dark, #FAF9F6);
+}
+.feature-this-icon { color: var(--accent-gold, #C8A45D); }
+.feature-this-title { color: var(--text-on-dark, #FAF9F6); }
+.feature-this-desc { color: rgba(250, 249, 246, 0.75); }
+.feature-this-btn {
+    background: var(--accent-gold, #C8A45D);
+    color: var(--dark-primary, #14181F);
+    border: 0;
+}
+.feature-this-btn:hover { opacity: 0.92; }

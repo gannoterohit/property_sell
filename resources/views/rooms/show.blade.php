@@ -1267,15 +1267,14 @@
                     {{-- COMPACT FEATURED CARD --}}
                     @auth
                         @if(Auth::id() === $room->user_id && !$room->is_featured)
-                        <div class="rounded-none p-5 text-[#FAF9F6]" style="background:#14181F;border:1px solid #14181F;border-top:3px solid #C8A45D;">
+                        <div class="feature-this-card rounded-none p-5">
                             <div class="flex items-center gap-2.5 mb-2">
-                                <i class="fas fa-rocket text-base" style="color:#C8A45D;"></i>
-                                <h3 class="font-bold text-sm uppercase tracking-wider" style="color:#FAF9F6;">Feature This</h3>
+                                <i class="feature-this-icon fas fa-rocket text-base"></i>
+                                <h3 class="feature-this-title font-bold text-sm uppercase tracking-wider">Feature This</h3>
                             </div>
-                            <p class="text-xs mb-4" style="color:rgba(250,249,246,0.75);">10x visibility for ₹{{ \App\Models\Setting::get('featured_fee', 99) }}</p>
+                            <p class="feature-this-desc text-xs mb-4">10x visibility for ₹{{ \App\Models\Setting::get('featured_fee', 99) }}</p>
                             <button onclick="makeFeatured({{ $room->id }})"
-                                    class="w-full font-bold py-2.5 px-4 rounded-none transition text-xs uppercase tracking-wider cursor-pointer"
-                                    style="background:#C8A45D;color:#14181F;border:0;">
+                                    class="feature-this-btn w-full font-bold py-2.5 px-4 rounded-none transition text-xs uppercase tracking-wider cursor-pointer">
                                 <i class="fas fa-star mr-2"></i>Make Featured
                             </button>
                         </div>

@@ -497,56 +497,6 @@
     margin-bottom: 8px;
 }
 
-/* Wrapping Airy Locality Pills (No Orphan Blank Grid Slots) */
-.apna-locality-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-.apna-locality-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 18px;
-    border-radius: 999px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    text-decoration: none;
-    color: #0f172a;
-    font-size: 14px;
-    font-weight: 700;
-    transition: all 0.2s ease;
-}
-.apna-locality-pill i {
-    color: var(--primary, #f97316);
-    font-size: 13px;
-}
-.apna-locality-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 7px;
-    border-radius: 999px;
-    background: #e2e8f0;
-    color: #334155;
-    font-size: 11px;
-    font-weight: 800;
-    transition: all 0.2s ease;
-}
-.apna-locality-pill:hover {
-    background: #0f172a;
-    border-color: #0f172a;
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.45);
-}
-.apna-locality-pill:hover .apna-locality-badge {
-    background: var(--primary, #f97316);
-    color: #fff;
-}
-
 /* High-Contrast Dark Trust Band */
 .apna-dark-head {
     max-width: 640px;
@@ -736,22 +686,7 @@
     color: #64748b;
 }
 
-/* Editorial FAQ + Guides */
-.apna-editorial-split {
-    display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    gap: 40px;
-    align-items: start;
-}
-.apna-editorial-split.is-single {
-    grid-template-columns: minmax(0, 860px);
-    justify-content: center;
-}
-.apna-faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+/* Editorial FAQ */
 .apna-faq-item {
     border: 1px solid #e2e8f0;
     border-radius: 14px;
@@ -788,45 +723,6 @@
     font-size: 14px;
     line-height: 1.65;
     color: #475569;
-}
-
-.apna-blog-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-.apna-blog-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px;
-    border-radius: 14px;
-    border: 1px solid #e2e8f0;
-    background: #fff;
-    text-decoration: none;
-    transition: border-color 0.2s ease, transform 0.2s ease;
-}
-.apna-blog-row:hover {
-    border-color: var(--primary, #f97316);
-    transform: translateY(-2px);
-}
-.apna-blog-row img {
-    width: 84px;
-    height: 64px;
-    border-radius: 10px;
-    object-fit: cover;
-    flex-shrink: 0;
-}
-.apna-blog-row h3 {
-    margin: 0 0 4px;
-    font-size: 14px;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.35;
-}
-.apna-blog-row small {
-    font-size: 12px;
-    color: #64748b;
 }
 
 /* Final CTA Banner */

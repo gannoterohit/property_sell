@@ -77,7 +77,6 @@
         }
         .loading-overlay { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; align-items: center; justify-content: center; }
         @font-face { font-family: 'Font Awesome 6 Free'; font-display: swap; }
-        :root { --desktop-header-height: 68px; }
         html { overflow-x: hidden; overflow-y: visible !important; height: auto; }
         body { font-family: 'Inter', sans-serif; background-color: var(--bg-premium); color: var(--text-main); overflow-x: hidden; overflow-y: visible !important; -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; min-height: 100vh; height: auto; }
         .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
