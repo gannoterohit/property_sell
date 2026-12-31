@@ -9,12 +9,15 @@
     $typeCards = collect();
 
     if ($singleModuleMode && isset($propertyTypes) && $propertyTypes->count() > 0) {
-        $typeCounts = \App\Models\Room::publicVisible()
+        $typeStats = \App\Models\Room::publicVisible()
             ->where('purpose', $singlePurpose)
             ->when(!empty($displayCity), fn ($q) => $q->where('city', 'like', '%' . $displayCity . '%'))
-            ->selectRaw('property_type_id, COUNT(*) as total')
+            ->selectRaw('property_type_id, COUNT(*) as total, MIN(' . ($singlePurpose === 'sell' ? 'price' : 'rent') . ') as min_price')
             ->groupBy('property_type_id')
-            ->pluck('total', 'property_type_id');
+            ->get()
+            ->keyBy('property_type_id');
+        $typeCounts = $typeStats->map(fn ($r) => (int) $r->total);
+        $typeMinPrices = $typeStats->map(fn ($r) => (float) ($r->min_price ?? 0));
 
         $typeIcons = [
             'room' => 'fa-bed',
@@ -38,7 +41,7 @@
             ->sortByDesc(fn ($t) => (int) ($typeCounts[$t->id] ?? 0))
             ->take(4)
             ->values()
-            ->map(function ($type, $idx) use ($typeCounts, $typeIcons, $typeGradients, $singlePurpose) {
+            ->map(function ($type, $idx) use ($typeCounts, $typeMinPrices, $typeIcons, $typeGradients, $singlePurpose) {
                 $imageUrl = $type->image_url;
 
                 return [
@@ -46,6 +49,7 @@
                     'name' => $type->name,
                     'slug' => $type->slug,
                     'count' => (int) ($typeCounts[$type->id] ?? 0),
+                    'min_price' => (float) ($typeMinPrices[$type->id] ?? 0),
                     'icon' => $typeIcons[$type->slug] ?? 'fa-house-chimney',
                     'gradient' => $typeGradients[$idx % count($typeGradients)],
                     'image' => $imageUrl,
@@ -96,7 +100,11 @@
                             <h3>{{ $card['name'] }}</h3>
                         </div>
                         <span class="apna-cat-sub">
-                            {{ $card['count'] > 0 ? 'Explore ' . $card['count'] . ' ' . ($card['count'] === 1 ? 'verified listing' : 'verified listings') : 'Explore ' . strtolower($card['name']) . ' options' }}
+                            @if($card['count'] > 0)
+                                {{ $card['count'] }} {{ $card['count'] === 1 ? 'listing' : 'listings' }}@if(!empty($card['min_price']) && $card['min_price'] > 0) &middot; <strong class="apna-cat-price">From ₹{{ number_format($card['min_price']) }}{{ $card['purpose'] === 'rent' ? '/mo' : '' }}</strong>@endif
+                            @else
+                                Explore {{ strtolower($card['name']) }} options
+                            @endif
                         </span>
                     </div>
                 </a>

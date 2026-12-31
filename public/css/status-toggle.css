@@ -19,26 +19,26 @@
         transition: all 0.2s ease;
     }
 
-    /* Active State Button */
+    /* Active State Button — Refined Forest Sage */
     .toggle-btn-active {
-        border-color: #a7f3d0; /* emerald-200 */
-        background-color: #ecfdf5; /* emerald-50 */
-        color: #047857; /* emerald-700 */
+        border-color: #cfe3d7;
+        background-color: #edf5f0;
+        color: #215c3e;
     }
     .toggle-btn-active:hover {
-        border-color: #6ee7b7; /* emerald-300 */
-        background-color: #d1fae5; /* emerald-100 */
+        border-color: #a9cdb8;
+        background-color: #e0efe6;
     }
 
-    /* Inactive State Button */
+    /* Inactive State Button — Muted Crimson */
     .toggle-btn-inactive {
-        border-color: #fecaca; /* red-200 */
-        background-color: #fef2f2; /* red-50 */
-        color: #b91c1c; /* red-700 */
+        border-color: #eed1d1;
+        background-color: #fdf2f2;
+        color: #a43838;
     }
     .toggle-btn-inactive:hover {
-        border-color: #fca5a5; /* red-300 */
-        background-color: #fee2e2; /* red-100 */
+        border-color: #e2b4b4;
+        background-color: #fae5e5;
     }
 
     /* Track (Background of switch) */
@@ -53,8 +53,8 @@
         transition: background-color 0.3s ease-in-out;
         overflow: hidden;
     }
-    .toggle-track-active { background-color: #10b981; /* emerald-500 */ }
-    .toggle-track-inactive { background-color: #ef4444; /* red-500 */ }
+    .toggle-track-active { background-color: #2b6b4b; }
+    .toggle-track-inactive { background-color: #c24a4a; }
 
     /* Knob (The moving circle) */
     .toggle-knob {

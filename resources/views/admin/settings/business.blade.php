@@ -60,6 +60,7 @@
                 @csrf
                 {{-- Active tab tracker: JS sets this before submit so controller can redirect back to same tab --}}
                 <input type="hidden" name="_active_tab" id="active_tab_input" value="fees">
+                <input type="hidden" name="_active_subtab" id="active_subtab_input" value="{{ session('active_subtab', '') }}">
 
                 <div data-settings-panel="fees" class="space-y-6">
                     <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -269,7 +270,7 @@
                                             <i class="fas fa-upload mr-2"></i> Upload Navbar Logo
                                             <input type="file" name="navbar_logo" class="hidden">
                                         </label>
-                                        <p class="mt-2 text-xs text-gray-500">Used in the header/navbar. Recommended: 40x40px.</p>
+                                        <p class="mt-2 text-xs text-gray-500">Used in the header/navbar, mobile menu &amp; sidebars. Recommended: <strong>96×96px</strong> (square, 1:1 — displays at 48×48px Retina). Max: <strong>2MB</strong>. Formats: PNG, JPG, JPEG, WEBP.</p>
                                     </div>
                                 </div>
                             </div>
@@ -289,7 +290,7 @@
                                             <i class="fas fa-upload mr-2"></i> Upload Footer Logo
                                             <input type="file" name="footer_logo" class="hidden">
                                         </label>
-                                        <p class="mt-2 text-xs text-gray-500">Used in the footer. Recommended: 48x48px.</p>
+                                        <p class="mt-2 text-xs text-gray-500">Used in the website footer. Recommended: <strong>112×112px</strong> (square, 1:1 — displays at 48–56px Retina). Max: <strong>2MB</strong>. Formats: PNG, JPG, JPEG, WEBP.</p>
                                     </div>
                                 </div>
                             </div>
@@ -309,7 +310,7 @@
                                             <i class="fas fa-upload mr-2"></i> Upload New Logo
                                             <input type="file" name="website_logo" class="hidden">
                                         </label>
-                                        <p class="mt-2 text-xs text-gray-500">Recommended size: 200x50px. Max: 2MB. Formats: PNG, JPG.</p>
+                                        <p class="mt-2 text-xs text-gray-500">Used on maintenance page, SEO schema &amp; social sharing fallback. Recommended: <strong>200×50px</strong> (horizontal, 4:1). Max: <strong>2MB</strong>. Formats: PNG, JPG, JPEG, WEBP.</p>
                                     </div>
                                 </div>
                             </div>
@@ -329,7 +330,7 @@
                                             <i class="fas fa-upload mr-2"></i> Upload Favicon
                                             <input type="file" name="website_favicon" class="hidden" accept="image/x-icon,image/png">
                                         </label>
-                                        <p class="mt-2 text-xs text-gray-500">Recommended: 32x32px or 64x64px. Formats: ICO, PNG, SVG. Max: 1MB.</p>
+                                        <p class="mt-2 text-xs text-gray-500">Recommended: <strong>64×64px</strong> or <strong>32×32px</strong> (square, 1:1). Max: <strong>1MB</strong>. Formats: ICO, PNG.</p>
                                         <p class="mt-1 text-xs admin-theme-text"><i class="fas fa-info-circle mr-1"></i>Shows in browser tab next to page title</p>
                                     </div>
                                 </div>
@@ -1618,8 +1619,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const appearancePanels = [...root.querySelectorAll('[data-appearance-subpanel]')];
     const validAppearanceTabs = appearanceTabs.map((tab) => tab.dataset.appearanceTab);
 
+    const subtabInput = document.getElementById('active_subtab_input');
+    const serverSubtab = @json((string) session('active_subtab', ''));
+    const saveSubtab = (group, val) => {
+        if (!val) return;
+        if (subtabInput) subtabInput.value = val;
+        try { sessionStorage.setItem('apna_settings_subtab_' + group, val); } catch (e) {}
+    };
+    const loadSubtab = (group, validList, fallback) => {
+        if (serverSubtab && validList.includes(serverSubtab)) return serverSubtab;
+        try {
+            const stored = sessionStorage.getItem('apna_settings_subtab_' + group);
+            if (stored && validList.includes(stored)) return stored;
+        } catch (e) {}
+        return fallback;
+    };
+
     const activateAppearanceTab = (tabName) => {
         const activeAppearanceTab = validAppearanceTabs.includes(tabName) ? tabName : 'branding';
+        saveSubtab('appearance', activeAppearanceTab);
 
         appearanceTabs.forEach((tab) => {
             tab.setAttribute('aria-selected', tab.dataset.appearanceTab === activeAppearanceTab ? 'true' : 'false');
@@ -1632,6 +1650,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const activateSeoTab = (tabName) => {
         const activeSeoTab = validSeoTabs.includes(tabName) ? tabName : 'basics';
+        saveSubtab('seo', activeSeoTab);
 
         seoTabs.forEach((tab) => {
             tab.setAttribute('aria-selected', tab.dataset.seoTab === activeSeoTab ? 'true' : 'false');
@@ -1662,6 +1681,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const activateIntegrationsTab = (tabName) => {
         const activeIntegrationsTab = validIntegrationsTabs.includes(tabName) ? tabName : 'maps';
+        saveSubtab('integrations', activeIntegrationsTab);
 
         integrationsTabs.forEach((tab) => {
             tab.setAttribute('aria-selected', tab.dataset.integrationsTab === activeIntegrationsTab ? 'true' : 'false');
@@ -1696,11 +1716,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (activeTab === 'appearance') {
-            activateAppearanceTab(appearanceTabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.appearanceTab || 'branding');
+            activateAppearanceTab(loadSubtab('appearance', validAppearanceTabs, 'branding'));
+        }
+
+        if (activeTab === 'seo') {
+            activateSeoTab(loadSubtab('seo', validSeoTabs, 'basics'));
         }
 
         if (activeTab === 'integrations') {
-            activateIntegrationsTab(socialLoginRequested ? 'social_login' : (integrationsTabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.integrationsTab || 'social_login'));
+            activateIntegrationsTab(socialLoginRequested ? 'social_login' : loadSubtab('integrations', validIntegrationsTabs, 'social_login'));
         }
 
         if (updateUrl) {

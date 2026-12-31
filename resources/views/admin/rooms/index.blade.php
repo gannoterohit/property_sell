@@ -25,40 +25,40 @@
     </header>
 
     {{-- Quick Module & Purpose Tabs --}}
-    <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-sm">
-        <a href="{{ route('admin.all-rooms') }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ !request('tab') ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}">
-            <i class="fa-solid fa-layer-group text-[10px]"></i>
+    <div class="admin-room-tabs">
+        <a href="{{ route('admin.all-rooms') }}" class="admin-room-tab {{ !request('tab') ? 'is-active' : '' }}">
+            <i class="fa-solid fa-layer-group"></i>
             <span>All</span>
-            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ !request('tab') ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700' }}">{{ $counts['all'] ?? 0 }}</span>
+            <span class="admin-room-tab-count">{{ $counts['all'] ?? 0 }}</span>
         </a>
         @if(\App\Models\Setting::isRentEnabled())
-        <a href="{{ route('admin.all-rooms', ['tab' => 'rent']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'rent' ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50/70 text-blue-700 hover:bg-blue-100/70' }}">
-            <i class="fa-solid fa-key text-[10px]"></i>
+        <a href="{{ route('admin.all-rooms', ['tab' => 'rent']) }}" class="admin-room-tab {{ request('tab') === 'rent' ? 'is-active' : '' }}">
+            <i class="fa-solid fa-key"></i>
             <span>For Rent</span>
-            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'rent' ? 'bg-blue-800 text-white' : 'bg-blue-200/60 text-blue-800' }}">{{ $counts['rent'] ?? 0 }}</span>
+            <span class="admin-room-tab-count">{{ $counts['rent'] ?? 0 }}</span>
         </a>
         @endif
         @if(\App\Models\Setting::isSellEnabled())
-        <a href="{{ route('admin.all-rooms', ['tab' => 'sell']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'sell' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/70' }}">
-            <i class="fa-solid fa-tag text-[10px]"></i>
+        <a href="{{ route('admin.all-rooms', ['tab' => 'sell']) }}" class="admin-room-tab {{ request('tab') === 'sell' ? 'is-active' : '' }}">
+            <i class="fa-solid fa-tag"></i>
             <span>For Sale</span>
-            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'sell' ? 'bg-emerald-800 text-white' : 'bg-emerald-200/60 text-emerald-800' }}">{{ $counts['sell'] ?? 0 }}</span>
+            <span class="admin-room-tab-count">{{ $counts['sell'] ?? 0 }}</span>
         </a>
         @endif
-        <a href="{{ route('admin.all-rooms', ['tab' => 'commercial']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'commercial' ? 'bg-purple-600 text-white shadow-sm' : 'bg-purple-50/70 text-purple-700 hover:bg-purple-100/70' }}">
-            <i class="fa-solid fa-building text-[10px]"></i>
+        <a href="{{ route('admin.all-rooms', ['tab' => 'commercial']) }}" class="admin-room-tab {{ request('tab') === 'commercial' ? 'is-active' : '' }}">
+            <i class="fa-solid fa-building"></i>
             <span>Commercial</span>
-            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'commercial' ? 'bg-purple-800 text-white' : 'bg-purple-200/60 text-purple-800' }}">{{ $counts['commercial'] ?? 0 }}</span>
+            <span class="admin-room-tab-count">{{ $counts['commercial'] ?? 0 }}</span>
         </a>
-        <a href="{{ route('admin.all-rooms', ['tab' => 'plots']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'plots' ? 'bg-amber-600 text-white shadow-sm' : 'bg-amber-50/70 text-amber-700 hover:bg-amber-100/70' }}">
-            <i class="fa-solid fa-vector-square text-[10px]"></i>
+        <a href="{{ route('admin.all-rooms', ['tab' => 'plots']) }}" class="admin-room-tab {{ request('tab') === 'plots' ? 'is-active' : '' }}">
+            <i class="fa-solid fa-vector-square"></i>
             <span>Plots / Land</span>
-            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'plots' ? 'bg-amber-800 text-white' : 'bg-amber-200/60 text-amber-800' }}">{{ $counts['plots'] ?? 0 }}</span>
+            <span class="admin-room-tab-count">{{ $counts['plots'] ?? 0 }}</span>
         </a>
-        <a href="{{ route('admin.all-rooms', ['tab' => 'pending']) }}" class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all {{ request('tab') === 'pending' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50/70 text-rose-700 hover:bg-rose-100/70' }}">
-            <i class="fa-solid fa-clock text-[10px]"></i>
+        <a href="{{ route('admin.all-rooms', ['tab' => 'pending']) }}" class="admin-room-tab {{ request('tab') === 'pending' ? 'is-active' : '' }}">
+            <i class="fa-solid fa-clock"></i>
             <span>Pending Review</span>
-            <span class="rounded-full px-1.5 py-0.5 text-[10px] {{ request('tab') === 'pending' ? 'bg-rose-800 text-white' : 'bg-rose-200/60 text-rose-800' }}">{{ $counts['pending'] ?? 0 }}</span>
+            <span class="admin-room-tab-count {{ ($counts['pending'] ?? 0) > 0 ? 'has-alert' : '' }}">{{ $counts['pending'] ?? 0 }}</span>
         </a>
     </div>
 
@@ -66,7 +66,7 @@
         $advancedOpen = request()->filled('moderation_status') || request()->filled('kyc') || request()->filled('property_category_id') || request()->filled('min_area_sqft') || request()->filled('max_area_sqft');
         $activeFilterCount = collect(['search','listing_status','status','city','property_type_id','moderation_status','kyc','property_category_id','min_area_sqft','max_area_sqft'])->filter(fn($key) => request()->filled($key))->count();
     @endphp
-    <form method="GET" class="rounded-2xl border bg-white p-4 shadow-sm">
+    <form method="GET" class="admin-room-panel rounded-2xl border bg-white p-4 shadow-sm">
         @if(request('tab'))
             <input type="hidden" name="tab" value="{{ request('tab') }}">
         @endif
@@ -148,9 +148,9 @@
         </details>
     </form>
 
-    <form method="POST" action="{{ route('admin.rooms.bulk') }}" class="overflow-hidden rounded-2xl border bg-white shadow-sm">
+    <form method="POST" action="{{ route('admin.rooms.bulk') }}" class="admin-room-panel overflow-hidden rounded-2xl border bg-white shadow-sm">
         @csrf
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b bg-slate-50 px-5 py-3">
+        <div class="admin-room-bulkbar flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3">
             <p class="text-xs font-bold text-slate-700">{{ $allrooms->total() }} listings - Showing {{ $allrooms->firstItem()??0 }}-{{ $allrooms->lastItem()??0 }}</p>
             <div class="flex gap-2">
                 <select name="action" required class="h-9 rounded-lg text-xs">
@@ -223,8 +223,8 @@
                                     <p class="text-[10px] {{ $room->owner->verification_status==='verified'?'text-emerald-600':'text-amber-600' }}">{{ ucfirst(str_replace('_',' ',$room->owner->verification_status)) }}</p>
                                 @else
                                     <span class="text-xs font-bold text-slate-800 block">{{ $room->owner?->name ?: 'Admin Team' }}</span>
-                                    <span class="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-600 mt-0.5">
-                                        <i class="fas fa-shield-halved text-[8px]"></i> Admin Team
+                                    <span class="admin-room-badge admin-room-badge-neutral mt-0.5">
+                                        <i class="fas fa-shield-halved"></i> Admin Team
                                     </span>
                                 @endif
                             </td>
@@ -232,23 +232,23 @@
                                 <p class="text-xs font-medium text-slate-700">{{ $room->city }}</p>
                                 @if($room->isForSell())
                                     <div class="mt-1 flex items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-700 border border-emerald-200">
-                                            <i class="fas fa-tag text-[8px]"></i> Sale
+                                        <span class="admin-room-badge admin-room-badge-purpose">
+                                            <i class="fas fa-tag"></i> Sale
                                         </span>
-                                        <span class="text-xs font-bold text-emerald-800">{{ $room->displayPrice() }}</span>
+                                        <span class="admin-room-price">{{ $room->displayPrice() }}</span>
                                     </div>
                                 @else
                                     <div class="mt-1 flex items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-extrabold text-blue-700 border border-blue-200">
-                                            <i class="fas fa-key text-[8px]"></i> Rent
+                                        <span class="admin-room-badge admin-room-badge-purpose">
+                                            <i class="fas fa-key"></i> Rent
                                         </span>
-                                        <span class="text-xs font-bold text-blue-800">&#8377;{{ number_format($room->rent) }}/mo</span>
+                                        <span class="admin-room-price">&#8377;{{ number_format($room->rent) }}/mo</span>
                                     </div>
                                 @endif
                             </td>
                             <td class="px-4" id="room-status-td-{{ $room->id }}">
                                 <div class="flex flex-col items-start gap-1.5">
-                                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold {{ $room->listing_status==='approved'?'bg-emerald-50 text-emerald-700':($room->listing_status==='rejected'?'bg-red-50 text-red-700':'bg-amber-50 text-amber-700') }}">{{ ucfirst($room->listing_status) }}</span>
+                                    <span class="admin-room-status-pill is-{{ $room->listing_status }}">{{ ucfirst($room->listing_status) }}</span>
                                     <x-admin.status-toggle
                                         :active="$room->status === 'active'"
                                         active-label="Active"
@@ -398,7 +398,7 @@ async function quickApproveRoom(roomId, title) {
             if (statusTd) {
                 const badge = statusTd.querySelector('span');
                 if (badge) {
-                    badge.className = 'inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700';
+                    badge.className = 'admin-room-status-pill is-approved';
                     badge.textContent = 'Approved';
                 }
             }

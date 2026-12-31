@@ -1,4 +1,4 @@
-pen /* ==========================================================================
+/* ==========================================================================
    ApnaNest Dynamic Global Design System (Clean, Deduplicated Single Source)
    100% driven by Admin Appearance 3-color master palette injected in <head>:
      --dark-primary  (primary_color)
@@ -20,7 +20,7 @@ pen /* =========================================================================
     --border-subtle: #E6E2D8;
     --status-verified-text: #2F6F4E;
     --status-verified-bg: #EBF5EF;
-    --apna-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --apna-font: 'Poppins', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* ── Global Base & Sharp Architectural Corners ────────────────────────── */
@@ -106,71 +106,168 @@ input:focus, select:focus, textarea:focus {
     padding: 0 !important;
     gap: 26px !important;
 }
+/* ── Unified Frosted/Solid Midnight Navy & Champagne Gold Navbar ────────── */
+#main-desktop-nav,
+#main-desktop-nav.apna-nav-navy,
+#main-desktop-nav.is-scrolled {
+    background: var(--dark-primary, #0F1D32) !important;
+    border-bottom: 1.5px solid var(--accent-gold, #D4AF6A) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16) !important;
+    transition: background-color 0.25s ease, backdrop-filter 0.25s ease, box-shadow 0.25s ease !important;
+}
+#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) {
+    background: rgba(var(--dark-primary-rgb, 15, 29, 50), 0.78) !important;
+    backdrop-filter: blur(12px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    border-bottom: 1.5px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.85) !important;
+    box-shadow: none !important;
+}
+#page-scroll-progress {
+    z-index: 1005 !important;
+    background: var(--accent-gold, #D4AF6A) !important;
+    height: 3px !important;
+}
+#main-desktop-nav .desktop-navbar-logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex-shrink: 0 !important;
+}
+#main-desktop-nav .apna-nav-logo-mark {
+    width: 62px !important;
+    height: 62px !important;
+    min-width: 62px !important;
+    max-width: 62px !important;
+    max-height: 62px !important;
+    object-fit: contain !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    flex-shrink: 0 !important;
+    transform: none !important;
+    position: static !important;
+    display: block !important;
+    margin: 0 !important;
+}
+#main-desktop-nav .apna-nav-brand-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    line-height: 1 !important;
+}
+#main-desktop-nav .apna-nav-brand-top {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    line-height: 1 !important;
+}
+#main-desktop-nav .apna-nav-brand-sub {
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    color: rgba(246, 243, 236, 0.58) !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+#main-desktop-nav .apna-nav-brand-text {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    color: var(--text-on-dark, #F6F3EC) !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+#main-desktop-nav .apna-nav-city-tag {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin-left: 2px !important;
+    padding-left: 10px !important;
+    border-left: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+    white-space: nowrap !important;
+}
+#main-desktop-nav .desktop-navbar-menu {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
 #main-desktop-nav .desktop-navbar-menu .nav-tab {
     background: transparent !important;
     border: 0 !important;
     border-bottom: 2px solid transparent !important;
     box-shadow: none !important;
-    padding: 8px 2px !important;
+    padding: 8px 4px !important;
     font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: rgba(246, 243, 236, 0.86) !important;
     transition: color 0.18s ease, border-color 0.18s ease !important;
 }
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) {
-    background: rgba(var(--dark-primary-rgb), 0.18) !important;
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
-}
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-logo,
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-logo span {
-    color: #FFFFFF !important;
-}
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-menu .nav-tab {
-    color: rgba(255, 255, 255, 0.9) !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-}
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-menu .nav-tab:hover,
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-navbar-menu .nav-tab-active {
-    color: #FFFFFF !important;
-    border-bottom: 2px solid var(--accent-gold) !important;
-}
-#main-desktop-nav.is-scrolled .desktop-navbar-menu .nav-tab,
-#main-desktop-nav:not(.apna-nav-transparent) .desktop-navbar-menu .nav-tab {
-    color: var(--text-secondary) !important;
-}
-#main-desktop-nav.is-scrolled .desktop-navbar-menu .nav-tab:hover,
-#main-desktop-nav.is-scrolled .desktop-navbar-menu .nav-tab-active,
-#main-desktop-nav:not(.apna-nav-transparent) .desktop-navbar-menu .nav-tab:hover,
-#main-desktop-nav:not(.apna-nav-transparent) .desktop-navbar-menu .nav-tab-active {
-    color: var(--text-primary) !important;
+#main-desktop-nav .desktop-navbar-menu .nav-tab:hover,
+#main-desktop-nav .desktop-navbar-menu .nav-tab-active {
+    color: var(--accent-gold, #D4AF6A) !important;
     font-weight: 700 !important;
-    border-bottom: 2px solid var(--accent-gold) !important;
+    border-bottom: 2px solid var(--accent-gold, #D4AF6A) !important;
 }
-.desktop-wishlist-btn, .desktop-user-btn {
-    background: var(--surface-secondary) !important;
-    border: 1px solid var(--border-subtle) !important;
-    color: var(--text-primary) !important;
+#main-desktop-nav .desktop-wishlist-btn,
+#main-desktop-nav .desktop-user-btn,
+#main-desktop-nav .apna-nav-user-btn {
+    background: rgba(246, 243, 236, 0.08) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35) !important;
+    color: var(--text-on-dark, #F6F3EC) !important;
     font-size: 13px !important;
     font-weight: 600 !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
 }
-.desktop-wishlist-btn:hover, .desktop-user-btn:hover { border-color: var(--accent-gold) !important; }
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-wishlist-btn,
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .desktop-user-btn {
-    background: rgba(255, 255, 255, 0.92) !important;
-    border-color: rgba(255, 255, 255, 0.4) !important;
-    color: var(--dark-primary) !important;
+#main-desktop-nav .apna-nav-user-btn span,
+#main-desktop-nav .apna-nav-user-btn i {
+    color: var(--text-on-dark, #F6F3EC) !important;
 }
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .nav-btn-login {
-    background: rgba(20, 24, 31, 0.62) !important;
-    border: 1px solid rgba(250, 249, 246, 0.55) !important;
-    color: #FAF9F6 !important;
-    backdrop-filter: blur(6px);
+#main-desktop-nav .apna-nav-user-btn > div,
+#main-desktop-nav .apna-nav-user-btn > span:first-child {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
 }
-#main-desktop-nav.apna-nav-transparent:not(.is-scrolled) .nav-btn-login:hover {
-    background: #14181F !important;
-    border-color: var(--accent-gold, #C8A45D) !important;
-    color: var(--accent-gold, #C8A45D) !important;
+#main-desktop-nav .apna-nav-user-btn > div i,
+#main-desktop-nav .apna-nav-user-btn > span:first-child i {
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+#main-desktop-nav .desktop-wishlist-btn:hover,
+#main-desktop-nav .desktop-user-btn:hover,
+#main-desktop-nav .apna-nav-user-btn:hover {
+    background: rgba(246, 243, 236, 0.14) !important;
+    border-color: var(--accent-gold, #D4AF6A) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+#main-desktop-nav .nav-btn-login {
+    background: transparent !important;
+    border: 1px solid rgba(246, 243, 236, 0.42) !important;
+    color: var(--text-on-dark, #F6F3EC) !important;
+    border-radius: 0 !important;
+    padding: 0 18px !important;
+}
+#main-desktop-nav .nav-btn-login:hover {
+    border-color: var(--accent-gold, #D4AF6A) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+#main-desktop-nav .nav-btn-signup {
+    background: var(--accent-gold, #D4AF6A) !important;
+    border: 1px solid var(--accent-gold, #D4AF6A) !important;
+    color: var(--dark-primary, #0F1D32) !important;
+    font-weight: 800 !important;
+    border-radius: 0 !important;
+    padding: 0 20px !important;
+}
+#main-desktop-nav .nav-btn-signup:hover {
+    background: var(--accent-gold-hover, #C19A53) !important;
+    border-color: var(--accent-gold-hover, #C19A53) !important;
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
@@ -179,7 +276,16 @@ footer.bg-slate-900, footer.site-footer, footer[class*="bg-slate-9"] {
     color: var(--text-on-dark) !important;
     border-top: 2px solid var(--accent-gold) !important;
 }
-footer a:hover { color: var(--accent-gold) !important; }
+footer a:not(.apna-footer-contact-btn):hover { color: var(--accent-gold) !important; }
+footer a.apna-footer-contact-btn:hover {
+    background-color: var(--accent-gold-hover, #C19A53) !important;
+    color: var(--dark-primary) !important;
+}
+footer a.apna-footer-contact-btn:hover span,
+footer a.apna-footer-contact-btn:hover i {
+    color: var(--dark-primary) !important;
+    background-color: transparent !important;
+}
 
 /* ── Hero (Left-Side Shadow Gradient + Bright Right Photo) ────────────── */
 .market-home { background: var(--bg-primary) !important; color: var(--text-primary) !important; }
@@ -2403,4 +2509,349 @@ body:has(.apna-reg-page) {
     border-radius: 0 !important;
 }
 
+/* ── Admin Panel Typography & High-Contrast Text Fix ──────────────────── */
+body.admin-page {
+    font-family: var(--apna-font) !important;
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+body.admin-page .bg-white .text-amber-600,
+body.admin-page .bg-white .text-amber-500,
+body.admin-page .bg-white .text-emerald-600,
+body.admin-page .bg-white .text-emerald-500,
+body.admin-page .bg-white .text-orange-600,
+body.admin-page .bg-white .text-orange-500,
+body.admin-page .bg-white .text-indigo-600,
+body.admin-page .bg-white .text-indigo-500,
+body.admin-page .bg-white .text-slate-400 {
+    color: #526071 !important;
+}
+body.admin-page .bg-white .text-slate-900,
+body.admin-page .bg-white .text-slate-800,
+body.admin-page .bg-white h1,
+body.admin-page .bg-white h2,
+body.admin-page .bg-white h3 {
+    color: var(--dark-primary) !important;
+}
+body.admin-page .bg-white .admin-kpi-accent {
+    color: #8A6A2B !important;
+}
+/* ── Dynamic canvas background sync for inner pages (/rooms, /contact-us, /map-search) ── */
+.rooms-main,
+.contact-page-shell,
+.ms-wrapper,
+body.rooms-listing-page,
+body.rooms-listing-page .rooms-main {
+    background-color: var(--bg-primary) !important;
+}
+body.rooms-listing-page .rooms-search-shell {
+    top: 80px !important;
+    background: var(--surface-secondary, #FFFFFF) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+/* --- Contact Us Page (/contact-us) --- */
+.contact-page-shell {
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    padding: 40px 0 64px;
+    color: var(--text-primary);
+}
+.apna-contact-wrap {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+}
+@media (min-width: 1241px) and (max-width: 1599px) { .apna-contact-wrap { padding: 0 48px; } }
+@media (min-width: 1600px) { .apna-contact-wrap { padding: 0 32px; } }
+@media (max-width: 639px) { .apna-contact-wrap { padding: 0 16px; } }
+
+.apna-contact-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: end;
+    margin-bottom: 28px;
+}
+.apna-contact-eyebrow {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+}
+.apna-contact-hero h1 {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--dark-primary);
+}
+.apna-contact-lead {
+    margin: 10px 0 0;
+    max-width: 640px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+.apna-contact-response-card {
+    background: var(--surface-secondary, #FFFFFF);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--accent-gold);
+    padding: 18px 20px;
+}
+.apna-contact-response-card strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--dark-primary);
+}
+.apna-contact-response-card strong i { color: var(--accent-gold); }
+.apna-contact-response-card span {
+    display: block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.apna-contact-grid {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.apna-contact-aside { display: flex; flex-direction: column; gap: 18px; }
+.apna-contact-card {
+    background: var(--surface-secondary, #FFFFFF);
+    border: 1px solid var(--border-subtle);
+    padding: 24px;
+}
+.apna-contact-form-card { padding: 28px 32px; }
+.apna-contact-card-title {
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dark-primary);
+}
+.apna-contact-info-list { display: flex; flex-direction: column; gap: 12px; }
+.apna-contact-info-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    text-decoration: none;
+    transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+a.apna-contact-info-item:hover {
+    border-color: var(--accent-gold);
+    background: var(--surface-secondary, #FFFFFF);
+    transform: translateY(-1px);
+}
+a.apna-contact-info-item:hover .apna-contact-icon {
+    background: var(--dark-primary);
+    color: var(--accent-gold);
+    border-color: var(--dark-primary);
+}
+.apna-contact-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-secondary, #FFFFFF);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-gold);
+    font-size: 14px;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.apna-contact-info-body { min-width: 0; }
+.apna-contact-info-body small {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.apna-contact-info-body strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--dark-primary);
+    word-break: break-word;
+}
+.apna-contact-safety-card {
+    background: var(--dark-primary);
+    border-top: 3px solid var(--accent-gold);
+    padding: 20px 22px;
+    color: var(--text-on-dark);
+}
+.apna-contact-safety-card h3 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.apna-contact-safety-card p {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: rgba(246, 243, 236, 0.8);
+}
+
+.apna-contact-form-head { margin-bottom: 22px; }
+.apna-contact-form-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--dark-primary);
+}
+.apna-contact-form-head p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+.apna-contact-form { display: flex; flex-direction: column; gap: 18px; }
+.apna-contact-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.apna-contact-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.apna-contact-field input,
+.apna-contact-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: var(--bg-primary);
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--dark-primary);
+    outline: none;
+    transition: border-color .18s ease, background-color .18s ease;
+}
+.apna-contact-field input::placeholder,
+.apna-contact-field textarea::placeholder { color: rgba(98, 106, 117, 0.72); font-weight: 400; }
+.apna-contact-field input:focus,
+.apna-contact-field textarea:focus {
+    border-color: var(--accent-gold);
+    background: var(--surface-secondary, #FFFFFF);
+}
+.apna-contact-err { margin: 5px 0 0; font-size: 12px; font-weight: 600; color: #C74747; }
+.apna-contact-alert {
+    padding: 14px 16px;
+    border: 1px solid #E5B4B4;
+    background: #FDF2F2;
+    color: #991B1B;
+    font-size: 13px;
+}
+.apna-contact-alert p { margin: 0 0 6px; font-weight: 800; }
+.apna-contact-alert ul { margin: 0; padding-left: 18px; }
+.apna-contact-submit {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 28px;
+    border: 1px solid var(--dark-primary);
+    border-radius: 0;
+    background: var(--dark-primary);
+    color: var(--text-on-dark);
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.apna-contact-submit:hover {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: var(--dark-primary);
+}
+@media (max-width: 1023px) {
+    .apna-contact-hero,
+    .apna-contact-grid { grid-template-columns: 1fr; }
+    .apna-contact-form-card { padding: 24px 20px; }
+}
+@media (max-width: 639px) {
+    .contact-page-shell { padding: 28px 0 44px; }
+    .apna-contact-row-2 { grid-template-columns: 1fr; gap: 14px; }
+    .apna-contact-submit { width: 100%; }
+}
+
 /* Rooms listing responsive rules live in public/css/rooms.css (single source of truth) */
+
+/* --- Luxury Editorial Polish: Serif Hero, Popular Links & Category Min Price --- */
+.apna-mockup-hero .hero-main-title {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.08 !important;
+}
+.apna-mockup-hero .hero-city-highlight {
+    font-style: italic !important;
+    font-weight: 600 !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+.apna-hero-popular-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: rgba(246, 243, 236, 0.78);
+}
+.apna-hero-popular-label {
+    font-weight: 700;
+    color: var(--accent-gold, #D4AF6A);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 10.5px;
+}
+.apna-hero-popular-row a {
+    color: rgba(246, 243, 236, 0.92);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.45);
+    padding-bottom: 1px;
+    font-weight: 600;
+    transition: color .15s, border-color .15s;
+}
+.apna-hero-popular-row a:hover {
+    color: var(--accent-gold, #D4AF6A);
+    border-bottom-color: var(--accent-gold, #D4AF6A);
+}
+.apna-cat-price {
+    color: var(--accent-gold, #D4AF6A);
+    font-weight: 700;
+}

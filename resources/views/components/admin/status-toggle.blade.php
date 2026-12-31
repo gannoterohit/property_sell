@@ -21,7 +21,7 @@
     $knobClass = $isActive ? 'toggle-knob-active' : 'toggle-knob-inactive';
 @endphp
 
-<link rel="stylesheet" href="{{ asset('css/status-toggle.css') }}">
+<link rel="stylesheet" href="{{ asset('css/status-toggle.css') }}?v={{ filemtime(public_path('css/status-toggle.css')) }}">
 
 @if($action)
     <form action="{{ $action }}" method="POST" class="toggle-form {{ $formClass }}" data-label="{{ $dataLabel }}" data-active="{{ $isActive ? '1' : '0' }}">

@@ -445,12 +445,20 @@ class BusinessSettingsController extends Controller
         $tab = in_array($activeTab, [
             'general','fees','broker','appearance','payment','integrations','firebase','sms','seo','mail','referral','modal','landing'
         ]) ? $activeTab : 'general';
+        $subtab = trim((string) $request->input('_active_subtab', ''));
 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Settings updated successfully!']);
+            return response()->json(['success' => true, 'message' => 'Settings updated successfully!', 'tab' => $tab, 'subtab' => $subtab]);
         }
 
-        return redirect(route('admin.settings') . '#' . $tab)->with('success', 'Settings updated successfully!');
+        $redirect = redirect(route('admin.settings') . '#' . $tab)
+            ->with('success', 'Settings updated successfully!');
+
+        if ($subtab !== '' && preg_match('/^[a-z0-9_-]{1,40}$/i', $subtab)) {
+            $redirect->with('active_subtab', $subtab);
+        }
+
+        return $redirect;
 
     }
 

@@ -19,7 +19,7 @@
 @include('rooms.partials.index.search-header')
 
 <!-- ===== MAIN CONTAINER (DESIGN 3 MODERN LUXURY GRID) ===== -->
-<div class="rooms-main min-h-screen bg-slate-50/70">
+<div class="rooms-main min-h-screen bg-[var(--bg-primary)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
         @if($cityContext['isFallback'])
             <div class="city-fallback-banner mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

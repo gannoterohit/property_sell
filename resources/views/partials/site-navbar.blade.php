@@ -38,28 +38,36 @@
     
     <!-- Compact Desktop Navigation -->
     <!-- Desktop Navigation (Redesigned) -->
-    <nav id="main-desktop-nav" class="hidden lg:block fixed top-0 left-0 right-0 z-[999] w-full {{ request()->routeIs('home') ? 'apna-nav-transparent' : 'bg-white border-b border-slate-100' }}">
+    <nav id="main-desktop-nav" class="hidden lg:block fixed top-0 left-0 right-0 z-[999] w-full apna-nav-navy {{ request()->routeIs('home') ? 'apna-nav-transparent' : '' }}">
         <div class="desktop-navbar-inner">
             <div class="desktop-navbar-row">
-                <!-- Logo -->
-                <a href="{{ route('home') }}" class="desktop-navbar-logo flex items-center gap-2 overflow-visible">
+                <!-- Logo + Active City Tag -->
+                <a href="{{ route('home') }}" class="desktop-navbar-logo flex items-center gap-2.5 overflow-visible no-underline">
                     @php
                         $navbarLogo = \App\Models\Setting::get('navbar_logo');
+                        $navSiteName = \App\Models\Setting::get('website_name', 'ApnaNest');
+                        $navActiveCity = trim((string) (request('city') ?: session('user_city') ?: ''));
                     @endphp
-                     @if($navbarLogo)
-                         <img src="{{ \App\Models\Setting::mediaUrl($navbarLogo) }}"
-                              alt="ApnaNest Logo"
-                              width="200"
-                              height="50"
-                              class="navbar-brand-logo">
-                     @else
-                        <div class="flex items-center gap-2">
-                            <div class="theme-brand-mark w-10 h-10 rounded-xl flex items-center justify-center shadow-md">
-                                <i class="fas fa-home text-lg"></i>
-                            </div>
-                            <span class="text-xl font-black text-slate-900 tracking-tight">Apna<span class="theme-brand-text">Nest</span></span>
+                    @if($navbarLogo)
+                        <img src="{{ \App\Models\Setting::mediaUrl($navbarLogo) }}"
+                             alt="{{ $navSiteName }} Logo"
+                             width="62"
+                             height="62"
+                             class="apna-nav-logo-mark">
+                    @else
+                        <div class="theme-brand-mark w-10 h-10 flex items-center justify-center">
+                            <i class="fas fa-home text-lg"></i>
                         </div>
                     @endif
+                    <span class="apna-nav-brand-stack">
+                        <span class="apna-nav-brand-top">
+                            <span class="apna-nav-brand-text">{{ $navSiteName }}</span>
+                            @if($navActiveCity !== '')
+                                <span class="apna-nav-city-tag">{{ strtoupper($navActiveCity) }}</span>
+                            @endif
+                        </span>
+                        <span class="apna-nav-brand-sub">Trusted Property Platform</span>
+                    </span>
                 </a>
                 
                 <!-- Center Navigation Tabs -->
@@ -189,7 +197,7 @@
                             <!-- Trigger button -->
                             <button x-ref="trigger"
                                     @click="toggle()"
-                                    class="theme-nav-link h-10 flex items-center gap-2 text-slate-700 transition-colors duration-200 bg-slate-50 hover:bg-slate-100 px-3 rounded-xl border border-slate-200/60 whitespace-nowrap">
+                                    class="theme-nav-link apna-nav-user-btn h-10 flex items-center gap-2 transition-colors duration-200 px-3 whitespace-nowrap">
                                   @if(Auth::user()->avatar)<img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}" width="28" height="28" class="w-7 h-7 rounded-full object-cover border border-slate-200">@else<div class="w-7 h-7 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 border border-slate-200"><i class="fas fa-user" aria-hidden="true"></i><span class="sr-only">{{ Auth::user()->name }}</span></div>@endif
                                 <span class="hidden xl:inline text-xs font-semibold">{{ Str::limit(Auth::user()->name, 12) }}</span>
                                 <i class="fas fa-chevron-down text-[9px] text-slate-400 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>

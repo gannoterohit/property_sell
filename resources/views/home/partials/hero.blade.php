@@ -93,6 +93,18 @@
                 @endif
 
                 @php
+                    $heroPopularLinks = isset($popularLocations) ? $popularLocations->take(3) : collect();
+                @endphp
+                @if(($heroRentEnabled || $heroSellEnabled) && $heroPopularLinks->isNotEmpty())
+                <div class="apna-hero-popular-row">
+                    <span class="apna-hero-popular-label">Popular:</span>
+                    @foreach($heroPopularLinks as $popHub)
+                        <a href="{{ route('rooms.index', array_filter(['purpose' => $defaultPurpose, 'city' => $displayCity, 'search' => $popHub->name])) }}">{{ $popHub->name }}</a>
+                    @endforeach
+                </div>
+                @endif
+
+                @php
                     $heroTrustRaw = trim((string) \App\Models\Setting::get('home_hero_trust_items', ''));
                     $heroTrustItems = $heroTrustRaw !== ''
                         ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $heroTrustRaw))))

@@ -46,9 +46,9 @@ class Setting extends Model
         'midnight_navy_gold' => [
             'label' => 'Midnight Navy & Gold',
             'colors' => [
-                'primary_color'    => '#172B4D',
-                'secondary_color'  => '#C5A46D',
-                'theme_bg_primary' => '#F7F8FA',
+                'primary_color'    => '#0F1D32',
+                'secondary_color'  => '#D4AF6A',
+                'theme_bg_primary' => '#F6F3EC',
             ],
         ],
     ];

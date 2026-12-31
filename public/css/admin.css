@@ -420,3 +420,203 @@
     @media (max-width: 640px) {
         .admin-plan-page { padding: 16px; }
     }
+
+/* =====================================================================
+   Dynamic Luxury Admin Sidebar (Follows Admin Theme Presets Automatically)
+   ===================================================================== */
+#adminSidebar {
+    background: var(--dark-primary, #0F1D32) !important;
+    color: rgba(246, 243, 236, 0.84) !important;
+    border-right: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22) !important;
+    box-shadow: none !important;
+}
+/* Force every nested Tailwind white/slate surface inside the dark sidebar to stay transparent */
+#adminSidebar .bg-white,
+#adminSidebar .bg-slate-50,
+#adminSidebar .bg-slate-100,
+#adminSidebar .bg-gray-50,
+#adminSidebar .bg-gray-100,
+#adminSidebar [class*="bg-slate-50"],
+#adminSidebar [class*="bg-white/"],
+#adminSidebar nav button,
+#adminSidebar nav a,
+#adminSidebarFooter > div,
+#adminSidebarFooter .rounded-xl {
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+#adminSidebar > div:first-child {
+    background: var(--dark-primary, #0F1D32) !important;
+    border-bottom: 1.5px solid var(--accent-gold, #D4AF6A) !important;
+}
+#adminSidebar > div:first-child span,
+#adminSidebar > div:first-child strong,
+#adminSidebar > div:first-child a,
+#adminSidebar > div:first-child .text-slate-900,
+#adminSidebar > div:first-child .text-slate-800 {
+    color: var(--text-on-dark, #F6F3EC) !important;
+}
+#adminSidebar > div:first-child p,
+#adminSidebar > div:first-child small,
+#adminSidebar > div:first-child .text-slate-500,
+#adminSidebar > div:first-child .text-slate-400 {
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+#adminSidebar input[type="text"],
+#adminSidebar input[type="search"],
+#adminSidebar #adminMenuSearch {
+    background: rgba(246, 243, 236, 0.09) !important;
+    border: 1px solid rgba(246, 243, 236, 0.22) !important;
+    color: var(--text-on-dark, #F6F3EC) !important;
+}
+#adminSidebar input[type="text"]::placeholder,
+#adminSidebar input[type="search"]::placeholder,
+#adminSidebar #adminMenuSearch::placeholder {
+    color: rgba(246, 243, 236, 0.58) !important;
+}
+#adminSidebar input[type="text"]:focus,
+#adminSidebar input[type="search"]:focus,
+#adminSidebar #adminMenuSearch:focus {
+    border-color: var(--accent-gold, #D4AF6A) !important;
+    background: rgba(246, 243, 236, 0.14) !important;
+}
+#adminSidebar nav button,
+#adminSidebar nav a {
+    color: rgba(246, 243, 236, 0.84) !important;
+    border-left: 3px solid transparent !important;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+#adminSidebar nav button i,
+#adminSidebar nav a i {
+    color: rgba(212, 175, 106, 0.82) !important;
+}
+#adminSidebar nav button:hover,
+#adminSidebar nav a:not(.admin-sidebar-active):not(.admin-sidebar-subitem-active):not(.active):not(.admin-theme-bg):hover {
+    background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.10) !important;
+    color: var(--text-on-dark, #F6F3EC) !important;
+}
+#adminSidebar nav a:not(.admin-sidebar-active):not(.admin-sidebar-subitem-active):not(.active):not(.admin-theme-bg):hover span,
+#adminSidebar nav button:hover span {
+    color: var(--text-on-dark, #F6F3EC) !important;
+}
+#adminSidebar nav a span,
+#adminSidebar nav a i,
+#adminSidebar nav button span,
+#adminSidebar nav button i,
+#adminSidebar nav a:hover span,
+#adminSidebar nav a:hover i,
+#adminSidebar nav button:hover span,
+#adminSidebar nav button:hover i {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+#adminSidebar nav button:hover i,
+#adminSidebar nav a:hover i {
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+#adminSidebar nav button.admin-sidebar-group-active {
+    background: rgba(246, 243, 236, 0.08) !important;
+    color: var(--text-on-dark, #F6F3EC) !important;
+}
+#adminSidebar .admin-sidebar-icon-active {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45) !important;
+}
+#adminSidebar .admin-sidebar-icon-idle {
+    background: rgba(246, 243, 236, 0.06) !important;
+    color: rgba(212, 175, 106, 0.78) !important;
+    border: 1px solid rgba(246, 243, 236, 0.12) !important;
+    box-shadow: none !important;
+}
+#adminSidebar nav .ring-1 {
+    --tw-ring-color: transparent !important;
+}
+#adminSidebar nav a.admin-sidebar-active,
+#adminSidebar nav a.admin-sidebar-subitem-active,
+#adminSidebar nav a.active,
+#adminSidebar nav a.admin-theme-bg,
+#adminSidebar nav a[aria-current="page"] {
+    background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.10) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.72) !important;
+    border-left: 3px solid var(--accent-gold, #D4AF6A) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+    font-weight: 700 !important;
+}
+#adminSidebar nav a.admin-sidebar-active span,
+#adminSidebar nav a.admin-sidebar-subitem-active span,
+#adminSidebar nav a.active span,
+#adminSidebar nav a.admin-theme-bg span,
+#adminSidebar nav a[aria-current="page"] span,
+#adminSidebar nav a.admin-sidebar-active i,
+#adminSidebar nav a.admin-sidebar-subitem-active i,
+#adminSidebar nav a.active i,
+#adminSidebar nav a.admin-theme-bg i,
+#adminSidebar nav a[aria-current="page"] i,
+#adminSidebar nav a .admin-sidebar-active-icon {
+    color: var(--accent-gold, #D4AF6A) !important;
+    background-color: transparent !important;
+}
+#adminSidebar nav a.admin-sidebar-active:hover,
+#adminSidebar nav a.admin-sidebar-subitem-active:hover,
+#adminSidebar nav a.active:hover,
+#adminSidebar nav a.admin-theme-bg:hover {
+    background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
+    border-color: var(--accent-gold, #D4AF6A) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+}
+#adminSidebar nav .border-slate-200,
+#adminSidebar nav .border-l {
+    border-left-color: rgba(246, 243, 236, 0.14) !important;
+}
+#adminSidebar > nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding-bottom: 16px !important;
+    scrollbar-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35) transparent !important;
+}
+#adminSidebar > nav::-webkit-scrollbar-thumb {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.32) !important;
+}
+#adminSidebarFooter {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    flex-shrink: 0 !important;
+    z-index: 10 !important;
+    background-color: var(--dark-primary, #0F1D32) !important;
+    border-top: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.28) !important;
+}
+#adminSidebarFooter .text-slate-900,
+#adminSidebarFooter .text-slate-800,
+#adminSidebarFooter strong,
+#adminSidebarFooter span {
+    color: var(--text-on-dark, #F6F3EC) !important;
+}
+#adminSidebarFooter .text-slate-500,
+#adminSidebarFooter .text-slate-400,
+#adminSidebarFooter small {
+    color: rgba(246, 243, 236, 0.65) !important;
+}
+#adminSidebarFooter .admin-theme-avatar,
+#adminSidebarFooter .w-8.h-8,
+#adminSidebarFooter .w-9.h-9 {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.20) !important;
+    color: var(--accent-gold, #D4AF6A) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45) !important;
+}
+#adminSidebarFooter button[type="submit"],
+#adminSidebarFooter a[href*="logout"] {
+    background: rgba(220, 38, 38, 0.14) !important;
+    border: 1px solid rgba(248, 113, 113, 0.32) !important;
+    color: #FCA5A5 !important;
+}
+#adminSidebarFooter button[type="submit"]:hover {
+    background: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+}
