@@ -26,7 +26,7 @@
         <h1>Something went wrong</h1>
         <p>We ran into a temporary server issue. Please try refreshing in a moment or head back to the homepage.</p>
         <div class="actions">
-            <a href="/" class="primary">Back to Home</a>
+            <a href="{{ url('/') }}" class="primary">Back to Home</a>
             <button type="button" class="ghost" onclick="window.location.reload()">Try Again</button>
         </div>
     </div>
