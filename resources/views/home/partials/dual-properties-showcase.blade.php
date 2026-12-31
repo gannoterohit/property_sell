@@ -84,8 +84,16 @@
                                 @endif
                             </div>
                             <p class="apna-prop-loc">
-                                <i class="fas fa-location-dot"></i>
-                                <span>{{ $locationLine ?: 'Verified Location' }}</span>
+                                <span class="apna-prop-loc-text">
+                                    <i class="fas fa-location-dot"></i>
+                                    <span>{{ $locationLine ?: 'Verified Location' }}</span>
+                                </span>
+                                @if($room->latitude && $room->longitude)
+                                    <span class="distance-tag apna-prop-dist hidden" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}" title="Distance from your current location">
+                                        <i class="fas fa-route"></i>
+                                        <span class="distance-km">--</span>
+                                    </span>
+                                @endif
                             </p>
                             @if(!empty($specBadges))
                             <div class="apna-prop-amenity-row">
@@ -140,8 +148,16 @@
                             <h3 class="apna-prop-title">{{ $room->title }}</h3>
 
                             <p class="apna-prop-loc">
-                                <i class="fas fa-location-dot"></i>
-                                <span>{{ $locationLine ?: 'Prime Location' }}</span>
+                                <span class="apna-prop-loc-text">
+                                    <i class="fas fa-location-dot"></i>
+                                    <span>{{ $locationLine ?: 'Prime Location' }}</span>
+                                </span>
+                                @if($room->latitude && $room->longitude)
+                                    <span class="distance-tag apna-prop-dist hidden" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}" title="Distance from your current location">
+                                        <i class="fas fa-route"></i>
+                                        <span class="distance-km">--</span>
+                                    </span>
+                                @endif
                             </p>
 
                             <div class="apna-prop-specs">
@@ -186,4 +202,29 @@ function switchShowcaseTab(tab) {
         tabBtnRent.classList.remove('is-active');
     }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const tags = document.querySelectorAll('.apna-prop-dist[data-lat][data-lng]');
+    if (!tags.length || typeof detectUserLocation !== 'function' || typeof calculateDistance !== 'function') return;
+
+    detectUserLocation((coords) => {
+        if (!coords || !coords.lat || !coords.lng) return;
+        tags.forEach((tag) => {
+            const roomLat = parseFloat(tag.dataset.lat);
+            const roomLng = parseFloat(tag.dataset.lng);
+            if (!roomLat || !roomLng) return;
+
+            const rawDist = parseFloat(calculateDistance(coords.lat, coords.lng, roomLat, roomLng));
+            if (isNaN(rawDist)) return;
+
+            const label = rawDist < 1
+                ? Math.max(50, Math.round(rawDist * 1000)) + ' m'
+                : rawDist.toFixed(1) + ' km';
+
+            const span = tag.querySelector('.distance-km');
+            if (span) span.textContent = label;
+            tag.classList.remove('hidden');
+        });
+    });
+});
 </script>

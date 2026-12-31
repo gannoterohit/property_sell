@@ -2262,6 +2262,45 @@ body:has(.apna-reg-page) {
     visibility: visible !important;
 }
 
+/* Homepage property card live distance badge */
+.apna-prop-loc {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+}
+.apna-prop-loc-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.apna-prop-dist {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 2px 6px;
+    background: var(--bg-primary, #FAF9F6);
+    border: 1px solid var(--border-subtle, #E6E2D8);
+    color: var(--dark-primary, #14181F);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border-radius: 0;
+    white-space: nowrap;
+}
+.apna-prop-dist i {
+    color: var(--accent-gold, #C8A45D) !important;
+    font-size: 9px !important;
+}
+.apna-prop-dist.hidden {
+    display: none !important;
+}
+
 /* Filter bar locality pills & chips */
 .locality-pill,
 .rooms-filter-bar button,

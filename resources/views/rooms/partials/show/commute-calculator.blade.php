@@ -4,6 +4,7 @@
     $roomLng = (float) ($room->longitude ?? 0);
     $cityName = trim($room->city ?? '');
     $propertyAddress = trim(($room->address ? $room->address . ', ' : '') . $cityName);
+    $googleMapsApiKey = \App\Models\Setting::get('google_maps_api_key');
 
     // 1. Dynamic Landmarks: Start with the property's own landmarks saved by owner/broker
     $curatedLandmarks = collect(is_array($room->landmarks) ? $room->landmarks : [])
@@ -81,14 +82,21 @@
             Or Type Any Destination (Office / College / Coaching / Landmark):
         </label>
         <div class="flex items-center gap-2">
-            <div class="relative flex-1">
-                <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color:#5A626E;"></i>
+            <div class="relative flex-1" id="commuteAutocompleteWrap">
+                <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs z-10" style="color:#5A626E;"></i>
                 <input type="text"
                        id="customDestinationInput"
-                       placeholder="e.g. My Office, Hospital, Coaching, IT Park..."
+                       autocomplete="off"
+                       placeholder="e.g. My Office, Hospital, Coaching, Bhopal, Ujjain..."
                        class="w-full pl-9 pr-3 py-2.5 rounded-none border text-xs outline-none transition"
                        style="border-color:#E6E2D8;color:#14181F;background:#FFFFFF;"
-                       onkeydown="if(event.key === 'Enter'){ searchCustomDestination(); }">
+                       aria-autocomplete="list"
+                       aria-controls="commuteSuggestionsList"
+                       aria-expanded="false">
+                <div id="commuteSuggestionsList"
+                     role="listbox"
+                     class="hidden absolute left-0 right-0 top-full z-40 mt-px max-h-72 overflow-y-auto"
+                     style="background:#FFFFFF;border:1px solid #E6E2D8;border-top:2px solid #C8A45D;box-shadow:0 12px 28px rgba(20,24,31,0.12);"></div>
             </div>
             <button type="button"
                     onclick="searchCustomDestination()"
@@ -178,6 +186,8 @@
     const propertyCity = @json($cityName);
     const propertyAddress = @json($propertyAddress);
     const initialLandmark = @json($initialLandmark);
+    const googleMapsApiKey = @json($googleMapsApiKey ?: '');
+    let googlePlacesActive = false;
 
     // Road distance winding factor (Indian roads: 1.25x - 1.30x straight line)
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
@@ -200,52 +210,80 @@
     }
 
     // Dynamic Geocoder using OpenStreetMap Nominatim with local session cache
-    async function geocodeLandmark(placeName) {
-        const cacheKey = 'geo_' + encodeURIComponent((placeName + '_' + propertyCity).toLowerCase());
+    async function geocodeLandmark(placeName, allowIndiaFallback = false) {
+        const cacheKey = 'geo_' + encodeURIComponent((placeName + '_' + (allowIndiaFallback ? 'any' : propertyCity)).toLowerCase());
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
             try { return JSON.parse(cached); } catch(e) {}
         }
 
-        try {
-            const q = encodeURIComponent(placeName + ', ' + propertyCity);
-            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}&limit=1`, {
-                headers: { 'Accept-Language': 'en' }
-            });
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-                const coords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-                try { sessionStorage.setItem(cacheKey, JSON.stringify(coords)); } catch(e) {}
-                return coords;
+        const queries = [
+            `${placeName}, ${propertyCity}`,
+        ];
+        if (allowIndiaFallback) {
+            queries.push(`${placeName}, India`);
+        }
+
+        for (const rawQuery of queries) {
+            try {
+                const q = encodeURIComponent(rawQuery);
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}&limit=1`, {
+                    headers: { 'Accept-Language': 'en' }
+                });
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    const coords = {
+                        lat: parseFloat(data[0].lat),
+                        lng: parseFloat(data[0].lon),
+                        label: data[0].display_name ? data[0].display_name.split(',').slice(0, 2).join(', ') : placeName
+                    };
+                    try { sessionStorage.setItem(cacheKey, JSON.stringify(coords)); } catch(e) {}
+                    return coords;
+                }
+            } catch(e) {
+                console.warn('Geocode error:', e);
             }
-        } catch(e) {
-            console.warn('Geocode error:', e);
         }
         return null;
     }
 
+    function updateDisplayUnavailable(destName) {
+        document.getElementById('commuteTargetName').innerHTML = `<i class="fas fa-location-dot text-xs" style="color:#C8A45D;"></i><span>${destName}</span>`;
+        document.getElementById('commuteDistanceKm').textContent = '--';
+        document.getElementById('commuteBikeTime').textContent = '--';
+        document.getElementById('commuteCarTime').textContent = '--';
+        document.getElementById('commuteWalkTime').textContent = '--';
+
+        const originParam = (propertyLat && propertyLng) ? `${propertyLat},${propertyLng}` : encodeURIComponent(propertyAddress);
+        const linkEl = document.getElementById('commuteGoogleMapsLink');
+        if (linkEl) linkEl.href = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${encodeURIComponent(destName)}&travelmode=driving`;
+    }
+
     function updateDisplay(destName, distanceKm, destCoords = null) {
         const roundedKm = Math.max(0.4, Math.round(distanceKm * 10) / 10);
-        const bikeMinutes = (roundedKm / 25) * 60;
-        const carMinutes = (roundedKm / 18) * 60;
+        // For highway / inter-city trips (> 25 km), use realistic highway speeds
+        const bikeSpeed = roundedKm > 25 ? 45 : 25;
+        const carSpeed = roundedKm > 25 ? 55 : 18;
+        const bikeMinutes = (roundedKm / bikeSpeed) * 60;
+        const carMinutes = (roundedKm / carSpeed) * 60;
         const walkMinutes = (roundedKm / 4.5) * 60;
 
-        document.getElementById('commuteTargetName').innerHTML = `<i class="fas fa-location-dot text-rose-400 text-xs"></i><span>${destName}</span>`;
+        document.getElementById('commuteTargetName').innerHTML = `<i class="fas fa-location-dot text-xs" style="color:#C8A45D;"></i><span>${destName}</span>`;
         document.getElementById('commuteDistanceKm').textContent = `${roundedKm} km`;
         document.getElementById('commuteBikeTime').textContent = formatTime(bikeMinutes);
         document.getElementById('commuteCarTime').textContent = formatTime(carMinutes);
-        document.getElementById('commuteWalkTime').textContent = formatTime(walkMinutes);
+        document.getElementById('commuteWalkTime').textContent = roundedKm > 50 ? 'N/A' : formatTime(walkMinutes);
 
         // Google Maps Link
-        let destParam = destCoords ? `${destCoords.lat},${destCoords.lng}` : encodeURIComponent(destName + ', ' + propertyCity);
-        let originParam = (propertyLat && propertyLng) ? `${propertyLat},${propertyLng}` : encodeURIComponent(propertyAddress);
+        const destParam = destCoords ? `${destCoords.lat},${destCoords.lng}` : encodeURIComponent(destName);
+        const originParam = (propertyLat && propertyLng) ? `${propertyLat},${propertyLng}` : encodeURIComponent(propertyAddress);
         const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originParam}&destination=${destParam}&travelmode=driving`;
         const linkEl = document.getElementById('commuteGoogleMapsLink');
         if (linkEl) linkEl.href = gmapsUrl;
     }
 
     window.selectLandmark = async function(landmarkName, btnEl = null) {
-        document.getElementById('commuteTargetName').innerHTML = `<i class="fas fa-spinner fa-spin text-indigo-400 text-xs"></i><span>${landmarkName}</span>`;
+        document.getElementById('commuteTargetName').innerHTML = `<i class="fas fa-spinner fa-spin text-xs" style="color:#C8A45D;"></i><span>${landmarkName}</span>`;
         document.getElementById('commuteDistanceKm').textContent = 'Calculating...';
 
         // Toggle active pill styling
@@ -258,14 +296,12 @@
             btnEl.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-xs');
         }
 
-        const coords = await geocodeLandmark(landmarkName);
+        const coords = await geocodeLandmark(landmarkName, false);
         if (coords && propertyLat && propertyLng) {
             const km = calculateHaversineKm(propertyLat, propertyLng, coords.lat, coords.lng);
             updateDisplay(landmarkName, km, coords);
         } else {
-            // If local landmark coordinates cannot be pinned, generate a smart average city vicinity estimate (1.5 - 4 km)
-            const fallbackKm = 2.4;
-            updateDisplay(landmarkName, fallbackKm, null);
+            updateDisplayUnavailable(landmarkName);
         }
     };
 
@@ -280,7 +316,7 @@
         }
 
         status.classList.remove('hidden');
-        status.textContent = `Finding "${query}" in ${propertyCity}...`;
+        status.textContent = `Finding "${query}"...`;
 
         // Deselect preset pills
         document.querySelectorAll('#commuteHubButtons .commute-pill').forEach(el => {
@@ -288,19 +324,311 @@
             el.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200/80');
         });
 
-        const coords = await geocodeLandmark(query);
-        if (coords) {
+        const coords = await geocodeLandmark(query, true);
+        if (coords && propertyLat && propertyLng) {
             status.classList.add('hidden');
-            const km = (propertyLat && propertyLng) ? calculateHaversineKm(propertyLat, propertyLng, coords.lat, coords.lng) : 3.0;
-            updateDisplay(query, km, coords);
+            const km = calculateHaversineKm(propertyLat, propertyLng, coords.lat, coords.lng);
+            updateDisplay(coords.label || query, km, coords);
         } else {
-            status.textContent = `Calculated approximate commute. Click "Open in Google Maps" for live turn-by-turn navigation.`;
-            updateDisplay(query, 3.2, null);
+            status.textContent = `Location "${query}" could not be found accurately. Try a fuller name or click "Open in Google Maps".`;
+            updateDisplayUnavailable(query);
         }
     };
 
-    // Auto-calculate initial landmark on load
+    // Live Google Maps-style Autocomplete Suggestions (OpenStreetMap Nominatim, India-biased)
+    const acInput = document.getElementById('customDestinationInput');
+    const acList = document.getElementById('commuteSuggestionsList');
+    const acWrap = document.getElementById('commuteAutocompleteWrap');
+    let acTimer = null;
+    let acAbort = null;
+    let acResults = [];
+    let acActiveIdx = -1;
+
+    function closeSuggestions() {
+        if (!acList || !acInput) return;
+        acList.classList.add('hidden');
+        acList.innerHTML = '';
+        acInput.setAttribute('aria-expanded', 'false');
+        acResults = [];
+        acActiveIdx = -1;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (ch) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
+    function applySuggestion(item) {
+        if (!item) return;
+        const primary = item.display_name ? item.display_name.split(',')[0].trim() : item.name;
+        const cityPart = item.display_name ? item.display_name.split(',').slice(0, 2).join(', ').trim() : primary;
+        const coords = { lat: parseFloat(item.lat), lng: parseFloat(item.lon), label: cityPart };
+
+        if (acInput) acInput.value = cityPart;
+        closeSuggestions();
+
+        const status = document.getElementById('commuteSearchStatus');
+        if (status) status.classList.add('hidden');
+
+        // Deselect preset pills
+        document.querySelectorAll('#commuteHubButtons .commute-pill').forEach(el => {
+            el.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-xs');
+            el.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200/80');
+        });
+
+        if (propertyLat && propertyLng) {
+            const km = calculateHaversineKm(propertyLat, propertyLng, coords.lat, coords.lng);
+            updateDisplay(cityPart, km, coords);
+        } else {
+            updateDisplayUnavailable(cityPart);
+        }
+    }
+
+    function renderSuggestions(items) {
+        if (!acList || !acInput) return;
+        acResults = items;
+        acActiveIdx = -1;
+
+        if (!items.length) {
+            acList.innerHTML = `<div style="padding:10px 14px;font-size:12px;color:#5A626E;">No matching locations found. Try typing city name.</div>`;
+            acList.classList.remove('hidden');
+            acInput.setAttribute('aria-expanded', 'true');
+            return;
+        }
+
+        acList.innerHTML = items.map((item, idx) => {
+            const parts = String(item.display_name || '').split(',').map(p => p.trim()).filter(Boolean);
+            const title = parts[0] || item.name || 'Location';
+            const subtitle = parts.slice(1, 4).join(', ');
+            let kmBadge = '';
+            if (propertyLat && propertyLng) {
+                const km = calculateHaversineKm(propertyLat, propertyLng, parseFloat(item.lat), parseFloat(item.lon));
+                const rounded = Math.max(0.4, Math.round(km * 10) / 10);
+                kmBadge = `<span style="flex-shrink:0;font-size:10.5px;font-weight:800;color:#14181F;background:#FAF9F6;border:1px solid #E6E2D8;padding:2px 6px;white-space:nowrap;">${rounded} km</span>`;
+            }
+            return `
+                <button type="button" role="option" data-ac-idx="${idx}"
+                        style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;background:#FFFFFF;border:0;border-bottom:1px solid #E6E2D8;cursor:pointer;">
+                    <i class="fas fa-location-dot" style="color:#C8A45D;font-size:12px;flex-shrink:0;"></i>
+                    <span style="min-width:0;flex:1;">
+                        <span style="display:block;font-size:12.5px;font-weight:700;color:#14181F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</span>
+                        ${subtitle ? `<span style="display:block;font-size:11px;color:#5A626E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${escapeHtml(subtitle)}</span>` : ''}
+                    </span>
+                    ${kmBadge}
+                </button>
+            `;
+        }).join('');
+
+        acList.querySelectorAll('button[data-ac-idx]').forEach((btn) => {
+            btn.addEventListener('mouseenter', () => {
+                acActiveIdx = parseInt(btn.dataset.acIdx, 10);
+                highlightSuggestion();
+            });
+            btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                const idx = parseInt(btn.dataset.acIdx, 10);
+                applySuggestion(acResults[idx]);
+            });
+        });
+
+        acList.classList.remove('hidden');
+        acInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function highlightSuggestion() {
+        if (!acList) return;
+        acList.querySelectorAll('button[data-ac-idx]').forEach((btn, idx) => {
+            btn.style.background = idx === acActiveIdx ? '#FAF9F6' : '#FFFFFF';
+        });
+    }
+
+    // Try REAL Google Maps Places Autocomplete first when API key is configured
+    function initGooglePlacesAutocomplete() {
+        if (!googleMapsApiKey || !acInput) return;
+
+        function bindAutocomplete() {
+            if (!window.google || !window.google.maps || !window.google.maps.places) return;
+            try {
+                const options = {
+                    componentRestrictions: { country: 'in' },
+                    fields: ['name', 'formatted_address', 'geometry'],
+                };
+                if (propertyLat && propertyLng) {
+                    const circle = new google.maps.Circle({
+                        center: { lat: propertyLat, lng: propertyLng },
+                        radius: 25000, // 25km city bias
+                    });
+                    options.bounds = circle.getBounds();
+                }
+
+                const autocomplete = new google.maps.places.Autocomplete(acInput, options);
+                googlePlacesActive = true;
+                closeSuggestions();
+
+                autocomplete.addListener('place_changed', () => {
+                    const place = autocomplete.getPlace();
+                    if (!place || !place.geometry || !place.geometry.location) {
+                        searchCustomDestination();
+                        return;
+                    }
+                    const lat = place.geometry.location.lat();
+                    const lng = place.geometry.location.lng();
+                    const label = place.name
+                        ? (place.formatted_address && !place.formatted_address.startsWith(place.name)
+                            ? `${place.name}, ${place.formatted_address.split(',').slice(0, 2).join(', ')}`
+                            : place.name)
+                        : (place.formatted_address || acInput.value.trim());
+
+                    const status = document.getElementById('commuteSearchStatus');
+                    if (status) status.classList.add('hidden');
+
+                    document.querySelectorAll('#commuteHubButtons .commute-pill').forEach(el => {
+                        el.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-xs');
+                        el.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200/80');
+                    });
+
+                    if (propertyLat && propertyLng) {
+                        const km = calculateHaversineKm(propertyLat, propertyLng, lat, lng);
+                        updateDisplay(label, km, { lat, lng, label });
+                    } else {
+                        updateDisplayUnavailable(label);
+                    }
+                });
+            } catch (e) {
+                googlePlacesActive = false;
+            }
+        }
+
+        if (window.google && window.google.maps && window.google.maps.places) {
+            bindAutocomplete();
+            return;
+        }
+
+        // Prevent duplicate script injection
+        if (document.getElementById('apna-google-places-sdk')) {
+            const wait = setInterval(() => {
+                if (window.google && window.google.maps && window.google.maps.places) {
+                    clearInterval(wait);
+                    bindAutocomplete();
+                }
+            }, 250);
+            setTimeout(() => clearInterval(wait), 8000);
+            return;
+        }
+
+        window.__apnaInitCommutePlaces = bindAutocomplete;
+        const script = document.createElement('script');
+        script.id = 'apna-google-places-sdk';
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(googleMapsApiKey)}&libraries=places&callback=__apnaInitCommutePlaces`;
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => { googlePlacesActive = false; };
+        document.head.appendChild(script);
+    }
+
+    if (acInput && acList) {
+        acInput.addEventListener('input', () => {
+            if (googlePlacesActive) return; // Google Places handles its own real dropdown
+            const q = acInput.value.trim();
+            if (acTimer) clearTimeout(acTimer);
+            if (acAbort) acAbort.abort();
+
+            if (q.length < 2) {
+                closeSuggestions();
+                return;
+            }
+
+            acTimer = setTimeout(async () => {
+                acAbort = new AbortController();
+                try {
+                    // Primary: Photon API (fast fuzzy prefix search biased near the property)
+                    const biasParams = (propertyLat && propertyLng)
+                        ? `&lat=${encodeURIComponent(propertyLat)}&lon=${encodeURIComponent(propertyLng)}&location_bias_scale=0.6`
+                        : '';
+                    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&lang=en${biasParams}`;
+                    const res = await fetch(photonUrl, { signal: acAbort.signal });
+                    const data = await res.json();
+
+                    if (data && Array.isArray(data.features) && data.features.length > 0) {
+                        const mapped = data.features
+                            .filter((f) => {
+                                const cc = (f.properties?.countrycode || '').toLowerCase();
+                                return !cc || cc === 'in';
+                            })
+                            .map((f) => {
+                                const p = f.properties || {};
+                                const coords = f.geometry?.coordinates || [0, 0];
+                                const parts = [
+                                    p.name,
+                                    p.district || p.suburb || p.street,
+                                    p.city || p.town || p.county,
+                                    p.state
+                                ].filter(Boolean);
+                                // Remove duplicate consecutive parts
+                                const cleanParts = parts.filter((val, idx) => parts.findIndex(x => x.toLowerCase() === val.toLowerCase()) === idx);
+                                return {
+                                    name: p.name || cleanParts[0] || q,
+                                    display_name: cleanParts.join(', '),
+                                    lat: coords[1],
+                                    lon: coords[0],
+                                };
+                            });
+
+                        if (mapped.length > 0) {
+                            renderSuggestions(mapped);
+                            return;
+                        }
+                    }
+
+                    // Fallback: Nominatim India search
+                    const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`;
+                    const nomRes = await fetch(nomUrl, {
+                        headers: { 'Accept-Language': 'en' },
+                        signal: acAbort.signal
+                    });
+                    const nomData = await nomRes.json();
+                    renderSuggestions(Array.isArray(nomData) ? nomData : []);
+                } catch (err) {
+                    if (err && err.name !== 'AbortError') {
+                        closeSuggestions();
+                    }
+                }
+            }, 220);
+        });
+
+        acInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' && acResults.length) {
+                e.preventDefault();
+                acActiveIdx = (acActiveIdx + 1) % acResults.length;
+                highlightSuggestion();
+            } else if (e.key === 'ArrowUp' && acResults.length) {
+                e.preventDefault();
+                acActiveIdx = (acActiveIdx - 1 + acResults.length) % acResults.length;
+                highlightSuggestion();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (acActiveIdx >= 0 && acResults[acActiveIdx]) {
+                    applySuggestion(acResults[acActiveIdx]);
+                } else {
+                    closeSuggestions();
+                    searchCustomDestination();
+                }
+            } else if (e.key === 'Escape') {
+                closeSuggestions();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (acWrap && !acWrap.contains(e.target)) {
+                closeSuggestions();
+            }
+        });
+    }
+
+    // Auto-calculate initial landmark on load + initialize Google Places Autocomplete
     document.addEventListener('DOMContentLoaded', () => {
+        initGooglePlacesAutocomplete();
         if (initialLandmark) {
             const firstPill = document.querySelector('#commuteHubButtons .commute-pill');
             selectLandmark(initialLandmark, firstPill);
