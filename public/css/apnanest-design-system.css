@@ -542,12 +542,42 @@ button[class*="bg-white"], a[class*="bg-white"] {
     width: 100% !important;
     padding-top: 20px !important;
 }
-.room-detail-page > .container {
-    width: min(1600px, calc(100% - 48px)) !important;
+.room-detail-page > .container,
+.related-room-container,
+#recently-viewed-section > .container {
+    width: 100% !important;
     max-width: 1600px !important;
     margin-inline: auto !important;
-    padding-inline: 0 !important;
+    padding-inline: 24px !important;
     box-sizing: border-box !important;
+}
+@media (min-width: 1600px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 32px !important;
+    }
+}
+@media (min-width: 1241px) and (max-width: 1599px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 48px !important;
+    }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 14px !important;
+    }
+}
+@media (max-width: 1023px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 16px !important;
+    }
 }
 .room-detail-grid {
     display: grid !important;

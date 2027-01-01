@@ -55,14 +55,42 @@
     background: #f8fafc !important;
 }
 
-.room-detail-page > .container {
-    max-width: 1440px !important;
+.room-detail-page > .container,
+.related-room-container,
+#recently-viewed-section > .container {
+    width: 100% !important;
+    max-width: 1600px !important;
+    margin-inline: auto !important;
+    padding-inline: 24px !important;
+    box-sizing: border-box !important;
 }
 @media (min-width: 1600px) {
-    .room-detail-page > .container { max-width: 1600px !important; }
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 32px !important;
+    }
 }
-@media (max-width: 1366px) {
-    .room-detail-page > .container { max-width: 1200px !important; }
+@media (min-width: 1241px) and (max-width: 1599px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 48px !important;
+    }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 14px !important;
+    }
+}
+@media (max-width: 1023px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 16px !important;
+    }
 }
 
 .room-detail-page nav {
@@ -255,8 +283,6 @@
 }
 
 .related-room-container {
-    width: min(1240px, 100%);
-    margin: auto;
     padding-top: 32px;
     border-top: 1px solid #e2e8f0;
 }
@@ -579,14 +605,6 @@
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
-@media (min-width: 1600px) {
-    .room-detail-page > .container {
-        max-width: 1440px !important;
-    }
-    .related-room-container {
-        width: min(1440px, calc(100% - 48px)) !important;
-    }
-}
 
 @media (max-width: 1200px) {
     .room-detail-grid {

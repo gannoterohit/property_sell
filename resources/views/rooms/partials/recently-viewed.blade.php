@@ -1,6 +1,6 @@
 {{-- Recently Viewed Properties Component (Client-Side Storage) --}}
 <section id="recently-viewed-section" class="hidden my-8 py-6 border-t border-slate-200">
-    <div class="container mx-auto px-4 max-w-7xl">
+    <div class="container mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
