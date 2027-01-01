@@ -25,13 +25,20 @@
 </div>
 
 {{-- Image Lightbox Modal --}}
-<div id="lightboxModal" class="hidden fixed inset-0 bg-black/95 z-[100] flex items-center justify-center p-4 backdrop-blur-sm cursor-zoom-out" onclick="closeLightbox()">
-    <button class="absolute top-6 right-6 text-white text-3xl hover:text-gray-300 transition-colors" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
-    <div class="relative max-w-5xl w-full h-full flex items-center justify-center" onclick="event.stopPropagation()">
-        <img id="lightboxImage" src="" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl transition-all duration-300 transform scale-95" alt="Room Photo">
-        <button class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors" onclick="navigateLightbox(-1)"><i class="fas fa-chevron-left text-xl"></i></button>
-        <button class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors" onclick="navigateLightbox(1)"><i class="fas fa-chevron-right text-xl"></i></button>
+<div id="lightboxModal" class="apna-lightbox hidden" onclick="closeLightbox()" role="dialog" aria-modal="true" aria-label="Property image viewer">
+    <div id="lightboxCounter" class="apna-lightbox-counter">1 / 1</div>
+    <button type="button" class="apna-lightbox-close" onclick="event.stopPropagation(); closeLightbox()" aria-label="Close image viewer">
+        <i class="fas fa-times"></i>
+    </button>
+    <button type="button" id="lightboxPrevBtn" class="apna-lightbox-nav apna-lightbox-prev" onclick="event.stopPropagation(); navigateLightbox(-1)" aria-label="Previous image">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <div class="apna-lightbox-stage" onclick="event.stopPropagation()">
+        <img id="lightboxImage" src="" class="apna-lightbox-img scale-95" alt="Room Photo">
     </div>
+    <button type="button" id="lightboxNextBtn" class="apna-lightbox-nav apna-lightbox-next" onclick="event.stopPropagation(); navigateLightbox(1)" aria-label="Next image">
+        <i class="fas fa-chevron-right"></i>
+    </button>
 </div>
 
 {{-- Payment Modal --}}

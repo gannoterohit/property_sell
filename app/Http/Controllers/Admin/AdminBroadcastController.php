@@ -24,15 +24,16 @@ class AdminBroadcastController extends Controller
             ->latest()
             ->paginate(15);
 
-        $totalUsers  = User::where('role', 'user')->count();
-        $totalOwners = User::where('role', 'owner')->count();
-        $totalBrokers = User::where('role', 'broker')->count();
-        $totalColonyOwners = User::where('role', 'colony_owner')->count();
+        $totalUsers  = User::where('role', 'user')->where('is_blocked', false)->count();
+        $totalOwners = User::where('role', 'owner')->where('is_blocked', false)->count();
+        $totalBrokers = User::where('role', 'broker')->where('is_blocked', false)->count();
+        $totalColonyOwners = User::where('role', 'colony_owner')->where('is_blocked', false)->count();
 
         // Get distinct active operational cities
         $dbCities = \App\Models\City::where('is_active', true)->pluck('name')->toArray();
         $roomCities = \App\Models\Room::pluck('city')->filter()->toArray();
-        $cities = array_values(array_unique(array_filter(array_merge($dbCities, $roomCities))));
+        $userCities = User::where('is_blocked', false)->whereNotNull('city')->pluck('city')->filter()->toArray();
+        $cities = array_values(array_unique(array_filter(array_merge($dbCities, $roomCities, $userCities))));
         sort($cities);
 
         return view('admin.broadcast.index', compact('pastBroadcasts', 'totalUsers', 'totalOwners', 'totalBrokers', 'totalColonyOwners', 'cities'));
@@ -71,8 +72,8 @@ class AdminBroadcastController extends Controller
             } catch (\Exception $e) {}
         }
 
-        // Query target users
-        $query = User::query();
+        // Query active, non-blocked target users (never blast admin/staff accounts)
+        $query = User::query()->where('is_blocked', false);
         if ($request->target_audience === 'user') {
             $query->where('role', 'user');
         } elseif ($request->target_audience === 'owner') {
@@ -82,14 +83,15 @@ class AdminBroadcastController extends Controller
         } elseif ($request->target_audience === 'colony_owner') {
             $query->where('role', 'colony_owner');
         } else {
-            $query->where('role', '!=', 'admin');
+            $query->whereIn('role', ['user', 'owner', 'broker', 'colony_owner']);
         }
 
-        // Apply City Filter if selected
+        // Apply City Filter if selected (includes user profile city, rooms, city alerts & colonies)
         if ($request->filled('target_city')) {
             $city = $request->target_city;
             $query->where(function ($q) use ($city) {
-                $q->whereHas('rooms', fn($rq) => $rq->where('city', $city))
+                $q->where('city', $city)
+                  ->orWhereHas('rooms', fn($rq) => $rq->where('city', $city))
                   ->orWhereHas('cityAlerts', fn($aq) => $aq->where('city', $city))
                   ->orWhereHas('colonies', fn($cq) => $cq->where('city', $city));
             });
@@ -181,6 +183,19 @@ class AdminBroadcastController extends Controller
             'target_link' => $request->link,
             'message'     => $message,
         ];
+
+        if ($sentCount === 0) {
+            $warnMessage = 'No eligible recipients matched your selected audience' . ($request->filled('target_city') ? " in {$request->target_city}" : '') . '. Nothing was sent.';
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'warning',
+                    'success' => false,
+                    'message' => $warnMessage,
+                    'data' => ['sent_count' => 0],
+                ], 422);
+            }
+            return back()->withInput()->withErrors(['target_audience' => $warnMessage]);
+        }
 
         AdminNotification::send(
             'broadcast',

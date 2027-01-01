@@ -2,20 +2,103 @@
 .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.dash-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:850px){.dash-two{grid-template-columns:1fr}}
 
 /* admin-broadcast-index.css */
+.audience-card {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    background-color: #ffffff;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.audience-card:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.7) !important;
+    background-color: var(--bg-primary, #f6f3ec);
+}
 .audience-card.active {
-    border-color: #4f46e5 !important;
-    background-color: rgba(238, 242, 255, 0.75) !important;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.15) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.10) !important;
+    box-shadow: 0 4px 14px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.10) !important;
+}
+.audience-card .check-icon {
+    color: var(--accent-gold, #d4af6a) !important;
 }
 .audience-card.active .check-icon {
     opacity: 1 !important;
 }
+.audience-card .badge-icon {
+    background-color: var(--bg-primary, #f6f3ec) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+}
 .audience-card.active .badge-icon {
-    background-color: #4f46e5 !important;
-    color: #ffffff !important;
+    background-color: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+}
+.broadcast-kpi-total {
+    background: var(--dark-primary, #0f1d32);
+    border-color: var(--dark-primary, #0f1d32);
+    color: var(--text-on-dark, #f6f3ec);
+}
+.broadcast-kpi-total .broadcast-kpi-label {
+    color: var(--accent-gold, #d4af6a);
+}
+.broadcast-tab-bar {
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid var(--border-subtle, #e4ddd0);
+}
+.broadcast-tab-active {
+    background: var(--dark-primary, #0f1d32);
+    color: var(--text-on-dark, #f6f3ec);
+    box-shadow: 0 2px 8px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18);
+}
+.broadcast-tab-active .broadcast-tab-badge {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);
+    color: var(--accent-gold, #d4af6a);
+}
+.broadcast-submit-btn {
+    background: var(--dark-primary, #0f1d32);
+    color: var(--text-on-dark, #f6f3ec);
+    border: 1px solid var(--dark-primary, #0f1d32);
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.broadcast-submit-btn:hover {
+    background: var(--accent-gold, #d4af6a);
+    border-color: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+    transform: translateY(-1px);
+}
+.broadcast-preview-card {
+    background: var(--dark-primary, #0f1d32);
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.3);
+    border-top: 3px solid var(--accent-gold, #d4af6a);
+}
+.broadcast-preview-device {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);
+}
+.broadcast-preview-an {
+    background: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+}
+.broadcast-channel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45);
+    color: var(--dark-primary, #0f1d32);
+    font-size: 10px;
+    font-weight: 700;
+}
+.broadcast-channel-chip i {
+    color: var(--accent-gold, #d4af6a);
+}
+.broadcast-panel {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
 }
 .tab-btn[aria-selected="true"] {
-    border-bottom: 2px solid #4f46e5;
+    border-bottom: 2px solid var(--accent-gold, #d4af6a);
     color: #4f46e5;
     font-weight: 800;
 }

@@ -10,7 +10,7 @@
 @section('canonical', route('rooms.show', $room))
 
 @push('head')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
 @php
     $publicAmenities = $room->publicAmenities();
     $propertyCategoryName = $room->propertyCategory?->name ?? 'Apartment';
@@ -1404,14 +1404,30 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentLightboxIndex = 0;
     const lightboxImages = {!! json_encode($room->photo_urls) !!};
 
+    function updateLightboxUI() {
+        const counter = document.getElementById('lightboxCounter');
+        const prevBtn = document.getElementById('lightboxPrevBtn');
+        const nextBtn = document.getElementById('lightboxNextBtn');
+        const total = lightboxImages.length;
+        if (counter) {
+            counter.textContent = `${currentLightboxIndex + 1} / ${total}`;
+        }
+        const showNav = total > 1;
+        if (prevBtn) prevBtn.style.display = showNav ? 'flex' : 'none';
+        if (nextBtn) nextBtn.style.display = showNav ? 'flex' : 'none';
+    }
+
     function openLightbox(index) {
-        currentLightboxIndex = index;
+        if (!lightboxImages.length) return;
+        currentLightboxIndex = Math.max(0, Math.min(index, lightboxImages.length - 1));
         const modal = document.getElementById('lightboxModal');
         const img = document.getElementById('lightboxImage');
         img.src = lightboxImages[currentLightboxIndex];
+        img.style.opacity = '1';
+        updateLightboxUI();
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
-        
+
         setTimeout(() => {
             img.classList.remove('scale-95');
             img.classList.add('scale-100');
@@ -1420,28 +1436,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeLightbox() {
         const modal = document.getElementById('lightboxModal');
+        if (!modal || modal.classList.contains('hidden')) return;
         const img = document.getElementById('lightboxImage');
         img.classList.add('scale-95');
         img.classList.remove('scale-100');
-        
+
         setTimeout(() => {
             modal.classList.add('hidden');
             document.body.style.overflow = '';
-        }, 300);
-    }
-
-    function navigateLightbox(direction) {
-        currentLightboxIndex = (currentLightboxIndex + direction + lightboxImages.length) % lightboxImages.length;
-        const img = document.getElementById('lightboxImage');
-        img.style.opacity = '0';
-        setTimeout(() => {
-            img.src = lightboxImages[currentLightboxIndex];
-            img.style.opacity = '1';
         }, 200);
     }
 
-    // Close on escape key
+    function navigateLightbox(direction) {
+        if (lightboxImages.length <= 1) return;
+        currentLightboxIndex = (currentLightboxIndex + direction + lightboxImages.length) % lightboxImages.length;
+        const img = document.getElementById('lightboxImage');
+        img.style.opacity = '0';
+        updateLightboxUI();
+        setTimeout(() => {
+            img.src = lightboxImages[currentLightboxIndex];
+            img.style.opacity = '1';
+        }, 150);
+    }
+
+    // Keyboard controls (only while lightbox is open)
     document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('lightboxModal');
+        if (!modal || modal.classList.contains('hidden')) return;
         if (e.key === 'Escape') closeLightbox();
         if (e.key === 'ArrowLeft') navigateLightbox(-1);
         if (e.key === 'ArrowRight') navigateLightbox(1);

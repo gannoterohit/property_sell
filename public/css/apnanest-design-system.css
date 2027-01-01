@@ -881,7 +881,7 @@ button[data-settings-tab][aria-selected="true"] i {
 
 /* Admin Switch Toggle */
 .peer:checked ~ .admin-switch-track {
-    background: var(--dark-primary) !important;
+    background: #2b6b4b !important;
 }
 
 

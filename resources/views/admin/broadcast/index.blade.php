@@ -3,41 +3,44 @@
 @section('title', 'Push Broadcast Announcement Center')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin-misc.css') }}">
-
+<link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}?v={{ filemtime(public_path('css/admin-shared.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/admin-misc.css') }}?v={{ filemtime(public_path('css/admin-misc.css')) }}">
 @endpush
 
 @section('admin-content')
+@php
+    $selectedAudience = old('target_audience', 'all');
+    $selectedChannels = old('channels', ['bell', 'firebase']);
+@endphp
 <div class="space-y-6 p-5 lg:p-6" x-data="{ activeTab: 'compose' }">
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5" style="border-color: var(--border-subtle, #e4ddd0);">
         <div>
             <p class="text-[10px] font-extrabold uppercase tracking-[.2em] admin-theme-text flex items-center gap-1.5">
-                <i class="fas fa-bullhorn text-indigo-600"></i> Marketing & Engagement Center
+                <i class="fas fa-bullhorn" style="color: var(--accent-gold, #d4af6a);"></i> Marketing & Engagement Center
             </p>
             <h1 class="mt-1 text-2xl font-black text-slate-900 tracking-tight">Push Broadcast Announcement</h1>
-            <p class="text-xs font-semibold text-slate-500 mt-0.5">Send targeted push notifications, offer banners, and email blasts to renters, owners, brokers and colony owners.</p>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5">Send targeted push notifications, offer banners, and email blasts to active non-blocked accounts.</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <div class="rounded-2xl border bg-white px-3.5 py-2.5 shadow-sm text-center">
+            <div class="broadcast-panel rounded-2xl border bg-white px-3.5 py-2.5 text-center">
                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Renters</span>
                 <span class="text-base font-black text-slate-800">{{ number_format($totalUsers) }}</span>
             </div>
-            <div class="rounded-2xl border bg-white px-3.5 py-2.5 shadow-sm text-center">
+            <div class="broadcast-panel rounded-2xl border bg-white px-3.5 py-2.5 text-center">
                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Owners</span>
                 <span class="text-base font-black text-slate-800">{{ number_format($totalOwners) }}</span>
             </div>
-            <div class="rounded-2xl border bg-white px-3.5 py-2.5 shadow-sm text-center">
+            <div class="broadcast-panel rounded-2xl border bg-white px-3.5 py-2.5 text-center">
                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Brokers</span>
                 <span class="text-base font-black text-slate-800">{{ number_format($totalBrokers) }}</span>
             </div>
-            <div class="rounded-2xl border bg-white px-3.5 py-2.5 shadow-sm text-center">
+            <div class="broadcast-panel rounded-2xl border bg-white px-3.5 py-2.5 text-center">
                 <span class="block text-[9px] font-bold text-slate-400 uppercase">Colony Owners</span>
                 <span class="text-base font-black text-slate-800">{{ number_format($totalColonyOwners) }}</span>
             </div>
-            <div class="rounded-2xl border bg-indigo-900 px-3.5 py-2.5 text-center text-white shadow-md">
-                <span class="block text-[9px] font-bold text-indigo-300 uppercase">Total Targetable</span>
+            <div class="broadcast-kpi-total rounded-2xl border px-3.5 py-2.5 text-center shadow-sm">
+                <span class="broadcast-kpi-label block text-[9px] font-bold uppercase">Total Targetable</span>
                 <span class="text-base font-black">{{ number_format($totalUsers + $totalOwners + $totalBrokers + $totalColonyOwners) }}</span>
             </div>
         </div>
@@ -59,17 +62,17 @@
     @endif
 
     <!-- Navigation Tabs -->
-    <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+    <div class="broadcast-tab-bar inline-flex rounded-xl p-1 gap-1">
         <button type="button" @click="activeTab = 'compose'"
-                :class="activeTab === 'compose' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-                class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+                :class="activeTab === 'compose' ? 'broadcast-tab-active' : 'text-slate-600 hover:text-slate-900'"
+                class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 cursor-pointer">
             <i class="fas fa-paper-plane text-xs"></i> Send New Announcement
         </button>
         <button type="button" @click="activeTab = 'history'"
-                :class="activeTab === 'history' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
-                class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+                :class="activeTab === 'history' ? 'broadcast-tab-active' : 'text-slate-600 hover:text-slate-900'"
+                class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 cursor-pointer">
             <i class="fas fa-history text-xs"></i> Sent History
-            <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-700">{{ $pastBroadcasts->total() }}</span>
+            <span class="broadcast-tab-badge rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-slate-700">{{ $pastBroadcasts->total() }}</span>
         </button>
     </div>
 
@@ -78,45 +81,45 @@
         
         <!-- Form Section (2 Cols) -->
         <div class="lg:col-span-2 space-y-6">
-            <form action="{{ route('admin.broadcast.send') }}" method="POST" enctype="multipart/form-data" class="rounded-2xl border bg-white p-6 shadow-sm space-y-6">
+            <form action="{{ route('admin.broadcast.send') }}" method="POST" enctype="multipart/form-data" class="broadcast-panel rounded-2xl border bg-white p-6 space-y-6">
                 @csrf
 
                 <!-- Target Audience -->
                 <div class="space-y-3">
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Select Target Audience &amp; City</label>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        <label class="audience-card active relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
-                            <input type="radio" name="target_audience" value="all" checked class="peer sr-only">
-                            <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
-                            <span class="badge-icon h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-users-viewfinder"></i></span>
+                        <label class="audience-card {{ $selectedAudience === 'all' ? 'active' : '' }} relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all group">
+                            <input type="radio" name="target_audience" value="all" @checked($selectedAudience === 'all') class="peer sr-only">
+                            <span class="check-icon absolute top-2.5 right-2.5 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
+                            <span class="badge-icon h-10 w-10 rounded-xl flex items-center justify-center text-base mb-2 group-hover:scale-105 transition"><i class="fas fa-users-viewfinder"></i></span>
                             <span class="text-xs font-black text-slate-800">Everyone</span>
-                            <span class="text-[10px] font-semibold text-slate-400 mt-0.5">All Renters & Owners</span>
+                            <span class="text-[10px] font-semibold text-slate-400 mt-0.5">All Active Accounts</span>
                         </label>
-                        <label class="audience-card relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
-                            <input type="radio" name="target_audience" value="user" class="peer sr-only">
-                            <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
-                            <span class="badge-icon h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-user"></i></span>
+                        <label class="audience-card {{ $selectedAudience === 'user' ? 'active' : '' }} relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all group">
+                            <input type="radio" name="target_audience" value="user" @checked($selectedAudience === 'user') class="peer sr-only">
+                            <span class="check-icon absolute top-2.5 right-2.5 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
+                            <span class="badge-icon h-10 w-10 rounded-xl flex items-center justify-center text-base mb-2 group-hover:scale-105 transition"><i class="fas fa-user"></i></span>
                             <span class="text-xs font-black text-slate-800">Renters Only</span>
                             <span class="text-[10px] font-semibold text-slate-400 mt-0.5">Tenant accounts</span>
                         </label>
-                        <label class="audience-card relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
-                            <input type="radio" name="target_audience" value="owner" class="peer sr-only">
-                            <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
-                            <span class="badge-icon h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-user-tie"></i></span>
+                        <label class="audience-card {{ $selectedAudience === 'owner' ? 'active' : '' }} relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all group">
+                            <input type="radio" name="target_audience" value="owner" @checked($selectedAudience === 'owner') class="peer sr-only">
+                            <span class="check-icon absolute top-2.5 right-2.5 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
+                            <span class="badge-icon h-10 w-10 rounded-xl flex items-center justify-center text-base mb-2 group-hover:scale-105 transition"><i class="fas fa-user-tie"></i></span>
                             <span class="text-xs font-black text-slate-800">Owners Only</span>
                             <span class="text-[10px] font-semibold text-slate-400 mt-0.5">Property owners</span>
                         </label>
-                        <label class="audience-card relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
-                            <input type="radio" name="target_audience" value="broker" class="peer sr-only">
-                            <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
-                            <span class="badge-icon h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-handshake"></i></span>
+                        <label class="audience-card {{ $selectedAudience === 'broker' ? 'active' : '' }} relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all group">
+                            <input type="radio" name="target_audience" value="broker" @checked($selectedAudience === 'broker') class="peer sr-only">
+                            <span class="check-icon absolute top-2.5 right-2.5 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
+                            <span class="badge-icon h-10 w-10 rounded-xl flex items-center justify-center text-base mb-2 group-hover:scale-105 transition"><i class="fas fa-handshake"></i></span>
                             <span class="text-xs font-black text-slate-800">Brokers Only</span>
                             <span class="text-[10px] font-semibold text-slate-400 mt-0.5">Broker accounts</span>
                         </label>
-                        <label class="audience-card relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all border-slate-200 bg-white hover:border-slate-300 group">
-                            <input type="radio" name="target_audience" value="colony_owner" class="peer sr-only">
-                            <span class="check-icon absolute top-2.5 right-2.5 text-indigo-600 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
-                            <span class="badge-icon h-10 w-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base mb-2 group-hover:scale-110 transition shadow-sm"><i class="fas fa-map-location-dot"></i></span>
+                        <label class="audience-card {{ $selectedAudience === 'colony_owner' ? 'active' : '' }} relative flex flex-col items-center justify-center p-4 rounded-2xl border-2 cursor-pointer transition-all group">
+                            <input type="radio" name="target_audience" value="colony_owner" @checked($selectedAudience === 'colony_owner') class="peer sr-only">
+                            <span class="check-icon absolute top-2.5 right-2.5 opacity-0 transition-opacity"><i class="fas fa-check-circle text-sm"></i></span>
+                            <span class="badge-icon h-10 w-10 rounded-xl flex items-center justify-center text-base mb-2 group-hover:scale-105 transition"><i class="fas fa-map-location-dot"></i></span>
                             <span class="text-xs font-black text-slate-800">Colony Owners</span>
                             <span class="text-[10px] font-semibold text-slate-400 mt-0.5">Colony accounts</span>
                         </label>
@@ -139,25 +142,25 @@
                 <div class="space-y-3">
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">2. Select Notification Channels</label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border bg-slate-50 cursor-pointer hover:bg-white transition shadow-sm">
-                            <input type="checkbox" name="channels[]" value="bell" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition" style="background: var(--bg-primary, #f6f3ec); border-color: var(--border-subtle, #e4ddd0);">
+                            <input type="checkbox" name="channels[]" value="bell" @checked(in_array('bell', $selectedChannels, true)) class="h-4 w-4 rounded border-slate-300">
                             <div>
-                                <span class="block text-xs font-bold text-slate-800"><i class="fas fa-bell text-indigo-500 mr-1"></i> In-App Bell</span>
-                                <span class="text-[10px] text-slate-400">Header dropdown alert</span>
+                                <span class="block text-xs font-bold text-slate-800"><i class="fas fa-bell mr-1" style="color: var(--accent-gold, #d4af6a);"></i> In-App Bell</span>
+                                <span class="text-[10px] text-slate-500">Header dropdown alert</span>
                             </div>
                         </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border bg-slate-50 cursor-pointer hover:bg-white transition shadow-sm">
-                            <input type="checkbox" name="channels[]" value="firebase" checked class="h-4 w-4 rounded border-slate-300 text-amber-500 focus:ring-amber-500">
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition" style="background: var(--bg-primary, #f6f3ec); border-color: var(--border-subtle, #e4ddd0);">
+                            <input type="checkbox" name="channels[]" value="firebase" @checked(in_array('firebase', $selectedChannels, true)) class="h-4 w-4 rounded border-slate-300">
                             <div>
-                                <span class="block text-xs font-bold text-slate-800"><i class="fas fa-fire text-amber-500 mr-1"></i> Push Notification</span>
-                                <span class="text-[10px] text-slate-400">Mobile + Web Push</span>
+                                <span class="block text-xs font-bold text-slate-800"><i class="fas fa-fire mr-1" style="color: var(--accent-gold, #d4af6a);"></i> Push Notification</span>
+                                <span class="text-[10px] text-slate-500">Mobile + Web Push</span>
                             </div>
                         </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border bg-slate-50 cursor-pointer hover:bg-white transition shadow-sm">
-                            <input type="checkbox" name="channels[]" value="email" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition" style="background: var(--bg-primary, #f6f3ec); border-color: var(--border-subtle, #e4ddd0);">
+                            <input type="checkbox" name="channels[]" value="email" @checked(in_array('email', $selectedChannels, true)) class="h-4 w-4 rounded border-slate-300">
                             <div>
-                                <span class="block text-xs font-bold text-slate-800"><i class="fas fa-envelope text-emerald-500 mr-1"></i> Email Blast</span>
-                                <span class="text-[10px] text-slate-400">Branded email template</span>
+                                <span class="block text-xs font-bold text-slate-800"><i class="fas fa-envelope mr-1" style="color: var(--accent-gold, #d4af6a);"></i> Email Blast</span>
+                                <span class="text-[10px] text-slate-500">Branded email template</span>
                             </div>
                         </label>
                     </div>
@@ -206,8 +209,8 @@
                 </div>
 
                 <!-- Submit Button -->
-                <div class="pt-4 border-t flex justify-end">
-                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-3 text-xs shadow-lg transition">
+                <div class="pt-4 border-t flex justify-end" style="border-color: var(--border-subtle, #e4ddd0);">
+                    <button type="submit" class="broadcast-submit-btn inline-flex items-center gap-2 rounded-xl font-black px-6 py-3 text-xs shadow-sm cursor-pointer">
                         <i class="fas fa-paper-plane"></i> Send Broadcast Now
                     </button>
                 </div>
@@ -216,34 +219,34 @@
 
         <!-- Live Phone Notification Preview (1 Col) -->
         <div class="space-y-4">
-            <div class="sticky top-20 rounded-2xl border bg-slate-900 p-5 shadow-xl text-white space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                        <i class="fas fa-mobile-screen text-indigo-400"></i> Live User Preview
+            <div class="broadcast-preview-card sticky top-20 rounded-2xl p-5 shadow-xl text-white space-y-4">
+                <div class="flex items-center justify-between pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.12);">
+                    <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-on-dark, #f6f3ec);">
+                        <i class="fas fa-mobile-screen" style="color: var(--accent-gold, #d4af6a);"></i> Live User Preview
                     </span>
-                    <span class="rounded-full bg-emerald-500/20 text-emerald-400 px-2 py-0.5 text-[9px] font-bold">Live Sync</span>
+                    <span class="rounded-full px-2.5 py-0.5 text-[9px] font-bold" style="background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.2); color: var(--accent-gold, #d4af6a);">Live Sync</span>
                 </div>
 
                 <!-- Simulated Push Notification Card -->
-                <div class="rounded-2xl bg-slate-800 border border-slate-700/80 p-4 shadow-lg space-y-2.5">
+                <div class="broadcast-preview-device rounded-2xl p-4 shadow-lg space-y-2.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <div class="h-6 w-6 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-[10px] font-black">AN</div>
-                            <span class="text-xs font-bold text-slate-200">ApnaNest</span>
+                            <div class="broadcast-preview-an h-6 w-6 rounded-lg flex items-center justify-center text-[10px] font-black">AN</div>
+                            <span class="text-xs font-bold" style="color: var(--text-on-dark, #f6f3ec);">ApnaNest</span>
                         </div>
-                        <span class="text-[9px] text-slate-400">now</span>
+                        <span class="text-[9px] opacity-60">now</span>
                     </div>
 
-                    <strong id="preview_title" class="block text-xs font-extrabold text-white leading-snug">🎉 Diwali Special Offer: Get 50% Off!</strong>
-                    <p id="preview_message" class="text-[11px] text-slate-300 line-clamp-3 leading-relaxed">Write your offer details, coupon code, or announcement message here...</p>
+                    <strong id="preview_title" class="block text-xs font-extrabold leading-snug" style="color: #ffffff;">🎉 Special Offer: Verified Rentals in Your City!</strong>
+                    <p id="preview_message" class="text-[11px] opacity-80 line-clamp-3 leading-relaxed">Write your offer details, coupon code, or announcement message here...</p>
 
                     <!-- Preview Offer Banner -->
-                    <div id="preview_image_container" class="hidden rounded-xl overflow-hidden border border-slate-700 max-h-36">
+                    <div id="preview_image_container" class="hidden rounded-xl overflow-hidden max-h-36" style="border: 1px solid rgba(255,255,255,0.15);">
                         <img id="preview_image" class="w-full h-full object-cover">
                     </div>
                 </div>
 
-                <p class="text-[10px] text-slate-400 text-center">This preview demonstrates how your notification will render on the user's smartphone and browser.</p>
+                <p class="text-[10px] opacity-65 text-center">This preview demonstrates how your notification will render on the user's smartphone and browser.</p>
             </div>
         </div>
 
@@ -308,15 +311,15 @@
                                 </td>
 
                                 <td class="px-5 py-4">
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
                                         @if(in_array('bell', $channels, true))
-                                            <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700" title="In-App Bell"><i class="fas fa-bell"></i> Bell</span>
+                                            <span class="broadcast-channel-chip" title="In-App Bell"><i class="fas fa-bell"></i> Bell</span>
                                         @endif
                                         @if(in_array('firebase', $channels, true))
-                                            <span class="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700" title="Push Notification"><i class="fas fa-fire"></i> Push</span>
+                                            <span class="broadcast-channel-chip" title="Push Notification"><i class="fas fa-fire"></i> Push</span>
                                         @endif
                                         @if(in_array('email', $channels, true))
-                                            <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700" title="Email Blast"><i class="fas fa-envelope"></i> Email</span>
+                                            <span class="broadcast-channel-chip" title="Email Blast"><i class="fas fa-envelope"></i> Email</span>
                                         @endif
                                     </div>
                                 </td>
@@ -330,10 +333,21 @@
                                     <p class="text-[10px] text-slate-400">{{ $b->created_at->diffForHumans() }}</p>
                                 </td>
 
+                                @php
+                                    $inspectPayload = [
+                                        'title' => $b->title,
+                                        'message' => $msgText,
+                                        'image' => $imgUrl,
+                                        'link' => $linkUrl,
+                                        'audience' => $audience,
+                                        'date' => $b->created_at->format('d M Y, h:i A'),
+                                    ];
+                                @endphp
                                 <td class="px-5 py-4 text-right whitespace-nowrap">
-                                    <button @click="$dispatch('open-broadcast-modal', { title: '{{ e($b->title) }}', message: '{{ e($msgText) }}', image: '{{ $imgUrl }}', link: '{{ $linkUrl }}', audience: '{{ $audience }}', date: '{{ $b->created_at->format('d M Y, h:i A') }}' })"
-                                            class="rounded-xl border px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
-                                        <i class="fas fa-eye mr-1 text-slate-400"></i> Inspect
+                                    <button type="button"
+                                            @click="window.dispatchEvent(new CustomEvent('open-broadcast-modal', { detail: {{ \Illuminate\Support\Js::from($inspectPayload) }} }))"
+                                            class="rounded-xl border px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                                        <i class="fas fa-eye mr-1" style="color: var(--accent-gold, #d4af6a);"></i> Inspect
                                     </button>
                                 </td>
                             </tr>
@@ -374,7 +388,13 @@
             </template>
 
             <div class="space-y-2">
-                <p class="text-xs font-semibold text-slate-700 leading-relaxed" x-text="data.message"></p>
+                <p class="text-xs font-semibold text-slate-700 leading-relaxed whitespace-pre-line" x-text="data.message"></p>
+                <template x-if="data.link">
+                    <a :href="data.link" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-bold underline" style="color: var(--dark-primary, #0f1d32);">
+                        <i class="fas fa-arrow-up-right-from-square text-[10px]" style="color: var(--accent-gold, #d4af6a);"></i>
+                        <span x-text="data.link"></span>
+                    </a>
+                </template>
                 <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t">
                     <span x-text="'Target: ' + data.audience"></span>
                     <span x-text="data.date"></span>
@@ -382,7 +402,7 @@
             </div>
 
             <div class="pt-2 text-right">
-                <button @click="open = false" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white">Close</button>
+                <button type="button" @click="open = false" class="broadcast-submit-btn rounded-xl px-4 py-2 text-xs font-bold cursor-pointer">Close</button>
             </div>
         </div>
     </div>

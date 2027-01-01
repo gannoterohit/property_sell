@@ -38,7 +38,7 @@
 @endpush
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
 <style>
     /* ========================================================= */
     /* Bulletproof Responsive Proportions matching Reference UI */
