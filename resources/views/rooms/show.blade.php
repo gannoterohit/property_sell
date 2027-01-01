@@ -153,7 +153,7 @@
                         @endif
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="apna-top-actions flex flex-wrap items-center gap-2 w-full lg:w-auto">
                         {{-- Compare Button --}}
                         <button type="button" 
                                 data-compare-id="{{ $room->id }}"
@@ -257,7 +257,7 @@
                                             Broker Fee: ₹{{ $room->broker_fee }}
                                         </span>
                                     @else
-                                        <span class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border border-emerald-400 shadow-lg">
+                                        <span class="apna-hero-pill-gold">
                                             No Broker Fee
                                         </span>
                                     @endif
@@ -746,12 +746,31 @@
                                 </span>
                                 Amenities & Facilities
                             </h2>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <div class="apna-amenity-icon-grid">
                                 @foreach($publicAmenities as $amenity)
-                                <div class="flex items-center gap-2.5 px-3 py-2.5 bg-slate-50 border border-slate-200/70 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100/80 transition-colors">
-                                    <i class="fas fa-circle-check text-emerald-500 text-sm"></i>
-                                    <span>{{ $amenity }}</span>
-                                </div>
+                                    @php
+                                        $amLower = strtolower($amenity);
+                                        $amIcon = match (true) {
+                                            str_contains($amLower, 'wifi') || str_contains($amLower, 'internet') => 'fa-wifi',
+                                            str_contains($amLower, 'air') || str_contains($amLower, ' ac') || $amLower === 'ac' => 'fa-snowflake',
+                                            str_contains($amLower, 'parking') || str_contains($amLower, 'car') || str_contains($amLower, 'bike') => 'fa-car',
+                                            str_contains($amLower, 'lift') || str_contains($amLower, 'elevator') => 'fa-elevator',
+                                            str_contains($amLower, 'power') || str_contains($amLower, 'backup') || str_contains($amLower, 'generator') => 'fa-bolt',
+                                            str_contains($amLower, 'security') || str_contains($amLower, 'guard') => 'fa-shield-halved',
+                                            str_contains($amLower, 'cctv') || str_contains($amLower, 'camera') => 'fa-video',
+                                            str_contains($amLower, 'water') => 'fa-droplet',
+                                            str_contains($amLower, 'gym') || str_contains($amLower, 'fitness') => 'fa-dumbbell',
+                                            str_contains($amLower, 'pool') || str_contains($amLower, 'swim') => 'fa-person-swimming',
+                                            str_contains($amLower, 'gas') => 'fa-fire-flame-simple',
+                                            str_contains($amLower, 'park') || str_contains($amLower, 'garden') => 'fa-tree',
+                                            str_contains($amLower, 'laundry') || str_contains($amLower, 'wash') => 'fa-shirt',
+                                            default => 'fa-circle-check',
+                                        };
+                                    @endphp
+                                    <div class="apna-amenity-tile">
+                                        <span class="apna-amenity-circle"><i class="fas {{ $amIcon }}"></i></span>
+                                        <span class="apna-amenity-label">{{ $amenity }}</span>
+                                    </div>
                                 @endforeach
                             </div>
                         </div>
@@ -836,7 +855,7 @@
                         </span>
                         Nearby Landmarks & Connectivity
                     </h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-1 {{ count($room->landmarks) === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }} gap-2.5">
                         @foreach($room->landmarks as $landmark)
                         <div class="bg-slate-50 hover:bg-slate-100/80 text-slate-800 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-3 border border-slate-200/70 transition-colors">
                              <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-2xs text-emerald-600 shrink-0">
@@ -848,9 +867,6 @@
                     </div>
                 </div>
                 @endif
-
-                {{-- COMMUTE & TRAVEL TIME CALCULATOR --}}
-                @include('rooms.partials.show.commute-calculator')
 
                 {{-- VIDEO (if exists) --}}
                 @if($room->video || $room->video_url)
@@ -911,7 +927,39 @@
 
             {{-- RIGHT COLUMN - Compact Sidebar --}}
             <div class="lg:col-span-1">
-                <div class="sticky top-4 space-y-4">
+                <div class="sticky top-[96px] space-y-4">
+
+                    @if(!$room->isForSell() && ($room->rent ?? 0) > 0)
+                        @php
+                            $costRent = (float) $room->rent;
+                            $costDeposit = (float) ($room->deposit ?? 0);
+                            $costTotal = $costRent + $costDeposit;
+                        @endphp
+                        <div class="apna-cost-card">
+                            <div class="apna-cost-head">
+                                <span><i class="fas fa-receipt"></i> Move-in Cost Estimate</span>
+                                <span class="apna-cost-tag">Transparent</span>
+                            </div>
+                            <div class="apna-cost-rows">
+                                <div class="apna-cost-row">
+                                    <span>Monthly Rent</span>
+                                    <strong>&#8377;{{ number_format($costRent) }}</strong>
+                                </div>
+                                <div class="apna-cost-row">
+                                    <span>Security Deposit</span>
+                                    <strong>&#8377;{{ number_format($costDeposit) }}</strong>
+                                </div>
+                                <div class="apna-cost-row">
+                                    <span>Brokerage Fee</span>
+                                    <strong class="is-free">&#8377;0 <small>(Direct)</small></strong>
+                                </div>
+                                <div class="apna-cost-total">
+                                    <span>Estimated Move-in</span>
+                                    <strong>&#8377;{{ number_format($costTotal) }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- 2nd Ad Slot: Top of Sidebar --}}
                     <div>
@@ -1283,6 +1331,11 @@
                 </div>
             </div>
         </div>
+
+        {{-- FULL-WIDTH COMMUTE & TRAVEL TIME CALCULATOR (Balances both columns, zero empty void) --}}
+        <div class="apna-commute-band mt-6">
+            @include('rooms.partials.show.commute-calculator')
+        </div>
     </div>
 </div>
 
@@ -1320,37 +1373,55 @@
         @if($isUnlocked && $hasOwnerPhone)
             {{-- WhatsApp Direct --}}
             <a href="{{ $waLink }}" target="_blank" rel="noopener"
-               class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm text-lg transition active:scale-95"
+               class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm text-lg transition active:scale-95"
                aria-label="WhatsApp chat with owner">
                 <i class="fa-brands fa-whatsapp"></i>
             </a>
 
             {{-- Call Directly --}}
             <a href="tel:{{ $localPhoneDigits }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black shadow-md transition active:scale-95">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black shadow-md transition active:scale-95"
+               style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">
                 <i class="fas fa-phone-alt text-[11px]"></i>
                 <span>Call Now</span>
             </a>
+        @elseif($isUnlocked)
+            {{-- Already Unlocked (Owner / Admin / Verified Unlock) — No phone number on file --}}
+            <button type="button" onclick="openShareModal()"
+                    class="flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition active:scale-95 cursor-pointer"
+                    style="background: var(--bg-primary, #F6F3EC); border-color: var(--border-subtle, #E4DDD0); color: var(--dark-primary, #0F1D32);"
+                    title="Share property on WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+            </button>
+
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold shadow-xs"
+                  style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">
+                <i class="fas fa-circle-check text-[11px]"></i>
+                <span>{{ $isOwner ? 'Owner Unlocked' : 'Unlocked' }}</span>
+            </span>
         @else
             {{-- Share / WhatsApp Preview --}}
             <button type="button" onclick="openShareModal()"
-                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-lg transition active:scale-95 cursor-pointer"
+                    class="flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition active:scale-95 cursor-pointer"
+                    style="background: var(--bg-primary, #F6F3EC); border-color: var(--border-subtle, #E4DDD0); color: var(--dark-primary, #0F1D32);"
                     title="Share property on WhatsApp">
                 <i class="fa-brands fa-whatsapp"></i>
             </button>
 
             {{-- Mobile Report Button --}}
             <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id, 'category' => 'property_unavailable']) : route('login') }}"
-               class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:text-rose-600 hover:bg-rose-50 text-sm transition"
+               class="flex h-10 w-10 items-center justify-center rounded-xl border text-sm transition"
+               style="background: #FFFFFF; border-color: var(--border-subtle, #E4DDD0); color: var(--text-secondary, #5A626E);"
                title="Report Fake / Already Rented">
                 <i class="fas fa-flag"></i>
             </a>
 
-            {{-- Unlock Contact Button --}}
+            {{-- Unlock Contact Button (shown ONLY when locked) --}}
             <button type="button" onclick="unlockContact({{ $room->id }})"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-200 transition active:scale-95 cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black shadow-md transition active:scale-95 cursor-pointer"
+                    style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">
                 <i class="fas fa-unlock text-[11px]"></i>
-                <span>Unlock Contact</span>
+                <span>{{ filter_var(\App\Models\Setting::get('unlock_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN) ? 'Unlock Contact' : 'View Contact' }}</span>
             </button>
         @endif
     </div>

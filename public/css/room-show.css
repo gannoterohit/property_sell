@@ -885,3 +885,323 @@
         right: 10px;
     }
 }
+
+
+/* ==========================================================================
+   Room Detail High-Contrast Luxury Design (Matches Homepage 10/10 Aesthetic)
+   Strong Midnight Navy (#0F1D32) + Crisp White (#FFFFFF) + Restrained Gold (#D4AF6A)
+   ========================================================================== */
+.room-detail-page {
+    background: var(--bg-primary, #f6f3ec) !important;
+}
+
+/* Crisp white cards with strong depth & clean hairline border */
+.room-detail-page .bg-white.rounded-2xl,
+.room-detail-page .bg-white.border {
+    background: #ffffff !important;
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 4px 20px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.06) !important;
+}
+
+/* Strong Midnight Navy icon squares for Spec Tiles (NO washed-out pale gold!) */
+.room-detail-page .grid.grid-cols-2 > div > div[class*="bg-"],
+.room-detail-page .grid.grid-cols-3 > div > div[class*="bg-"] {
+    background: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.room-detail-page .grid.grid-cols-2 > div > div[class*="bg-"] i,
+.room-detail-page .grid.grid-cols-3 > div > div[class*="bg-"] i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+
+/* Bold Midnight Navy Section Header Icon Badges (Overview, Description, Amenities, Landmarks, Location) */
+.room-detail-page .rounded-xl[class*="bg-indigo-"],
+.room-detail-page .rounded-xl[class*="bg-blue-"],
+.room-detail-page .rounded-xl[class*="bg-emerald-"],
+.room-detail-page .rounded-xl[class*="bg-purple-"],
+.room-detail-page .rounded-xl[class*="bg-amber-"],
+.room-detail-page .rounded-lg[class*="bg-indigo-"],
+.room-detail-page .rounded-lg[class*="bg-blue-"],
+.room-detail-page .rounded-lg[class*="bg-emerald-"],
+.room-detail-page .rounded-lg[class*="bg-amber-"] {
+    background: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.room-detail-page .rounded-xl[class*="bg-indigo-"] i,
+.room-detail-page .rounded-xl[class*="bg-blue-"] i,
+.room-detail-page .rounded-xl[class*="bg-emerald-"] i,
+.room-detail-page .rounded-xl[class*="bg-purple-"] i,
+.room-detail-page .rounded-xl[class*="bg-amber-"] i,
+.room-detail-page .rounded-lg[class*="bg-indigo-"] i,
+.room-detail-page .rounded-lg[class*="bg-blue-"] i,
+.room-detail-page .rounded-lg[class*="bg-emerald-"] i,
+.room-detail-page .rounded-lg[class*="bg-amber-"] i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+
+/* Strong readable Typography & Navy Checkmarks / Pins */
+.room-detail-page h2 {
+    color: var(--dark-primary, #0f1d32) !important;
+    letter-spacing: -0.01em !important;
+}
+.room-detail-page .fa-check-circle,
+.room-detail-page .fa-circle-check,
+.room-detail-page .fa-map-pin {
+    color: var(--dark-primary, #0f1d32) !important;
+}
+
+/* Spec tile numbers pop boldly in Midnight Navy */
+.room-detail-page .grid.grid-cols-2 > div p:last-child,
+.room-detail-page .grid.grid-cols-3 > div p:last-child {
+    color: var(--dark-primary, #0f1d32) !important;
+    font-weight: 800 !important;
+}
+
+/* Crisp dark hover on Top Actions buttons */
+.room-detail-page button:hover,
+.room-detail-page a.border:hover {
+    border-color: var(--dark-primary, #0f1d32) !important;
+}
+
+/* Similar & Recently Viewed cards -> exact Homepage luxury hover */
+.related-room-card {
+    background: #ffffff !important;
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 3px 14px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.05) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+.related-room-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.7) !important;
+    box-shadow: 0 14px 32px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.12) !important;
+}
+.related-room-card:hover .related-room-title,
+.related-room-card:hover h3 {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.related-room-card:hover .related-room-image img {
+    transform: scale(1.03) !important;
+}
+
+/* Recently Viewed "BROWSING HISTORY" badge -> Bold Midnight Navy + Gold */
+#recently-viewed-section span[class*="bg-emerald-"] {
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+#recently-viewed-section span[class*="bg-emerald-"] i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+
+/* Leaflet map popup — crisp Navy/White/Gold */
+.room-detail-page .leaflet-popup-content-wrapper {
+    border-radius: 6px !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 12px 28px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.20) !important;
+}
+.room-detail-page .leaflet-popup-content {
+    margin: 12px 14px !important;
+    min-width: 170px !important;
+    max-width: 220px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.room-detail-page .leaflet-popup-content a {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin-top: 8px !important;
+    padding: 6px 12px !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+/* Hero Photo Overlay Badge (No Broker Fee) — Crisp Gold Jewel Accent */
+.apna-hero-pill-gold {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    background: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+    border: 1px solid var(--accent-gold, #d4af6a);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
+}
+
+/* Authoritative Move-in Cost Card (Bold Navy Header matching Contact Direct Owner) */
+.apna-cost-card {
+    background: #ffffff;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    box-shadow: 0 6px 22px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.07);
+    overflow: hidden;
+}
+.apna-cost-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--dark-primary, #0f1d32);
+    color: var(--text-on-dark, #f6f3ec);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.apna-cost-head i {
+    color: var(--accent-gold, #d4af6a);
+    margin-right: 7px;
+}
+.apna-cost-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);
+    color: var(--accent-gold, #d4af6a);
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45);
+    letter-spacing: 0.06em;
+}
+.apna-cost-rows {
+    padding: 16px 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+.apna-cost-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-secondary, #5a626e);
+}
+.apna-cost-row strong {
+    color: var(--dark-primary, #0f1d32);
+    font-weight: 700;
+}
+.apna-cost-row strong.is-free {
+    color: #215c3e;
+}
+.apna-cost-row strong.is-free small {
+    font-size: 10.5px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+.apna-cost-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 6px -18px 0;
+    padding: 14px 18px;
+    background: var(--bg-primary, #f6f3ec);
+    border-top: 1px solid var(--border-subtle, #e4ddd0);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--dark-primary, #0f1d32);
+}
+.apna-cost-total strong {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--dark-primary, #0f1d32);
+    letter-spacing: -0.025em;
+}
+
+
+/* ==========================================================================
+   Editorial Reference Upgrades: Horizontal Amenity Icon Grid & Full-Width Commute Band
+   ========================================================================== */
+.apna-amenity-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 12px;
+}
+.apna-amenity-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px;
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    text-align: center;
+    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+}
+.apna-amenity-tile:hover {
+    background: #ffffff;
+    border-color: var(--accent-gold, #d4af6a);
+    transform: translateY(-2px);
+}
+.apna-amenity-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dark-primary, #0f1d32);
+    color: var(--accent-gold, #d4af6a);
+    font-size: 15px;
+    box-shadow: 0 4px 10px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.14);
+}
+.apna-amenity-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--dark-primary, #0f1d32);
+}
+.apna-commute-band {
+    width: 100%;
+    clear: both;
+}
+.apna-commute-band > div,
+.apna-commute-band > section {
+    width: 100% !important;
+    border-top: 3px solid var(--dark-primary, #0f1d32) !important;
+}
+@media (max-width: 639px) {
+    .apna-amenity-icon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+
+/* Mobile Top Action Bar Fix — Zero Vertical Letter-Wrapping or Overflow */
+.apna-top-actions button,
+.apna-top-actions a {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+@media (max-width: 639px) {
+    .apna-top-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+    }
+    .apna-top-actions button,
+    .apna-top-actions a {
+        padding: 7px 11px !important;
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+    }
+    .apna-top-actions a[title="Share on Facebook"],
+    .apna-top-actions a[aria-label="Report listing"] {
+        padding: 7px 10px !important;
+    }
+    .room-detail-page nav ol,
+    .room-detail-page nav li,
+    .room-detail-page nav a {
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+}

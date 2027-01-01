@@ -782,13 +782,28 @@ class RoomController extends Controller {
             ->take(4)
             ->get();
 
-        // 2. Fallback: If fewer than 4, find other properties in the same city with same purpose
+        // Keep Residential listings matched with Residential (never mix Offices/Shops into Home results)
+        $isCommercialOrPlot = $room->isCommercial() || $room->isPlot();
+        $commercialSlugs = ['office', 'shop', 'showroom', 'warehouse', 'commercial', 'plot', 'land'];
+        $sameSegmentFilter = function ($q) use ($isCommercialOrPlot, $commercialSlugs) {
+            if ($isCommercialOrPlot) {
+                $q->whereHas('propertyType', fn ($tq) => $tq->whereIn('slug', $commercialSlugs));
+            } else {
+                $q->where(function ($sub) use ($commercialSlugs) {
+                    $sub->whereDoesntHave('propertyType')
+                        ->orWhereHas('propertyType', fn ($tq) => $tq->whereNotIn('slug', $commercialSlugs));
+                });
+            }
+        };
+
+        // 2. Fallback: If fewer than 4, find other properties in the same city, purpose & segment
         if ($relatedRooms->count() < 4) {
             $excludeIds = $relatedRooms->pluck('id')->push($room->id);
             $cityBackfill = Room::publicVisible()
                 ->whereNotIn('id', $excludeIds)
                 ->where('city', $room->city)
                 ->where('purpose', $purpose)
+                ->tap($sameSegmentFilter)
                 ->with(['owner', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->latest()
@@ -797,12 +812,13 @@ class RoomController extends Controller {
             $relatedRooms = $relatedRooms->concat($cityBackfill);
         }
 
-        // 3. Global fallback: If still fewer than 4, find top active properties with same purpose
+        // 3. Global fallback: If still fewer than 4, find top active properties with same purpose & segment
         if ($relatedRooms->count() < 4) {
             $excludeIds = $relatedRooms->pluck('id')->push($room->id);
             $globalBackfill = Room::publicVisible()
                 ->whereNotIn('id', $excludeIds)
                 ->where('purpose', $purpose)
+                ->tap($sameSegmentFilter)
                 ->with(['owner', 'propertyType', 'propertyCategory', 'roomTypeOption', 'furnishingOption', 'tenantOption'])
                 ->orderByDesc('is_featured')
                 ->latest()
