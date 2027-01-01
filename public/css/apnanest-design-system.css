@@ -3089,3 +3089,29 @@ a.apna-contact-info-item:hover .apna-contact-icon {
 .apna-footer a:not(.apna-footer-contact-btn):hover {
     opacity: 1;
 }
+
+
+/* Navbar "+ Post Property" CTA (Dynamic Owner Module Toggle) */
+#main-desktop-nav .apna-nav-post-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    background: transparent !important;
+    border: 1.5px solid var(--accent-gold, #d4af6a) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    transition: background-color 0.18s ease, color 0.18s ease !important;
+}
+#main-desktop-nav .apna-nav-post-btn i {
+    font-size: 10px !important;
+}
+#main-desktop-nav .apna-nav-post-btn:hover {
+    background: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}

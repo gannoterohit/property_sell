@@ -55,6 +55,22 @@ class OtpController extends Controller
         // Lookup user
         $existingUser = $this->otpAuthService->findUser($email, $phone);
 
+        // If user is trying to register but account already exists, show clear message first
+        if ($context === 'register' && $existingUser) {
+            $existingRoleLabel = match ($existingUser->role) {
+                'owner' => 'Property Owner',
+                'broker' => 'Broker / Agent',
+                'colony_owner' => 'Colony Owner',
+                'admin' => 'Administrator',
+                default => 'Customer',
+            };
+            return response()->json([
+                'success' => false,
+                'already_registered' => true,
+                'message' => "This email or mobile number is already registered as a {$existingRoleLabel} account. Please login or use a different email/number."
+            ], 422);
+        }
+
         if ($existingUser?->role === 'owner' && !Setting::isOwnerModuleEnabled()) {
             return response()->json(['success' => false, 'message' => 'Owner access is currently unavailable.'], 503);
         }
@@ -66,15 +82,6 @@ class OtpController extends Controller
         }
         if ($existingUser?->role === 'user' && !Setting::isUserPanelEnabled()) {
             return response()->json(['success' => false, 'message' => 'User panel is currently unavailable.'], 503);
-        }
-
-        // If user is trying to register but account already exists
-        if ($context === 'register' && $existingUser) {
-            return response()->json([
-                'success' => false,
-                'already_registered' => true,
-                'message' => 'This account is already registered. Please login instead.'
-            ], 422);
         }
         if ($existingUser && $existingUser->is_blocked) {
             return response()->json(['success' => false, 'message' => 'Your account has been blocked.'], 403);

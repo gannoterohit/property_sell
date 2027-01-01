@@ -103,6 +103,16 @@ class ApiAuthController extends BaseApiController
             if ($role === 'user' && !Setting::isUserPanelEnabled()) {
                 return $this->sendError('User panel registration is currently unavailable.', [], 503);
             }
+            if ($existingUser && $existingUser->role !== $role) {
+                $existingRoleLabel = match ($existingUser->role) {
+                    'owner' => 'Property Owner',
+                    'broker' => 'Broker / Agent',
+                    'colony_owner' => 'Colony Owner',
+                    'admin' => 'Administrator',
+                    default => 'Customer',
+                };
+                return $this->sendError("This email or mobile number is already registered as a {$existingRoleLabel} account. Please log in or use a different email/number.", [], 422);
+            }
         }
 
         if ($existingUser && $existingUser->is_blocked) {

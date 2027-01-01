@@ -125,6 +125,23 @@
                 
                 <!-- Right Side Actions -->
                 <div class="desktop-navbar-actions">
+                    {{-- + Post Property CTA (shown dynamically when Owner Module is ON) --}}
+                    @if(\App\Models\Setting::isOwnerModuleEnabled())
+                        @php
+                            $postPropertyUrl = Auth::check()
+                                ? (Auth::user()->role === 'admin'
+                                    ? route('admin.rooms.create')
+                                    : (Auth::user()->role === 'owner'
+                                        ? route('owner.rooms.create')
+                                        : route('register', ['role' => 'owner'])))
+                                : route('register', ['role' => 'owner']);
+                        @endphp
+                        <a href="{{ $postPropertyUrl }}" class="apna-nav-post-btn" title="List your property">
+                            <i class="fas fa-plus"></i>
+                            <span>Post Property</span>
+                        </a>
+                    @endif
+
                     <!-- Wishlist Icon (Heart) -->
                     @if(\App\Models\Setting::isUserPanelEnabled()
                         && (!Auth::check() || Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
