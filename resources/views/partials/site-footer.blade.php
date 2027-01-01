@@ -70,7 +70,8 @@
             <div class="apna-footer-brand-col">
                 <a href="{{ route('home') }}" class="apna-footer-brand">
                     @if($footerLogo)
-                        <img src="{{ \App\Models\Setting::mediaUrl($footerLogo) }}" alt="{{ $websiteName }}" width="160" height="40" loading="lazy" decoding="async" style="height: 38px; width: auto;">
+                        <img src="{{ \App\Models\Setting::mediaUrl($footerLogo) }}" alt="{{ $websiteName }}" width="54" height="54" loading="lazy" decoding="async" style="height: 54px; width: auto;">
+                        <span class="apna-footer-brand-name" style="font-family:'Playfair Display',Georgia,serif; font-size:21px; font-weight:700; color:var(--text-on-dark, #F6F3EC); letter-spacing:0.01em;">{{ $websiteName }}</span>
                     @else
                         <span class="apna-footer-brand-icon"><i class="fas fa-home"></i></span>
                         <span class="apna-footer-brand-name">{{ $websiteName }}</span>

@@ -4,35 +4,35 @@
 @endphp
 
 @if($cookieConfig['enabled'])
-<!-- Bottom-Left Floating Cookie Consent Card (Square, Dynamic Theme) -->
+<!-- Bottom-Left Floating Cookie Consent Card (Compact, Dynamic Theme) -->
 <div id="apnaCookieBanner" role="dialog" aria-modal="false" aria-label="{{ $cookieConfig['heading'] }}"
-     style="display:none; position:fixed; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); left:20px; z-index:9999; width:calc(100% - 40px); max-width:370px; background:var(--dark-primary, #14181F); color:var(--text-on-dark, #FAF9F6); border:1px solid rgba(var(--accent-gold-rgb, 200, 164, 93), 0.35); border-top:3px solid var(--accent-gold, #C8A45D); padding:18px; box-shadow:0 16px 40px rgba(0,0,0,0.32);">
+     style="display:none; position:fixed; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); left:16px; z-index:9999; width:calc(100% - 32px); max-width:340px; background:var(--dark-primary, #0F1D32); color:var(--text-on-dark, #F6F3EC); border:1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35); border-top:2px solid var(--accent-gold, #D4AF6A); padding:14px 16px; box-shadow:0 12px 32px rgba(0,0,0,0.28);">
     <button type="button" onclick="apnaCookieDismiss()" aria-label="Close cookie notice without accepting"
             title="Close without consenting"
-            style="position:absolute; top:10px; right:10px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; background:transparent; border:1px solid rgba(250,249,246,0.25); color:var(--text-on-dark, #FAF9F6); font-size:16px; line-height:1; cursor:pointer;">&times;</button>
+            style="position:absolute; top:8px; right:8px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; background:transparent; border:1px solid rgba(246,243,236,0.22); color:var(--text-on-dark, #F6F3EC); font-size:15px; line-height:1; cursor:pointer;">&times;</button>
 
-    <div style="padding-right:28px; margin-bottom:14px;">
-        <strong style="display:block; font-size:13.5px; color:var(--text-on-dark, #FAF9F6); margin-bottom:6px;">
+    <div style="padding-right:24px; margin-bottom:10px;">
+        <strong style="display:block; font-size:12.5px; color:var(--text-on-dark, #F6F3EC); margin-bottom:4px;">
             {{ $cookieConfig['heading'] }}
         </strong>
-        <p style="margin:0; font-size:12px; line-height:1.55; color:rgba(250,249,246,0.82);">
+        <p style="margin:0; font-size:11.5px; line-height:1.45; color:rgba(246,243,236,0.8);">
             {{ $cookieConfig['description'] }}
-            <a href="{{ $cookieConfig['policy_url'] }}" style="color:var(--accent-gold, #C8A45D); text-decoration:underline; margin-left:4px;">Cookie Policy</a>
+            <a href="{{ $cookieConfig['policy_url'] }}" style="color:var(--accent-gold, #D4AF6A); text-decoration:underline; margin-left:4px;">Cookie Policy</a>
         </p>
     </div>
 
-    <div style="display:flex; flex-direction:column; gap:8px;">
+    <div style="display:flex; flex-direction:column; gap:6px;">
         <button type="button" onclick="apnaCookieAcceptAll()"
-                style="width:100%; padding:9px 14px; font-size:12px; font-weight:700; background:var(--accent-gold, #C8A45D); color:var(--dark-primary, #14181F); border:1px solid var(--accent-gold, #C8A45D); cursor:pointer;">
+                style="width:100%; padding:8px 12px; font-size:11.5px; font-weight:700; background:var(--accent-gold, #D4AF6A); color:var(--dark-primary, #0F1D32); border:1px solid var(--accent-gold, #D4AF6A); cursor:pointer;">
             {{ $cookieConfig['accept_text'] }}
         </button>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             <button type="button" onclick="apnaCookieRejectOptional()"
-                    style="padding:8px 10px; font-size:11.5px; font-weight:700; background:var(--dark-secondary, #1E242D); color:var(--text-on-dark, #FAF9F6); border:1px solid rgba(250,249,246,0.2); cursor:pointer;">
+                    style="padding:7px 8px; font-size:11px; font-weight:700; background:var(--dark-secondary, #222F42); color:var(--text-on-dark, #F6F3EC); border:1px solid rgba(246,243,236,0.2); cursor:pointer;">
                 {{ $cookieConfig['reject_text'] }}
             </button>
             <button type="button" onclick="apnaCookieOpenModal()"
-                    style="padding:8px 10px; font-size:11.5px; font-weight:700; background:transparent; color:var(--text-on-dark, #FAF9F6); border:1px solid rgba(250,249,246,0.3); cursor:pointer;">
+                    style="padding:7px 8px; font-size:11px; font-weight:700; background:transparent; color:var(--text-on-dark, #F6F3EC); border:1px solid rgba(246,243,236,0.28); cursor:pointer;">
                 {{ $cookieConfig['customize_text'] }}
             </button>
         </div>

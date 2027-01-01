@@ -406,11 +406,78 @@ footer a.apna-footer-contact-btn:hover i {
 .apna-dark-icon { background: rgba(var(--accent-gold-rgb), 0.16) !important; color: var(--accent-gold) !important; }
 
 /* 2-Column FAQ & Centered Luxury CTA */
-.apna-faq-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
-.apna-faq-item { border: 1px solid var(--border-subtle) !important; background: var(--surface-secondary) !important; }
-.apna-faq-item[open] { border-color: var(--accent-gold) !important; border-left: 3px solid var(--accent-gold) !important; }
-.apna-faq-item summary { color: var(--text-primary) !important; }
-.apna-faq-item summary i { color: var(--accent-gold) !important; }
+.apna-faq-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+    align-items: start;
+}
+.apna-faq-item {
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    background: var(--surface-secondary, #ffffff) !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    overflow: hidden;
+}
+.apna-faq-item:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+}
+.apna-faq-item[open] {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.75) !important;
+    border-left: 3px solid var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 8px 24px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.06);
+}
+.apna-faq-item summary {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 18px 22px !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    color: var(--text-primary, #0f1d32) !important;
+    cursor: pointer !important;
+    list-style: none !important;
+}
+.apna-faq-item summary::-webkit-details-marker {
+    display: none !important;
+}
+.apna-faq-item summary i {
+    flex-shrink: 0 !important;
+    width: 28px !important;
+    height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    font-size: 11px !important;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease !important;
+}
+.apna-faq-item[open] summary i {
+    transform: rotate(45deg) !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.apna-faq-answer {
+    padding: 14px 22px 20px !important;
+    margin: 0 !important;
+    border-top: 1px solid var(--border-subtle, #e4ddd0) !important;
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+    color: var(--text-secondary, #5a626e) !important;
+    background: rgba(var(--bg-primary-rgb, 246, 243, 236), 0.35);
+}
+.apna-faq-answer p {
+    margin: 0 !important;
+    color: var(--text-secondary, #5a626e) !important;
+    line-height: 1.65 !important;
+}
+.apna-faq-answer p + p {
+    margin-top: 8px !important;
+}
 .apna-faq-item p { color: var(--text-secondary) !important; }
 .apna-cta-box { background: var(--dark-primary) !important; background-image: none !important; border-top: 2px solid var(--accent-gold) !important; color: var(--text-on-dark) !important; }
 .apna-cta-centered { flex-direction: column !important; align-items: center !important; text-align: center !important; padding: 46px 32px !important; }
@@ -2872,4 +2939,153 @@ a.apna-contact-info-item:hover .apna-contact-icon {
 .apna-cat-price {
     color: var(--accent-gold, #D4AF6A);
     font-weight: 700;
+}
+
+
+/* ==========================================================================
+   Homepage Luxury Refinement (70% Preserve / 30% Surgical Polish)
+   100% Dynamic Theme Variables — Zero Hardcoded Palette Changes
+   ========================================================================== */
+
+/* 1. Count-aware Commercial Grid (eliminates awkward empty 3rd slot) */
+@media (min-width: 1024px) {
+    .apna-comm-grid.apna-comm-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .apna-comm-grid.apna-comm-grid-2 .apna-prop-media {
+        aspect-ratio: 16 / 9 !important;
+    }
+    .apna-comm-grid.apna-comm-grid-1 {
+        grid-template-columns: 1fr !important;
+    }
+    .apna-comm-grid.apna-comm-grid-1 .apna-prop-card {
+        display: grid !important;
+        grid-template-columns: 1.15fr 1fr !important;
+        align-items: stretch !important;
+    }
+    .apna-comm-grid.apna-comm-grid-1 .apna-prop-media {
+        aspect-ratio: auto !important;
+        min-height: 290px !important;
+    }
+}
+
+/* 2. Refined Property Card Hierarchy (Real-Estate Listing Feel) */
+.apna-prop-card {
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+.apna-prop-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.10) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.55) !important;
+}
+.apna-prop-card .apna-prop-media img {
+    transition: transform 0.38s ease !important;
+}
+.apna-prop-card:hover .apna-prop-media img {
+    transform: scale(1.03);
+}
+.apna-prop-card .apna-prop-price {
+    font-size: 21px !important;
+    letter-spacing: -0.025em !important;
+}
+.apna-prop-card .apna-prop-title {
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+}
+.apna-prop-inline-specs {
+    font-size: 13px !important;
+    color: var(--text-secondary, #5a626e) !important;
+}
+.apna-prop-loc {
+    font-size: 13px !important;
+}
+
+/* 3. Category Tiles — Consistent Ratio & Readable Scrim */
+.apna-cat-tile {
+    aspect-ratio: 4 / 3 !important;
+    position: relative;
+    overflow: hidden;
+}
+.apna-cat-tile::after {
+    background: linear-gradient(180deg, rgba(var(--dark-primary-rgb, 15, 29, 50), 0.05) 35%, rgba(var(--dark-primary-rgb, 15, 29, 50), 0.88) 100%) !important;
+}
+
+/* 4. Budget, Locality & FAQ Subtle Luxury Polish */
+.apna-budget-card {
+    background: #ffffff;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+.apna-budget-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 10px 24px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.08) !important;
+}
+.apna-faq-item[open] {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    box-shadow: 0 6px 18px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.05);
+}
+
+/* 5. Footer Brand Alignment */
+.apna-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+
+/* ==========================================================================
+   Final 10/10 Micro-Polish (Subtle Contrast, Hover Harmony & Editorial Consistency)
+   ========================================================================== */
+.market-home .market-hero-search,
+.apna-compact-search {
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28) !important;
+}
+.apna-cat-tile {
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+.apna-cat-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-gold, #d4af6a);
+    box-shadow: 0 12px 26px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.14);
+}
+.apna-step-num {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.16) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.apna-dark-item {
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.apna-dark-item:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.55) !important;
+    transform: translateY(-2px);
+}
+.apna-dark-head p,
+.apna-dark-item p {
+    opacity: 0.86 !important;
+}
+.apna-blog-card {
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    background: #ffffff;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+.apna-blog-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65);
+    box-shadow: 0 14px 30px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.10);
+}
+.apna-blog-card img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+.apna-footer a:not(.apna-footer-contact-btn) {
+    opacity: 0.86;
+    transition: color 0.16s ease, opacity 0.16s ease;
+}
+.apna-footer a:not(.apna-footer-contact-btn):hover {
+    opacity: 1;
 }

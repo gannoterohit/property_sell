@@ -328,37 +328,49 @@
 .rooms-card-col:nth-child(6) .room-listing-card { animation-delay: 0.22s; }
 .rooms-card-col:nth-child(n+7) .room-listing-card { animation-delay: 0.26s; }
 
-/* Premium Pagination Styling */
-.pagination { display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; }
+/* Premium Dynamic-Theme Pagination Styling */
+.pagination { display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; }
 .pagination > * { display: flex !important; }
 .pagination span, .pagination a {
     min-width: 36px; height: 36px;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    border-radius: 10px !important; font-size: 13px !important; font-weight: 700 !important;
-    border: 1px solid #e2e8f0 !important; background: #fff !important;
-    color: #475569 !important; transition: all 0.2s ease !important;
-    text-decoration: none !important; padding: 0 8px !important;
+    border-radius: 0 !important; font-size: 13px !important; font-weight: 700 !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important; background: #ffffff !important;
+    color: var(--dark-primary, #0f1d32) !important; transition: all 0.18s ease !important;
+    text-decoration: none !important; padding: 0 10px !important;
 }
-.pagination a:hover { background: rgba(var(--primary-rgb, 16, 185, 129), 0.08) !important; border-color: var(--primary, #10b981) !important; color: var(--primary, #059669) !important; }
+.pagination a:hover {
+    background: var(--bg-primary, #f6f3ec) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
 .pagination .active span,
 .pagination span[aria-current="page"] {
-    background: var(--primary, #059669) !important; border-color: var(--primary, #059669) !important;
-    color: #ffffff !important; box-shadow: 0 4px 10px rgba(var(--primary-rgb, 5, 150, 105),0.3) !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 4px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18) !important;
 }
 .pagination [aria-disabled="true"] span,
 .pagination span.disabled { opacity: 0.4 !important; cursor: not-allowed !important; }
 
-/* Active filter pill gradient */
-.filter-pill-item.active {
-    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
-    border-color: transparent !important;
-    box-shadow: 0 4px 14px rgba(var(--primary-rgb, 5, 150, 105), 0.35) !important;
-    color: #ffffff !important;
+/* Active & Hover Filter Pills */
+.filter-pill-item {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    background: #ffffff !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
 }
 .filter-pill-item:hover {
-    border-color: var(--primary, #10b981) !important;
-    color: var(--primary, #059669) !important;
-    background: rgba(var(--primary-rgb, 16, 185, 129), 0.08) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.12) !important;
+}
+.filter-pill-item.active {
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    box-shadow: 0 4px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18) !important;
+    color: var(--text-on-dark, #f6f3ec) !important;
 }
 
 /* Hide scrollbar utility */
@@ -366,25 +378,48 @@
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 
 /* ==========================================================================
-   PREMIUM ROOMS LISTING POLISH — Brand Consistency + Micro-Interactions
+   PREMIUM ROOMS LISTING POLISH — 100% Dynamic Theme Consistency
    ========================================================================== */
 
-/* ── Page Background: Subtle warm grid pattern ───────────────────────────── */
+/* ── Page Background: Seamless Warm Ivory ───────────────────────────────── */
 .rooms-main {
-    background:
-        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(var(--primary-rgb, 16, 185, 129), 0.04) 0%, transparent 60%),
-        #f8fafc !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    background-image: none !important;
 }
 
-/* ── Card: Emerald glow for rent, Purple glow for sell ───────────────────── */
+/* ── Card: Luxury Subtle Lift + Gold Border & Title Hover (matches Homepage) ─ */
+.room-listing-card {
+    background: var(--surface-secondary, #ffffff) !important;
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
 .room-listing-card:hover {
-    transform: translateY(-5px) !important;
-    box-shadow: 0 22px 40px -10px rgba(15, 23, 42, 0.12),
-                0 4px 10px -4px rgba(15, 23, 42, 0.05) !important;
-    border-color: #cbd5e1 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 32px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.10) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
 }
-
-/* Rent card emerald hover */
+.room-listing-card .room-image img {
+    transition: transform 0.38s ease !important;
+}
+.room-listing-card:hover .room-image img {
+    transform: scale(1.03) !important;
+}
+.room-listing-card h2,
+.room-listing-card h3,
+.room-listing-card h2 a,
+.room-listing-card h3 a {
+    background: transparent !important;
+    transition: color 0.18s ease !important;
+}
+.room-listing-card:hover h2,
+.room-listing-card:hover h3,
+.room-listing-card:hover h2 a,
+.room-listing-card:hover h3 a,
+.room-listing-card h2 a:hover,
+.room-listing-card h3 a:hover {
+    background: transparent !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
 .rooms-card-col:has(.room-listing-card:hover) {
     z-index: 5;
 }
@@ -396,22 +431,21 @@
     }
 }
 
-/* ── Specs grid inside card: emerald accent ──────────────────────────────── */
+/* ── Specs grid inside card: Warm Ivory tint ────────────────────────────── */
 .room-listing-card .grid.grid-cols-3 {
-    background: linear-gradient(135deg, #f8fafc, #f1f5f9) !important;
-    border: 1px solid #e8edf4 !important;
-    border-radius: 10px !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
 }
 
-/* ── Card "Details" / "Deal" CTA button: emerald hover ───────────────────── */
-.room-listing-card a[href*="rooms"]:last-of-type:hover,
-.room-card-body a.inline-flex:not([class*="edit"]):hover {
-    background: var(--primary, #059669) !important;
-    color: #ffffff !important;
-    border-color: var(--primary, #059669) !important;
+/* ── Card "Details →" CTA button hover ONLY (never match title links!) ───── */
+.room-card-body a.inline-flex:not([class*="edit"]):hover,
+.room-listing-card a.room-details-btn:hover {
+    background: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
 }
 
-/* ── Results header: cleaner, bigger count ───────────────────────────────── */
+/* ── Results header: clean transparent strip ────────────────────────────── */
 .rooms-results-head {
     padding: 0.5rem 0 1.25rem !important;
     border: 0 !important;
@@ -419,38 +453,29 @@
     box-shadow: none !important;
 }
 
-/* ── Pagination: Emerald brand ───────────────────────────────────────────── */
-.pagination span[aria-current="page"],
-.pagination .active span {
-    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
-    border-color: var(--primary, #059669) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(var(--primary-rgb, 5, 150, 105), 0.35) !important;
-}
-.pagination a:hover {
-    background: rgba(var(--primary-rgb, 16, 185, 129), 0.08) !important;
-    border-color: var(--primary, #10b981) !important;
-    color: var(--primary, #059669) !important;
-}
-
-/* ── Breadcrumb hover: emerald ───────────────────────────────────────────── */
+/* ── Breadcrumb & Theme Links ───────────────────────────────────────────── */
 .rooms-breadcrumb-link:hover,
 .rooms-theme-link {
-    color: var(--primary, #059669) !important;
+    color: var(--accent-gold, #d4af6a) !important;
 }
 
-/* ── Empty state: polish ─────────────────────────────────────────────────── */
+/* ── Empty State & Primary Buttons ──────────────────────────────────────── */
 .room-theme-primary-soft {
-    background: rgba(var(--primary-rgb, 16, 185, 129), 0.1) !important;
-    color: var(--primary, #059669) !important;
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.14) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35) !important;
 }
 .room-theme-primary-button {
-    background: linear-gradient(135deg, var(--primary, #059669), var(--primary, #10b981)) !important;
-    color: #fff !important;
-    box-shadow: 0 4px 14px rgba(var(--primary-rgb, 5, 150, 105), 0.3) !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    color: var(--text-on-dark, #f6f3ec) !important;
+    border: 1px solid var(--dark-primary, #0f1d32) !important;
+    box-shadow: 0 4px 14px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18) !important;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
 }
 .room-theme-primary-button:hover {
-    background: linear-gradient(135deg, var(--primary-dark, #047857), var(--primary, #059669)) !important;
+    background: var(--accent-gold, #d4af6a) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
     transform: translateY(-1px) !important;
 }
 

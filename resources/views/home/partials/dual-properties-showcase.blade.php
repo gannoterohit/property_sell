@@ -107,7 +107,11 @@
                             All commercial <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
-                    <div class="apna-prop-grid">
+                    @php
+                        $commCount = $commercialRentRooms->count();
+                        $commGridClass = $commCount === 1 ? 'apna-comm-grid-1' : ($commCount === 2 ? 'apna-comm-grid-2' : 'apna-comm-grid-3');
+                    @endphp
+                    <div class="apna-prop-grid apna-comm-grid {{ $commGridClass }}">
                         @foreach($commercialRentRooms as $room)
                             @php
                                 $roomImg = $room->photo_url ?: asset('assets/images/default-room.svg');
