@@ -8,18 +8,6 @@
    ========================================================================== */
 
 :root {
-    --bg-primary: #FAF9F6;
-    --surface-secondary: #FFFFFF;
-    --dark-primary: #14181F;
-    --dark-secondary: #1E242D;
-    --accent-gold: #C8A45D;
-    --accent-gold-hover: #B5914B;
-    --text-primary: #14181F;
-    --text-secondary: #5A626E;
-    --text-on-dark: #FAF9F6;
-    --border-subtle: #E6E2D8;
-    --status-verified-text: #2F6F4E;
-    --status-verified-bg: #EBF5EF;
     --apna-font: 'Poppins', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
