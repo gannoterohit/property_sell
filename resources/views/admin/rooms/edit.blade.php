@@ -352,21 +352,12 @@
             </div>
 
             <div class="space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Furnishing Status *</label>
                         <select name="furnishing_type" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             @foreach(App\Models\RoomOption::optionsFor('furnishing_type', $room->furnishing_option_id) as $option)
                                 <option value="{{ $option->id }}" @selected(old('furnishing_type', $room->furnishing_option_id) == $option->id)>{{ $option->label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Room Config / Unit Type</label>
-                        <select name="room_type" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
-                            <option value="">Select Unit Type</option>
-                            @foreach(App\Models\RoomOption::optionsFor('room_type', $room->room_type_option_id) as $option)
-                                <option value="{{ $option->id }}" @selected(old('room_type', $room->room_type_option_id) == $option->id)>{{ $option->label }}</option>
                             @endforeach
                         </select>
                     </div>

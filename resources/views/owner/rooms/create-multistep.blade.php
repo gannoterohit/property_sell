@@ -191,26 +191,6 @@
                     </div>
                 </div>
 
-                {{-- Room / Space Subtype (Standard / 1BHK / etc - Hidden for Plot & Commercial) --}}
-                <div id="roomTypeContainer">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide" id="roomTypeLabel">Room Configuration / Unit Type *</label>
-                    <select name="room_type" id="roomTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        @if(isset($roomTypeOptions) && $roomTypeOptions->isNotEmpty())
-                            @foreach($roomTypeOptions as $opt)
-                                <option value="{{ $opt->id }}" {{ $opt->key === '2bhk' ? 'selected' : '' }}>{{ $opt->label }}</option>
-                            @endforeach
-                        @else
-                            <option value="1BHK">1 BHK</option>
-                            <option value="2BHK" selected>2 BHK</option>
-                            <option value="3BHK">3 BHK</option>
-                            <option value="4BHK+">4 BHK+</option>
-                            <option value="1RK">1 RK</option>
-                            <option value="Studio">Studio Apartment</option>
-                            <option value="PG">PG Unit</option>
-                        @endif
-                    </select>
-                </div>
-
                 {{-- Description --}}
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Description *</label>
@@ -921,16 +901,6 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         // Specification Groups in Step 3 (Exact 9-type dynamic schema)
         if (typeof window.syncDynamicPropertyTypeSpecs === 'function') {
             window.syncDynamicPropertyTypeSpecs('owner_specs_wrapper', slug);
-        }
-
-        // Room Configuration (BHK): Hide for Plot and Commercial!
-        const hideRoomType = isPlot || isCommercial;
-        if ($('roomTypeContainer')) {
-            $('roomTypeContainer').classList.toggle('hidden', hideRoomType);
-        }
-        const roomTypeLabel = $('roomTypeLabel');
-        if (roomTypeLabel) {
-            roomTypeLabel.textContent = isSell ? 'BHK / Unit Configuration' : 'Room Configuration / Unit Type *';
         }
 
         // Furnishing in Step 4: Hide for Plot!

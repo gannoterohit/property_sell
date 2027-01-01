@@ -270,12 +270,18 @@
                             <td class="px-4" id="room-actions-td-{{ $room->id }}">
                                 <div class="flex justify-end items-center gap-1.5 flex-wrap">
                                     @if($room->listing_status === 'pending')
-                                        <button type="button" onclick="quickApproveRoom({{ $room->id }}, @json($room->title))"
+                                        <button type="button"
+                                                data-room-id="{{ $room->id }}"
+                                                data-room-title="{{ $room->title }}"
+                                                onclick="quickApproveRoom(this.dataset.roomId, this.dataset.roomTitle)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition cursor-pointer"
                                                 title="1-Click Quick Approve">
                                             <i class="fas fa-check text-[9px]"></i> Approve
                                         </button>
-                                        <button type="button" onclick="openQuickRejectModal({{ $room->id }}, @json($room->title))"
+                                        <button type="button"
+                                                data-room-id="{{ $room->id }}"
+                                                data-room-title="{{ $room->title }}"
+                                                onclick="openQuickRejectModal(this.dataset.roomId, this.dataset.roomTitle)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition cursor-pointer"
                                                 title="Reject with Reasons">
                                             <i class="fas fa-times text-[9px]"></i> Reject
