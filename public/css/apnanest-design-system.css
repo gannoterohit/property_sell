@@ -8,6 +8,18 @@
    ========================================================================== */
 
 :root {
+    --bg-primary: #FAF9F6;
+    --surface-secondary: #FFFFFF;
+    --dark-primary: #14181F;
+    --dark-secondary: #1E242D;
+    --accent-gold: #C8A45D;
+    --accent-gold-hover: #B5914B;
+    --text-primary: #14181F;
+    --text-secondary: #5A626E;
+    --text-on-dark: #FAF9F6;
+    --border-subtle: #E6E2D8;
+    --status-verified-text: #2F6F4E;
+    --status-verified-bg: #EBF5EF;
     --apna-font: 'Poppins', 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -530,7 +542,43 @@ button[class*="bg-white"], a[class*="bg-white"] {
     width: 100% !important;
     padding-top: 20px !important;
 }
-/* Room Detail container width is managed authoritatively in public/css/room-show.css */
+.room-detail-page > .container,
+.related-room-container,
+#recently-viewed-section > .container {
+    width: 100% !important;
+    max-width: 1600px !important;
+    margin-inline: auto !important;
+    padding-inline: 24px !important;
+    box-sizing: border-box !important;
+}
+@media (min-width: 1600px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 32px !important;
+    }
+}
+@media (min-width: 1241px) and (max-width: 1599px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 48px !important;
+    }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 14px !important;
+    }
+}
+@media (max-width: 1023px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container {
+        padding-inline: 16px !important;
+    }
+}
 .room-detail-grid {
     display: grid !important;
     width: 100% !important;

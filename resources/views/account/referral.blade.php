@@ -2,9 +2,7 @@
 @section('title','Refer & Earn | ' . \App\Models\Setting::get('website_name', 'ApnaNest'))
 @if(Auth::user()->role === 'owner')
     @push('styles')
-    @if(!in_array(Auth::user()->role, ['owner', 'broker', 'user'], true))
-<link rel="stylesheet" href="{{ asset('css/owner-theme.css') }}">
-@endif
+    <link rel="stylesheet" href="{{ asset('css/owner-theme.css') }}">
     @endpush
 @endif
 @php $contentSection = Auth::user()->role === 'owner' ? 'owner-content' : (Auth::user()->role === 'broker' ? 'broker-content' : (Auth::user()->role === 'user' ? 'customer-content' : 'content')); @endphp

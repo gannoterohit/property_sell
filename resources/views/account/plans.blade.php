@@ -2,9 +2,7 @@
 @section('title', (Auth::user()->role === 'owner' ? 'Room Listing Plans' : (Auth::user()->role === 'broker' ? 'Broker Listing Plans' : 'Contact Unlock Plans')) . ' - ' . \App\Models\Setting::get('website_name', 'RoomRental'))
 @if(Auth::user()->role === 'owner')
     @push('styles')
-    @if(!in_array(Auth::user()->role, ['owner', 'broker', 'user'], true))
-<link rel="stylesheet" href="{{ asset('css/owner-theme.css') }}">
-@endif
+    <link rel="stylesheet" href="{{ asset('css/owner-theme.css') }}">
     @endpush
 @endif
 @push('styles')

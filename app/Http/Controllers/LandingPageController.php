@@ -29,7 +29,7 @@ class LandingPageController extends Controller
             if (\App\Models\CmsPage::where('slug', $citySlug)->where('status', 'published')->exists()) {
                 return redirect()->route('pages.show', $citySlug, 301);
             }
-            abort(404);
+            return $this->index($request);
         }
 
         session(['user_city' => $city->name]);
