@@ -224,6 +224,10 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Country</label>
                         <input type="text" name="country" value="{{ old('country', 'India') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
                     </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Pincode</label>
+                        <input type="text" name="pincode" value="{{ old('pincode') }}" maxlength="12" pattern="[0-9]{6}" placeholder="6-digit pincode" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
+                    </div>
                 </div>
 
                 <div>
@@ -347,6 +351,15 @@
                         <select name="furnishing_type" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             @foreach(App\Models\RoomOption::optionsFor('furnishing_type') as $option)
                                 <option value="{{ $option->id }}" @selected(old('furnishing_type') == $option->id)>{{ $option->label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Room Config / Unit Type</label>
+                        <select name="room_type" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+                            <option value="">Select Unit Type</option>
+                            @foreach(App\Models\RoomOption::optionsFor('room_type') as $option)
+                                <option value="{{ $option->id }}" @selected(old('room_type') == $option->id)>{{ $option->label }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -559,6 +572,144 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Available From</label>
                             <input type="date" name="available_from" value="{{ old('available_from') }}" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
+                        </div>
+                    </div>
+
+                    {{-- Additional Rental Terms & Tenant Guidelines --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Maintenance (₹/mo)</label>
+                            <input type="number" min="0" name="maintenance_charges" value="{{ old('maintenance_charges') }}" placeholder="e.g. 1500" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Maintenance Type</label>
+                            <select name="maintenance_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="extra" @selected(old('maintenance_type', 'extra') === 'extra')>Extra (Not in Rent)</option>
+                                <option value="included" @selected(old('maintenance_type') === 'included')>Included in Rent</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Lock-in Period (Months)</label>
+                            <input type="number" min="0" name="lockin_period_months" value="{{ old('lockin_period_months') }}" placeholder="e.g. 6" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Notice Period (Days)</label>
+                            <input type="number" min="0" name="notice_period_days" value="{{ old('notice_period_days') }}" placeholder="e.g. 30" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Food Preference</label>
+                            <select name="food_preference" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="any" @selected(old('food_preference', 'any') === 'any')>No Food Restriction (All Allowed)</option>
+                                <option value="veg_only" @selected(old('food_preference') === 'veg_only')>Vegetarian Only</option>
+                                <option value="non_veg_allowed" @selected(old('food_preference') === 'non_veg_allowed')>Non-Veg Allowed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Pet Friendly?</label>
+                            <select name="pet_friendly" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="0" @selected(old('pet_friendly', '0') === '0')>No Pets Allowed</option>
+                                <option value="1" @selected(old('pet_friendly') === '1')>Yes, Pets Allowed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {{-- Utilities & Property Type Specific Specs (Plot / Commercial) --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Parking Type</label>
+                            <select name="parking_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="">Select Parking</option>
+                                @foreach(['Covered Car + Bike', 'Covered Car Only', 'Open Car Parking', 'Bike Only', 'No Parking'] as $opt)
+                                    <option value="{{ $opt }}" @selected(old('parking_type') === $opt)>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Water Supply</label>
+                            <select name="water_supply" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="">Select Water Supply</option>
+                                @foreach(['24x7 Corporation + Borewell', 'Corporation / Municipal', 'Borewell Only', 'Tanker Supply'] as $opt)
+                                    <option value="{{ $opt }}" @selected(old('water_supply') === $opt)>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Power Backup</label>
+                            <select name="power_backup" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="">Select Backup</option>
+                                @foreach(['Full DG Backup', 'Partial / Inverter', 'No Backup'] as $opt)
+                                    <option value="{{ $opt }}" @selected(old('power_backup') === $opt)>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Plot Area (optional)</label>
+                            <input type="number" min="0" name="plot_area" value="{{ old('plot_area') }}" placeholder="For Plot/Land" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Plot Area Unit</label>
+                            <select name="plot_area_unit" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="sqft" @selected(old('plot_area_unit', 'sqft') === 'sqft')>Sq. Ft.</option>
+                                <option value="sqyd" @selected(old('plot_area_unit') === 'sqyd')>Sq. Yards</option>
+                                <option value="gaj" @selected(old('plot_area_unit') === 'gaj')>Gaj</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Gated / Boundary Wall</label>
+                            <select name="gated_community" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="0" @selected(old('gated_community', '0') === '0')>No</option>
+                                <option value="1" @selected(old('gated_community') === '1')>Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Commercial Type (optional)</label>
+                            <select name="commercial_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="">Not Commercial</option>
+                                @foreach(['Office Space', 'Retail Shop', 'Showroom', 'Warehouse / Godown', 'Co-working'] as $opt)
+                                    <option value="{{ $opt }}" @selected(old('commercial_type') === $opt)>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Road Frontage (Ft)</label>
+                            <input type="number" min="0" name="frontage_width_ft" value="{{ old('frontage_width_ft') }}" placeholder="e.g. 20" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Washroom Type</label>
+                            <select name="washroom_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="">Select Washroom</option>
+                                @foreach(['Private Washroom', 'Shared Washroom', 'No Washroom'] as $opt)
+                                    <option value="{{ $opt }}" @selected(old('washroom_type') === $opt)>{{ $opt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Main Road Facing?</label>
+                            <select name="is_main_road_facing" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="0" @selected(old('is_main_road_facing', '0') === '0')>No</option>
+                                <option value="1" @selected(old('is_main_road_facing') === '1')>Yes</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Corner Property?</label>
+                            <select name="is_corner_property" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
+                                <option value="0" @selected(old('is_corner_property', '0') === '0')>No</option>
+                                <option value="1" @selected(old('is_corner_property') === '1')>Yes</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Suitable For (Commercial)</label>
+                            <select name="suitable_for[]" multiple class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium">
+                                @foreach(['IT Office', 'Retail Store', 'Clinic / Pharmacy', 'Coaching / Tuition', 'Cafe / Restaurant', 'Storage'] as $opt)
+                                    <option value="{{ $opt }}" @selected(in_array($opt, (array) old('suitable_for', [])))>{{ $opt }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
                 </div>

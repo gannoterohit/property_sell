@@ -3,7 +3,7 @@
 @section('title', 'Owner Dashboard - ' . \App\Models\Setting::get('website_name', 'RoomRental'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/owner-dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/owner-dashboard.css') }}?v={{ filemtime(public_path('css/owner-dashboard.css')) }}">
 @endpush
 
 @section('owner-content')
@@ -11,25 +11,27 @@
 <div class="owner-dashboard-content w-full px-4 sm:px-5 lg:px-6">
 
             @php
+                $newListingsOpen = \App\Models\Setting::areNewListingsEnabled();
+                $subscriptionsOpen = \App\Models\Setting::isSubscriptionEnabled();
                 $dashboardStats = [
-                    ['Total properties', $rooms ?? 0, 'fa-building', 'bg-indigo-50 text-indigo-600', route('owner.rooms')],
-                    ['Live listings', $activeRooms ?? 0, 'fa-check-circle', 'bg-emerald-50 text-emerald-600', route('owner.rooms', ['status' => 'active'])],
-                    ['Pending review', $pendingRooms ?? 0, 'fa-clock', 'bg-amber-50 text-amber-600', route('owner.rooms', ['status' => 'pending'])],
-                    ['Featured', $featuredRooms ?? 0, 'fa-star', 'bg-purple-50 text-purple-600', route('owner.rooms')],
+                    ['Total properties', $rooms ?? 0, 'fa-building', route('owner.rooms')],
+                    ['Live listings', $activeRooms ?? 0, 'fa-check-circle', route('owner.rooms', ['status' => 'active'])],
+                    ['Pending review', $pendingRooms ?? 0, 'fa-clock', route('owner.rooms', ['status' => 'pending'])],
+                    ['Featured', $featuredRooms ?? 0, 'fa-star', route('owner.rooms')],
                 ];
                 if (\App\Models\Setting::isEnabled('wallet_enabled', true)) {
-                    $dashboardStats[] = ['Wallet balance', '₹' . number_format((float) ($user->wallet_balance ?? 0), 2), 'fa-wallet', 'bg-sky-50 text-sky-600', route('wallet')];
+                    $dashboardStats[] = ['Wallet balance', '₹' . number_format((float) ($user->wallet_balance ?? 0), 2), 'fa-wallet', route('wallet')];
                 }
             @endphp
-            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-6" aria-label="Dashboard statistics">
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-{{ count($dashboardStats) }} gap-3.5 mb-6" aria-label="Dashboard statistics">
                 @foreach($dashboardStats as $stat)
-                    <a href="{{ $stat[4] }}" class="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+                    <a href="{{ $stat[3] }}" class="owner-kpi-card block rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <p class="text-xs font-semibold text-slate-500">{{ $stat[0] }}</p>
-                                <p class="mt-1.5 text-2xl font-extrabold text-slate-950">{{ $stat[1] }}</p>
+                                <p class="mt-1.5 text-2xl font-extrabold" style="color: var(--dark-primary, #0F1D32);">{{ $stat[1] }}</p>
                             </div>
-                            <span class="flex h-9 w-9 items-center justify-center rounded-xl {{ $stat[3] }} text-sm"><i class="fas {{ $stat[2] }}"></i></span>
+                            <span class="owner-kpi-icon flex h-9 w-9 items-center justify-center rounded-xl text-sm"><i class="fas {{ $stat[2] }}"></i></span>
                         </div>
                     </a>
                 @endforeach
@@ -80,50 +82,71 @@
                             @endif
                         </div>
                     @empty
-                        <div class="px-6 py-12 text-center"><i class="fas fa-house-circle-xmark text-3xl text-slate-300"></i><h3 class="mt-3 font-bold text-slate-900">No properties listed yet</h3><p class="mt-1 text-sm text-slate-500">Create your first property listing to get started.</p></div>
+                        <div class="px-6 py-12 text-center">
+                            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl" style="background: var(--bg-primary, #F6F3EC); color: var(--accent-gold, #D4AF6A); border: 1px solid var(--border-subtle, #E4DDD0);">
+                                <i class="fas fa-house-circle-xmark text-xl"></i>
+                            </span>
+                            <h3 class="mt-3 font-bold" style="color: var(--dark-primary, #0F1D32);">No properties listed yet</h3>
+                            <p class="mt-1 text-sm text-slate-500">Create your first property listing to get started.</p>
+                            @if($newListingsOpen)
+                                <a href="{{ route('owner.rooms.create') }}" class="owner-plan-btn mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold">
+                                    <i class="fas fa-plus"></i> Add Your First Property
+                                </a>
+                            @else
+                                <p class="mt-3 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11px] font-semibold" style="background: var(--bg-primary, #F6F3EC); color: var(--dark-primary, #0F1D32); border: 1px solid var(--border-subtle, #E4DDD0);">
+                                    <i class="fas fa-pause-circle" style="color: var(--accent-gold, #D4AF6A);"></i> New property submissions are currently paused by Admin.
+                                </p>
+                            @endif
+                        </div>
                     @endforelse
                 </div>
 
                 <aside class="owner-dashboard-side">
                     {{-- Active Subscription Card --}}
                     @if(isset($activePlan) && $activePlan)
-                        <div class="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/50 to-white p-5 shadow-sm">
+                        <div class="owner-plan-card rounded-2xl p-5">
                             <div class="flex items-center justify-between">
-                                <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 uppercase tracking-wider">Active Plan</span>
+                                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">Active Plan</span>
                                 <span class="text-xs font-semibold text-slate-500">Quota-based access</span>
                             </div>
-                            <h3 class="mt-3 text-base font-extrabold text-slate-900">{{ $activePlan->plan->name ?? 'Subscription' }}</h3>
+                            <h3 class="mt-3 text-base font-extrabold" style="color: var(--dark-primary, #0F1D32);">{{ $activePlan->plan->name ?? 'Subscription' }}</h3>
                             <p class="mt-1 text-xs text-slate-500">
-                                <span class="font-bold text-emerald-600"><i class="fas fa-layer-group mr-1"></i>Use included listing credits until they run out</span>
+                                <span class="font-bold" style="color: #215c3e;"><i class="fas fa-layer-group mr-1"></i>Use included listing credits until they run out</span>
                             </p>
-                            <a href="{{ route('owner.plans') }}" class="mt-4 flex w-full items-center justify-center rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700">
-                                Upgrade / Renew Plan
-                            </a>
+                            @if($subscriptionsOpen)
+                                <a href="{{ route('owner.plans') }}" class="owner-plan-btn mt-4 flex w-full items-center justify-center rounded-xl py-2.5 text-xs font-bold">
+                                    Upgrade / Renew Plan
+                                </a>
+                            @endif
                         </div>
-                    @else
-                        <div class="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm">
-                            <div class="flex items-center gap-2 text-amber-800">
-                                <i class="fas fa-crown text-amber-600"></i>
-                                <span class="text-xs font-bold uppercase tracking-wider">No Active Plan</span>
+                    @elseif($subscriptionsOpen)
+                        <div class="owner-plan-card rounded-2xl p-5">
+                            <div class="flex items-center gap-2" style="color: var(--dark-primary, #0F1D32);">
+                                <i class="fas fa-crown" style="color: var(--accent-gold, #D4AF6A);"></i>
+                                <span class="text-xs font-extrabold uppercase tracking-wider">No Active Plan</span>
                             </div>
                             <p class="mt-2 text-xs text-slate-600">Subscribe to a plan to unlock more listings and featured property promotions.</p>
-                            <a href="{{ route('owner.plans') }}" class="mt-3 flex w-full items-center justify-center rounded-xl bg-amber-600 py-2 text-xs font-bold text-white transition hover:bg-amber-700">
+                            <a href="{{ route('owner.plans') }}" class="owner-plan-btn mt-3 flex w-full items-center justify-center rounded-xl py-2.5 text-xs font-bold">
                                 View Plans
                             </a>
                         </div>
                     @endif
 
                     <div class="owner-quick-actions shadow-sm">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><i class="fas fa-bolt text-amber-300"></i></span>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl" style="background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18); color: var(--accent-gold, #D4AF6A);"><i class="fas fa-bolt"></i></span>
                         <h2 class="mt-4 font-bold">Quick actions</h2>
                         <div class="mt-4 space-y-2">
-                            @if(\App\Models\Setting::areNewListingsEnabled())
-                                <a href="{{ route('owner.rooms.create') }}" class="owner-quick-primary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold"><span><i class="fas fa-plus mr-2 text-indigo-600"></i>Add a property</span><i class="fas fa-arrow-right text-xs"></i></a>
+                            @if($newListingsOpen)
+                                <a href="{{ route('owner.rooms.create') }}" class="owner-quick-primary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold"><span><i class="fas fa-plus mr-2"></i>Add a property</span><i class="fas fa-arrow-right text-xs"></i></a>
                             @endif
-                            <a href="{{ route('owner.plans') }}" class="owner-quick-secondary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"><span><i class="fas fa-tags mr-2"></i>Listing plans</span><i class="fas fa-arrow-right text-xs"></i></a>
+                            <a href="{{ route('owner.rooms') }}" class="owner-quick-secondary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"><span><i class="fas fa-building mr-2"></i>My properties</span><i class="fas fa-arrow-right text-xs"></i></a>
+                            @if($subscriptionsOpen)
+                                <a href="{{ route('owner.plans') }}" class="owner-quick-secondary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"><span><i class="fas fa-tags mr-2"></i>Listing plans</span><i class="fas fa-arrow-right text-xs"></i></a>
+                            @endif
+                            <a href="{{ route('profile.edit') }}" class="owner-quick-secondary flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold"><span><i class="fas fa-user-gear mr-2"></i>Profile settings</span><i class="fas fa-arrow-right text-xs"></i></a>
                         </div>
                     </div>
-                    <div class="owner-account-card rounded-2xl border border-slate-200 bg-white shadow-sm"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Account</p><div class="mt-3 flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 font-bold text-indigo-600">{{ strtoupper(substr($user->name, 0, 1)) }}</span><div class="min-w-0"><p class="truncate text-sm font-bold text-slate-900">{{ $user->name }}</p><p class="truncate text-xs text-slate-500">{{ $user->email }}</p></div></div><a href="{{ route('profile.edit') }}" class="mt-4 flex w-full items-center justify-center rounded-xl border border-slate-200 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Manage profile</a></div>
+                    <div class="owner-account-card rounded-2xl border bg-white shadow-sm" style="border-color: var(--border-subtle, #E4DDD0);"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Account</p><div class="mt-3 flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-full font-bold" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">{{ strtoupper(substr($user->name, 0, 1)) }}</span><div class="min-w-0"><p class="truncate text-sm font-bold" style="color: var(--dark-primary, #0F1D32);">{{ $user->name }}</p><p class="truncate text-xs text-slate-500">{{ $user->email }}</p></div></div><a href="{{ route('profile.edit') }}" class="mt-4 flex w-full items-center justify-center rounded-xl border py-2.5 text-sm font-bold transition hover:opacity-90" style="border-color: var(--border-subtle, #E4DDD0); color: var(--dark-primary, #0F1D32); background: var(--bg-primary, #F6F3EC);">Manage profile</a></div>
                 </aside>
             </section>
         </div>

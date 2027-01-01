@@ -1,10 +1,14 @@
 @extends('layouts.owner')
 
-@section('title', 'Post Property - Multi Step')
+@php
+    $isEditMode = !empty($isEditMode) && isset($editingRoom);
+@endphp
+
+@section('title', $isEditMode ? 'Edit Property - Multi Step' : 'Post Property - Multi Step')
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
+<link rel="stylesheet" href="{{ asset('css/owner-rooms-editor-styles.css') }}?v={{ filemtime(public_path('css/owner-rooms-editor-styles.css')) }}">
 <style>
 #ownerLocationMap {
     height: 380px !important;
@@ -13,7 +17,8 @@
     display: block !important;
     position: relative !important;
     z-index: 1 !important;
-    border-radius: 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--border-subtle, #e4ddd0);
 }
 .leaflet-container {
     height: 100% !important;
@@ -23,16 +28,23 @@
 @endpush
 
 @section('owner-content')
-<div class="w-full space-y-5 p-4 sm:p-5 lg:p-6">
+<div class="owner-multistep-shell w-full space-y-5 p-4 sm:p-5 lg:p-6">
     {{-- Header --}}
-    <div class="flex items-center justify-between mb-6">
+    <div class="owner-portfolio-header flex flex-wrap items-center justify-between gap-4 mb-2">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Post Your Property</h1>
-            <p class="text-sm text-slate-500 mt-1" id="formSubtitle">List your residential, commercial, or plot property in 6 simple steps.</p>
+            <p class="owner-portfolio-eyebrow"><i class="fas {{ $isEditMode ? 'fa-pen-to-square' : 'fa-plus-circle' }}"></i> {{ $isEditMode ? 'Edit Listing Wizard' : 'New Listing Wizard' }}</p>
+            <h1 class="text-2xl font-black tracking-tight" style="color: var(--dark-primary, #0F1D32);">{{ $isEditMode ? 'Edit Property Listing' : 'Post Your Property' }}</h1>
+            <p class="text-sm mt-1" id="formSubtitle" style="color: var(--text-secondary, #5A626E);">{{ $isEditMode ? 'Update your property details across 6 simple steps.' : 'List your residential, commercial, or plot property in 6 simple steps.' }}</p>
         </div>
-        <a href="{{ $draftsIndex ?? route('owner.rooms.drafts') }}" class="hidden sm:inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-800">
-            <i class="fas fa-folder-open"></i> My Drafts
-        </a>
+        @if($isEditMode)
+            <a href="{{ $redirectRoute ?? route('owner.rooms') }}" class="owner-multistep-ghost hidden sm:inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
+                <i class="fas fa-arrow-left" style="color: var(--accent-gold, #D4AF6A);"></i> Back to Properties
+            </a>
+        @else
+            <a href="{{ $draftsIndex ?? route('owner.rooms.drafts') }}" class="owner-multistep-ghost hidden sm:inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
+                <i class="fas fa-folder-open" style="color: var(--accent-gold, #D4AF6A);"></i> My Drafts
+            </a>
+        @endif
     </div>
 
     {{-- Resume Draft Banner --}}
@@ -82,7 +94,7 @@
     <div class="flex items-center justify-between mb-3 text-xs">
         <div class="flex items-center gap-2 text-slate-500">
             <span id="saveSpinner" class="hidden"><i class="fas fa-circle-notch fa-spin text-emerald-600"></i></span>
-            <span id="saveStatus">All changes saved</span>
+            <span id="saveStatus">{{ $isEditMode ? 'Editing existing listing — click Save Changes on Step 6' : 'All changes saved' }}</span>
         </div>
         <div class="text-slate-400 font-bold">
             Step <span id="currentStepLabel">1</span> of 6
@@ -95,8 +107,11 @@
     {{-- Form --}}
     <form id="multiStepForm" method="POST" action="{{ $storeRoute ?? route('owner.rooms.store') }}" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
         @csrf
+        @if($isEditMode)
+            @method('PUT')
+        @endif
         <input type="hidden" name="draft_id" id="draft_id" value="">
-        <input type="hidden" name="listing_type" value="owner">
+        <input type="hidden" name="listing_type" value="{{ $isEditMode ? ($editingRoom->listing_type ?: 'owner') : 'owner' }}">
 
         {{-- ========== STEP 1: BASIC DETAILS ========== --}}
         <div class="step-pane" data-step="1">
@@ -246,7 +261,12 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">State</label>
-                        <input type="text" name="state" id="stateInput" placeholder="e.g. Maharashtra"
+                        <input type="text" name="state" id="stateInput" placeholder="e.g. Madhya Pradesh"
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Country</label>
+                        <input type="text" name="country" id="countryInput" value="India" placeholder="India"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
                     <div>
@@ -785,31 +805,92 @@
                 </div>
 
                 {{-- Video URL --}}
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">YouTube / Walkthrough Video URL (optional)</label>
-                    <input type="url" name="video_url" placeholder="https://www.youtube.com/watch?v=..."
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">YouTube / Walkthrough Video URL (optional)</label>
+                        <input type="url" name="video_url" placeholder="https://www.youtube.com/watch?v=..."
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Upload Short Video (optional, MP4/MOV max 20MB)</label>
+                        <input type="file" name="video" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-ms-wmv"
+                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-sm font-medium">
+                    </div>
                 </div>
             </div>
         </div>
 
         {{-- ========== STEP 6: REVIEW ========== --}}
         <div class="step-pane hidden" data-step="6">
-            <h2 class="text-lg font-black text-slate-900 mb-1">Review & Publish Listing</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-5">Review all entered parameters before publishing.</p>
+            @php
+                $isBrokerWizard = Auth::user()->role === 'broker';
+                $feeEnabled = $isBrokerWizard
+                    ? \App\Models\BrokerSetting::isEnabled('broker_listing_charges_enabled', false)
+                    : filter_var(\App\Models\Setting::get('listing_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
+                $feeAmount = $isBrokerWizard
+                    ? (float) \App\Models\BrokerSetting::get('broker_listing_fee', 199)
+                    : (float) \App\Models\Setting::get('listing_fee', 199);
+                $featuredFeeAmount = (float) \App\Models\Setting::get('featured_fee', 99);
+                $paymentsOn = \App\Models\Setting::isEnabled('payments_enabled', true);
+            @endphp
+            <h2 class="text-lg font-black mb-1" style="color: var(--dark-primary, #0F1D32);">{{ $isEditMode ? 'Review & Save Changes' : 'Review & Publish Listing' }}</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">{{ $isEditMode ? 'Review all updated details before saving your listing.' : 'Review all entered details and submission pricing before publishing.' }}</p>
 
             <div id="reviewSummary" class="space-y-4">
-                <div class="bg-slate-50 rounded-xl p-4 text-sm text-slate-600 text-center">
-                    <i class="fas fa-info-circle text-emerald-600 mr-1"></i> Summary will render dynamically.
+                <div class="rounded-xl p-4 text-sm text-center" style="background: var(--bg-primary, #F6F3EC); border: 1px solid var(--border-subtle, #E4DDD0); color: var(--text-secondary, #5A626E);">
+                    <i class="fas fa-info-circle mr-1" style="color: var(--accent-gold, #D4AF6A);"></i> Summary will render dynamically.
                 </div>
             </div>
 
-            <div class="mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                <p class="text-xs text-emerald-800 font-semibold flex items-center gap-2">
-                    <i class="fas fa-shield-check text-emerald-600 text-base shrink-0"></i>
-                    Your listing will be verified by our team and published to thousands of active seekers instantly.
-                </p>
+            @if($isEditMode)
+            <div class="mt-6 rounded-xl p-4 border flex items-start gap-3" style="background: var(--bg-primary, #F6F3EC); border-color: var(--border-subtle, #E4DDD0); border-left: 4px solid var(--accent-gold, #D4AF6A);">
+                <span class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">
+                    <i class="fas fa-circle-info text-sm"></i>
+                </span>
+                <div>
+                    <p class="text-xs font-extrabold" style="color: var(--dark-primary, #0F1D32);">Updating Existing Property</p>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">Current Status: <strong>{{ ucfirst($editingRoom->status) }}</strong> ({{ ucfirst($editingRoom->listing_status ?? 'approved') }}). Your existing photos remain saved unless you upload new ones.</p>
+                </div>
             </div>
+            @else
+            {{-- Dynamic Submission Fee & Verification Card --}}
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="rounded-xl p-4 border" style="background: #FFFFFF; border-color: var(--border-subtle, #E4DDD0); border-top: 3px solid var(--accent-gold, #D4AF6A);">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--dark-primary, #0F1D32);">
+                            <i class="fas fa-receipt mr-1.5" style="color: var(--accent-gold, #D4AF6A);"></i> Listing Fee Status
+                        </span>
+                        @if($feeEnabled && $feeAmount > 0)
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">Paid</span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background: #edf5f0; color: #215c3e; border: 1px solid #cfe3d7;">Free</span>
+                        @endif
+                    </div>
+                    @if($feeEnabled && $feeAmount > 0)
+                        <p class="text-lg font-black" style="color: var(--dark-primary, #0F1D32);">&#8377;{{ number_format($feeAmount) }} <span class="text-xs font-semibold text-slate-500">per listing</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Payable after submission (or covered by an active plan credit, if available).</p>
+                    @else
+                        <p class="text-lg font-black" style="color: #215c3e;">&#8377;0 <span class="text-xs font-semibold text-slate-500">No listing charge</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1">Listing fees are currently OFF — you can submit this property for free.</p>
+                    @endif
+                    @if($paymentsOn && $featuredFeeAmount > 0)
+                        <p class="text-[11px] text-slate-500 mt-2 pt-2 border-t" style="border-color: var(--border-subtle, #E4DDD0);">
+                            Optional Featured Promotion: <strong style="color: var(--dark-primary, #0F1D32);">&#8377;{{ number_format($featuredFeeAmount) }}</strong>
+                        </p>
+                    @endif
+                </div>
+
+                <div class="rounded-xl p-4 border flex items-start gap-3" style="background: var(--bg-primary, #F6F3EC); border-color: var(--border-subtle, #E4DDD0);">
+                    <span class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">
+                        <i class="fas fa-shield-halved text-sm"></i>
+                    </span>
+                    <div>
+                        <p class="text-xs font-extrabold" style="color: var(--dark-primary, #0F1D32);">Moderation &amp; Quality Check</p>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">Your listing goes to <strong>Pending Review</strong> first. Once approved by our Admin team, it becomes live to property seekers.</p>
+                    </div>
+                </div>
+            </div>
+            @endif
         </div>
 
         {{-- ========== NAVIGATION ========== --}}
@@ -818,16 +899,17 @@
                 <i class="fas fa-arrow-left text-xs"></i> Back
             </button>
 
-            <button type="button" id="saveDraftBtn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition inline-flex items-center gap-2 cursor-pointer">
+            <button type="button" id="saveDraftBtn" class="{{ $isEditMode ? 'hidden' : '' }} px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition inline-flex items-center gap-2 cursor-pointer">
                 <i class="fas fa-save text-xs"></i> Save Draft
             </button>
 
             <div class="flex gap-2">
-                <button type="button" id="nextBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md shadow-emerald-200 cursor-pointer">
+                <button type="button" id="nextBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md cursor-pointer">
                     Next <i class="fas fa-arrow-right text-xs"></i>
                 </button>
-                <button type="submit" id="publishBtn" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md shadow-emerald-200 cursor-pointer">
-                    <i class="fas fa-rocket text-xs"></i> Publish Property
+                <button type="submit" id="publishBtn" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition inline-flex items-center gap-2 shadow-md cursor-pointer">
+                    <i class="fas {{ $isEditMode ? 'fa-save' : 'fa-rocket' }} text-xs"></i>
+                    <span>{{ $isEditMode ? 'Save Changes' : (($feeEnabled && $feeAmount > 0) ? 'Publish · ₹' . number_format($feeAmount) : 'Publish Free') }}</span>
                 </button>
             </div>
         </div>
@@ -837,11 +919,11 @@
 <style>
 .step-pane { animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.step-circle.active { background: #10b981; color: #fff; border-color: #10b981; }
-.step-circle.completed { background: #059669; color: #fff; border-color: #059669; }
-.step-label.active { color: #047857; }
-.step-label.completed { color: #059669; }
-.step-connector.completed { background: #10b981; }
+.step-circle.active { background: var(--dark-primary, #0F1D32) !important; color: var(--accent-gold, #D4AF6A) !important; border-color: var(--accent-gold, #D4AF6A) !important; }
+.step-circle.completed { background: var(--accent-gold, #D4AF6A) !important; color: var(--dark-primary, #0F1D32) !important; border-color: var(--accent-gold, #D4AF6A) !important; }
+.step-label.active { color: var(--dark-primary, #0F1D32) !important; }
+.step-label.completed { color: var(--dark-primary, #0F1D32) !important; }
+.step-connector.completed { background: var(--accent-gold, #D4AF6A) !important; }
 </style>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -850,6 +932,11 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
 (function() {
     'use strict';
+    const IS_EDIT_MODE = @json($isEditMode);
+    const EDIT_ROOM_DATA = @json($editFormData ?? null);
+    const EXISTING_PHOTOS = @json($existingPhotos ?? []);
+    const REDIRECT_URL = @json($redirectRoute ?? route('owner.rooms'));
+
     const TOTAL_STEPS = 6;
     let currentStep = 1;
     let draftId = null;
@@ -1142,6 +1229,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     }
 
     async function saveDraft(step) {
+        if (IS_EDIT_MODE) return;
         if (isAutoSaving) return;
         isAutoSaving = true;
         setSaveStatus('Saving...', true);
@@ -1221,6 +1309,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     }
 
     async function checkExistingDraft() {
+        if (IS_EDIT_MODE) return;
         try {
             const res = await fetch('{{ route("owner.rooms.drafts.latest") }}', {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -1361,7 +1450,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         });
 
         const photoInput = form.querySelector('[name="photos[]"]');
-        if (photoInput && photoInput.files && photoInput.files.length === 0) {
+        if (!IS_EDIT_MODE && photoInput && photoInput.files && photoInput.files.length === 0) {
             const draftPhotosJson = localStorage.getItem('room_draft_photos');
             if (!draftPhotosJson) {
                 errors.push('Step 5: At least one property photo is required');
@@ -1406,7 +1495,8 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     document.querySelectorAll('.step-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = parseInt(btn.dataset.step, 10);
-            if (target <= currentStep) {
+            if (IS_EDIT_MODE || target <= currentStep) {
+                currentStep = target;
                 showStep(target);
             } else {
                 toastr && toastr.info('Please complete earlier steps first');
@@ -1415,6 +1505,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     });
 
     form.addEventListener('input', () => {
+        if (IS_EDIT_MODE) return;
         setSaveStatus('Unsaved changes...', false);
         clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(() => saveDraft(currentStep), 30000);
@@ -1438,9 +1529,12 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         }
 
         isPublishing = true;
+        const origPublishHtml = $('publishBtn').innerHTML;
         $('publishBtn').disabled = true;
-        $('publishBtn').innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Publishing...';
-        await saveDraft(currentStep);
+        $('publishBtn').innerHTML = IS_EDIT_MODE
+            ? '<i class="fas fa-circle-notch fa-spin"></i> Saving...'
+            : '<i class="fas fa-circle-notch fa-spin"></i> Publishing...';
+        if (!IS_EDIT_MODE) await saveDraft(currentStep);
 
         const fd = new FormData(form);
         try {
@@ -1456,31 +1550,34 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok && (data.success || data.room_id)) {
-                localStorage.removeItem('room_draft_id');
-                localStorage.removeItem('room_draft_data');
-                const msg = data.message || 'Property published successfully!';
-                if (data.payment_required || data.payment_id) {
+                if (!IS_EDIT_MODE) {
+                    localStorage.removeItem('room_draft_id');
+                    localStorage.removeItem('room_draft_data');
+                }
+                const msg = data.message || (IS_EDIT_MODE ? 'Property updated successfully!' : 'Property published successfully!');
+                if (!IS_EDIT_MODE && (data.payment_required || data.payment_id)) {
                     toastr && toastr.info(msg + ' Redirecting to payment...', 'Success');
                     setTimeout(() => {
-                        window.location.href = '/owner/rooms/' + (data.room_id || '') + '/payment';
-                    }, 1500);
+                        window.location.href = '{{ url("owner/rooms") }}/' + (data.room_id || '') + '/payment';
+                    }, 1200);
                 } else {
                     toastr && toastr.success(msg, 'Success');
                     setTimeout(() => {
-                        window.location.href = '/owner/rooms';
-                    }, 1500);
+                        window.location.href = data.redirect_url || REDIRECT_URL;
+                    }, 1200);
                 }
             } else {
-                toastr && toastr.error(data.message || 'Could not publish. Please check required fields.', 'Error');
+                const errList = data.errors ? Object.values(data.errors).flat().join(' | ') : '';
+                toastr && toastr.error(errList || data.message || 'Could not save. Please check required fields.', 'Error');
                 isPublishing = false;
                 $('publishBtn').disabled = false;
-                $('publishBtn').innerHTML = '<i class="fas fa-rocket text-xs"></i> Publish Property';
+                $('publishBtn').innerHTML = origPublishHtml;
             }
         } catch (err) {
             toastr && toastr.error('Network error. Please try again.', 'Error');
             isPublishing = false;
             $('publishBtn').disabled = false;
-            $('publishBtn').innerHTML = '<i class="fas fa-rocket text-xs"></i> Publish Property';
+            $('publishBtn').innerHTML = origPublishHtml;
         }
     });
 
@@ -1698,7 +1795,22 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     const initialPurpose = getListingPurpose();
     setListingPurpose(initialPurpose);
     showStep(1);
-    checkExistingDraft();
+    if (IS_EDIT_MODE && EDIT_ROOM_DATA) {
+        applyDataToForm(EDIT_ROOM_DATA);
+        if (desc) $('descCount').textContent = desc.value.length;
+        if (EXISTING_PHOTOS.length > 0 && photoPreview) {
+            photoPreview.innerHTML = '';
+            EXISTING_PHOTOS.forEach((url, i) => {
+                const div = document.createElement('div');
+                div.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm';
+                div.innerHTML = `<img src="${url}" class="w-full h-full object-cover" alt="Existing photo ${i + 1}">${i === 0 ? '<span class="absolute top-1 left-1 text-[9px] font-black px-1.5 py-0.5 rounded shadow" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">CURRENT COVER</span>' : ''}`;
+                photoPreview.appendChild(div);
+            });
+        }
+        showStep(1);
+    } else {
+        checkExistingDraft();
+    }
 })();
 </script>
 @endsection

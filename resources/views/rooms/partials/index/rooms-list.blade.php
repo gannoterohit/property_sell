@@ -188,53 +188,23 @@
                                         </div>
 
                                         <div class="flex items-center gap-1.5 shrink-0">
-                                            @auth
-                                                @php
-                                                    $isMyRoom = Auth::id() === $room->user_id || (Auth::user()->role === 'broker' && Auth::id() === $room->broker_id);
-                                                    $editRoute = Auth::user()->role === 'broker' ? route('agent.rooms.edit', $room) : (Auth::user()->role === 'owner' ? route('owner.rooms.edit', $room) : null);
-                                                @endphp
-                                                @if($isMyRoom && $editRoute)
-                                                    <a href="{{ $editRoute }}" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors shrink-0">
-                                                        <i class="fas fa-edit text-[9px]"></i> Edit
-                                                    </a>
-                                                @else
-                                                    @php
-                                                        $ownerPhone = $room->user?->phone ?? '';
-                                                        $cleanPhone = preg_replace('/\D+/', '', $ownerPhone);
-                                                        if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
-                                                        $waMsg = "Hello, I saw your listing '{$room->title}' on " . config('app.name', 'RoomStay') . ". Is it available? " . route('rooms.show', $room);
-                                                        $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('rooms.show', $room);
-                                                    @endphp
-                                                    <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                                                       onclick="event.stopPropagation();"
-                                                       title="Chat on WhatsApp"
-                                                       class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xs shadow-2xs hover:shadow-xs transition-all hover:scale-105">
-                                                        <i class="fa-brands fa-whatsapp text-sm"></i>
-                                                    </a>
-                                                    <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-slate-900 hover:bg-emerald-600 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
-                                                        <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
-                                                        <i class="fas fa-arrow-right text-[9px] transition-transform group-hover/btn:translate-x-0.5"></i>
-                                                    </a>
-                                                @endif
-                                            @else
-                                                @php
-                                                    $ownerPhone = $room->user?->phone ?? '';
-                                                    $cleanPhone = preg_replace('/\D+/', '', $ownerPhone);
-                                                    if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
-                                                    $waMsg = "Hello, I saw your listing '{$room->title}' on " . config('app.name', 'RoomStay') . ". Is it available? " . route('rooms.show', $room);
-                                                    $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('rooms.show', $room);
-                                                @endphp
-                                                <a href="{{ $waUrl }}" target="_blank" rel="noopener"
-                                                   onclick="event.stopPropagation();"
-                                                   title="Chat on WhatsApp"
-                                                   class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xs shadow-2xs hover:shadow-xs transition-all hover:scale-105">
-                                                    <i class="fa-brands fa-whatsapp text-sm"></i>
-                                                </a>
-                                                <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-slate-900 hover:bg-emerald-600 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
-                                                    <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
-                                                    <i class="fas fa-arrow-right text-[9px] transition-transform group-hover/btn:translate-x-0.5"></i>
-                                                </a>
-                                            @endauth
+                                            @php
+                                                $ownerPhone = $room->user?->phone ?? '';
+                                                $cleanPhone = preg_replace('/\D+/', '', $ownerPhone);
+                                                if (strlen($cleanPhone) === 10) { $cleanPhone = '91' . $cleanPhone; }
+                                                $waMsg = "Hello, I saw your listing '{$room->title}' on " . config('app.name', 'RoomStay') . ". Is it available? " . route('rooms.show', $room);
+                                                $waUrl = $cleanPhone ? "https://wa.me/{$cleanPhone}?text=" . rawurlencode($waMsg) : route('rooms.show', $room);
+                                            @endphp
+                                            <a href="{{ $waUrl }}" target="_blank" rel="noopener"
+                                               onclick="event.stopPropagation();"
+                                               title="Chat on WhatsApp"
+                                               class="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-xs shadow-2xs hover:shadow-xs transition-all hover:scale-105">
+                                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                            </a>
+                                            <a href="{{ route('rooms.show', $room) }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-white bg-slate-900 hover:bg-emerald-600 transition-all shadow-xs hover:shadow-md shrink-0 group/btn">
+                                                <span>{{ $room->isForSell() ? 'Deal' : 'Details' }}</span>
+                                                <i class="fas fa-arrow-right text-[9px] transition-transform group-hover/btn:translate-x-0.5"></i>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>

@@ -4,7 +4,7 @@
 @push('styles')<link rel="stylesheet" href="{{ asset('css/owner-dashboard.css') }}">@endpush
 @section($contentSection)
 @php $user = Auth::user(); @endphp
-<div class="owner-dashboard-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" style="padding-top:2rem;padding-bottom:3.5rem">
+<div class="owner-dashboard-content w-full px-4 sm:px-5 lg:px-6" style="padding-top:2rem;padding-bottom:3.5rem">
     <div class="mb-6">
         <a href="{{ route('complaints.index') }}" class="text-xs font-bold text-indigo-600 inline-flex items-center gap-1 mb-3">
             <i class="fas fa-arrow-left text-[10px]"></i> My Complaints

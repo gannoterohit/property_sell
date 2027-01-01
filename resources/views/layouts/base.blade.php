@@ -499,26 +499,50 @@
     }
 
     // Build notification item HTML
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     function buildItem(n) {
         const iconMap = {
-            'room_approved':   'fa-check-circle text-emerald-500',
-            'room_rejected':   'fa-times-circle text-red-500',
-            'contact_unlock':  'fa-key text-indigo-500',
-            'payment_success': 'fa-credit-card text-green-500',
-            'complaint_update':'fa-headset text-blue-500',
+            'room_approved':    'fa-check-circle text-emerald-600',
+            'room_rejected':    'fa-times-circle text-rose-600',
+            'contact_unlock':   'fa-key text-amber-600',
+            'payment_success':  'fa-credit-card text-emerald-600',
+            'complaint_update': 'fa-headset text-sky-600',
         };
-        const iconClass = iconMap[n.type] || 'fa-bell text-slate-400';
-        const link = n.link || '#';
-        const imageHtml = n.image ? `<img src="${n.image}" class="mt-2 rounded-lg max-h-24 w-full object-cover border border-slate-100 shadow-sm" alt="Offer Image">` : '';
-        return `<div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer notification-item" data-id="${n.id}" data-link="${link}">
-            <div class="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-slate-100 flex items-center justify-center">
-                <i class="fas ${iconClass} text-sm"></i>
+        const iconClass = iconMap[n.type] || 'fa-bell text-amber-600';
+        const safeTitle = escapeHtml(n.title || 'Notification');
+        const safeMsg   = escapeHtml(n.message || '');
+        const safeLink  = n.link ? escapeHtml(n.link) : '#';
+        const safeTime  = escapeHtml(n.created_at_human || '');
+        const imageHtml = n.image ? `<img src="${escapeHtml(n.image)}" class="mt-2 rounded-lg max-h-28 w-full object-cover border border-slate-100 shadow-sm" alt="Notification image">` : '';
+        const openBtnHtml = (n.link && n.link !== '#')
+            ? `<button type="button" class="notif-open-btn text-[10px] font-extrabold text-slate-700 hover:underline cursor-pointer" data-id="${n.id}" data-link="${safeLink}">Open <i class="fas fa-arrow-right text-[8px] ml-0.5"></i></button>`
+            : '';
+
+        return `<div class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition notification-item" data-id="${n.id}" data-link="${safeLink}">
+            <div class="mt-0.5 h-8 w-8 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center">
+                <i class="fas ${iconClass} text-xs"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="text-xs font-bold text-slate-800 truncate">${n.title}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${n.message || ''}</p>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="text-xs font-extrabold text-slate-900 leading-snug">${safeTitle}</p>
+                    <span class="text-[9px] font-semibold text-slate-400 whitespace-nowrap">${safeTime}</span>
+                </div>
+                ${safeMsg ? `<p class="text-[11px] text-slate-600 mt-1 leading-relaxed break-words whitespace-pre-line">${safeMsg}</p>` : ''}
                 ${imageHtml}
-                <p class="text-[10px] text-slate-400 mt-1">${n.created_at_human || ''}</p>
+                <div class="mt-2 flex items-center gap-3">
+                    <button type="button" class="notif-read-btn text-[10px] font-bold text-slate-500 hover:text-slate-900 underline cursor-pointer" data-id="${n.id}">
+                        <i class="fas fa-check text-[9px] mr-0.5"></i> Mark as read
+                    </button>
+                    ${openBtnHtml}
+                </div>
             </div>
         </div>`;
     }
@@ -537,9 +561,18 @@
                 data.notifications.forEach(n => {
                     list.insertAdjacentHTML('beforeend', buildItem(n));
                 });
-                // Attach click handlers
-                list.querySelectorAll('.notification-item').forEach(item => {
-                    item.addEventListener('click', () => markRead(item.dataset.id, item.dataset.link));
+                // Attach handlers
+                list.querySelectorAll('.notif-read-btn').forEach(b => {
+                    b.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        markRead(b.dataset.id, '#');
+                    });
+                });
+                list.querySelectorAll('.notif-open-btn').forEach(b => {
+                    b.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        markRead(b.dataset.id, b.dataset.link);
+                    });
                 });
             } else {
                 empty.classList.remove('hidden');

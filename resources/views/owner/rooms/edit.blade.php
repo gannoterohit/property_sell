@@ -3,7 +3,26 @@
 @section('title', 'Edit Property - RoomRental')
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}">
+<style>
+.room-editor .bg-indigo-50,
+.room-editor .bg-indigo-50\/30,
+.room-editor .bg-indigo-50\/50 { background-color: rgba(15, 29, 50, .05) !important; }
+.room-editor .bg-indigo-100 { background-color: var(--dark-primary, #0f1d32) !important; color: var(--accent-gold, #d4af6a) !important; }
+.room-editor .bg-indigo-600 { background-color: var(--dark-primary, #0f1d32) !important; }
+.room-editor .hover\:bg-indigo-700:hover { background-color: var(--dark-primary, #0f1d32) !important; opacity: .92; }
+.room-editor .text-indigo-600,
+.room-editor .text-indigo-700,
+.room-editor .text-indigo-900 { color: var(--dark-primary, #0f1d32) !important; }
+.room-editor .bg-indigo-100.text-indigo-600,
+.room-editor .bg-indigo-100.text-indigo-700 { color: var(--accent-gold, #d4af6a) !important; }
+.room-editor .border-indigo-100,
+.room-editor .border-indigo-200 { border-color: var(--border-subtle, #e2e8f0) !important; }
+.room-editor .border-indigo-600 { border-color: var(--dark-primary, #0f1d32) !important; }
+.room-editor .focus\:ring-indigo-500:focus { --tw-ring-color: var(--accent-gold, #d4af6a) !important; }
+.room-editor .group-hover\:text-indigo-500:hover,
+.room-editor .group:hover .group-hover\:text-indigo-500 { color: var(--accent-gold, #d4af6a) !important; }
+</style>
 @endpush
 
 @section('owner-content')
@@ -919,7 +938,10 @@ if (landmarkInput) {
 
 function addLandmarkTag(text) {
     const tag = document.createElement('div');
-    tag.className = 'bg-indigo-100 text-indigo-700 font-bold px-4 py-2 rounded-xl flex items-center gap-2 text-sm shadow-sm border border-indigo-200 animate-in fade-in zoom-in duration-300';
+    tag.className = 'font-bold px-4 py-2 rounded-xl flex items-center gap-2 text-sm shadow-sm border animate-in fade-in zoom-in duration-300';
+    tag.style.background = 'var(--dark-primary, #0f1d32)';
+    tag.style.color = 'var(--accent-gold, #d4af6a)';
+    tag.style.borderColor = 'var(--dark-primary, #0f1d32)';
     const label = document.createElement('span');
     label.textContent = text;
     const remove = document.createElement('button');

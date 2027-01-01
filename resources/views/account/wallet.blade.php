@@ -68,7 +68,7 @@
 
 @section($contentSection)
 @php $user = Auth::user(); @endphp
-<div class="owner-dashboard-content max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 wallet-page-wrap">
+<div class="owner-dashboard-content w-full px-4 sm:px-5 lg:px-6 wallet-page-wrap">
 
     @if(session('success'))
         <div class="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 shadow-sm">

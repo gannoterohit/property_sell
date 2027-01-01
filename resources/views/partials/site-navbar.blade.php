@@ -125,8 +125,8 @@
                 
                 <!-- Right Side Actions -->
                 <div class="desktop-navbar-actions">
-                    {{-- + Post Property CTA (shown dynamically when Owner Module is ON) --}}
-                    @if(\App\Models\Setting::isOwnerModuleEnabled())
+                    {{-- + Post Property CTA (shown dynamically when Owner Module & New Listings are ON) --}}
+                    @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
                         @php
                             $postPropertyUrl = Auth::check()
                                 ? (Auth::user()->role === 'admin'
@@ -151,9 +151,8 @@
                     @endif
                     
                     @auth
-                        @if(Auth::user()->role !== 'admin'
-                            && (Auth::user()->role !== 'owner' || \App\Models\Setting::isOwnerModuleEnabled()))
-                        {{-- Bell Icon Notification Dropdown --}}
+                        @if(Auth::user()->role === 'user' && \App\Models\Setting::isUserPanelEnabled())
+                        {{-- Bell Icon Notification Dropdown (public website: seekers only) --}}
                         <div class="relative" id="user-bell-wrapper">
                             <button id="user-bell-btn"
                                     class="relative h-10 w-10 shrink-0 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 transition-colors"
@@ -276,23 +275,6 @@
                                 </form>
                             </div>
                         </div>
-                        
-                        <!-- Post Property Button for Logged In -->
-                        @if(Auth::user()->role === 'owner')
-                            @if(\App\Models\Setting::isOwnerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
-                            <a href="{{ route('owner.rooms.create') }}"
-                               class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
-                                <i class="fas fa-plus text-xs"></i> Post Property
-                            </a>
-                            @endif
-                        @elseif(Auth::user()->role === 'broker')
-                            @if(\App\Models\Setting::isBrokerModuleEnabled() && \App\Models\Setting::areNewListingsEnabled())
-                            <a href="{{ route('agent.rooms.create') }}"
-                               class="theme-primary-button h-9 px-3.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
-                                <i class="fas fa-plus text-xs"></i> Post Property
-                            </a>
-                            @endif
-                        @endif
                     @else
                         <!-- Guest Actions -->
                         <button type="button" data-auth-trigger="login" class="nav-btn-login">

@@ -18,6 +18,11 @@ class PlanController extends Controller
             return view('admin.plans.index', compact('plans', 'contactPlans', 'listingPlans'));
         }
         
+        // Block non-admin access to plans when Subscriptions module is disabled
+        if (!\App\Models\Setting::isSubscriptionEnabled()) {
+            abort(503, 'Subscription plans are currently unavailable.');
+        }
+
         // Fetch active coupons applicable for the current user's role
         $role = Auth::user()->role;
         $context = match($role) {

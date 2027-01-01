@@ -1,5 +1,436 @@
-.room-editor{background:#f5f7fb!important}.room-editor .owner-form-shell>main{background:#f5f7fb}.room-editor .owner-form-page-header{padding:1.15rem 1.75rem!important}.room-editor .owner-form-page-header>div{max-width:1180px!important}.room-editor .owner-form-page-header h1{font-size:1.35rem!important;font-weight:850!important;letter-spacing:-.025em}.room-editor .owner-form-page-header p{font-size:.72rem!important}.room-editor-content{max-width:1180px!important;padding-top:1.4rem!important}.room-editor-content>.bg-amber-50,.room-editor-content>.bg-indigo-50{border-radius:.85rem!important;padding:1rem 1.1rem!important;margin-bottom:1rem!important;box-shadow:0 2px 10px rgba(15,23,42,.03)}.room-editor-content>.bg-amber-50>div:first-child,.room-editor-content>.bg-indigo-50>div:first-child{width:2.2rem!important;height:2.2rem!important;border-radius:.65rem!important}.room-editor-content>.bg-amber-50 p:first-child,.room-editor-content>.bg-indigo-50 p:first-child{font-size:.75rem!important}.room-editor-content>.bg-amber-50 p:last-child,.room-editor-content>.bg-indigo-50 p:last-child{font-size:.65rem!important;margin-top:.15rem}.room-editor .owner-room-form-grid{grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr)!important;gap:1rem!important}.room-editor .owner-room-form-grid>div:not(.owner-form-wide){height:auto}.room-editor .owner-room-form-grid>div,.room-editor .owner-room-form-grid>.owner-form-wide:not(.pt-2){border-radius:1rem!important;border:1px solid #e2e8f0!important;padding:1.15rem!important;background:#fff!important;box-shadow:0 3px 14px rgba(15,23,42,.035)!important}.room-editor .owner-room-form-grid h3{display:flex!important;align-items:center;gap:.55rem;margin:0 0 1rem!important;padding:0 0 .8rem!important;border-bottom:1px solid #edf2f7!important;font-size:.92rem!important;font-weight:850!important}.room-editor .owner-room-form-grid h3>span{width:1.9rem!important;height:1.9rem!important;border-radius:.6rem!important}.room-editor .owner-room-form-grid label[class*="uppercase"]{font-size:.59rem!important;letter-spacing:.075em!important;color:#64748b!important;margin-bottom:.38rem!important}.room-editor .owner-room-form-grid input:not([type=checkbox]):not([type=radio]):not([type=file]),.room-editor .owner-room-form-grid select{height:2.75rem!important;padding-top:0!important;padding-bottom:0!important;font-size:.74rem!important;border-radius:.65rem!important;background:#f8fafc!important}.room-editor .owner-room-form-grid textarea{font-size:.74rem!important;border-radius:.65rem!important;line-height:1.55}.room-editor .owner-room-form-grid .grid{gap:.8rem!important}.room-editor .owner-room-form-grid .space-y-6>:not([hidden])~:not([hidden]){margin-top:1rem!important}.room-editor .owner-room-form-grid .space-y-4>:not([hidden])~:not([hidden]){margin-top:.8rem!important}.room-editor .owner-room-form-grid label[class*="border-dashed"]{border-radius:.8rem!important;padding:1.25rem!important;min-height:7rem!important;background:#f8fafc!important;border-color:#cbd5e1!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}.room-editor .owner-room-form-grid label[class*="border-dashed"]:hover{background:#eff6ff!important;border-color:#60a5fa!important}.room-editor .owner-room-form-grid label[class*="border-dashed"] i{font-size:1.55rem!important;margin-bottom:.45rem!important}.room-editor #photosPreview>div,.room-editor .owner-room-form-grid [class*="min-w-[100px]"]{border-radius:.7rem!important}.room-editor .owner-room-form-grid label:has(input[type=checkbox]){padding:.65rem!important;border-radius:.7rem!important;background:#f8fafc!important;border:1px solid #e2e8f0!important}.room-editor .owner-room-form-grid label:has(input[type=checkbox]):hover{background:#eff6ff!important;border-color:#bfdbfe!important}.room-editor .owner-room-form-grid input[type=checkbox]{width:1rem!important;height:1rem!important}.room-editor .owner-room-form-grid label:has(input[type=checkbox]) span{font-size:.67rem!important}.room-editor #landmark-container{border-radius:.7rem!important;padding:.75rem!important}.room-editor #map{min-height:260px}.room-editor .owner-form-wide.pt-2{position:sticky!important;bottom:0;z-index:20;padding:.75rem!important;margin:0!important;background:rgba(245,247,251,.92)!important;backdrop-filter:blur(10px);border:0!important;border-radius:0!important;box-shadow:none!important}.room-editor .owner-form-wide.pt-2 button{max-width:420px;margin-left:auto!important;padding:.85rem 1.2rem!important;border-radius:.7rem!important;font-size:.75rem!important;letter-spacing:0!important;text-transform:none!important;box-shadow:0 8px 20px rgba(37,99,235,.18)!important}.room-editor .owner-form-wide.pt-2 button i{font-size:.75rem}.room-editor #locationModal>div{border-radius:1rem!important}.room-editor .text-\[10px\]{font-size:.6rem!important}
-@media(max-width:1180px){.room-editor .owner-room-form-grid{grid-template-columns:1fr!important}.room-editor .owner-room-form-grid>.owner-form-wide{grid-column:auto!important}.room-editor .owner-form-wide.pt-2 button{max-width:none}}
-@media(max-width:767px){.room-editor-content{padding:.8rem!important}.room-editor .owner-room-form-grid>div,.room-editor .owner-room-form-grid>.owner-form-wide:not(.pt-2){padding:1rem!important}.room-editor .owner-room-form-grid .grid-cols-2,.room-editor .owner-room-form-grid .md\:grid-cols-2{grid-template-columns:1fr!important}.room-editor .owner-room-form-grid [class*="grid-cols-3"],.room-editor .owner-room-form-grid [class*="grid-cols-4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.room-editor .owner-form-wide.pt-2{padding:.65rem 0!important}.room-editor #map{min-height:230px}}
-.current-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}.current-photo-item{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid #e2e8f0;border-radius:.7rem;background:#f1f5f9}.current-photo-item img{width:100%;height:100%;object-fit:cover}.current-photo-item span{position:absolute;left:.4rem;bottom:.4rem;padding:.25rem .4rem;border-radius:.35rem;background:rgba(15,23,42,.82);color:#fff;font-size:.48rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}@media(max-width:520px){.current-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ==========================================================================
+   Owner Property Create / Edit Editor — Luxury Dynamic Theme
+   Midnight Navy (--dark-primary) + Warm Ivory (--bg-primary) + Champagne Gold (--accent-gold)
+   ========================================================================== */
+.room-editor,
+.room-editor .owner-form-shell > main {
+    background: var(--bg-primary, #f6f3ec) !important;
+}
+.room-editor .owner-form-page-header {
+    padding: 1.2rem 1.75rem !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+.room-editor .owner-form-page-header > div {
+    max-width: 1360px !important;
+}
+.room-editor .owner-form-page-header h1 {
+    font-size: 1.35rem !important;
+    font-weight: 850 !important;
+    letter-spacing: -0.02em;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.room-editor .owner-form-page-header p {
+    font-size: 0.78rem !important;
+    color: var(--text-secondary, #5a626e) !important;
+}
+.room-editor-content {
+    max-width: 1360px !important;
+    padding-top: 1.4rem !important;
+    padding-bottom: 2.5rem !important;
+}
+.room-editor-content > .bg-amber-50,
+.room-editor-content > .bg-indigo-50 {
+    border-radius: 12px !important;
+    padding: 1rem 1.15rem !important;
+    margin-bottom: 1rem !important;
+    background: #ffffff !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    border-left: 4px solid var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 2px 10px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.room-editor-content > .bg-amber-50 > div:first-child,
+.room-editor-content > .bg-indigo-50 > div:first-child {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    border-radius: 10px !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.room-editor-content > .bg-amber-50 p:first-child,
+.room-editor-content > .bg-indigo-50 p:first-child {
+    font-size: 0.8rem !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.room-editor-content > .bg-amber-50 p:last-child,
+.room-editor-content > .bg-indigo-50 p:last-child {
+    font-size: 0.72rem !important;
+    margin-top: 0.15rem;
+    color: var(--text-secondary, #5a626e) !important;
+}
+.room-editor .owner-room-form-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(330px, 0.82fr) !important;
+    gap: 1.15rem !important;
+}
+.room-editor .owner-room-form-grid > div:not(.owner-form-wide) {
+    height: auto;
+}
+.room-editor .owner-room-form-grid > div,
+.room-editor .owner-room-form-grid > .owner-form-wide:not(.pt-2) {
+    border-radius: 14px !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    padding: 1.35rem !important;
+    background: #ffffff !important;
+    box-shadow: 0 3px 14px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.room-editor .owner-room-form-grid h3 {
+    display: flex !important;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.1rem !important;
+    padding: 0 0 0.85rem !important;
+    border-bottom: 1px solid var(--border-subtle, #e4ddd0) !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.room-editor .owner-room-form-grid h3 > span {
+    width: 2rem !important;
+    height: 2rem !important;
+    border-radius: 9px !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.room-editor .owner-room-form-grid h3 > span i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.room-editor .owner-room-form-grid label[class*="uppercase"] {
+    font-size: 0.65rem !important;
+    letter-spacing: 0.075em !important;
+    font-weight: 700 !important;
+    color: var(--text-secondary, #5a626e) !important;
+    margin-bottom: 0.4rem !important;
+}
+.room-editor .owner-room-form-grid input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.room-editor .owner-room-form-grid select {
+    height: 2.8rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 0.8rem !important;
+    border-radius: 10px !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.room-editor .owner-room-form-grid textarea {
+    font-size: 0.8rem !important;
+    border-radius: 10px !important;
+    line-height: 1.55;
+    background: var(--bg-primary, #f6f3ec) !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.room-editor .owner-room-form-grid input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,
+.room-editor .owner-room-form-grid select:focus,
+.room-editor .owner-room-form-grid textarea:focus {
+    background: #ffffff !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
+    outline: none !important;
+}
+.room-editor .owner-room-form-grid .grid {
+    gap: 0.85rem !important;
+}
+.room-editor .owner-room-form-grid .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1.05rem !important;
+}
+.room-editor .owner-room-form-grid .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.85rem !important;
+}
+.room-editor .owner-room-form-grid label[class*="border-dashed"] {
+    border-radius: 12px !important;
+    padding: 1.4rem !important;
+    min-height: 7.5rem !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    border: 1.5px dashed rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+.room-editor .owner-room-form-grid label[class*="border-dashed"]:hover {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.10) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+}
+.room-editor .owner-room-form-grid label[class*="border-dashed"] i {
+    font-size: 1.6rem !important;
+    margin-bottom: 0.45rem !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.room-editor #photosPreview > div,
+.room-editor .owner-room-form-grid [class*="min-w-[100px]"] {
+    border-radius: 10px !important;
+    border-color: var(--border-subtle, #e4ddd0) !important;
+}
+.room-editor .owner-room-form-grid label:has(input[type=checkbox]) {
+    padding: 0.7rem 0.8rem !important;
+    border-radius: 10px !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+.room-editor .owner-room-form-grid label:has(input[type=checkbox]):hover {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.12) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+}
+.room-editor .owner-room-form-grid input[type=checkbox] {
+    width: 1rem !important;
+    height: 1rem !important;
+    accent-color: var(--dark-primary, #0f1d32);
+}
+.room-editor .owner-room-form-grid label:has(input[type=checkbox]) span {
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.room-editor #landmark-container {
+    border-radius: 10px !important;
+    padding: 0.85rem !important;
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+}
+.room-editor #map {
+    min-height: 270px;
+    border-radius: 10px !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+.room-editor .owner-form-wide.pt-2 {
+    position: sticky !important;
+    bottom: 0;
+    z-index: 20;
+    padding: 0.85rem 1rem !important;
+    margin: 0 !important;
+    background: rgba(246, 243, 236, 0.94) !important;
+    backdrop-filter: blur(10px);
+    border: 0 !important;
+    border-top: 1px solid var(--border-subtle, #e4ddd0) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 -6px 20px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.06) !important;
+}
+.room-editor .owner-form-wide.pt-2 button[type="submit"] {
+    max-width: 380px;
+    margin-left: auto !important;
+    padding: 0.9rem 1.4rem !important;
+    border-radius: 10px !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    border: 1px solid var(--dark-primary, #0f1d32) !important;
+    font-size: 0.82rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    box-shadow: 0 8px 20px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18) !important;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+.room-editor .owner-form-wide.pt-2 button[type="submit"]:hover {
+    background: var(--accent-gold, #d4af6a) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    transform: translateY(-1px);
+}
+.room-editor #locationModal > div {
+    border-radius: 14px !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+.current-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+.current-photo-item {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    border-radius: 10px;
+    background: var(--bg-primary, #f6f3ec);
+}
+.current-photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.current-photo-item span {
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.4rem;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    background: var(--dark-primary, #0f1d32);
+    color: var(--accent-gold, #d4af6a);
+    font-size: 0.52rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+@media (max-width: 1180px) {
+    .room-editor .owner-room-form-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .room-editor .owner-room-form-grid > .owner-form-wide {
+        grid-column: auto !important;
+    }
+    .room-editor .owner-form-wide.pt-2 button[type="submit"] {
+        max-width: none;
+    }
+}
+@media (max-width: 767px) {
+    .room-editor-content {
+        padding: 0.85rem !important;
+    }
+    .room-editor .owner-room-form-grid > div,
+    .room-editor .owner-room-form-grid > .owner-form-wide:not(.pt-2) {
+        padding: 1rem !important;
+    }
+    .room-editor .owner-room-form-grid .grid-cols-2,
+    .room-editor .owner-room-form-grid .md\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+    }
+    .room-editor .owner-room-form-grid [class*="grid-cols-3"],
+    .room-editor .owner-room-form-grid [class*="grid-cols-4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .room-editor .owner-form-wide.pt-2 {
+        padding: 0.7rem 0 !important;
+    }
+    .room-editor #map {
+        min-height: 230px;
+    }
+}
+@media (max-width: 520px) {
+    .current-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
+
+/* ==========================================================================
+   Multi-Step Property Wizard (/owner/rooms/create) — 100% Dynamic Theme
+   Overrides legacy hardcoded indigo/blue/emerald/purple Tailwind classes
+   ========================================================================== */
+.owner-multistep-shell {
+    background: var(--bg-primary, #f6f3ec) !important;
+    min-height: 100vh;
+}
+.owner-multistep-shell .owner-portfolio-header {
+    padding: 18px 22px;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    border-left: 4px solid var(--accent-gold, #d4af6a);
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);
+}
+.owner-multistep-shell .owner-portfolio-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-gold, #d4af6a);
+    margin: 0 0 4px;
+}
+.owner-multistep-ghost {
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    color: var(--dark-primary, #0f1d32);
+    transition: all 0.16s ease;
+}
+.owner-multistep-ghost:hover {
+    border-color: var(--accent-gold, #d4af6a);
+    background: #ffffff;
+}
+.owner-multistep-shell .bg-white.rounded-2xl,
+.owner-multistep-shell .bg-white.rounded-xl {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+
+/* Stepper Circles & Progress */
+.owner-multistep-shell .step-circle {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    background: var(--bg-primary, #f6f3ec) !important;
+    color: var(--text-secondary, #5a626e) !important;
+}
+.owner-multistep-shell .step-btn.active .step-circle,
+.owner-multistep-shell .step-circle[class*="bg-emerald-"],
+.owner-multistep-shell .step-circle[class*="bg-indigo-"],
+.owner-multistep-shell .step-circle[class*="bg-blue-"] {
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 4px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18) !important;
+}
+.owner-multistep-shell .step-btn.completed .step-circle {
+    background: var(--accent-gold, #d4af6a) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.owner-multistep-shell .step-btn.active .step-label,
+.owner-multistep-shell .step-btn.completed .step-label,
+.owner-multistep-shell .step-label[class*="text-emerald-"],
+.owner-multistep-shell .step-label[class*="text-indigo-"] {
+    color: var(--dark-primary, #0f1d32) !important;
+}
+
+/* Primary Buttons inside Wizard (Next / Submit / Publish) */
+.owner-multistep-shell button[class*="bg-emerald-6"],
+.owner-multistep-shell button[class*="bg-emerald-7"],
+.owner-multistep-shell button[class*="bg-indigo-6"],
+.owner-multistep-shell button[class*="bg-indigo-7"],
+.owner-multistep-shell button[class*="bg-blue-6"],
+.owner-multistep-shell button[class*="bg-blue-7"],
+.owner-multistep-shell a[class*="bg-emerald-6"],
+.owner-multistep-shell a[class*="bg-indigo-6"] {
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+.owner-multistep-shell button[class*="bg-emerald-6"]:hover,
+.owner-multistep-shell button[class*="bg-indigo-6"]:hover,
+.owner-multistep-shell button[class*="bg-blue-6"]:hover {
+    background: var(--accent-gold, #d4af6a) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+
+/* Selected / Soft Highlight Tiles & Chips -> Warm Ivory + Gold + Navy */
+.owner-multistep-shell [class*="bg-emerald-50"],
+.owner-multistep-shell [class*="bg-indigo-50"],
+.owner-multistep-shell [class*="bg-blue-50"],
+.owner-multistep-shell [class*="bg-purple-50"] {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.12) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.55) !important;
+}
+.owner-multistep-shell [class*="border-emerald-"],
+.owner-multistep-shell [class*="border-indigo-"],
+.owner-multistep-shell [class*="border-blue-"] {
+    border-color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-multistep-shell [class*="text-emerald-6"],
+.owner-multistep-shell [class*="text-emerald-7"],
+.owner-multistep-shell [class*="text-indigo-6"],
+.owner-multistep-shell [class*="text-indigo-7"],
+.owner-multistep-shell [class*="text-blue-6"],
+.owner-multistep-shell [class*="text-blue-7"] {
+    color: var(--dark-primary, #0f1d32) !important;
+}
+
+/* Inputs, Selects & Textareas */
+.owner-multistep-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.owner-multistep-shell select,
+.owner-multistep-shell textarea {
+    background: var(--bg-primary, #f6f3ec) !important;
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.owner-multistep-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+.owner-multistep-shell select:focus,
+.owner-multistep-shell textarea:focus {
+    background: #ffffff !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
+    outline: none !important;
+}

@@ -152,3 +152,57 @@
 @media(min-width:1440px){.owner-shell,.dashboard-shell{max-width:1440px;margin-inline:auto}}
 @media(min-width:1600px){.owner-shell,.dashboard-shell{max-width:1600px;margin-inline:auto}}
 @media(max-width:1366px){.owner-shell,.dashboard-shell{max-width:1200px;margin-inline:auto}}
+
+
+/* Luxury Theme Overrides for Owner Dashboard Cards */
+.owner-kpi-card {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 10px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.owner-kpi-card:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    box-shadow: 0 10px 24px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.09) !important;
+}
+.owner-kpi-icon {
+    background: var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    border: 1px solid var(--dark-primary, #0f1d32) !important;
+}
+.owner-plan-card {
+    background: #ffffff !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    border-top: 3px solid var(--accent-gold, #d4af6a) !important;
+    box-shadow: 0 4px 16px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.05) !important;
+}
+.owner-plan-btn {
+    background: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid var(--accent-gold, #d4af6a) !important;
+    transition: opacity 0.18s ease, transform 0.18s ease !important;
+}
+.owner-plan-btn:hover {
+    opacity: 0.92 !important;
+    transform: translateY(-1px) !important;
+}
+.owner-quick-actions {
+    background: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+    box-shadow: 0 8px 24px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18) !important;
+}
+.owner-quick-primary {
+    background: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.owner-quick-primary i {
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.owner-quick-secondary {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.28) !important;
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-quick-secondary:hover {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.2) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: #ffffff !important;
+}

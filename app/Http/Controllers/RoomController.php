@@ -861,9 +861,76 @@ class RoomController extends Controller {
 
         $redirectRoute = $isBroker ? route('agent.properties') : route('owner.rooms');
         $updateRoute = $isBroker ? route('agent.rooms.update', $room) : route('owner.rooms.update', $room);
-        $view = $isBroker ? 'broker.rooms.edit' : 'owner.rooms.edit';
 
-        return view($view, compact('room', 'propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'colonies', 'isBroker', 'redirectRoute', 'updateRoute'));
+        if (!$isBroker) {
+            $features = is_array($room->features) ? $room->features : [];
+            $existingPhotos = [];
+            if (is_array($room->photos) && count($room->photos) > 0) {
+                foreach ($room->photos as $p) {
+                    if ($p) {
+                        $existingPhotos[] = \App\Models\Setting::mediaUrl($p);
+                    }
+                }
+            } elseif ($room->photo_url) {
+                $existingPhotos[] = $room->photo_url;
+            }
+
+            $editFormData = array_merge($features, [
+                'purpose' => $room->purpose ?? 'rent',
+                'title' => $room->title,
+                'property_type_id' => $room->property_type_id,
+                'property_category_id' => $room->property_category_id,
+                'room_type' => $room->room_type_option_id,
+                'furnishing_type' => $room->furnishing_option_id,
+                'tenant_type' => $room->tenant_option_id,
+                'colony_id' => $room->colony_id,
+                'description' => $room->description,
+                'address' => $room->address,
+                'city' => $room->city,
+                'state' => $room->state,
+                'country' => $room->country,
+                'pincode' => $features['pincode'] ?? '',
+                'landmark' => is_array($room->landmarks) ? ($room->landmarks[0] ?? '') : ($features['landmark'] ?? ''),
+                'landmarks' => is_array($room->landmarks) ? implode(', ', $room->landmarks) : '',
+                'hide_exact_address' => $room->hide_exact_address ? '1' : '0',
+                'latitude' => $room->latitude,
+                'longitude' => $room->longitude,
+                'rent' => $room->rent,
+                'deposit' => $room->deposit,
+                'price' => $room->price,
+                'possession_status' => $room->possession_status,
+                'ownership_type' => $room->ownership_type ?: ($features['ownership_type'] ?? 'Freehold'),
+                'area_sqft' => $room->area_sqft,
+                'amenities' => is_array($room->amenities) ? $room->amenities : [],
+                'video_url' => $room->video_url,
+                'listing_type' => $room->listing_type ?: 'owner',
+                'broker_fee' => $room->broker_fee,
+            ]);
+
+            $storeRoute = $updateRoute;
+            $draftsIndex = route('owner.rooms.drafts');
+            $isEditMode = true;
+            $editingRoom = $room;
+
+            return view('owner.rooms.create-multistep', compact(
+                'propertyTypes',
+                'amenities',
+                'roomTypeOptions',
+                'furnishingOptions',
+                'tenantOptions',
+                'colonies',
+                'storeRoute',
+                'draftsIndex',
+                'redirectRoute',
+                'updateRoute',
+                'isEditMode',
+                'editingRoom',
+                'editFormData',
+                'existingPhotos'
+            ));
+        }
+
+        return view('broker.rooms.edit', compact('room', 'propertyTypes', 'amenities', 'roomTypeOptions', 'furnishingOptions', 'tenantOptions', 'colonies', 'isBroker', 'redirectRoute', 'updateRoute'));
     }
 
     public function update(Request $req, Room $room) {

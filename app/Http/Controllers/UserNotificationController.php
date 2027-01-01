@@ -27,12 +27,20 @@ class UserNotificationController extends Controller
             ]);
         }
 
-        $notifications = UserNotification::where('user_id', Auth::id())
-            ->latest()
-            ->paginate(15);
-        $unreadCount = UserNotification::where('user_id', Auth::id())->where('is_read', false)->count();
+        $filter = $request->query('filter', 'all');
+        $query = UserNotification::where('user_id', Auth::id())->latest();
+        if ($filter === 'unread') {
+            $query->where('is_read', false);
+        } elseif ($filter === 'read') {
+            $query->where('is_read', true);
+        }
+        $notifications = $query->paginate(15)->withQueryString();
 
-        return view('account.notifications', compact('notifications', 'unreadCount'));
+        $totalCount  = UserNotification::where('user_id', Auth::id())->count();
+        $unreadCount = UserNotification::where('user_id', Auth::id())->where('is_read', false)->count();
+        $readCount   = max(0, $totalCount - $unreadCount);
+
+        return view('account.notifications', compact('notifications', 'unreadCount', 'readCount', 'totalCount', 'filter'));
     }
 
     /**

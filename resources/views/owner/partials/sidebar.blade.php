@@ -2,14 +2,39 @@
     $owner = Auth::user();
     $ownerLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo');
 
+    // Live per-status property counts for Owner sidebar badges
+    $sidebarRoomBase = \App\Models\Room::where('user_id', $owner?->id);
+    if (!\App\Models\Setting::isRentEnabled() && !\App\Models\Setting::isSellEnabled()) {
+        $sidebarRoomBase->whereRaw('1 = 0');
+    } elseif (!\App\Models\Setting::isRentEnabled()) {
+        $sidebarRoomBase->where('purpose', 'sell');
+    } elseif (!\App\Models\Setting::isSellEnabled()) {
+        $sidebarRoomBase->where('purpose', 'rent');
+    }
+    $sbAllCount      = (clone $sidebarRoomBase)->count();
+    $sbActiveCount   = (clone $sidebarRoomBase)->where('status', 'active')->where('listing_status', 'approved')->count();
+    $sbPendingCount  = (clone $sidebarRoomBase)->where('listing_status', 'pending')->count();
+    $sbRejectedCount = (clone $sidebarRoomBase)->where('listing_status', 'rejected')->count();
+    $sbBookedCount   = (clone $sidebarRoomBase)->whereIn('status', ['booked', 'rented', 'sold', 'under_offer'])->count();
+    $sbDraftCount    = \Illuminate\Support\Facades\Schema::hasTable('owner_room_drafts')
+        ? \Illuminate\Support\Facades\DB::table('owner_room_drafts')->where('user_id', $owner?->id)->count()
+        : 0;
+    $sbUnreadNotifCount = \Illuminate\Support\Facades\Schema::hasTable('user_notifications')
+        ? \App\Models\UserNotification::where('user_id', $owner?->id)->where('is_read', false)->count()
+        : 0;
+
     $navGroups = [
         'main' => ['label' => 'Main', 'icon' => 'fa-th-large', 'items' => [
             ['route' => 'owner.dashboard', 'match' => 'owner.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'Dashboard'],
         ]],
         'properties' => ['label' => 'My Properties', 'icon' => 'fa-building', 'items' => [
-            ['route' => 'owner.rooms', 'match' => 'owner.rooms', 'icon' => 'fa-list', 'label' => 'All Properties'],
-            ['route' => 'owner.rooms.create', 'match' => 'owner.rooms.create', 'icon' => 'fa-plus', 'label' => 'Add New Property'],
-            ['route' => 'owner.rooms.drafts', 'match' => 'owner.rooms.drafts*', 'icon' => 'fa-folder-open', 'label' => 'My Drafts'],
+            ['route' => 'owner.rooms', 'params' => [], 'status_key' => '', 'match' => 'owner.rooms', 'icon' => 'fa-list', 'label' => 'All Properties', 'badge' => $sbAllCount],
+            ['route' => 'owner.rooms.create', 'params' => [], 'match' => 'owner.rooms.create', 'icon' => 'fa-plus-circle', 'label' => 'Add New Property'],
+            ['route' => 'owner.rooms', 'params' => ['status' => 'active'], 'status_key' => 'active', 'match' => 'owner.rooms', 'icon' => 'fa-circle-check', 'label' => 'Approved / Live', 'badge' => $sbActiveCount],
+            ['route' => 'owner.rooms', 'params' => ['status' => 'pending'], 'status_key' => 'pending', 'match' => 'owner.rooms', 'icon' => 'fa-clock', 'label' => 'Pending Review', 'badge' => $sbPendingCount],
+            ['route' => 'owner.rooms', 'params' => ['status' => 'rejected'], 'status_key' => 'rejected', 'match' => 'owner.rooms', 'icon' => 'fa-circle-xmark', 'label' => 'Rejected', 'badge' => $sbRejectedCount, 'alert' => $sbRejectedCount > 0],
+            ['route' => 'owner.rooms', 'params' => ['status' => 'booked'], 'status_key' => 'booked', 'match' => 'owner.rooms', 'icon' => 'fa-key', 'label' => 'Rented / Booked', 'badge' => $sbBookedCount],
+            ['route' => 'owner.rooms.drafts', 'params' => [], 'match' => 'owner.rooms.drafts*', 'icon' => 'fa-folder-open', 'label' => 'My Drafts', 'badge' => $sbDraftCount],
         ]],
         'plans' => ['label' => 'Plans', 'icon' => 'fa-tags', 'items' => [
             ['route' => 'owner.plans', 'match' => 'owner.plans', 'icon' => 'fa-layer-group', 'label' => 'Listing Plans'],
@@ -18,6 +43,7 @@
             ['route' => 'wallet', 'match' => 'wallet', 'icon' => 'fa-coins', 'label' => 'My Wallet'],
         ]],
         'more' => ['label' => 'More', 'icon' => 'fa-ellipsis', 'items' => [
+            ['route' => 'user.notifications.index', 'match' => 'user.notifications.*', 'icon' => 'fa-bell', 'label' => 'Notifications', 'badge' => $sbUnreadNotifCount, 'alert' => $sbUnreadNotifCount > 0],
             ['route' => 'complaints.index', 'match' => 'complaints.*', 'icon' => 'fa-shield-halved', 'label' => 'My Complaints'],
             ['route' => 'referral.index', 'match' => 'referral.*', 'icon' => 'fa-gift', 'label' => 'Refer & Earn'],
             ['route' => 'profile.edit', 'match' => 'profile.*', 'icon' => 'fa-user-gear', 'label' => 'Profile Settings'],
@@ -25,6 +51,9 @@
     ];
 
     $financialGroup = $navGroups['financial']['items'];
+    if (!\App\Models\Setting::isSubscriptionEnabled()) {
+        $navGroups['plans'] = ['label' => 'Plans', 'icon' => 'fa-tags', 'items' => []];
+    }
     if (!\App\Models\Setting::isEnabled('wallet_enabled', true)) {
         $navGroups['financial'] = ['label' => 'Financial', 'icon' => 'fa-wallet', 'items' => []];
     }
@@ -37,8 +66,8 @@
 @endphp
 
 @once
-<link rel="stylesheet" href="{{ asset('css/owner-sidebar.css') }}">
-<link rel="stylesheet" href="{{ asset('css/owner-theme.css') }}">
+<link rel="stylesheet" href="{{ asset('css/owner-sidebar.css') }}?v={{ filemtime(public_path('css/owner-sidebar.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/owner-theme.css') }}?v={{ filemtime(public_path('css/owner-theme.css')) }}">
 @endonce
 
 <aside class="owner-sidebar hidden lg:flex bg-white border-r border-slate-200 flex-col sticky top-0 h-screen">
@@ -76,12 +105,21 @@
                 </button>
                 <div class="owner-sidebar-submenu owner-nav-group-menu {{ $groupOpen ? '' : 'hidden' }} ml-6 mt-2 space-y-1.5 border-l-2 pl-3">
                     @foreach($groupItems as $item)
-                        @php $itemActive = request()->routeIs($item['match']); @endphp
-                        <a href="{{ route($item['route']) }}" class="relative flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[12px] transition {{ $itemActive ? 'owner-sidebar-subitem-active font-extrabold' : 'text-slate-600 font-semibold hover:bg-slate-50 hover:text-slate-900' }}">
+                        @php
+                            $itemActive = request()->routeIs($item['match']);
+                            if ($itemActive && array_key_exists('status_key', $item)) {
+                                $itemActive = (string) request('status', '') === $item['status_key'];
+                            }
+                            $itemUrl = !empty($item['params']) ? route($item['route'], $item['params']) : route($item['route']);
+                        @endphp
+                        <a href="{{ $itemUrl }}" class="relative flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[12px] transition {{ $itemActive ? 'owner-sidebar-subitem-active font-extrabold' : 'text-slate-600 font-semibold hover:bg-slate-50 hover:text-slate-900' }}">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <i class="fas {{ $item['icon'] }} w-4 text-center text-[11px] {{ $itemActive ? 'owner-sidebar-active-icon' : 'text-slate-400' }}"></i>
                                 <span class="truncate">{{ $item['label'] }}</span>
                             </span>
+                            @if(isset($item['badge']))
+                                <span class="owner-sidebar-count {{ !empty($item['alert']) ? 'is-alert' : '' }}">{{ $item['badge'] }}</span>
+                            @endif
                         </a>
                     @endforeach
                 </div>

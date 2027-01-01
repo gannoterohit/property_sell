@@ -109,15 +109,15 @@
         overflow: hidden;
         background: linear-gradient(135deg, rgba(79,70,229,.1), #f8fafc);
     }
-    .owner-room-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .owner-room-media img { display: block; width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 2; }
     .owner-room-media::after {
         content: ''; position: absolute; inset: auto 0 0;
         height: 70px;
         background: linear-gradient(to top, rgba(15,23,42,.35), transparent);
-        pointer-events: none; z-index: 1;
+        pointer-events: none; z-index: 3;
     }
     .owner-room-placeholder {
-        position: absolute; inset: 0;
+        position: absolute; inset: 0; z-index: 1;
         display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 2rem;
     }
     .owner-room-status-badge {
@@ -215,3 +215,289 @@
         .agent-page-header-action { width: 100%; justify-content: center; }
         .owner-lead-grid { grid-template-columns: 1fr; }
     }
+
+
+/* ==========================================================================
+   Owner Properties Luxury Theme (Midnight Navy + Champagne Gold + Warm Ivory)
+   5-column balanced stat bar + cohesive cards & CTAs
+   ========================================================================== */
+.owner-rooms-page,
+.owner-rooms-content {
+    background: var(--bg-primary, #f6f3ec) !important;
+}
+.owner-room-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+}
+.owner-room-stat {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    background: #ffffff !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 10px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.owner-room-stat-title {
+    color: var(--text-secondary, #5a626e) !important;
+}
+.owner-room-stat-num {
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.owner-room-stat:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    transform: translateY(-1px);
+}
+.owner-room-stat.is-active {
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    box-shadow: 0 6px 18px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.16) !important;
+}
+.owner-room-stat.is-active .owner-room-stat-title {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-room-stat.is-active .owner-room-stat-num {
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-room-card {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.owner-room-card:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    box-shadow: 0 14px 30px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.10) !important;
+}
+.owner-btn-view {
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    color: var(--dark-primary, #0f1d32);
+    transition: all 0.16s ease;
+}
+.owner-btn-view:hover {
+    border-color: var(--dark-primary, #0f1d32);
+    background: #ffffff;
+}
+.owner-btn-edit {
+    background: var(--dark-primary, #0f1d32);
+    color: var(--accent-gold, #d4af6a);
+    border: 1px solid var(--dark-primary, #0f1d32);
+    transition: all 0.16s ease;
+}
+.owner-btn-edit:hover {
+    background: var(--accent-gold, #d4af6a);
+    border-color: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+}
+.owner-empty-box {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);
+}
+.owner-empty-cta {
+    background: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.owner-empty-cta:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+@media (max-width: 1023px) {
+    .owner-room-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+@media (max-width: 639px) {
+    .owner-room-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+
+/* ==========================================================================
+   Owner Properties Luxury Theme (Midnight Navy + Champagne Gold + Warm Ivory)
+   5-column balanced stat bar + cohesive cards & CTAs
+   ========================================================================== */
+.owner-rooms-page,
+.owner-rooms-content {
+    background: var(--bg-primary, #f6f3ec) !important;
+}
+.owner-room-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+}
+.owner-room-stat {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    background: #ffffff !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 10px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.owner-room-stat-title {
+    color: var(--text-secondary, #5a626e) !important;
+}
+.owner-room-stat-num {
+    color: var(--dark-primary, #0f1d32) !important;
+}
+.owner-room-stat:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    transform: translateY(-1px);
+}
+.owner-room-stat.is-active {
+    background: var(--dark-primary, #0f1d32) !important;
+    border-color: var(--dark-primary, #0f1d32) !important;
+    box-shadow: 0 6px 18px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.16) !important;
+}
+.owner-room-stat.is-active .owner-room-stat-title {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-room-stat.is-active .owner-room-stat-num {
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-room-card {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04) !important;
+}
+.owner-room-card:hover {
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.65) !important;
+    box-shadow: 0 14px 30px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.10) !important;
+}
+.owner-btn-view {
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    color: var(--dark-primary, #0f1d32);
+    transition: all 0.16s ease;
+}
+.owner-btn-view:hover {
+    border-color: var(--dark-primary, #0f1d32);
+    background: #ffffff;
+}
+.owner-btn-edit {
+    background: var(--dark-primary, #0f1d32);
+    color: var(--accent-gold, #d4af6a);
+    border: 1px solid var(--dark-primary, #0f1d32);
+    transition: all 0.16s ease;
+}
+.owner-btn-edit:hover {
+    background: var(--accent-gold, #d4af6a);
+    border-color: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+}
+.owner-empty-box {
+    border-color: var(--border-subtle, #e4ddd0) !important;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);
+}
+.owner-empty-cta {
+    background: var(--accent-gold, #d4af6a);
+    color: var(--dark-primary, #0f1d32);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.owner-empty-cta:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+@media (max-width: 1023px) {
+    .owner-room-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+@media (max-width: 639px) {
+    .owner-room-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* Executive Portfolio Header, Stat Icon Badges & Toolbar Strip */
+.owner-portfolio-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    border-left: 4px solid var(--accent-gold, #d4af6a);
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);
+}
+.owner-portfolio-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-gold, #d4af6a);
+    margin: 0 0 4px;
+}
+.owner-portfolio-eyebrow i {
+    margin-right: 5px;
+}
+.owner-portfolio-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--dark-primary, #0f1d32);
+    margin: 0;
+    line-height: 1.2;
+}
+.owner-portfolio-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary, #5a626e);
+    margin: 4px 0 0;
+}
+.owner-room-stat-badge {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--dark-primary, #0f1d32);
+    color: var(--accent-gold, #d4af6a);
+    font-size: 13px;
+}
+.owner-room-stat.is-active .owner-room-stat-badge {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);
+    color: var(--accent-gold, #d4af6a);
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45);
+}
+.owner-listing-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    border-radius: 12px;
+}
+.owner-toolbar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--accent-gold, #d4af6a);
+}
+.owner-toolbar-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    color: var(--dark-primary, #0f1d32);
+}
+.owner-btn-rented {
+    background: var(--bg-primary, #f6f3ec);
+    border: 1px solid #d5c5a5;
+    color: var(--dark-primary, #0f1d32);
+    cursor: pointer;
+}
+.owner-btn-rented i {
+    color: #9e762c;
+}
+.owner-btn-rented:hover {
+    background: var(--dark-primary, #0f1d32);
+    border-color: var(--dark-primary, #0f1d32);
+    color: #ffffff;
+}
+.owner-btn-rented:hover i {
+    color: var(--accent-gold, #d4af6a);
+}

@@ -3,26 +3,64 @@
 @section('title', 'My Properties - ' . \App\Models\Setting::get('website_name', 'RoomRental'))
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/owner-rooms.css') }}">
+<link rel="stylesheet" href="{{ asset('css/owner-rooms.css') }}?v={{ filemtime(public_path('css/owner-rooms.css')) }}">
 @endpush
 
 @section('owner-content')
 <div class="owner-rooms-content w-full px-4 sm:px-5 lg:px-6">
             @php
                 $currentStatus = request('status', 'all');
+                $statTiles = [
+                    ['All properties', 'all', '', 'fa-layer-group'],
+                    ['Live / Active', 'active', 'active', 'fa-circle-check'],
+                    ['Pending Review', 'pending', 'pending', 'fa-clock'],
+                    ['Rejected', 'rejected', 'rejected', 'fa-circle-xmark'],
+                    ['Rented / Sold', 'booked', 'booked', 'fa-key'],
+                ];
+                $activeLabel = collect($statTiles)->firstWhere(1, $currentStatus)[0] ?? 'All properties';
             @endphp
+
+            {{-- Executive Portfolio Header --}}
+            <div class="owner-portfolio-header">
+                <div>
+                    <p class="owner-portfolio-eyebrow"><i class="fas fa-building"></i> Portfolio Management</p>
+                    <h2 class="owner-portfolio-title">My Properties</h2>
+                    <p class="owner-portfolio-sub">Monitor approvals, update pricing, and manage availability across all listings.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('owner.rooms.drafts') }}" class="owner-btn-view inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
+                        <i class="fas fa-folder-open" style="color: var(--accent-gold, #D4AF6A);"></i> My Drafts
+                    </a>
+                    @if(\App\Models\Setting::areNewListingsEnabled())
+                        <a href="{{ route('owner.rooms.create') }}" class="owner-empty-cta inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
+                            <i class="fas fa-plus"></i> Add Property
+                        </a>
+                    @endif
+                </div>
+            </div>
+
             <div class="owner-room-stats">
-                @foreach([['All properties','all', ''],['Live / Active','active', 'active'],['Pending Review','pending', 'pending'],['Rejected','rejected', 'rejected'],['Rented / Sold','booked', 'booked']] as $item)
-                    <a href="{{ route('owner.rooms', $item[2] ? ['status' => $item[2]] : []) }}" class="owner-room-stat block transition hover:border-slate-300 {{ $currentStatus === $item[1] ? 'ring-2 ring-indigo-600 bg-indigo-50/40' : '' }}">
-                        <p class="text-xs font-semibold text-slate-500">{{ $item[0] }}</p>
-                        <p class="mt-2 text-2xl font-extrabold text-slate-950">{{ $roomCounts[$item[1]] ?? 0 }}</p>
+                @foreach($statTiles as $item)
+                    <a href="{{ route('owner.rooms', $item[2] ? ['status' => $item[2]] : []) }}" class="owner-room-stat flex items-start justify-between gap-2 transition {{ $currentStatus === $item[1] ? 'is-active' : '' }}">
+                        <div>
+                            <p class="owner-room-stat-title text-xs font-semibold">{{ $item[0] }}</p>
+                            <p class="owner-room-stat-num mt-1.5 text-2xl font-extrabold">{{ $roomCounts[$item[1]] ?? 0 }}</p>
+                        </div>
+                        <span class="owner-room-stat-badge"><i class="fas {{ $item[3] }}"></i></span>
                     </a>
                 @endforeach
             </div>
+
             <section class="owner-listing-section">
-                <div class="owner-listing-heading flex items-end justify-between gap-4">
-                    <div><h2 class="text-lg font-extrabold text-slate-950">Your listings</h2><p class="mt-1 text-sm text-slate-500">Manage property details, pricing and availability.</p></div>
-                    <span class="hidden sm:block text-xs font-bold text-slate-400">{{ $myRooms->total() }} {{ Str::plural('property', $myRooms->total()) }}</span>
+                <div class="owner-listing-toolbar">
+                    <div class="flex items-center gap-2.5">
+                        <span class="owner-toolbar-dot"></span>
+                        <h3 class="text-sm font-extrabold" style="color: var(--dark-primary, #0F1D32);">{{ $activeLabel }}</h3>
+                        <span class="owner-toolbar-count">{{ $myRooms->total() }} {{ Str::plural('property', $myRooms->total()) }}</span>
+                    </div>
+                    @if($currentStatus !== 'all')
+                        <a href="{{ route('owner.rooms') }}" class="text-xs font-bold underline" style="color: var(--dark-primary, #0F1D32);">Show all properties</a>
+                    @endif
                 </div>
             @if($myRooms->count())
                 <div class="owner-room-grid">
@@ -79,8 +117,8 @@
                                     @endif
                                 </div>
                                 <div class="mt-5 grid grid-cols-2 gap-3">
-                                    <a href="{{ route('owner.rooms.show', $room) }}" class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><i class="fas fa-eye"></i>View</a>
-                                    <a href="{{ route('owner.rooms.edit', $room) }}" class="flex items-center justify-center gap-2 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"><i class="fas fa-pen"></i>Edit</a>
+                                    <a href="{{ route('owner.rooms.show', $room) }}" class="owner-btn-view flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold"><i class="fas fa-eye"></i>View</a>
+                                    <a href="{{ route('owner.rooms.edit', $room) }}" class="owner-btn-edit flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold"><i class="fas fa-pen"></i>Edit</a>
                                 </div>
                                 <button type="button"
                                         data-share-title="{{ $room->title }}"
@@ -101,9 +139,9 @@
                                 </button>
                                 @if($room->status === 'active')
                                     @if($room->isForSell())
-                                        <button type="button" onclick="markRoomRented({{ $room->id }}, 'sold')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"><i class="fas fa-tag"></i>Mark as Sold</button>
+                                        <button type="button" onclick="markRoomRented({{ $room->id }}, 'sold')" class="owner-btn-rented mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition"><i class="fas fa-tag"></i>Mark as Sold</button>
                                     @else
-                                        <button type="button" onclick="markRoomRented({{ $room->id }}, 'rented')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-50 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100"><i class="fas fa-key"></i>Mark as Rented</button>
+                                        <button type="button" onclick="markRoomRented({{ $room->id }}, 'rented')" class="owner-btn-rented mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition"><i class="fas fa-key"></i>Mark as Rented</button>
                                     @endif
                                 @elseif(in_array($room->status, ['booked', 'rented', 'sold', 'under_offer'], true))
                                     <button type="button" onclick="makeRoomAvailable({{ $room->id }})" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"><i class="fas fa-rotate"></i>Make Available</button>
@@ -113,7 +151,18 @@
                     @endforeach
                 </div>
             @else
-                <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center"><i class="fas fa-house-circle-xmark text-4xl text-slate-300"></i><h2 class="mt-4 text-lg font-bold text-slate-900">No properties listed yet</h2><p class="mt-2 text-sm text-slate-500">Add your first property and start receiving enquiries.</p>@if(\App\Models\Setting::areNewListingsEnabled())<a href="{{ route('owner.rooms.create') }}" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">Add Your First Property</a>@else<p class="mt-4 text-xs font-semibold text-slate-500">New property submissions are currently paused.</p>@endif</div>
+                <div class="owner-empty-box rounded-2xl border bg-white px-6 py-16 text-center">
+                    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl" style="background: var(--bg-primary, #F6F3EC); border: 1px solid var(--border-subtle, #E4DDD0); color: var(--accent-gold, #D4AF6A);">
+                        <i class="fas fa-house-circle-xmark text-2xl"></i>
+                    </span>
+                    <h2 class="mt-4 text-lg font-bold" style="color: var(--dark-primary, #0F1D32);">No properties listed yet</h2>
+                    <p class="mt-2 text-sm text-slate-500">Add your first property and start receiving enquiries.</p>
+                    @if(\App\Models\Setting::areNewListingsEnabled())
+                        <a href="{{ route('owner.rooms.create') }}" class="owner-empty-cta mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"><i class="fas fa-plus"></i>Add Your First Property</a>
+                    @else
+                        <p class="mt-4 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold" style="background: var(--bg-primary, #F6F3EC); color: var(--dark-primary, #0F1D32); border: 1px solid var(--border-subtle, #E4DDD0);"><i class="fas fa-pause-circle" style="color: var(--accent-gold, #D4AF6A);"></i>New property submissions are currently paused.</p>
+                    @endif
+                </div>
             @endif
         @if($myRooms->hasPages())<div class="mt-8">{{ $myRooms->links() }}</div>@endif
     </section>
@@ -154,19 +203,22 @@ async function markRoomRented(roomId, actionType = 'rented') {
 }
 
 async function makeRoomAvailable(roomId) {
-    if (!listingFeeEnabled) {
-        const confirmation = await Swal.fire({ title: 'Make property available?', text: 'The listing fee is currently disabled, so no payment or plan credit will be used.', icon: 'question', showCancelButton: true, confirmButtonText: 'Make available', confirmButtonColor: '#059669' });
-        if (!confirmation.isConfirmed) return;
-        try {
+    try {
+        if (!listingFeeEnabled) {
+            const confirmation = await Swal.fire({ title: 'Make property available?', text: 'The listing fee is currently disabled, so no payment or plan credit will be used.', icon: 'question', showCancelButton: true, confirmButtonText: 'Make available', confirmButtonColor: '#2b6b4b' });
+            if (!confirmation.isConfirmed) return;
             const data = await ownerRoomPost(`{{ route('owner.rooms.markAvailable', ':room') }}`.replace(':room', roomId), { payment_method: 'free' });
             await Swal.fire('Property available', data.message || 'Your property is visible to property seekers again.', 'success');
             location.reload();
-            } catch (error) { Swal.fire('Could not publish property', error.message, 'error'); }
-        const data = await ownerRoomPost(`{{ route('owner.rooms.markAvailable', ':room') }}`.replace(':room', roomId), { payment_method: paymentMethod });
+            return;
+        }
+        const data = await ownerRoomPost(`{{ route('owner.rooms.markAvailable', ':room') }}`.replace(':room', roomId), { payment_method: 'online' });
         if (data.payment_id) return startAvailabilityPayment(data.payment_id, data.amount, roomId);
         await Swal.fire('Property available', data.message || 'Your property is visible to users again.', 'success');
         location.reload();
-    } catch (error) { Swal.fire('Could not publish property', error.message, 'error'); }
+    } catch (error) {
+        Swal.fire('Could not publish property', error.message, 'error');
+    }
 }
 
 async function startAvailabilityPayment(paymentId, amount, roomId) {

@@ -55,8 +55,20 @@
             <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.dashboard') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                 <i class="fas fa-chart-pie w-5 text-center"></i>Dashboard
             </a>
-            <a href="{{ route('owner.rooms') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+            <a href="{{ route('owner.rooms') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms') && !request('status') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                 <i class="fas fa-list w-5 text-center"></i>All Properties
+            </a>
+            <a href="{{ route('owner.rooms', ['status' => 'active']) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms') && request('status') === 'active' ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                <i class="fas fa-circle-check w-5 text-center"></i>Approved / Live
+            </a>
+            <a href="{{ route('owner.rooms', ['status' => 'pending']) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms') && request('status') === 'pending' ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                <i class="fas fa-clock w-5 text-center"></i>Pending Review
+            </a>
+            <a href="{{ route('owner.rooms', ['status' => 'rejected']) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms') && request('status') === 'rejected' ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                <i class="fas fa-circle-xmark w-5 text-center"></i>Rejected
+            </a>
+            <a href="{{ route('owner.rooms', ['status' => 'booked']) }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms') && request('status') === 'booked' ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                <i class="fas fa-key w-5 text-center"></i>Rented / Booked
             </a>
             @if(\App\Models\Setting::areNewListingsEnabled())
                 <a href="{{ route('owner.rooms.create') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms.create') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
@@ -66,14 +78,19 @@
             <a href="{{ route('owner.rooms.drafts') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.rooms.drafts*') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                 <i class="fas fa-folder-open w-5 text-center"></i>My Drafts
             </a>
-            <a href="{{ route('owner.plans') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.plans') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
-                <i class="fas fa-layer-group w-5 text-center"></i>Listing Plans
-            </a>
+            @if(\App\Models\Setting::isSubscriptionEnabled())
+                <a href="{{ route('owner.plans') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('owner.plans') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <i class="fas fa-layer-group w-5 text-center"></i>Listing Plans
+                </a>
+            @endif
             @if(\App\Models\Setting::isEnabled('wallet_enabled', true))
                 <a href="{{ route('wallet') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('wallet') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                     <i class="fas fa-coins w-5 text-center"></i>My Wallet
                 </a>
             @endif
+            <a href="{{ route('user.notifications.index') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('user.notifications.*') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
+                <i class="fas fa-bell w-5 text-center"></i>Notifications
+            </a>
             <a href="{{ route('complaints.index') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold {{ request()->routeIs('complaints.*') ? 'owner-sidebar-group-active font-bold' : 'text-slate-600 hover:bg-slate-50' }}">
                 <i class="fas fa-shield-halved w-5 text-center"></i>My Complaints
             </a>
@@ -115,6 +132,43 @@
                 <a href="{{ route('home') }}" target="_blank" class="owner-theme-link hidden sm:flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-600 rounded-lg transition">
                     <i class="fas fa-external-link-alt"></i> View website
                 </a>
+
+                {{-- Owner Notification Bell (reuses global base.blade.php handler) --}}
+                <div class="relative" id="user-bell-wrapper">
+                    <button type="button"
+                            id="user-bell-btn"
+                            class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
+                            style="color: var(--dark-primary, #0f1d32);"
+                            title="Notifications"
+                            aria-label="Notifications">
+                        <i class="far fa-bell text-[15px]"></i>
+                        <span id="user-bell-count"
+                              class="absolute -top-1 -right-1 hidden h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-black text-white shadow"></span>
+                    </button>
+
+                    <div id="user-bell-panel"
+                         class="hidden absolute right-0 mt-2 w-96 max-w-[92vw] rounded-2xl border bg-white shadow-2xl z-50 overflow-hidden"
+                         style="top:100%; border-color: var(--border-subtle, #e4ddd0);">
+                        <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3" style="background: var(--bg-primary, #f6f3ec);">
+                            <p class="text-xs font-extrabold" style="color: var(--dark-primary, #0f1d32);">Notifications</p>
+                            <button type="button" id="user-bell-mark-all"
+                                    class="text-[11px] font-bold hover:underline cursor-pointer"
+                                    style="color: var(--dark-primary, #0f1d32);">Mark all read</button>
+                        </div>
+                        <div id="user-bell-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                            <div id="user-bell-empty" class="py-10 text-center hidden">
+                                <i class="far fa-bell-slash text-2xl text-slate-300"></i>
+                                <p class="mt-2 text-xs font-bold text-slate-400">No unread notifications</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('user.notifications.index') }}"
+                           class="flex items-center justify-center gap-1.5 border-t border-slate-100 px-4 py-2.5 text-xs font-extrabold transition hover:bg-slate-50"
+                           style="color: var(--dark-primary, #0f1d32); background: var(--bg-primary, #f6f3ec);">
+                            <span>View all messages</span>
+                            <i class="fas fa-arrow-right text-[10px]" style="color: var(--accent-gold, #d4af6a);"></i>
+                        </a>
+                    </div>
+                </div>
 
                 <a href="{{ route('profile.edit') }}" class="h-10 pl-1.5 pr-3 rounded-xl border border-slate-200 bg-white flex items-center gap-2.5 shadow-sm hover:bg-slate-50 transition">
                     @if($ownerUser->avatar)

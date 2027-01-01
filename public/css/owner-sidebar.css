@@ -233,3 +233,296 @@
         .agent-profile-grid { grid-template-columns: minmax(0, 1fr); }
         .agent-form-row { grid-template-columns: 1fr; }
     }
+
+
+/* ==========================================================================
+   Owner Workspace Luxury Theme (Midnight Navy + Champagne Gold + Warm Ivory)
+   Matches Admin Panel sidebar & 100% driven by dynamic CSS variables
+   ========================================================================== */
+body,
+body > main,
+.owner-workspace,
+.owner-workspace > main,
+.owner-main,
+.owner-content,
+.owner-dashboard-content,
+.owner-dashboard-page {
+    background: var(--bg-primary, #f6f3ec) !important;
+    background-color: var(--bg-primary, #f6f3ec) !important;
+}
+.owner-workspace {
+    min-height: 100vh !important;
+}
+.owner-workspace > main .owner-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+.owner-workspace > .owner-sidebar,
+.owner-workspace > .owner-form-shell > .owner-sidebar {
+    background-color: var(--dark-primary, #0f1d32) !important;
+    border-right: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-sidebar > div:first-child {
+    background-color: var(--dark-primary, #0f1d32) !important;
+    border-bottom: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+}
+.owner-sidebar > div:first-child h1,
+.owner-sidebar > div:first-child h2,
+.owner-sidebar > div:first-child p,
+.owner-sidebar > div:first-child span,
+.owner-sidebar > div:first-child strong {
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-sidebar nav a,
+.owner-sidebar nav button {
+    color: rgba(246, 243, 236, 0.84) !important;
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+}
+.owner-sidebar nav a i,
+.owner-sidebar nav button i {
+    color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.78) !important;
+}
+.owner-sidebar nav a:hover,
+.owner-sidebar nav button:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+.owner-sidebar nav a:hover i,
+.owner-sidebar nav button:hover i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-sidebar nav a[class*="bg-indigo"],
+.owner-sidebar nav a[class*="bg-slate-9"],
+.owner-sidebar nav button[class*="bg-slate-9"],
+.owner-sidebar nav a.active,
+.owner-sidebar nav .owner-nav-active {
+    background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.12) !important;
+    border: 1.5px solid var(--accent-gold, #d4af6a) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-sidebar nav .border-slate-200,
+.owner-sidebar nav .border-l {
+    border-color: rgba(246, 243, 236, 0.14) !important;
+}
+.owner-sidebar > div:last-child {
+    background-color: var(--dark-primary, #0f1d32) !important;
+    border-top: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+}
+.owner-sidebar > div:last-child p,
+.owner-sidebar > div:last-child span,
+.owner-sidebar > div:last-child strong {
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-sidebar > div:last-child button[type="submit"],
+.owner-sidebar > div:last-child a[href*="logout"] {
+    background: rgba(220, 38, 38, 0.14) !important;
+    border: 1px solid rgba(248, 113, 113, 0.32) !important;
+    color: #fca5a5 !important;
+}
+.owner-sidebar > div:last-child button[type="submit"]:hover {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+.owner-workspace > main .owner-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+
+
+/* ==========================================================================
+   Owner Workspace Luxury Theme (Midnight Navy + Champagne Gold + Warm Ivory)
+   Matches Admin Panel sidebar & 100% driven by dynamic CSS variables
+   ========================================================================== */
+body,
+body > main,
+.owner-workspace,
+.owner-workspace > main,
+.owner-main,
+.owner-content,
+.owner-dashboard-content,
+.owner-dashboard-page {
+    background: var(--bg-primary, #f6f3ec) !important;
+    background-color: var(--bg-primary, #f6f3ec) !important;
+}
+.owner-workspace {
+    min-height: 100vh !important;
+}
+.owner-workspace > main .owner-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+.owner-workspace > .owner-sidebar,
+.owner-workspace > .owner-form-shell > .owner-sidebar {
+    background-color: var(--dark-primary, #0f1d32) !important;
+    border-right: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-sidebar > div:first-child {
+    background-color: var(--dark-primary, #0f1d32) !important;
+    border-bottom: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+}
+.owner-sidebar > div:first-child h1,
+.owner-sidebar > div:first-child h2,
+.owner-sidebar > div:first-child p,
+.owner-sidebar > div:first-child span,
+.owner-sidebar > div:first-child strong {
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-sidebar nav a,
+.owner-sidebar nav button {
+    color: rgba(246, 243, 236, 0.84) !important;
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+}
+.owner-sidebar nav a i,
+.owner-sidebar nav button i {
+    color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.78) !important;
+}
+.owner-sidebar nav a:hover,
+.owner-sidebar nav button:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+.owner-sidebar nav a:hover i,
+.owner-sidebar nav button:hover i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-sidebar nav a[class*="bg-indigo"],
+.owner-sidebar nav a[class*="bg-slate-9"],
+.owner-sidebar nav button[class*="bg-slate-9"],
+.owner-sidebar nav a.active,
+.owner-sidebar nav .owner-nav-active {
+    background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.12) !important;
+    border: 1.5px solid var(--accent-gold, #d4af6a) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-sidebar nav .border-slate-200,
+.owner-sidebar nav .border-l {
+    border-color: rgba(246, 243, 236, 0.14) !important;
+}
+.owner-sidebar > div:last-child {
+    background-color: var(--dark-primary, #0f1d32) !important;
+    border-top: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25) !important;
+}
+.owner-sidebar > div:last-child p,
+.owner-sidebar > div:last-child span,
+.owner-sidebar > div:last-child strong {
+    color: var(--text-on-dark, #f6f3ec) !important;
+}
+.owner-sidebar > div:last-child button[type="submit"],
+.owner-sidebar > div:last-child a[href*="logout"] {
+    background: rgba(220, 38, 38, 0.14) !important;
+    border: 1px solid rgba(248, 113, 113, 0.32) !important;
+    color: #fca5a5 !important;
+}
+.owner-sidebar > div:last-child button[type="submit"]:hover {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+.owner-workspace > main .owner-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border-subtle, #e4ddd0) !important;
+}
+
+
+/* Exact Match to Admin Sidebar Active, Idle Icon Boxes & Footer Avatar */
+.owner-sidebar .owner-sidebar-icon-idle {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(246, 243, 236, 0.14) !important;
+    color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.85) !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: none !important;
+}
+.owner-sidebar .owner-sidebar-icon-active {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.5) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: none !important;
+}
+.owner-sidebar .owner-sidebar-group-active {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.28) !important;
+    color: #ffffff !important;
+}
+.owner-sidebar .owner-sidebar-submenu {
+    border-left-color: rgba(246, 243, 236, 0.16) !important;
+}
+.owner-sidebar nav a.owner-sidebar-subitem-active,
+.owner-sidebar nav a.owner-sidebar-subitem-active:hover {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.12) !important;
+    border: 1.5px solid var(--accent-gold, #d4af6a) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    box-shadow: none !important;
+}
+.owner-sidebar nav a.owner-sidebar-subitem-active i,
+.owner-sidebar nav a.owner-sidebar-subitem-active .owner-sidebar-active-icon {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-sidebar > div:first-child img {
+    background: transparent !important;
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.4) !important;
+    padding: 0 !important;
+}
+.owner-sidebar > div:last-child .owner-theme-soft {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
+    border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.48) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+}
+.owner-sidebar > div:last-child .owner-theme-soft i {
+    color: var(--accent-gold, #d4af6a) !important;
+}
+
+/* Compact Count Pill inside Owner Sidebar Submenu */
+.owner-sidebar-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background: rgba(246, 243, 236, 0.10);
+    color: rgba(246, 243, 236, 0.78);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+    flex-shrink: 0;
+}
+.owner-sidebar nav a.owner-sidebar-subitem-active .owner-sidebar-count {
+    background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.24);
+    color: var(--accent-gold, #d4af6a);
+}
+.owner-sidebar-count.is-alert {
+    background: rgba(220, 38, 38, 0.28);
+    color: #fca5a5;
+}
+
+/* Consistent Responsive Container across ALL Owner Workspace Pages */
+.owner-workspace > main .owner-dashboard-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    box-sizing: border-box !important;
+}
+@media (max-width: 1023px) {
+    .owner-workspace > main {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+    .owner-workspace > main .owner-topbar {
+        padding: 0 1rem !important;
+    }
+}
+@media (max-width: 639px) {
+    .owner-workspace > main .owner-dashboard-content {
+        padding-left: 0.875rem !important;
+        padding-right: 0.875rem !important;
+    }
+}

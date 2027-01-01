@@ -30,17 +30,17 @@
 
 .profile-card,
 .agent-profile-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 1.5rem;
+    border: 1px solid var(--border-subtle, #e4ddd0);
+    border-radius: 1rem;
     background: #ffffff;
     padding: 1.5rem;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);
 }
 
 @media (min-width: 640px) {
     .profile-card,
     .agent-profile-card {
-        padding: 2rem;
+        padding: 1.75rem;
     }
 }
 
@@ -57,7 +57,7 @@
     }
 }
 
-/* Input Fields Styling */
+/* Input Fields Styling — Dynamic Warm Ivory + Gold Focus */
 .profile-card input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
 .profile-card select,
 .profile-card textarea,
@@ -65,15 +65,15 @@
 .agent-profile-card select,
 .agent-profile-card textarea {
     width: 100%;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 0.75rem !important;
-    background-color: #f8fafc !important;
-    padding: 0.75rem 1rem !important;
+    border: 1px solid var(--border-subtle, #e4ddd0) !important;
+    border-radius: 0.65rem !important;
+    background-color: var(--bg-primary, #f6f3ec) !important;
+    padding: 0.72rem 1rem !important;
     font-size: 0.875rem !important;
-    color: #0f172a !important;
+    color: var(--dark-primary, #0f1d32) !important;
     font-weight: 500 !important;
     box-sizing: border-box !important;
-    transition: all 0.2s ease !important;
+    transition: all 0.18s ease !important;
 }
 
 .profile-card input:focus,
@@ -82,16 +82,28 @@
 .agent-profile-card input:focus,
 .agent-profile-card select:focus,
 .agent-profile-card textarea:focus {
-    border-color: #6366f1 !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
     background-color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
     outline: none !important;
 }
 
-.profile-card button[type="submit"],
-.agent-profile-card button[type="submit"] {
-    border-radius: 0.75rem !important;
+/* Primary Submit Buttons -> Midnight Navy + Gold hover (kills purple #4f46e5!) */
+.profile-card:not(.profile-danger) button[type="submit"],
+.agent-profile-card:not(.profile-danger) button[type="submit"] {
+    border-radius: 0.65rem !important;
     font-weight: 700 !important;
+    background: var(--dark-primary, #0f1d32) !important;
+    border: 1px solid var(--dark-primary, #0f1d32) !important;
+    color: var(--accent-gold, #d4af6a) !important;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+.profile-card:not(.profile-danger) button[type="submit"]:hover,
+.agent-profile-card:not(.profile-danger) button[type="submit"]:hover {
+    background: var(--accent-gold, #d4af6a) !important;
+    border-color: var(--accent-gold, #d4af6a) !important;
+    color: var(--dark-primary, #0f1d32) !important;
+    transform: translateY(-1px);
 }
 
 .profile-card section > header {
@@ -99,8 +111,17 @@
 }
 
 .profile-danger {
-    border-color: #fecaca;
-    background-color: #ffffff;
+    border-color: #eed1d1 !important;
+    background-color: #ffffff !important;
+}
+.profile-danger button[type="submit"] {
+    border-radius: 0.65rem !important;
+    font-weight: 700 !important;
+    background: #b93838 !important;
+    color: #ffffff !important;
+}
+.profile-danger button[type="submit"]:hover {
+    background: #9e2d2d !important;
 }
 
 @media (max-width: 639px) {
