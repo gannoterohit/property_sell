@@ -1,0 +1,345 @@
+/* ==========================================================================
+   ApnaNest Homepage — Premium Lightweight UI Motion System
+   GPU-accelerated only (transform, opacity, clip-path). Zero CLS.
+   Preserves exact Navy + Warm Ivory + Champagne Gold + White palette.
+   ========================================================================== */
+
+:root {
+    --an-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --an-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --an-motion-dur: 0.72s;
+}
+
+/* ── 1. HERO: Cinematic slow zoom-in + masked word reveal + search slide ── */
+@keyframes anHeroZoom {
+    from {
+        transform: scale(1.08);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+.market-hero .market-hero-slide.is-active {
+    animation: anHeroZoom 7.5s var(--an-ease-out) both;
+    will-change: transform;
+}
+
+.market-hero .market-hero-slider {
+    will-change: transform;
+    transform: translate3d(0, var(--an-hero-parallax, 0px), 0);
+}
+
+/* Masked word-by-word heading reveal */
+.an-word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.an-word-inner {
+    display: inline-block;
+    transform: translateY(105%);
+    opacity: 0;
+    transition: transform 0.65s var(--an-ease-out), opacity 0.5s ease;
+    will-change: transform, opacity;
+}
+
+.an-hero-ready .an-word-inner {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* Search panel smooth slide-up */
+.an-motion-init .market-search {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: transform 0.75s var(--an-ease-out) 0.28s, opacity 0.6s ease 0.28s;
+}
+
+.an-hero-ready .market-search {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Hero CTA subtle golden glow on hover */
+.market-search button[type="submit"],
+.market-search .market-search-btn {
+    transition: transform 0.28s var(--an-ease-out), box-shadow 0.35s var(--an-ease-out), filter 0.25s ease;
+}
+
+.market-search button[type="submit"]:hover,
+.market-search .market-search-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(var(--accent-gold-rgb, 212, 175, 106), 0.42),
+                0 0 0 3px rgba(var(--accent-gold-rgb, 212, 175, 106), 0.2);
+}
+
+/* ── 2. GENERIC SCROLL-TRIGGERED REVEAL (Zero CLS: never display:none) ── */
+.an-motion-init .an-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+        opacity 0.68s var(--an-ease-out) var(--an-delay, 0ms),
+        transform 0.68s var(--an-ease-out) var(--an-delay, 0ms);
+    will-change: transform, opacity;
+}
+
+.an-motion-init .an-reveal.is-inview {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ── 3. IMAGE CLIP-PATH MASK REVEAL (Featured, Commercial, Journal) ── */
+.an-motion-init .an-clip-reveal {
+    clip-path: inset(0 0 14% 0 round 12px);
+    opacity: 0;
+    transition:
+        clip-path 0.82s var(--an-ease-out) var(--an-delay, 0ms),
+        opacity 0.55s ease var(--an-delay, 0ms);
+    will-change: clip-path, opacity;
+}
+
+.an-motion-init .an-clip-reveal.is-inview {
+    clip-path: inset(0 0 0 0 round 0);
+    opacity: 1;
+}
+
+/* ── 4. BROWSE BY SPACE (Category cards hover lift & zoom) ── */
+.apna-cat-grid a,
+.apna-cat-card {
+    transition: transform 0.35s var(--an-ease-out), box-shadow 0.35s var(--an-ease-out), border-color 0.3s ease;
+}
+
+.apna-cat-grid a img,
+.apna-cat-card img {
+    transition: transform 0.65s var(--an-ease-out);
+}
+
+.apna-cat-grid a:hover,
+.apna-cat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.14);
+}
+
+.apna-cat-grid a:hover img,
+.apna-cat-card:hover img {
+    transform: scale(1.06);
+}
+
+/* ── 5. FEATURED & COMMERCIAL CARDS + ARROW GLIDE + HEART POP ── */
+.apna-prop-card,
+.apna-comm-card,
+.apna-blog-card {
+    transition: transform 0.35s var(--an-ease-out), box-shadow 0.35s var(--an-ease-out), border-color 0.3s ease;
+}
+
+.apna-prop-card:hover,
+.apna-comm-card:hover,
+.apna-blog-card:hover {
+    transform: translateY(-3px);
+}
+
+.apna-prop-card img,
+.apna-comm-card img,
+.apna-blog-card-media img {
+    transition: transform 0.65s var(--an-ease-out);
+}
+
+.apna-prop-card:hover img,
+.apna-comm-card:hover img,
+.apna-blog-card:hover .apna-blog-card-media img {
+    transform: scale(1.05);
+}
+
+/* Arrow glide on Explore / View Details / Locality cards */
+.apna-prop-card a .fa-arrow-right,
+.apna-comm-card a .fa-arrow-right,
+.apna-locality-card .apna-locality-card-arrow,
+.apna-blog-card-foot i,
+.apna-section-link i {
+    display: inline-block;
+    transition: transform 0.28s var(--an-ease-out);
+}
+
+.apna-prop-card:hover a .fa-arrow-right,
+.apna-comm-card:hover a .fa-arrow-right,
+.apna-locality-card:hover .apna-locality-card-arrow,
+.apna-blog-card:hover .apna-blog-card-foot i,
+.apna-section-link:hover i {
+    transform: translateX(4px);
+}
+
+/* Wishlist heart pop */
+@keyframes anHeartPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.28); }
+    72% { transform: scale(0.92); }
+    100% { transform: scale(1); }
+}
+
+.an-heart-pop {
+    animation: anHeartPop 0.42s var(--an-ease-spring);
+}
+
+/* ── 6. BUDGET CARDS (Smooth lift + golden border highlight) ── */
+.apna-budget-card {
+    transition: transform 0.3s var(--an-ease-out), border-color 0.3s ease, box-shadow 0.3s var(--an-ease-out), background-color 0.25s ease;
+}
+
+.apna-budget-card:hover,
+.apna-budget-card.is-active {
+    transform: translateY(-4px);
+    border-color: var(--accent-gold, #D4AF6A);
+    box-shadow: 0 12px 26px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.1);
+}
+
+/* ── 7. HOW IT WORKS (Sequential line draw) ── */
+.apna-steps-grid {
+    position: relative;
+}
+
+.apna-step-card {
+    position: relative;
+}
+
+.an-motion-init .apna-steps-grid::before {
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 1.1s var(--an-ease-out) 0.18s;
+}
+
+.an-motion-init .apna-steps-grid.is-inview::before {
+    transform: scaleX(1);
+}
+
+/* ── 8. DARK NAVY OWNER CTA (Ambient gradient shift + gentle float) ── */
+@keyframes anAmbientShift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.42;
+    }
+    50% {
+        transform: translate3d(2%, -3%, 0) scale(1.06);
+        opacity: 0.62;
+    }
+}
+
+.market-owner-banner {
+    position: relative;
+    overflow: hidden;
+}
+
+.market-owner-banner::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 25% 30%, rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18), transparent 48%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.06), transparent 42%);
+    pointer-events: none;
+    animation: anAmbientShift 12s ease-in-out infinite;
+    z-index: 0;
+}
+
+.market-owner-banner > .owner-banner-grid {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes anSoftFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.market-owner-banner .owner-banner-visual,
+.market-owner-banner .owner-banner-card {
+    animation: anSoftFloat 6s ease-in-out infinite;
+}
+
+/* Magnetic button smoothing */
+.an-magnetic {
+    transition: transform 0.25s var(--an-ease-out), box-shadow 0.3s ease;
+    will-change: transform;
+}
+
+/* ── 9. NEIGHBORHOODS & TRUST ── */
+.apna-locality-card {
+    transition: transform 0.3s var(--an-ease-out), box-shadow 0.3s var(--an-ease-out), border-color 0.28s ease;
+}
+
+.apna-locality-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.08);
+    border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.55);
+}
+
+/* ── 10. FAQ SMOOTH ICON ROTATION ── */
+.apna-faq-item summary i,
+.apna-faq-item .apna-faq-icon,
+.apna-faq-item summary::after {
+    transition: transform 0.32s var(--an-ease-out);
+}
+
+.apna-faq-item[open] summary i,
+.apna-faq-item[open] .apna-faq-icon {
+    transform: rotate(45deg);
+}
+
+.apna-faq-item[open] .apna-faq-answer {
+    animation: anFaqExpand 0.36s var(--an-ease-out);
+}
+
+@keyframes anFaqExpand {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── 11. MOBILE OPTIMIZATION (Lighter motion on small screens) ── */
+@media (max-width: 767px) {
+    .an-motion-init .an-reveal {
+        transform: translateY(14px);
+        transition-duration: 0.5s;
+    }
+    .an-motion-init .an-clip-reveal {
+        clip-path: none;
+        transform: translateY(12px);
+    }
+    .an-motion-init .an-clip-reveal.is-inview {
+        transform: translateY(0);
+    }
+    .market-owner-banner .owner-banner-visual,
+    .market-owner-banner .owner-banner-card {
+        animation: none;
+    }
+}
+
+/* ── 12. STRICT ACCESSIBILITY: RESPECT REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+    .market-hero .market-hero-slide.is-active,
+    .market-owner-banner::before,
+    .market-owner-banner .owner-banner-visual,
+    .market-owner-banner .owner-banner-card,
+    .an-heart-pop,
+    .apna-faq-item[open] .apna-faq-answer {
+        animation: none !important;
+    }
+
+    .an-motion-init .an-reveal,
+    .an-motion-init .an-clip-reveal,
+    .an-motion-init .market-search,
+    .an-word-inner,
+    .an-motion-init .apna-steps-grid::before {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition: none !important;
+    }
+}

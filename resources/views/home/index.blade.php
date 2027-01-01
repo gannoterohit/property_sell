@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}" as="style">
 <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/home-motion.css') }}?v={{ filemtime(public_path('css/home-motion.css')) }}">
 @endpush
 
 @section('content')
@@ -278,4 +279,5 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 })();
 </script>
+<script src="{{ asset('assets/js/home-motion.js') }}?v={{ filemtime(public_path('assets/js/home-motion.js')) }}" defer></script>
 @endpush

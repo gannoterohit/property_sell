@@ -48,7 +48,7 @@
                         </a>
                         @endif
                         
-                        @if(Route::has('plans'))
+                        @if(\App\Models\Setting::isSubscriptionEnabled() && Route::has('plans'))
                         <a href="{{ route('plans') }}" class="owner-btn-secondary">
                             View Plans <i class="fas fa-arrow-right"></i>
                         </a>
