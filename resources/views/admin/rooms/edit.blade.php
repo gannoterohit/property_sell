@@ -354,21 +354,6 @@
             <div class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Built-up Area (sq ft)</label>
-                        <input type="number" min="0" step="0.01" name="area_sqft" value="{{ old('area_sqft', $room->area_sqft) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold" placeholder="e.g. 1250">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Carpet Area (sq ft)</label>
-                        <input type="number" min="0" name="carpet_area" value="{{ old('carpet_area', $room->feature('carpet_area')) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold" placeholder="e.g. 980">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Super Built-up (sq ft)</label>
-                        <input type="number" min="0" name="super_builtup_area" value="{{ old('super_builtup_area', $room->feature('super_builtup_area')) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold" placeholder="e.g. 1400">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Furnishing Status *</label>
                         <select name="furnishing_type" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             @foreach(App\Models\RoomOption::optionsFor('furnishing_type', $room->furnishing_option_id) as $option)
@@ -386,34 +371,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Bathrooms</label>
-                        <input type="number" min="0" name="bathrooms" value="{{ old('bathrooms', $room->feature('bathrooms', $room->bathrooms) ?? 1) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Balconies</label>
-                        <input type="number" min="0" name="balconies" value="{{ old('balconies', $room->feature('balconies', $room->balconies) ?? 1) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Total Area (sq ft)</label>
+                        <input type="number" min="0" name="area_sqft" value="{{ old('area_sqft', $room->area_sqft) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold" placeholder="e.g. 980">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Facing / Vastu</label>
-                        <select name="facing" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
-                            <option value="">Select Direction</option>
-                            @foreach(['East', 'North', 'North-East', 'West', 'South', 'North-West', 'South-East', 'South-West'] as $dir)
-                                <option value="{{ $dir }}" @selected(old('facing', $room->feature('facing')) === $dir)>{{ $dir }} Facing</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Floor Number</label>
-                        <input type="number" name="floor_no" value="{{ old('floor_no', $room->feature('floor_no', 1)) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm" placeholder="e.g. 3">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Total Building Floors</label>
-                        <input type="number" name="total_floors" value="{{ old('total_floors', $room->feature('total_floors', 5)) }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm" placeholder="e.g. 10">
-                    </div>
-                </div>
+                {{-- Dynamic Property-Type-Specific Specifications (auto-toggles by Property Type) --}}
+                @include('rooms.partials.dynamic-type-specs', ['room' => $room, 'prefix' => 'admin_specs', 'variant' => 'admin'])
             </div>
         </div>
 
@@ -635,105 +599,6 @@
                         </div>
                     </div>
 
-                    {{-- Utilities & Property Type Specific Specs (Plot / Commercial) --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Parking Type</label>
-                            <select name="parking_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="">Select Parking</option>
-                                @foreach(['Covered Car + Bike', 'Covered Car Only', 'Open Car Parking', 'Bike Only', 'No Parking'] as $opt)
-                                    <option value="{{ $opt }}" @selected(old('parking_type', $room->feature('parking_type')) === $opt)>{{ $opt }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Water Supply</label>
-                            <select name="water_supply" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="">Select Water Supply</option>
-                                @foreach(['24x7 Corporation + Borewell', 'Corporation / Municipal', 'Borewell Only', 'Tanker Supply'] as $opt)
-                                    <option value="{{ $opt }}" @selected(old('water_supply', $room->feature('water_supply')) === $opt)>{{ $opt }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Power Backup</label>
-                            <select name="power_backup" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="">Select Backup</option>
-                                @foreach(['Full DG Backup', 'Partial / Inverter', 'No Backup'] as $opt)
-                                    <option value="{{ $opt }}" @selected(old('power_backup', $room->feature('power_backup')) === $opt)>{{ $opt }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Plot Area (optional)</label>
-                            <input type="number" min="0" name="plot_area" value="{{ old('plot_area', $room->feature('plot_area')) }}" placeholder="For Plot/Land" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Plot Area Unit</label>
-                            <select name="plot_area_unit" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="sqft" @selected(old('plot_area_unit', $room->feature('plot_area_unit', 'sqft')) === 'sqft')>Sq. Ft.</option>
-                                <option value="sqyd" @selected(old('plot_area_unit', $room->feature('plot_area_unit')) === 'sqyd')>Sq. Yards</option>
-                                <option value="gaj" @selected(old('plot_area_unit', $room->feature('plot_area_unit')) === 'gaj')>Gaj</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Gated / Boundary Wall</label>
-                            <select name="gated_community" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="0" @selected((string) old('gated_community', $room->feature('gated_community') ? '1' : '0') === '0')>No</option>
-                                <option value="1" @selected((string) old('gated_community', $room->feature('gated_community') ? '1' : '0') === '1')>Yes</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200/80">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Commercial Type (optional)</label>
-                            <select name="commercial_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="">Not Commercial</option>
-                                @foreach(['Office Space', 'Retail Shop', 'Showroom', 'Warehouse / Godown', 'Co-working'] as $opt)
-                                    <option value="{{ $opt }}" @selected(old('commercial_type', $room->feature('commercial_type')) === $opt)>{{ $opt }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Road Frontage (Ft)</label>
-                            <input type="number" min="0" name="frontage_width_ft" value="{{ old('frontage_width_ft', $room->feature('frontage_width_ft')) }}" placeholder="e.g. 20" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Washroom Type</label>
-                            <select name="washroom_type" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="">Select Washroom</option>
-                                @foreach(['Private Washroom', 'Shared Washroom', 'No Washroom'] as $opt)
-                                    <option value="{{ $opt }}" @selected(old('washroom_type', $room->feature('washroom_type')) === $opt)>{{ $opt }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Main Road Facing?</label>
-                            <select name="is_main_road_facing" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="0" @selected((string) old('is_main_road_facing', $room->feature('is_main_road_facing') ? '1' : '0') === '0')>No</option>
-                                <option value="1" @selected((string) old('is_main_road_facing', $room->feature('is_main_road_facing') ? '1' : '0') === '1')>Yes</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Corner Property?</label>
-                            <select name="is_corner_property" class="w-full h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium">
-                                <option value="0" @selected((string) old('is_corner_property', $room->feature('is_corner_property') ? '1' : '0') === '0')>No</option>
-                                <option value="1" @selected((string) old('is_corner_property', $room->feature('is_corner_property') ? '1' : '0') === '1')>Yes</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Suitable For (Commercial)</label>
-                            <select name="suitable_for[]" multiple class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium">
-                                @foreach(['IT Office', 'Retail Store', 'Clinic / Pharmacy', 'Coaching / Tuition', 'Cafe / Restaurant', 'Storage'] as $opt)
-                                    <option value="{{ $opt }}" @selected(in_array($opt, (array) old('suitable_for', (array) $room->feature('suitable_for', []))))>{{ $opt }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
                     @endif
                 </div>
 
@@ -1119,9 +984,16 @@ function syncCategories(selectedCatId = null) {
             catSelect.appendChild(opt);
         });
     }
+    if (typeof window.syncDynamicPropertyTypeSpecs === 'function') {
+        window.syncDynamicPropertyTypeSpecs('admin_specs_wrapper', typeObj ? typeObj.slug : '');
+    }
 }
 typeSelect.addEventListener('change', () => syncCategories());
-if (typeSelect.value) syncCategories('{{ old('property_category_id', $room->property_category_id) }}');
+if (typeSelect.value) {
+    syncCategories('{{ old('property_category_id', $room->property_category_id) }}');
+} else if (typeof window.syncDynamicPropertyTypeSpecs === 'function') {
+    window.syncDynamicPropertyTypeSpecs('admin_specs_wrapper', '');
+}
 
 // Landmarks
 document.getElementById('addLandmarkBtn').addEventListener('click', () => {

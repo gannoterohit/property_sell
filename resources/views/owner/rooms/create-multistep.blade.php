@@ -334,189 +334,21 @@
         {{-- ========== STEP 3: SPECIFICATIONS & DIMENSIONS ========== --}}
         <div class="step-pane hidden" data-step="3">
             <h2 class="text-lg font-black text-slate-900 mb-1">Property Specifications</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-5">Dimensions, structure, layout, and possession status.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">Fields automatically adapt based on your selected Property Type.</p>
 
             <div class="space-y-5">
-                {{-- RESIDENTIAL SPECIFICATIONS --}}
-                <div id="residentialSpecsGroup" class="space-y-4">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Bathrooms</label>
-                            <input type="number" name="bathrooms" min="0" max="20" placeholder="e.g. 2"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Balconies</label>
-                            <input type="number" name="balconies" min="0" max="10" placeholder="e.g. 1"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Floor No</label>
-                            <input type="number" name="floor_no" min="-2" max="150" placeholder="e.g. 4"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Total Floors</label>
-                            <input type="number" name="total_floors" min="0" max="150" placeholder="e.g. 12"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Carpet Area (sq ft) *</label>
-                            <input type="number" name="carpet_area" min="0" placeholder="e.g. 850"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Super Built-up Area</label>
-                            <input type="number" name="super_builtup_area" min="0" placeholder="e.g. 1100"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Built-up Area (sq ft)</label>
-                            <input type="number" name="area_sqft" min="0" placeholder="e.g. 950"
-                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Facing / Vastu</label>
-                            <select name="facing" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                                <option value="">Select Facing</option>
-                                <option value="East">East</option>
-                                <option value="North">North</option>
-                                <option value="North-East">North-East</option>
-                                <option value="West">West</option>
-                                <option value="South">South</option>
-                                <option value="North-West">North-West</option>
-                                <option value="South-East">South-East</option>
-                                <option value="South-West">South-West</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Parking Type</label>
-                            <select name="parking_type" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                                <option value="">Select Parking</option>
-                                <option value="Covered Car + Bike">Covered Car + Bike</option>
-                                <option value="Open Car Parking">Open Car Parking</option>
-                                <option value="Bike Only">Bike Only</option>
-                                <option value="No Parking">No Parking</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Water Supply</label>
-                            <select name="water_supply" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
-                                <option value="">Select Water Supply</option>
-                                <option value="24 Hours Corporation">24 Hours Corporation</option>
-                                <option value="Borewell Supply">Borewell Supply</option>
-                                <option value="Both Corporation & Borewell">Both Corporation & Borewell</option>
-                            </select>
-                        </div>
-                    </div>
+                <div class="max-w-xs">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Total / Built-up Area (sq ft)</label>
+                    <input type="number" name="area_sqft" min="0" placeholder="e.g. 950"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                 </div>
 
-                {{-- COMMERCIAL SPECIFICATIONS --}}
-                <div id="commercialSpecsGroup" class="hidden space-y-4 p-4 rounded-2xl bg-amber-50/50 border border-amber-200">
-                    <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                        <i class="fas fa-briefcase"></i> Commercial & Business Details
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Commercial Format</label>
-                            <select name="commercial_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Retail Shop">Retail Shop</option>
-                                <option value="Showroom">Showroom</option>
-                                <option value="Office Space">Corporate Office Space</option>
-                                <option value="Warehouse">Warehouse / Godown</option>
-                                <option value="Co-working Space">Co-working Space</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Road Frontage (Feet)</label>
-                            <input type="number" name="frontage_width_ft" min="0" placeholder="e.g. 25"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Washroom Facility</label>
-                            <select name="washroom_type" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Private Washroom">Private Washroom Attached</option>
-                                <option value="Shared Washroom">Shared Complex Washroom</option>
-                                <option value="No Washroom">No Washroom</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Main Road Facing?</label>
-                            <select name="is_main_road_facing" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="1">Yes (Prime Visibility)</option>
-                                <option value="0">No (Inside Lane/Complex)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Corner Property?</label>
-                            <select name="is_corner_property" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="0">No</option>
-                                <option value="1">Yes (2 Sides Open)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Power Backup</label>
-                            <select name="power_backup" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="Full DG Backup">100% Full DG Backup</option>
-                                <option value="Partial Backup">Partial Backup</option>
-                                <option value="Inverter Backup">Inverter Backup</option>
-                                <option value="None">None</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Suitable Businesses / Tenants</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                            @foreach(['Retail Shop', 'Doctor Clinic', 'IT Office', 'Restaurant / Cafe', 'Gym & Fitness', 'Coaching Center', 'Salon / Spa', 'Storage Godown'] as $biz)
-                                <label class="flex items-center gap-2 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-amber-100/40">
-                                    <input type="checkbox" name="suitable_for[]" value="{{ $biz }}" class="rounded text-emerald-600 focus:ring-emerald-500">
-                                    <span class="font-medium text-slate-700">{{ $biz }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                {{-- PLOT / LAND SPECIFICATIONS --}}
-                <div id="plotSpecsGroup" class="hidden space-y-4 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200">
-                    <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                        <i class="fas fa-layer-group"></i> Plot & Land Dimensions
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Plot Area</label>
-                            <input type="number" name="plot_area" min="0" placeholder="e.g. 1500"
-                                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Measurement Unit</label>
-                            <select name="plot_area_unit" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="sqft">Square Feet (Sq.Ft)</option>
-                                <option value="sqyd">Square Yards (Sq.Yards)</option>
-                                <option value="gaj">Gaj</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Boundary Wall</label>
-                            <select name="gated_community" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 transition text-sm font-semibold">
-                                <option value="1">Yes (Boundary Built)</option>
-                                <option value="0">No Boundary</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
+                {{-- Dynamic 9-Type Specifications (Flat, House, Room, PG, Office, Shop, Showroom, Warehouse, Plot/Land) --}}
+                @include('rooms.partials.dynamic-type-specs', [
+                    'room' => $isEditMode ? $editingRoom : null,
+                    'prefix' => 'owner_specs',
+                    'variant' => 'owner',
+                ])
 
                 {{-- RENT ONLY: Available From Date --}}
                 <div id="rentAvailableDateGroup">
@@ -1086,10 +918,10 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         const selectedPurpose = getListingPurpose();
         const isSell = (selectedPurpose === 'sell');
 
-        // Specification Groups in Step 3
-        if ($('commercialSpecsGroup')) $('commercialSpecsGroup').classList.toggle('hidden', !isCommercial);
-        if ($('plotSpecsGroup')) $('plotSpecsGroup').classList.toggle('hidden', !isPlot);
-        if ($('residentialSpecsGroup')) $('residentialSpecsGroup').classList.toggle('hidden', isCommercial || isPlot);
+        // Specification Groups in Step 3 (Exact 9-type dynamic schema)
+        if (typeof window.syncDynamicPropertyTypeSpecs === 'function') {
+            window.syncDynamicPropertyTypeSpecs('owner_specs_wrapper', slug);
+        }
 
         // Room Configuration (BHK): Hide for Plot and Commercial!
         const hideRoomType = isPlot || isCommercial;

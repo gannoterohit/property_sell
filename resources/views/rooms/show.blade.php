@@ -526,6 +526,30 @@
                             </div>
                         @endif
 
+                        {{-- Dynamic Property-Type-Specific Fields (from config/property_fields.php) --}}
+                        @php
+                            $pfShowSlug = strtolower((string) ($room->propertyType?->slug ?? ''));
+                            $pfShowSection = config("property_fields.sections.{$pfShowSlug}", []);
+                            $pfAlreadyShown = ['carpet_area', 'super_builtup_area', 'plot_area', 'plot_area_unit', 'bathrooms', 'balconies', 'floor_no', 'total_floors', 'facing', 'gated_community', 'parking_type', 'water_supply'];
+                        @endphp
+                        @foreach(($pfShowSection['fields'] ?? []) as $pfField)
+                            @php
+                                $pfKey = $pfField['key'];
+                                if (in_array($pfKey, $pfAlreadyShown, true)) continue;
+                                $pfVal = $room->feature($pfKey);
+                                if ($pfVal === null || $pfVal === '' || $pfVal === []) continue;
+                                if (($pfField['type'] ?? '') === 'boolean_select') {
+                                    $pfDisplay = $pfVal ? 'Yes' : 'No';
+                                } else {
+                                    $pfDisplay = is_array($pfVal) ? implode(', ', $pfVal) : (string) $pfVal;
+                                }
+                            @endphp
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
+                                <span class="text-slate-400 block font-medium uppercase text-[10px]">{{ $pfField['label'] }}</span>
+                                <span class="font-extrabold text-slate-900 text-sm">{{ $pfDisplay }}</span>
+                            </div>
+                        @endforeach
+
                         {{-- Possession Date / Age / Sell Specific Attributes --}}
                         @if($room->isForSell())
                             @if($room->feature('booking_token_amount'))

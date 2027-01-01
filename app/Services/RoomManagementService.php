@@ -48,7 +48,7 @@ class RoomManagementService
             'is_corner_property', 'gated_community', 'pet_friendly',
         ];
 
-        $allFeatureKeys = [
+        $allFeatureKeys = array_values(array_unique([
             'super_builtup_area', 'carpet_area', 'plot_area', 'plot_area_unit',
             'facing', 'bathrooms', 'balconies', 'floor_no', 'total_floors',
             'parking_type', 'water_supply', 'possession_date', 'property_age',
@@ -57,8 +57,9 @@ class RoomManagementService
             'maintenance_type', 'lockin_period_months', 'notice_period_days', 'food_preference',
             'pincode', 'available_from', 'room_type', 'booking_token_amount', 'brokerage_type', 'brokerage_value',
             'existing_loan_status', 'min_down_payment_pct', 'max_loan_pct', 'approved_banks',
+            ...config('property_fields.all_feature_keys', []),
             ...$booleanFeatureKeys,
-        ];
+        ]));
 
         $features = is_array($existingRoom?->features) ? $existingRoom->features : [];
         foreach ($allFeatureKeys as $key) {
