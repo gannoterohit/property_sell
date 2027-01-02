@@ -97,6 +97,7 @@
                     <div class="apna-cat-scrim"></div>
                     <div class="apna-cat-content">
                         <div class="apna-cat-title-row">
+                            <i class="fas {{ $card['icon'] }} apna-cat-m-icon md:hidden"></i>
                             <h3>{{ $card['name'] }}</h3>
                         </div>
                         <span class="apna-cat-sub">

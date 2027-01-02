@@ -594,57 +594,6 @@ class RoomController extends Controller {
         return response()->json($suggestions);
     }
 
-    /**
-     * Display printable property factsheet / PDF brochure.
-     */
-    public function brochure(Request $request, Room $room)
-    {
-        $isOwner = false;
-        $isAdmin = false;
-        if (Auth::check()) {
-            $isOwner = Auth::id() === $room->user_id
-                && (Auth::user()->role === 'owner'
-                    || (Auth::user()->role === 'broker' && Setting::isBrokerModuleEnabled()));
-            $isAdmin = Auth::user()->role === 'admin';
-        }
-
-        if (!$isOwner && !$isAdmin) {
-            if (! Room::publicVisible()->whereKey($room->getKey())->exists()) {
-                abort(404);
-            }
-        }
-
-        $room->loadMissing([
-            'owner',
-            'broker',
-            'propertyType',
-            'propertyCategory',
-            'roomTypeOption',
-            'furnishingOption',
-            'tenantOption',
-        ]);
-
-        $isUnlocked = false;
-        if (Auth::check()) {
-            if ($isOwner || $isAdmin) {
-                $isUnlocked = true;
-            } else {
-                $unlockFee = Setting::get('unlock_fee', 49);
-                $unlockFeeEnabled = filter_var(Setting::get('unlock_fee_enabled', '0'), FILTER_VALIDATE_BOOLEAN);
-                if (!$unlockFeeEnabled || $unlockFee <= 0) {
-                    $isUnlocked = true;
-                } else {
-                    $isUnlocked = Enquiry::where('user_id', Auth::id())
-                        ->where('room_id', $room->id)
-                        ->where('unlocked', true)
-                        ->exists();
-                }
-            }
-        }
-
-        return view('rooms.brochure', compact('room', 'isUnlocked'));
-    }
-
     public function show(Request $request, Room $room) {
         // Redirect to slug if accessed by ID
         // We check the URL segment to see if it's numeric (ID) instead of the slug
@@ -868,11 +817,17 @@ class RoomController extends Controller {
             if (is_array($room->photos) && count($room->photos) > 0) {
                 foreach ($room->photos as $p) {
                     if ($p) {
-                        $existingPhotos[] = \App\Models\Setting::mediaUrl($p);
+                        $existingPhotos[] = [
+                            'path' => $p,
+                            'url' => \App\Models\Setting::mediaUrl($p),
+                        ];
                     }
                 }
-            } elseif ($room->photo_url) {
-                $existingPhotos[] = $room->photo_url;
+            } elseif ($room->photo && $room->photo_url) {
+                $existingPhotos[] = [
+                    'path' => $room->photo,
+                    'url' => $room->photo_url,
+                ];
             }
 
             $editFormData = array_merge($features, [

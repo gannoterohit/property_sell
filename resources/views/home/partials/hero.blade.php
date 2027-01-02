@@ -17,6 +17,7 @@
         <div class="market-hero-container">
             <div class="market-hero-top">
                 <div class="market-hero-copy">
+                    <span class="apna-m-hero-badge md:hidden"><i class="fas fa-location-dot"></i> Find Your Next Home</span>
                     <h1 class="hero-main-title">
                         {{ $hVal('home_hero_title', 'Find Your Perfect Property') }}
                         <span class="hero-city-highlight">@if($displayCity)in {{ $displayCity }}@else Near You @endif</span>
@@ -35,18 +36,28 @@
                 @endphp
                 <div class="apna-hero-quick-tabs">
                     @if($heroRentEnabled)
-                    <button type="button" id="heroTabRent" onclick="selectHeroQuickType('', 'rent', this)" class="apna-quick-tab is-active">Rent</button>
+                    <button type="button" id="heroTabRent" onclick="selectHeroQuickType('', 'rent', this)" class="apna-quick-tab is-active"><i class="fas fa-key"></i> Rent</button>
                     @endif
                     @if($heroSellEnabled)
-                    <button type="button" id="heroTabSell" onclick="selectHeroQuickType('', 'sell', this)" class="apna-quick-tab {{ !$heroRentEnabled ? 'is-active' : '' }}">Buy / Sale</button>
+                    <button type="button" id="heroTabSell" onclick="selectHeroQuickType('', 'sell', this)" class="apna-quick-tab {{ !$heroRentEnabled ? 'is-active' : '' }}"><i class="fas fa-tag"></i> Buy / Sale</button>
                     @endif
                     @if($heroRentEnabled)
                         @foreach($quickTypes as $qt)
-                        <button type="button" onclick="selectHeroQuickType('{{ $qt->id }}', 'rent', this)" class="apna-quick-tab">{{ $qt->name }}</button>
+                            @php
+                                $qtSlug = strtolower((string) $qt->slug);
+                                $qtIcon = match($qtSlug) {
+                                    'flat' => 'fa-building',
+                                    'house' => 'fa-house',
+                                    'pg' => 'fa-bed',
+                                    'room' => 'fa-door-open',
+                                    default => 'fa-home',
+                                };
+                            @endphp
+                            <button type="button" onclick="selectHeroQuickType('{{ $qt->id }}', 'rent', this)" class="apna-quick-tab"><i class="fas {{ $qtIcon }}"></i> {{ $qt->name }}</button>
                         @endforeach
                     @endif
                     @if($heroColoniesEnabled)
-                    <a href="{{ route('colonies.index') }}" class="apna-quick-tab">Townships</a>
+                    <a href="{{ route('colonies.index') }}" class="apna-quick-tab"><i class="fas fa-city"></i> Townships</a>
                     @endif
                 </div>
 
@@ -55,30 +66,84 @@
                     <input type="hidden" name="purpose" id="heroPurposeInput" value="{{ $defaultPurpose }}">
                     <div class="search-fields-row">
                         <div class="search-field search-field-locality">
-                            <label for="city">Location</label>
-                            <input id="city" name="city" value="{{ $displayCity }}" placeholder="City or locality..." autocomplete="off">
+                            <span class="apna-m-field-icon md:hidden"><i class="fas fa-location-dot"></i></span>
+                            <div class="apna-m-field-body">
+                                <label for="city">Location</label>
+                                <input id="city" name="city" value="{{ $displayCity }}" placeholder="City or locality..." autocomplete="off">
+                            </div>
+                            <i class="fas fa-chevron-right apna-m-field-chevron md:hidden"></i>
                             <div id="heroLocalityDropdown" class="locality-suggestions-box"></div>
                         </div>
 
-                        <div class="search-field">
-                            <label for="property_type_id">Property Type</label>
-                            <select id="property_type_id" name="property_type_id">
-                                <option value="">All Property Types</option>
-                                @foreach($propertyTypes as $type)
-                                    <option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>
-                                @endforeach
-                            </select>
+                        <div class="search-field search-field-type">
+                            <span class="apna-m-field-icon md:hidden"><i class="fas fa-house"></i></span>
+                            <div class="apna-m-field-body">
+                                <label for="property_type_id">Property Type</label>
+                                <select id="property_type_id" name="property_type_id" class="apna-type-native">
+                                    <option value="">All Property Types</option>
+                                    @foreach($propertyTypes as $type)
+                                        <option value="{{ $type->id }}" @selected(request('property_type_id') == $type->id)>{{ $type->name }}</option>
+                                    @endforeach
+                                </select>
+                                {{-- Custom Luxury Dropdown for Desktop (>=768px) synced with #property_type_id --}}
+                                @php
+                                    $selectedTypeObj = isset($propertyTypes) ? $propertyTypes->firstWhere('id', request('property_type_id')) : null;
+                                    $selectedTypeLabel = $selectedTypeObj?->name ?? 'All Property Types';
+                                @endphp
+                                <div class="apna-type-dd hidden md:block" id="heroTypeDropdown">
+                                    <button type="button" class="apna-type-dd-trigger" id="heroTypeTrigger" aria-haspopup="listbox" aria-expanded="false">
+                                        <span id="heroTypeLabel">{{ $selectedTypeLabel }}</span>
+                                        <i class="fas fa-chevron-down apna-type-dd-arrow"></i>
+                                    </button>
+                                    <ul class="apna-type-dd-menu" id="heroTypeMenu" role="listbox">
+                                        <li role="option" data-value="" class="apna-type-dd-item {{ !request('property_type_id') ? 'is-selected' : '' }}">
+                                            <span class="apna-dd-item-left"><i class="fas fa-layer-group"></i> All Property Types</span>
+                                            <i class="fas fa-check apna-dd-check"></i>
+                                        </li>
+                                        @foreach($propertyTypes as $type)
+                                            @php
+                                                $tSlug = strtolower((string) $type->slug);
+                                                $tIcon = match($tSlug) {
+                                                    'flat' => 'fa-building',
+                                                    'house' => 'fa-house',
+                                                    'pg' => 'fa-bed',
+                                                    'room' => 'fa-door-open',
+                                                    'office' => 'fa-briefcase',
+                                                    'shop' => 'fa-store',
+                                                    'showroom' => 'fa-shop',
+                                                    'warehouse' => 'fa-warehouse',
+                                                    'plot-land' => 'fa-vector-square',
+                                                    default => 'fa-home',
+                                                };
+                                            @endphp
+                                            <li role="option" data-value="{{ $type->id }}" class="apna-type-dd-item {{ request('property_type_id') == $type->id ? 'is-selected' : '' }}">
+                                                <span class="apna-dd-item-left"><i class="fas {{ $tIcon }}"></i> {{ $type->name }}</span>
+                                                <i class="fas fa-check apna-dd-check"></i>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right apna-m-field-chevron md:hidden"></i>
                         </div>
 
                         <div class="search-field" id="heroBudgetRent" style="{{ $defaultPurpose === 'sell' ? 'display:none;' : '' }}">
-                            <label for="max_rent">Budget / Price Range</label>
-                            <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max ₹ / month" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
+                            <span class="apna-m-field-icon md:hidden"><i class="fas fa-indian-rupee-sign"></i></span>
+                            <div class="apna-m-field-body">
+                                <label for="max_rent">Budget / Price Range</label>
+                                <input id="max_rent" type="number" min="0" name="max_rent" placeholder="Max ₹ / month" {{ $defaultPurpose === 'sell' ? 'disabled' : '' }}>
+                            </div>
+                            <i class="fas fa-chevron-right apna-m-field-chevron md:hidden"></i>
                         </div>
 
                         @if($heroSellEnabled)
                         <div class="search-field" id="heroBudgetSell" style="{{ $defaultPurpose === 'sell' ? '' : 'display:none;' }}">
-                            <label for="max_price">Total Budget</label>
-                            <input id="max_price" type="number" min="0" name="max_price" placeholder="Max Price (₹)" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
+                            <span class="apna-m-field-icon md:hidden"><i class="fas fa-indian-rupee-sign"></i></span>
+                            <div class="apna-m-field-body">
+                                <label for="max_price">Total Budget</label>
+                                <input id="max_price" type="number" min="0" name="max_price" placeholder="Max Price (₹)" {{ $defaultPurpose === 'sell' ? '' : 'disabled' }}>
+                            </div>
+                            <i class="fas fa-chevron-right apna-m-field-chevron md:hidden"></i>
                         </div>
                         @endif
 
@@ -137,10 +202,59 @@
 </section>
 
 <script>
+function syncHeroTypeDropdown(typeId) {
+    const dd = document.getElementById('heroTypeDropdown');
+    const lbl = document.getElementById('heroTypeLabel');
+    if (!dd || !lbl) return;
+    const val = String(typeId ?? '');
+    let matchedText = 'All Property Types';
+    dd.querySelectorAll('.apna-type-dd-item').forEach(item => {
+        const isSel = String(item.dataset.value ?? '') === val;
+        item.classList.toggle('is-selected', isSel);
+        if (isSel) matchedText = item.querySelector('.apna-dd-item-left')?.textContent.trim() || matchedText;
+    });
+    lbl.textContent = matchedText;
+}
+(function initHeroTypeDropdown() {
+    const dd = document.getElementById('heroTypeDropdown');
+    const trigger = document.getElementById('heroTypeTrigger');
+    const select = document.getElementById('property_type_id');
+    if (!dd || !trigger || !select) return;
+
+    const closeDd = () => {
+        dd.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+    };
+    trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const opening = !dd.classList.contains('is-open');
+        dd.classList.toggle('is-open', opening);
+        trigger.setAttribute('aria-expanded', String(opening));
+    });
+    dd.querySelectorAll('.apna-type-dd-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const val = item.dataset.value ?? '';
+            select.value = val;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            syncHeroTypeDropdown(val);
+            closeDd();
+        });
+    });
+    select.addEventListener('change', () => syncHeroTypeDropdown(select.value));
+    document.addEventListener('click', (e) => {
+        if (!dd.contains(e.target)) closeDd();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDd();
+    });
+})();
 function selectHeroQuickType(typeId, purpose, btn) {
     setHeroPurpose(purpose);
     const select = document.getElementById('property_type_id');
     if (select) select.value = typeId;
+    syncHeroTypeDropdown(typeId);
     document.querySelectorAll('.apna-quick-tab').forEach(el => el.classList.remove('is-active'));
     if (btn) btn.classList.add('is-active');
 }

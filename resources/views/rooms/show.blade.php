@@ -78,48 +78,55 @@
         
         @include('rooms.partials.show.breadcrumb')
 
-        <div class="room-detail-grid grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            {{-- LEFT COLUMN - Main Content --}}
-            <div class="lg:col-span-2 space-y-4">
-                
-                {{-- TOP ACTIONS BAR --}}
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-2 bg-white rounded-2xl p-3 border border-slate-200 shadow-xs">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200">
-                            <i class="fas fa-building text-[10px]"></i> {{ $room->roomTypeLabel() }}
-                        </span>
-                        {{-- Purpose badge --}}
-                        @if($room->isForSell())
-                            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
-                                <i class="fas fa-tag text-[10px]"></i> For Sale
+        @php
+            $isSaved = Auth::check() && Auth::user()->hasInWishlist($room->id);
+            $heroPhotoUrls = ($room->photos && count($room->photo_urls) > 0) ? array_values($room->photo_urls) : [];
+            $heroPhotoCount = count($heroPhotoUrls);
+        @endphp
+
+        {{-- FULL-WIDTH SHOWCASE HEADER & BENTO GALLERY (Desktop: Title top -> Bento Gallery below | Mobile: Carousel top -> Title below) --}}
+        <div class="apna-showcase-top mb-5">
+
+            {{-- 1. Single H1 Title Header + Badges + Actions --}}
+            <div class="apna-title-header">
+                <div class="apna-title-left">
+                    {{-- Mobile-only compact badges above title --}}
+                    <div class="apna-m-badges md:hidden">
+                        <span class="apna-m-badge is-light"><i class="fas fa-building"></i> {{ $room->roomTypeLabel() }}</span>
+                        <span class="apna-m-badge is-navy"><i class="fas {{ $room->isForSell() ? 'fa-tag' : 'fa-key' }}"></i> {{ $room->isForSell() ? 'For Sale' : 'For Rent' }}</span>
+                        @if($room->listing_type === 'broker')
+                            <span class="apna-m-badge is-gold"><i class="fas fa-user-tie"></i> Verified Agent</span>
+                        @else
+                            <span class="apna-m-badge is-gold"><i class="fas fa-shield-check"></i> Zero Brokerage</span>
+                        @endif
+                    </div>
+
+                    <div class="apna-desktop-title-row">
+                        <h1 class="apna-hero-title">{{ $room->title }}</h1>
+                        <div class="apna-hero-meta">
+                            <span class="inline-flex items-center gap-1.5"><i class="fas fa-map-marker-alt"></i> {{ $room->locality ? $room->locality . ', ' : '' }}{{ $room->city }}{{ $room->state ? ', ' . $room->state : '' }}</span>
+                            <span class="distance-tag hidden px-2 py-0.5 rounded-full text-[10px] font-bold" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}">
+                                <i class="fas fa-walking mr-1"></i><span class="distance-km">...</span> km away
                             </span>
+                        </div>
+                    </div>
+
+                    {{-- Desktop compact badges below location --}}
+                    <div class="apna-desktop-badges hidden md:flex items-center gap-2 flex-wrap mt-2">
+                        <span class="apna-d-badge is-light"><i class="fas fa-building"></i> {{ $room->roomTypeLabel() }}</span>
+                        @if($room->isForSell())
+                            <span class="apna-d-badge is-navy"><i class="fas fa-tag"></i> For Sale</span>
                             @if($room->feature('price_negotiable'))
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-teal-50 text-teal-700 border border-teal-200">
-                                    <i class="fas fa-handshake text-[10px]"></i> Negotiable
-                                </span>
+                                <span class="apna-d-badge is-teal"><i class="fas fa-handshake"></i> Negotiable</span>
                             @endif
                         @else
-                            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <i class="fas fa-key text-[10px]"></i> For Rent
-                            </span>
-                        @endif
-                        @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
-                            <a href="{{ route('colonies.show', $room->colony->slug) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition shadow-xs">
-                                <i class="fas fa-city text-[10px] text-indigo-600"></i>
-                                <span>{{ $room->colony->name }}</span>
-                                <i class="fas fa-arrow-up-right-from-square text-[9px] text-indigo-400"></i>
-                            </a>
-                        @endif
-                        @if($room->feature('gated_community'))
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                <i class="fas fa-shield-alt text-[10px]"></i> Gated Society
-                            </span>
+                            <span class="apna-d-badge is-navy"><i class="fas fa-key"></i> For Rent</span>
                         @endif
                         @if($room->is_featured)
-                            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-                                <i class="fas fa-star text-amber-500 text-[10px]"></i> Featured
-                            </span>
+                            <span class="apna-d-badge is-gold"><i class="fas fa-star"></i> Featured</span>
+                        @endif
+                        @if($room->feature('gated_community'))
+                            <span class="apna-d-badge is-light"><i class="fas fa-shield-alt"></i> Gated Society</span>
                         @endif
                         @if($room->listing_type === 'broker')
                             @php
@@ -127,175 +134,205 @@
                                 $bVal = $room->feature('brokerage_value') ?: $room->broker_fee;
                             @endphp
                             @if($bType === 'zero')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <i class="fas fa-handshake-angle text-[10px]"></i> Zero Brokerage from Seeker
-                                </span>
+                                <span class="apna-d-badge is-emerald"><i class="fas fa-handshake-angle"></i> Zero Brokerage</span>
                             @elseif($bType === 'fixed' && $bVal)
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">
-                                    <i class="fas fa-tag text-[10px]"></i> Broker Fee: ₹{{ number_format($bVal) }}
-                                </span>
+                                <span class="apna-d-badge is-gold"><i class="fas fa-tag"></i> Broker Fee: ₹{{ number_format($bVal) }}</span>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                    <i class="fas fa-user-tie text-[10px]"></i> Verified Agent • Standard Terms
-                                </span>
+                                <span class="apna-d-badge is-gold"><i class="fas fa-user-tie"></i> Verified Agent</span>
                             @endif
                         @else
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <i class="fas fa-shield-check text-[10px]"></i> Direct Owner • Zero Brokerage
-                            </span>
+                            <span class="apna-d-badge is-emerald"><i class="fas fa-shield-check"></i> Direct Owner • Zero Brokerage</span>
                         @endif
-
                         @if(\App\Models\Setting::isColoniesEnabled() && $room->colony)
-                            <a href="{{ route('colonies.show', $room->colony->slug) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition shadow-xs">
-                                <i class="fas fa-map-location-dot text-emerald-600 text-xs"></i> In {{ $room->colony->name }}
-                                <span class="bg-emerald-200 text-emerald-900 text-[9px] px-1.5 py-0.5 rounded font-black">Society Layout</span>
+                            <a href="{{ route('colonies.show', $room->colony->slug) }}" class="apna-d-badge is-light hover:underline">
+                                <i class="fas fa-city"></i> {{ $room->colony->name }}
                             </a>
                         @endif
                     </div>
 
-                    <div class="apna-top-actions flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                        {{-- Compare Button --}}
-                        <button type="button" 
-                                data-compare-id="{{ $room->id }}"
-                                data-compare-title="{{ $room->title }}"
-                                data-compare-rent="{{ $room->isForSell() ? (float)$room->price : (float)$room->rent }}"
-                                data-compare-image="{{ $room->photo_url ?: asset('assets/images/default-room.svg') }}"
-                                data-compare-url="{{ route('rooms.show', $room->slug ?: $room->id) }}"
-                                onclick="handleCompareClick(this, event)"
-                                data-detail-compare-btn="{{ $room->id }}"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 text-xs font-bold text-slate-700 hover:text-emerald-700 transition shadow-2xs cursor-pointer"
-                                aria-label="Compare {{ $room->title }}"
-                                title="Compare this property">
-                            <i class="fas fa-code-compare text-sm text-slate-400"></i>
-                            <span>Compare</span>
+                    {{-- Mobile-only compact icon action row (NO Brochure, NO Compare) --}}
+                    <div class="apna-m-action-row md:hidden">
+                        <button type="button" onclick="toggleWishlist({{ $room->id }})" class="apna-m-act-btn {{ $isSaved ? 'is-saved' : '' }}" aria-label="Save property">
+                            <i class="{{ $isSaved ? 'fas text-rose-500' : 'far' }} fa-heart"></i>
+                            <span>{{ $isSaved ? 'Saved' : 'Save' }}</span>
                         </button>
-
-                        {{-- Save / Wishlist Button --}}
-                        @php
-                            $isSaved = Auth::check() && Auth::user()->hasInWishlist($room->id);
-                        @endphp
-                        <button type="button" onclick="toggleWishlist({{ $room->id }})"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border {{ $isSaved ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600' }} text-xs font-bold transition shadow-2xs cursor-pointer"
-                                id="wishlist-btn-{{ $room->id }}"
-                                aria-label="Toggle wishlist for {{ $room->title }}"
-                                title="{{ $isSaved ? 'Remove from wishlist' : 'Save to wishlist' }}">
-                            <i id="wishlist-icon-{{ $room->id }}" class="{{ $isSaved ? 'fas text-rose-500' : 'far text-slate-400' }} fa-heart text-sm"></i>
-                            <span id="wishlist-text-{{ $room->id }}">{{ $isSaved ? 'Saved' : 'Save' }}</span>
+                        <button type="button" onclick="openShareModal()" class="apna-m-act-btn" aria-label="Share property">
+                            <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                            <span>Share</span>
                         </button>
-
-                        {{-- WhatsApp Share Property Card Button --}}
-                        <button type="button"
-                                onclick="openShareModal()"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
-                                aria-label="Share {{ $room->title }} summary on WhatsApp"
-                                title="Share WhatsApp Property Card">
-                            <i class="fa-brands fa-whatsapp text-sm"></i>
-                            <span>WhatsApp Card</span>
-                        </button>
-
-                        {{-- Facebook Share Button --}}
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('rooms.show', $room->id)) }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 text-slate-600 hover:text-blue-600 transition shadow-2xs"
-                           aria-label="Share {{ $room->title }} on Facebook"
-                           title="Share on Facebook">
-                            <i class="fa-brands fa-facebook-f text-sm"></i>
+                        <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id, 'category' => 'fake_listing']) : route('login') }}" class="apna-m-act-btn" aria-label="Report listing">
+                            <i class="fas fa-flag text-rose-500"></i>
+                            <span>Report</span>
                         </a>
+                    </div>
 
-                        {{-- Printable / PDF Brochure Button --}}
-                        <a href="{{ route('rooms.brochure', $room->slug ?: $room->id) }}"
-                           target="_blank"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-emerald-700 text-xs font-bold transition shadow-2xs"
-                           aria-label="Download or print property factsheet brochure for {{ $room->title }}"
-                           title="Download / Print PDF Brochure">
-                            <i class="fas fa-file-pdf text-rose-500 text-sm"></i>
-                            <span>Brochure</span>
-                        </a>
-
-                        {{-- Report Listing Button --}}
-                        <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id, 'category' => 'fake_listing']) : route('login') }}"
-                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-xs font-bold text-slate-600 hover:text-rose-600 transition shadow-2xs"
-                           aria-label="Report listing"
-                           title="Report Fake, Fraud or Already Rented Listing">
-                            <i class="fas fa-flag text-rose-500 text-xs"></i>
-                            <span class="hidden sm:inline">Report</span>
-                        </a>
+                    {{-- Mobile-only Prominent Midnight Navy + Champagne Gold Pricing Card --}}
+                    <div class="apna-m-price-card md:hidden">
+                        <div class="apna-m-price-main">
+                            <span class="apna-m-price-label">{{ $room->isForSell() ? 'Sale Price' : 'Monthly Rent' }}</span>
+                            <div class="apna-m-price-val">
+                                @if($room->isForSell())
+                                    {{ $room->displayPrice() }}
+                                @else
+                                    ₹{{ number_format($room->rent) }}<small>/month</small>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="apna-m-price-sub">
+                            @if($room->isForSell())
+                                <span>{{ $room->possessionLabel() }}</span>
+                                @if($room->ratePerSqft())
+                                    <strong>₹{{ number_format($room->ratePerSqft()) }}/sq.ft</strong>
+                                @endif
+                            @else
+                                <span>Deposit: <strong>{{ $room->deposit ? '₹' . number_format($room->deposit) : 'Nil' }}</strong></span>
+                                @if($room->listing_type !== 'broker')
+                                    <span class="is-gold-tag">Zero Brokerage</span>
+                                @endif
+                            @endif
+                        </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-xl overflow-hidden shadow-xl">
-                    {{-- Image Section - Reduced Height --}}
-                    @if($room->photos && count($room->photos) > 0)
-                        <div class="relative h-[300px] lg:h-[450px] overflow-hidden group cursor-zoom-in" onclick="openLightbox(0)">
-                             <img src="{{ $room->photo_url }}"
-                                  alt="{{ $room->title }} in {{ $room->city }} - Property Details"
-                                  id="mainImage"
-                                  width="800"
-                                  height="600"
-                                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                  loading="eager"
-                                  decoding="async"
-                                  onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
-                             
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                             
-                            @if($room->is_featured)
-                                <span class="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
-                                    <i class="fas fa-star"></i> Featured
-                                </span>
-                            @endif
+                {{-- Desktop Right Action Pills (NO Brochure button) --}}
+                <div class="apna-top-actions apna-desktop-actions hidden md:flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleWishlist({{ $room->id }})"
+                            class="apna-d-act-btn {{ $isSaved ? 'is-saved' : '' }}"
+                            id="wishlist-btn-{{ $room->id }}"
+                            aria-label="Toggle wishlist for {{ $room->title }}">
+                        <i id="wishlist-icon-{{ $room->id }}" class="{{ $isSaved ? 'fas text-rose-500' : 'far' }} fa-heart"></i>
+                        <span id="wishlist-text-{{ $room->id }}">{{ $isSaved ? 'Saved' : 'Save' }}</span>
+                    </button>
 
-                            {{-- Info Overlay --}}
-                            <div class="absolute bottom-0 left-0 right-0 p-4 text-white">
-                                <h1 class="text-2xl lg:text-3xl font-black mb-1">{{ $room->title }}</h1>
-                                <div class="flex flex-wrap items-center gap-3 text-sm">
-                                    <span class="flex items-center gap-1.5"><i class="fas fa-map-marker-alt text-orange-400"></i> {{ $room->city }}</span>
-                                    
-                                    @if($room->listing_type === 'broker')
-                                        <span style="background-color: #f97316 !important;" class="text-white px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border border-white/20 shadow-lg">
-                                            Broker Fee: ₹{{ $room->broker_fee }}
-                                        </span>
-                                    @else
-                                        <span class="apna-hero-pill-gold">
-                                            No Broker Fee
-                                        </span>
-                                    @endif
+                    <button type="button"
+                            data-compare-id="{{ $room->id }}"
+                            data-compare-title="{{ $room->title }}"
+                            data-compare-rent="{{ $room->isForSell() ? (float)$room->price : (float)$room->rent }}"
+                            data-compare-image="{{ $room->photo_url ?: asset('assets/images/default-room.svg') }}"
+                            data-compare-url="{{ route('rooms.show', $room->slug ?: $room->id) }}"
+                            onclick="handleCompareClick(this, event)"
+                            data-detail-compare-btn="{{ $room->id }}"
+                            class="apna-d-act-btn apna-compare-btn hidden lg:inline-flex"
+                            aria-label="Compare {{ $room->title }}">
+                        <i class="fas fa-code-compare"></i>
+                        <span>Compare</span>
+                    </button>
 
-                                    <span class="distance-tag hidden px-2 py-0.5 bg-white/20 backdrop-blur-md rounded-full text-[10px] font-bold" data-lat="{{ $room->latitude }}" data-lng="{{ $room->longitude }}">
-                                        <i class="fas fa-walking mr-1"></i><span class="distance-km">...</span> km away
-                                    </span>
-                                    <span class="capitalize bg-white/10 px-2 py-0.5 rounded-full text-[10px] font-medium border border-white/20 tracking-wide">{{ $room->roomTypeLabel() }}</span>
-                                </div>
+                    <button type="button" onclick="openShareModal()"
+                            class="apna-d-act-btn"
+                            aria-label="Share {{ $room->title }}">
+                        <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                        <span>Share</span>
+                    </button>
+
+                    <button type="button" onclick="navigator.clipboard?.writeText(window.location.href).then(()=>{this.querySelector('span').textContent='Copied!';setTimeout(()=>{this.querySelector('span').textContent='Copy Link';},1600);})"
+                            class="apna-d-act-btn"
+                            aria-label="Copy link">
+                        <i class="fas fa-link"></i>
+                        <span>Copy Link</span>
+                    </button>
+
+                    <a href="{{ Auth::check() ? route('complaints.create', ['room' => $room->id, 'category' => 'fake_listing']) : route('login') }}"
+                       class="apna-d-act-btn is-report"
+                       aria-label="Report listing">
+                        <i class="fas fa-flag text-rose-500"></i>
+                        <span>Report</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- 2. Full-Width Gallery: Bento Grid on Desktop (>=768px), Swipeable Carousel on Mobile (<=767px) --}}
+            <div class="apna-hero-shell relative">
+                @if($heroPhotoCount > 0)
+                    <div class="apna-hero-gallery {{ $heroPhotoCount === 1 ? 'is-single' : ($heroPhotoCount === 2 ? 'is-double' : 'is-bento') }}" id="heroGalleryTrack" data-total="{{ $heroPhotoCount }}">
+                        @foreach($heroPhotoUrls as $index => $photoUrl)
+                            <div class="apna-hero-slide {{ $index === 0 ? 'is-main' : ($index <= 2 ? 'is-side' : 'is-extra') }} cursor-zoom-in" onclick="openLightbox({{ $index }})">
+                                <img src="{{ $photoUrl }}"
+                                     alt="{{ $room->title }} in {{ $room->city }} - Photo {{ $index + 1 }}"
+                                     @if($index === 0) id="mainImage" loading="eager" @else loading="lazy" @endif
+                                     width="800"
+                                     height="600"
+                                     class="w-full h-full object-cover transition-transform duration-500"
+                                     decoding="async"
+                                     onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
+                                @if($index === 2 && $heroPhotoCount > 3)
+                                    <div class="apna-bento-more hidden md:flex">
+                                        <span>+{{ $heroPhotoCount - 3 }} Photos</span>
+                                    </div>
+                                @endif
                             </div>
-                        </div>
-                         
-                        {{-- Compact Thumbnail Gallery --}}
-                        @if(count($room->photo_urls) > 1)
-                        <div class="flex gap-3 p-3 bg-slate-50 overflow-x-auto hide-scrollbar">
-                            @foreach($room->photo_urls as $index => $photoUrl)
-                                <div class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden cursor-pointer hover:ring-2 ring-emerald-500 transition-all shadow-sm border border-white"
+                        @endforeach
+                    </div>
+
+                    @if($heroPhotoCount > 1)
+                        <button type="button" class="apna-gallery-arrow is-prev md:hidden" onclick="slideHeroGallery(-1)" aria-label="Previous photo">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="apna-gallery-arrow is-next md:hidden" onclick="slideHeroGallery(1)" aria-label="Next photo">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    @endif
+
+                    <span class="apna-gallery-counter" id="heroGalleryCounter" onclick="openLightbox(0)">
+                        <i class="fas fa-images"></i> <span id="heroGalleryIndex">1</span> / {{ $heroPhotoCount }}
+                    </span>
+
+                    @if($room->is_featured)
+                        <span class="apna-hero-featured-pill md:hidden absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-lg">
+                            <i class="fas fa-star"></i> Featured
+                        </span>
+                    @endif
+
+                    {{-- Desktop-only Verified / Featured pills cleanly at top-left of bento --}}
+                    <div class="apna-bento-pills hidden md:flex items-center gap-2">
+                        @if($room->listing_status === 'approved')
+                            <span class="apna-bento-pill is-verified"><i class="fas fa-circle-check"></i> Verified Listing</span>
+                        @endif
+                        @if($room->is_featured)
+                            <span class="apna-bento-pill is-gold"><i class="fas fa-star"></i> Featured</span>
+                        @endif
+                    </div>
+
+                    {{-- Compact Desktop Thumbnail Strip (only when more than 3 photos aren't already shown in bento) --}}
+                    @if($heroPhotoCount > 3)
+                        <div class="apna-thumb-strip hidden md:flex gap-2.5 mt-3 overflow-x-auto hide-scrollbar">
+                            @foreach(array_slice($heroPhotoUrls, 0, 5) as $index => $photoUrl)
+                                <div class="apna-thumb-item relative flex-shrink-0 w-24 h-16 rounded-xl overflow-hidden cursor-pointer border-2 border-transparent hover:border-amber-400 transition-all shadow-xs"
                                      onclick="openLightbox({{ $index }})">
                                     <img src="{{ $photoUrl }}"
                                          alt="Gallery {{ $index + 1 }}"
                                          class="w-full h-full object-cover"
                                          loading="lazy"
                                          onerror="this.onerror=null; this.src='{{ asset('assets/images/default-room.svg') }}';">
+                                    @if($index === 4 && $heroPhotoCount > 5)
+                                        <div class="absolute inset-0 bg-slate-900/70 text-white flex flex-col items-center justify-center text-xs font-extrabold leading-tight">
+                                            <span>+{{ $heroPhotoCount - 5 }}</span>
+                                            <span class="text-[9px] font-semibold opacity-85">Photos</span>
+                                        </div>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
-                        @endif
-                    @else
-                        <div class="h-[300px] bg-gray-200 flex items-center justify-center">
-                            <div class="text-center">
-                                <i class="fas fa-image text-4xl text-gray-400 mb-2"></i>
-                                <p class="text-gray-600">No Images</p>
-                            </div>
-                        </div>
                     @endif
-                     
+                @else
+                    <div class="h-[260px] md:h-[360px] rounded-2xl bg-slate-200 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-image text-4xl text-slate-400 mb-2"></i>
+                            <p class="text-slate-600 text-sm font-medium">No Images Available</p>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="room-detail-grid grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            {{-- LEFT COLUMN - Main Content --}}
+            <div class="lg:col-span-2 space-y-4">
+                
+                <div class="apna-hero-card bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
                     {{-- Compact & Balanced Info Grid --}}
-                    <div class="p-4 sm:p-5 border-t border-slate-100 bg-white">
+                    <div class="p-4 sm:p-5 bg-white">
                         <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                             {{-- 1. Monthly Rent --}}
                         <div class="stat-card flex items-start gap-3 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-slate-50 transition-colors">
@@ -428,10 +465,10 @@
                 </div>
 
                 {{-- PROPERTY OVERVIEW & KEY SPECIFICATIONS --}}
-                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 mb-4">
-                    <h2 class="text-base font-extrabold text-slate-900 mb-4 flex items-center justify-between">
+                <div class="apna-overview-card bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 mb-4">
+                    <h2 class="text-base font-extrabold text-slate-900 mb-3 flex items-center justify-between">
                         <span class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <span class="apna-sec-icon w-7 h-7 rounded-lg flex items-center justify-center text-xs">
                                 <i class="fas fa-list-check"></i>
                             </span>
                             Property Overview & Specifications
@@ -443,7 +480,19 @@
                         @endif
                     </h2>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs">
+                    {{-- Quick Key Highlights Row (prevents sparse empty box when few optional specs exist) --}}
+                    <div class="apna-key-chips mb-3">
+                        <span class="apna-key-chip"><i class="fas fa-calendar-check"></i> {{ $room->isForSell() ? $room->possessionLabel() : ($room->feature('available_from') ? 'Available ' . date('d M', strtotime($room->feature('available_from'))) : 'Ready to Move') }}</span>
+                        @if(!$room->isPlot())
+                            <span class="apna-key-chip"><i class="fas fa-couch"></i> {{ $room->furnishingTypeLabel() }}</span>
+                        @endif
+                        @if(!$room->isForSell() && $room->tenantTypeLabel())
+                            <span class="apna-key-chip"><i class="fas fa-users"></i> {{ $room->tenantTypeLabel() }}</span>
+                        @endif
+                        <span class="apna-key-chip"><i class="fas fa-paw"></i> {{ $room->feature('pet_friendly') ? 'Pets Allowed' : 'No Pets' }}</span>
+                    </div>
+
+                    <div class="apna-spec-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs">
                         {{-- Carpet & Super Built-up Area --}}
                         @if($room->feature('carpet_area'))
                             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
@@ -645,7 +694,7 @@
                                 </div>
                             @endif
 
-                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60 hidden">
                                 <span class="text-slate-400 block font-medium uppercase text-[10px]">Pet Friendly</span>
                                 <span class="font-extrabold text-slate-900 text-sm">{{ $room->feature('pet_friendly') ? 'Yes (Pets Allowed)' : 'No Pets' }}</span>
                             </div>
@@ -751,6 +800,7 @@
                 {{-- COMBINED AMENITIES & DESCRIPTION --}}
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                     @if($room->description)
+                        @php $isLongDesc = strlen(strip_tags((string)$room->description)) > 180; @endphp
                         <div class="mb-5">
                             <h2 class="text-base font-extrabold text-slate-900 mb-2 flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
@@ -758,7 +808,12 @@
                                 </span>
                                 Property Description
                             </h2>
-                            <p class="text-slate-600 text-sm leading-relaxed">{{ $room->description }}</p>
+                            <p id="apnaDescText" class="apna-desc-text text-slate-600 text-sm leading-relaxed {{ $isLongDesc ? 'is-clamped' : '' }}">{{ $room->description }}</p>
+                            @if($isLongDesc)
+                                <button type="button" id="apnaDescToggle" onclick="toggleRoomDescription()" class="apna-desc-toggle md:hidden mt-2 text-xs font-extrabold cursor-pointer">
+                                    Read more <i class="fas fa-chevron-down text-[10px] ml-0.5"></i>
+                                </button>
+                            @endif
                         </div>
                     @endif
                      
@@ -951,7 +1006,7 @@
 
             {{-- RIGHT COLUMN - Compact Sidebar --}}
             <div class="lg:col-span-1">
-                <div class="sticky top-[96px] space-y-4">
+                <div class="apna-sidebar-stack sticky top-[96px] flex flex-col gap-4">
 
                     @if(!$room->isForSell() && ($room->rent ?? 0) > 0)
                         @php
@@ -959,7 +1014,7 @@
                             $costDeposit = (float) ($room->deposit ?? 0);
                             $costTotal = $costRent + $costDeposit;
                         @endphp
-                        <div class="apna-cost-card">
+                        <div class="apna-cost-card lg:order-2">
                             <div class="apna-cost-head">
                                 <span><i class="fas fa-receipt"></i> Move-in Cost Estimate</span>
                                 <span class="apna-cost-tag">Transparent</span>
@@ -986,12 +1041,12 @@
                     @endif
 
                     {{-- 2nd Ad Slot: Top of Sidebar --}}
-                    <div>
+                    <div class="lg:order-3">
                          @include('partials.adsense-slot', ['placement' => 'room_sidebar'])
                     </div>
                     
                     {{-- COMPACT CONTACT CARD --}}
-                    <div id="unlock-card-mobile" class="bg-white rounded-xl shadow-2xl overflow-hidden">
+                    <div id="unlock-card-mobile" class="apna-contact-card lg:order-1 bg-white rounded-2xl shadow-lg border border-slate-200/80 overflow-hidden">
                         <div class="p-4 text-white" style="background-color: var(--primary);">
                             <h2 class="font-bold flex items-center gap-2">
                                 <i class="fas fa-user-circle text-lg"></i>
@@ -1158,7 +1213,11 @@
                                         {{ $room->listing_type === 'broker' ? 'Agent / Broker Mobile Number' : 'Owner Mobile Number' }}
                                     </p>
                                     <p class="mt-1 text-2xl font-black tracking-[.18em] text-slate-800">{{ $maskedOwnerPhone }}</p>
-                                    <p class="mt-1 text-xs text-slate-500 font-medium"><i class="fas fa-lock mr-1 text-slate-400"></i>Unlock to view complete number & WhatsApp</p>
+                                    @if(\App\Models\Setting::isContactUnlockEnabled())
+                                        <p class="mt-1 text-xs text-slate-500 font-medium"><i class="fas fa-lock mr-1 text-slate-400"></i>Unlock to view complete number & WhatsApp</p>
+                                    @else
+                                        <p class="apna-paused-note mt-2"><i class="fas fa-circle-info"></i> Direct contact unlock is currently paused by admin.</p>
+                                    @endif
                                 </div>
                                 @if(\App\Models\Setting::isContactUnlockEnabled())
                                 @auth
@@ -1262,7 +1321,7 @@
                     {{-- COMPACT LOCATION --}}
                     @if($isUnlocked || ($isOwner ?? false))
                         @if($room->address || ($room->latitude && $room->longitude))
-                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                        <div class="lg:order-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                             <h2 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
                                     <i class="fas fa-map-location-dot"></i>
@@ -1313,25 +1372,23 @@
                         </div>
                         @endif
                     @else
-                        <div class="bg-gradient-to-br from-slate-900 to-emerald-950 rounded-2xl overflow-hidden shadow-2xl relative min-h-[260px] flex items-center justify-center group border border-slate-800">
-                            <div class="absolute inset-0 z-0">
-                                <div id="lockedMap" class="w-full h-full opacity-35 blur-md grayscale scale-110"></div>
-                                <div class="absolute inset-0 bg-gradient-to-br from-slate-950/85 to-emerald-950/85"></div>
-                            </div>
-
-                            <div class="relative z-10 p-6 text-center">
-                                <div class="w-16 h-16 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl ring-4 ring-white/5 group-hover:scale-110 transition-all duration-500">
-                                    <i class="fas fa-lock text-3xl text-emerald-400"></i>
+                        <div class="apna-loc-locked-card lg:order-4 rounded-2xl overflow-hidden relative flex items-center justify-center">
+                            <div class="apna-loc-locked-bg" aria-hidden="true"></div>
+                            <div class="relative z-10 p-6 text-center w-full">
+                                <div class="apna-loc-locked-icon">
+                                    <i class="fas fa-lock"></i>
                                 </div>
-                                <h3 class="font-black text-xl text-white mb-2 uppercase tracking-tight">Location Locked</h3>
-                                <p class="text-slate-300 text-xs mb-6 max-w-xs mx-auto leading-relaxed">
-                                    Unlock to see house number, street name, and precise navigation.
+                                <h3 class="apna-loc-locked-title">Exact Location Locked</h3>
+                                <p class="apna-loc-locked-sub">
+                                    Unlock to view exact address, street name &amp; live navigation.
                                 </p>
-
-                                <button onclick="unlockContact({{ $room->id }})"
-                                        class="bg-emerald-600 text-white font-black py-3 px-6 rounded-xl hover:bg-emerald-700 active:scale-95 transition-all flex items-center justify-center gap-2 mx-auto uppercase text-xs tracking-widest shadow-xl ring-2 ring-emerald-400/50 cursor-pointer">
-                                    <i class="fas fa-unlock-alt"></i> Unlock Address
-                                </button>
+                                @if(\App\Models\Setting::isContactUnlockEnabled())
+                                    <button type="button" onclick="unlockContact({{ $room->id }})" class="apna-gold-cta-btn">
+                                        <i class="fas fa-unlock-alt"></i> Unlock Exact Address
+                                    </button>
+                                @else
+                                    <span class="apna-loc-locked-note"><i class="fas fa-circle-info"></i> Shared after enquiry / visit request</span>
+                                @endif
                             </div>
                         </div>
                     @endif
@@ -1370,9 +1427,7 @@
 @include('rooms.partials.show.modals')
 
 {{-- MOBILE STICKY BOTTOM CONTACT DOCK --}}
-{{-- FIX BUG-UI-01: Changed from bottom-0 to bottom-16 (= 64px) so this bar sits above --}}
-{{-- the global bottom-nav (height:64px, z-[1000]) and both elements remain clickable. --}}
-<div class="md:hidden fixed bottom-16 left-0 right-0 z-[999] bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 py-2.5 shadow-[0_-6px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
+<div class="apna-mobile-sticky-dock md:hidden fixed left-0 right-0 z-[999] bg-white/98 backdrop-blur-md border-t px-3.5 py-2.5 flex items-center justify-between gap-2.5">
     {{-- Left: Price info --}}
     <div class="min-w-0 flex-1">
         @if($room->isForSell())
@@ -1562,6 +1617,44 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'ArrowLeft') navigateLightbox(-1);
         if (e.key === 'ArrowRight') navigateLightbox(1);
     });
+
+    // Swipeable mobile hero gallery controls
+    function slideHeroGallery(dir) {
+        const track = document.getElementById('heroGalleryTrack');
+        if (!track) return;
+        const w = track.clientWidth || 1;
+        const total = parseInt(track.dataset.total || '1', 10);
+        let idx = Math.round(track.scrollLeft / w) + dir;
+        if (idx < 0) idx = total - 1;
+        if (idx >= total) idx = 0;
+        track.scrollTo({ left: idx * w, behavior: 'smooth' });
+    }
+    (function initHeroGalleryCounter() {
+        const track = document.getElementById('heroGalleryTrack');
+        const idxEl = document.getElementById('heroGalleryIndex');
+        if (!track || !idxEl) return;
+        let raf;
+        track.addEventListener('scroll', () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                const w = track.clientWidth || 1;
+                const total = parseInt(track.dataset.total || '1', 10);
+                const cur = Math.min(total, Math.max(1, Math.round(track.scrollLeft / w) + 1));
+                idxEl.textContent = String(cur);
+            });
+        }, { passive: true });
+    })();
+
+    // Description read more / read less on mobile
+    function toggleRoomDescription() {
+        const p = document.getElementById('apnaDescText');
+        const btn = document.getElementById('apnaDescToggle');
+        if (!p || !btn) return;
+        const clamped = p.classList.toggle('is-clamped');
+        btn.innerHTML = clamped
+            ? 'Read more <i class="fas fa-chevron-down text-[10px] ml-0.5"></i>'
+            : 'Read less <i class="fas fa-chevron-up text-[10px] ml-0.5"></i>';
+    }
 </script>
 <!-- =================================================================
 <!-- IMPORTANT: CSS and JS for Lite YouTube Embed                        

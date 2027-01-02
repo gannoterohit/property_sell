@@ -105,7 +105,7 @@
     @include('partials.listing-health-meter')
 
     {{-- Form --}}
-    <form id="multiStepForm" method="POST" action="{{ $storeRoute ?? route('owner.rooms.store') }}" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+    <form id="multiStepForm" method="POST" action="{{ $storeRoute ?? route('owner.rooms.store') }}" enctype="multipart/form-data" novalidate class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
         @csrf
         @if($isEditMode)
             @method('PUT')
@@ -333,7 +333,7 @@
                 {{-- RENT ONLY: Available From Date --}}
                 <div id="rentAvailableDateGroup">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Available From Date *</label>
-                    <input type="date" name="available_from" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}"
+                    <input type="date" name="available_from" value="{{ date('Y-m-d') }}" @if(empty($isEditMode)) min="{{ date('Y-m-d') }}" @endif
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     <p class="text-[11px] text-slate-400 mt-1">Date from which the property is ready for tenant move-in.</p>
                 </div>
@@ -613,6 +613,10 @@
                         <p class="text-sm font-bold text-slate-800">Click to browse or drag photos here</p>
                         <p class="text-xs text-slate-500 mt-1">High quality photos attract 3x more inquiries. First photo becomes the cover.</p>
                     </div>
+                    @if(!empty($isEditMode))
+                        <input type="hidden" name="existing_photos_submitted" value="1">
+                        <div id="existingPhotosInputs"></div>
+                    @endif
                     <div id="photoPreview" class="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-3"></div>
                 </div>
 
@@ -661,7 +665,7 @@
                 </span>
                 <div>
                     <p class="text-xs font-extrabold" style="color: var(--dark-primary, #0F1D32);">Updating Existing Property</p>
-                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">Current Status: <strong>{{ ucfirst($editingRoom->status) }}</strong> ({{ ucfirst($editingRoom->listing_status ?? 'approved') }}). Your existing photos remain saved unless you upload new ones.</p>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">Current Status: <strong>{{ ucfirst($editingRoom->status) }}</strong> ({{ ucfirst($editingRoom->listing_status ?? 'approved') }}). Keep, remove (×), or add new photos anytime.</p>
                 </div>
             </div>
             @else
@@ -1251,9 +1255,9 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             }
         });
 
-        const photoInput = form.querySelector('[name="photos[]"]');
-        if (!IS_EDIT_MODE && photoInput && photoInput.files && photoInput.files.length === 0) {
-            const draftPhotosJson = localStorage.getItem('room_draft_photos');
+        const totalPhotos = keptExistingPhotos.length + newPhotoFiles.length;
+        if (totalPhotos === 0) {
+            const draftPhotosJson = !IS_EDIT_MODE ? localStorage.getItem('room_draft_photos') : null;
             if (!draftPhotosJson) {
                 errors.push('Step 5: At least one property photo is required');
             }
@@ -1391,6 +1395,139 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     const photoInput = $('photoInput');
     const photoDrop = $('photoDropZone');
     const photoPreview = $('photoPreview');
+    const existingPhotosInputs = $('existingPhotosInputs');
+
+    // Live state: keep existing saved photos + append new selected photos (with × remove on both)
+    let keptExistingPhotos = (Array.isArray(EXISTING_PHOTOS) ? EXISTING_PHOTOS : []).map(item => {
+        if (typeof item === 'string') return { path: '', url: item };
+        return { path: item.path || '', url: item.url || '' };
+    }).filter(item => item.url);
+    let newPhotoFiles = [];
+
+    function syncFileInput() {
+        try {
+            const dt = new DataTransfer();
+            newPhotoFiles.forEach(file => dt.items.add(file));
+            photoInput.files = dt.files;
+        } catch (err) {
+            // Fallback for very old browsers without DataTransfer constructor
+        }
+    }
+
+    function syncExistingHiddenInputs() {
+        if (!existingPhotosInputs) return;
+        existingPhotosInputs.innerHTML = '';
+        keptExistingPhotos.forEach(item => {
+            if (!item.path) return;
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'existing_photos[]';
+            inp.value = item.path;
+            existingPhotosInputs.appendChild(inp);
+        });
+    }
+
+    function appendNewFiles(fileList) {
+        if (!fileList || !fileList.length) return;
+        const maxTotal = 10;
+        Array.from(fileList).forEach(file => {
+            if (!file.type || !file.type.startsWith('image/')) return;
+            if (keptExistingPhotos.length + newPhotoFiles.length >= maxTotal) {
+                return;
+            }
+            newPhotoFiles.push(file);
+        });
+        syncFileInput();
+        renderAllPhotos();
+    }
+
+    function renderAllPhotos() {
+        if (!photoPreview) return;
+        syncExistingHiddenInputs();
+        photoPreview.innerHTML = '';
+
+        let globalIndex = 0;
+
+        // 1. Render kept existing saved photos (with × remove button)
+        keptExistingPhotos.forEach((item, idx) => {
+            const isCover = globalIndex === 0;
+            globalIndex++;
+            const div = document.createElement('div');
+            div.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100';
+            div.innerHTML = `
+                <img src="${item.url}" class="w-full h-full object-cover" alt="Saved photo ${idx + 1}">
+                ${isCover ? '<span style="position:absolute;top:6px;left:6px;z-index:10;background:#0F1D32;color:#D4AF6A;font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;">COVER</span>' : ''}
+                <button type="button" data-remove-existing="${idx}" aria-label="Remove photo" title="Remove photo"
+                        style="position:absolute;top:6px;right:6px;z-index:20;width:24px;height:24px;border-radius:9999px;background:#e11d48;color:#ffffff;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.28);cursor:pointer;font-size:11px;line-height:1;">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            photoPreview.appendChild(div);
+        });
+
+        // 2. Render newly added photos (with × remove button + NEW badge)
+        newPhotoFiles.forEach((file, idx) => {
+            const isCover = globalIndex === 0;
+            globalIndex++;
+            const div = document.createElement('div');
+            div.className = 'relative aspect-square rounded-xl overflow-hidden border-2 border-emerald-400/70 shadow-sm bg-slate-100';
+            const img = document.createElement('img');
+            img.className = 'w-full h-full object-cover';
+            img.alt = `New photo ${idx + 1}`;
+            const reader = new FileReader();
+            reader.onload = (e) => { img.src = e.target.result; };
+            reader.readAsDataURL(file);
+            div.appendChild(img);
+
+            if (isCover) {
+                const badge = document.createElement('span');
+                badge.className = 'absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow';
+                badge.textContent = 'COVER';
+                div.appendChild(badge);
+            } else {
+                const badge = document.createElement('span');
+                badge.className = 'absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow';
+                badge.textContent = 'NEW';
+                div.appendChild(badge);
+            }
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-remove-new', String(idx));
+            btn.setAttribute('aria-label', 'Remove new photo');
+            btn.setAttribute('title', 'Remove new photo');
+            btn.style.cssText = 'position:absolute;top:6px;right:6px;z-index:20;width:24px;height:24px;border-radius:9999px;background:#e11d48;color:#ffffff;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.28);cursor:pointer;font-size:11px;line-height:1;';
+            btn.innerHTML = '<i class="fas fa-times"></i>';
+            div.appendChild(btn);
+
+            photoPreview.appendChild(div);
+        });
+    }
+
+    photoPreview.addEventListener('click', (e) => {
+        const remExisting = e.target.closest('[data-remove-existing]');
+        if (remExisting) {
+            e.preventDefault();
+            e.stopPropagation();
+            const idx = parseInt(remExisting.getAttribute('data-remove-existing'), 10);
+            if (!isNaN(idx)) {
+                keptExistingPhotos.splice(idx, 1);
+                renderAllPhotos();
+            }
+            return;
+        }
+        const remNew = e.target.closest('[data-remove-new]');
+        if (remNew) {
+            e.preventDefault();
+            e.stopPropagation();
+            const idx = parseInt(remNew.getAttribute('data-remove-new'), 10);
+            if (!isNaN(idx)) {
+                newPhotoFiles.splice(idx, 1);
+                syncFileInput();
+                renderAllPhotos();
+            }
+        }
+    });
 
     photoDrop.addEventListener('click', () => photoInput.click());
     photoDrop.addEventListener('dragover', (e) => { e.preventDefault(); photoDrop.classList.add('border-emerald-500'); });
@@ -1398,24 +1535,14 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     photoDrop.addEventListener('drop', (e) => {
         e.preventDefault();
         photoDrop.classList.remove('border-emerald-500');
-        photoInput.files = e.dataTransfer.files;
-        handlePhotoPreview();
+        appendNewFiles(e.dataTransfer.files);
     });
-    photoInput.addEventListener('change', handlePhotoPreview);
-
-    function handlePhotoPreview() {
-        photoPreview.innerHTML = '';
-        Array.from(photoInput.files).forEach((file, i) => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const div = document.createElement('div');
-                div.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm';
-                div.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">${i === 0 ? '<span class="absolute top-1 left-1 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow">COVER</span>' : ''}`;
-                photoPreview.appendChild(div);
-            };
-            reader.readAsDataURL(file);
-        });
-    }
+    photoInput.addEventListener('change', (e) => {
+        const chosen = Array.from(e.target.files || []);
+        if (chosen.length) {
+            appendNewFiles(chosen);
+        }
+    });
 
     // Interactive Map Picker (Step 2)
     let ownerLocationMap = null;
@@ -1600,15 +1727,7 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     if (IS_EDIT_MODE && EDIT_ROOM_DATA) {
         applyDataToForm(EDIT_ROOM_DATA);
         if (desc) $('descCount').textContent = desc.value.length;
-        if (EXISTING_PHOTOS.length > 0 && photoPreview) {
-            photoPreview.innerHTML = '';
-            EXISTING_PHOTOS.forEach((url, i) => {
-                const div = document.createElement('div');
-                div.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm';
-                div.innerHTML = `<img src="${url}" class="w-full h-full object-cover" alt="Existing photo ${i + 1}">${i === 0 ? '<span class="absolute top-1 left-1 text-[9px] font-black px-1.5 py-0.5 rounded shadow" style="background: var(--dark-primary, #0F1D32); color: var(--accent-gold, #D4AF6A);">CURRENT COVER</span>' : ''}`;
-                photoPreview.appendChild(div);
-            });
-        }
+        renderAllPhotos();
         showStep(1);
     } else {
         checkExistingDraft();

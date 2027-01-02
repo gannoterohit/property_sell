@@ -454,10 +454,14 @@ class RoomManagementService
         try {
             // Photos handling
             $existingPhotos = is_array($room->photos) ? $room->photos : [];
-            $photosToKeep = $request->input('existing_photos', $existingPhotos);
+            $photosToKeep = $request->has('existing_photos_submitted')
+                ? $request->input('existing_photos', [])
+                : $request->input('existing_photos', $existingPhotos);
             if (!is_array($photosToKeep)) {
                 $photosToKeep = [];
             }
+            // Only allow keeping paths that actually belonged to this room
+            $photosToKeep = array_values(array_intersect($photosToKeep, $existingPhotos));
 
             // Remove unselected photos
             $removedPhotos = array_diff($existingPhotos, $photosToKeep);

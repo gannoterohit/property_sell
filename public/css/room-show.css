@@ -55,43 +55,7 @@
     background: #f8fafc !important;
 }
 
-.room-detail-page > .container,
-.related-room-container,
-#recently-viewed-section > .container {
-    width: 100% !important;
-    max-width: 1600px !important;
-    margin-inline: auto !important;
-    padding-inline: 24px !important;
-    box-sizing: border-box !important;
-}
-@media (min-width: 1600px) {
-    .room-detail-page > .container,
-    .related-room-container,
-    #recently-viewed-section > .container {
-        padding-inline: 32px !important;
-    }
-}
-@media (min-width: 1241px) and (max-width: 1599px) {
-    .room-detail-page > .container,
-    .related-room-container,
-    #recently-viewed-section > .container {
-        padding-inline: 48px !important;
-    }
-}
-@media (min-width: 1024px) and (max-width: 1240px) {
-    .room-detail-page > .container,
-    .related-room-container,
-    #recently-viewed-section > .container {
-        padding-inline: 14px !important;
-    }
-}
-@media (max-width: 1023px) {
-    .room-detail-page > .container,
-    .related-room-container,
-    #recently-viewed-section > .container {
-        padding-inline: 16px !important;
-    }
-}
+/* Container widths & side padding are centralized in apnanest-design-system.css */
 
 .room-detail-page nav {
     margin-bottom: 16px !important;
@@ -636,16 +600,6 @@
     .room-detail-page {
         padding-top: 12px !important;
     }
-    .room-detail-page > .container {
-        padding-left: 14px !important;
-        padding-right: 14px !important;
-    }
-    .room-detail-page .h-\[300px\].lg\:h-\[450px\] {
-        height: 280px !important;
-    }
-    .room-detail-page #mainImage {
-        height: 280px;
-    }
     .related-room-section {
         padding: 24px 14px 48px;
     }
@@ -1115,48 +1069,8 @@
 
 
 /* ==========================================================================
-   Editorial Reference Upgrades: Horizontal Amenity Icon Grid & Full-Width Commute Band
+   Commute Band (Amenity Grid lives in Clean Light Reference section below)
    ========================================================================== */
-.apna-amenity-icon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-    gap: 12px;
-}
-.apna-amenity-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 10px;
-    background: var(--bg-primary, #f6f3ec);
-    border: 1px solid var(--border-subtle, #e4ddd0);
-    text-align: center;
-    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
-}
-.apna-amenity-tile:hover {
-    background: #ffffff;
-    border-color: var(--accent-gold, #d4af6a);
-    transform: translateY(-2px);
-}
-.apna-amenity-circle {
-    width: 40px;
-    height: 40px;
-    border-radius: 9999px !important;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--dark-primary, #0f1d32);
-    color: var(--accent-gold, #d4af6a);
-    font-size: 15px;
-    box-shadow: 0 4px 10px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.14);
-}
-.apna-amenity-label {
-    font-size: 11.5px;
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--dark-primary, #0f1d32);
-}
 .apna-commute-band {
     width: 100%;
     clear: both;
@@ -1174,34 +1088,884 @@
 }
 
 
+/* =====================================================================
+   FULL-WIDTH SHOWCASE HEADER & BENTO GALLERY
+   Desktop (>=768px): Title+Actions Top -> Bento Gallery Below
+   Mobile (<=767px):  Swipeable Carousel Top -> Title+Actions+Price Below
+   ===================================================================== */
+.apna-showcase-top {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.apna-hero-gallery {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.apna-hero-gallery::-webkit-scrollbar {
+    display: none;
+}
+.apna-hero-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 245px;
+    scroll-snap-align: start;
+    overflow: hidden;
+    position: relative;
+}
+
+@media (min-width: 768px) {
+    .room-detail-page {
+        background: var(--bg-primary, #F6F3EC) !important;
+        padding-top: 18px !important;
+    }
+    .apna-showcase-top {
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .apna-title-header {
+        order: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+    }
+    .apna-title-left {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .apna-hero-title {
+        font-size: 28px !important;
+        line-height: 1.2 !important;
+        font-weight: 800 !important;
+        color: var(--dark-primary, #0F1D32) !important;
+        margin: 0 0 6px !important;
+    }
+    .apna-hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 13.5px;
+        color: #5A626E;
+        font-weight: 500;
+    }
+    .apna-hero-meta .fa-map-marker-alt {
+        color: var(--accent-gold-dark, #B88E44);
+    }
+    .apna-hero-meta .distance-tag {
+        background: #FFFFFF;
+        color: var(--dark-primary, #0F1D32);
+        border: 1px solid var(--border-subtle, #E4DDD0);
+    }
+
+    /* Desktop Badges */
+    .apna-d-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+    }
+    .apna-d-badge.is-light {
+        background: #FFFFFF;
+        color: var(--dark-primary, #0F1D32);
+        border: 1px solid var(--border-subtle, #E4DDD0);
+    }
+    .apna-d-badge.is-navy {
+        background: var(--dark-primary, #0F1D32);
+        color: #FFFFFF;
+    }
+    .apna-d-badge.is-gold {
+        background: rgba(212, 175, 106, 0.2);
+        color: #7A5C22;
+        border: 1px solid rgba(212, 175, 106, 0.55);
+    }
+    .apna-d-badge.is-emerald {
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+    }
+    .apna-d-badge.is-teal {
+        background: #F0FDFA;
+        color: #0F766E;
+        border: 1px solid #99F6E4;
+    }
+
+    /* Desktop Action Pills */
+    .apna-desktop-actions {
+        flex-wrap: nowrap;
+        padding-top: 2px;
+    }
+    .apna-d-act-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle, #E4DDD0);
+        background: #FFFFFF;
+        color: var(--dark-primary, #0F1D32);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);
+        transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+    .apna-d-act-btn:hover {
+        border-color: var(--accent-gold, #D4AF6A);
+        background: #FFFCF6;
+        transform: translateY(-1px);
+    }
+    .apna-d-act-btn.is-saved {
+        border-color: #FECDD3;
+        background: #FFF1F2;
+        color: #E11D48;
+    }
+    .apna-d-act-btn.is-report:hover {
+        border-color: #FECDD3;
+        background: #FFF1F2;
+        color: #E11D48;
+    }
+
+    /* Full-Width Bento Gallery Grid */
+    .apna-hero-shell {
+        order: 2;
+    }
+    .apna-hero-gallery.is-bento {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: repeat(2, 206px);
+        gap: 10px;
+        overflow: hidden;
+        border-radius: 16px;
+    }
+    .apna-hero-gallery.is-bento .apna-hero-slide.is-main {
+        grid-row: 1 / 3;
+        grid-column: 1 / 2;
+        height: 422px;
+        border-radius: 16px;
+    }
+    .apna-hero-gallery.is-bento .apna-hero-slide.is-side {
+        height: 206px;
+        border-radius: 16px;
+    }
+    .apna-hero-gallery.is-bento .apna-hero-slide.is-extra {
+        display: none;
+    }
+    .apna-hero-gallery.is-double {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 10px;
+        overflow: hidden;
+        border-radius: 16px;
+    }
+    .apna-hero-gallery.is-double .apna-hero-slide {
+        height: 400px;
+        border-radius: 16px;
+    }
+    .apna-hero-gallery.is-single {
+        display: block;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    .apna-hero-gallery.is-single .apna-hero-slide {
+        height: 400px;
+        border-radius: 16px;
+    }
+    .apna-hero-slide:hover img {
+        transform: scale(1.04);
+    }
+    .apna-bento-more {
+        position: absolute;
+        inset: 0;
+        background: rgba(var(--dark-primary-rgb, 15, 29, 50), 0.52);
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+        font-size: 16px;
+        font-weight: 800;
+        backdrop-filter: blur(2px);
+    }
+    .apna-bento-pills {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 4;
+    }
+    .apna-bento-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 800;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .apna-bento-pill.is-verified {
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+    }
+    .apna-bento-pill.is-gold {
+        background: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FDE68A;
+    }
+    .apna-gallery-counter {
+        display: none;
+    }
+
+    /* Warm Ivory stat icon accents on desktop */
+    .apna-hero-card .stat-card {
+        background: #FFFCF7 !important;
+        border-color: var(--border-subtle, #E4DDD0) !important;
+    }
+    .apna-hero-card .stat-icon {
+        background: rgba(212, 175, 106, 0.18) !important;
+        color: #9A7228 !important;
+    }
+
+    /* Crisp Navy + Gold desktop contact card header */
+    .apna-contact-card > div:first-child {
+        background: var(--dark-primary, #0F1D32) !important;
+        border-bottom: 2px solid var(--accent-gold, #D4AF6A);
+    }
+    .apna-contact-card > div:first-child h2 {
+        color: #FFFFFF !important;
+    }
+    .apna-contact-card > div:first-child i {
+        color: var(--accent-gold, #D4AF6A) !important;
+    }
+}
+
 /* Mobile Top Action Bar Fix — Zero Vertical Letter-Wrapping or Overflow */
 .apna-top-actions button,
 .apna-top-actions a {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
 }
-@media (max-width: 639px) {
-    .apna-top-actions {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 6px !important;
+
+@media (max-width: 767px) {
+    .room-detail-page {
+        padding: 8px 0 142px !important;
+        background: var(--bg-primary, #F6F3EC) !important;
+        overflow-x: clip !important;
+    }
+    .room-detail-page > .container {
         width: 100% !important;
+        max-width: 100% !important;
+        padding-inline: 10px !important;
     }
-    .apna-top-actions button,
-    .apna-top-actions a {
-        padding: 7px 11px !important;
+
+    /* Clean single-line truncated breadcrumb */
+    .apna-breadcrumb {
+        margin-bottom: 8px !important;
+        overflow: hidden !important;
+    }
+    .apna-breadcrumb ol {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow: hidden !important;
+        width: 100% !important;
         font-size: 11px !important;
-        line-height: 1.2 !important;
+        gap: 5px !important;
     }
-    .apna-top-actions a[title="Share on Facebook"],
-    .apna-top-actions a[aria-label="Report listing"] {
-        padding: 7px 10px !important;
-    }
-    .room-detail-page nav ol,
-    .room-detail-page nav li,
-    .room-detail-page nav a {
-        white-space: nowrap !important;
+    .apna-breadcrumb li {
         display: inline-flex !important;
         align-items: center !important;
+        white-space: nowrap !important;
+    }
+    .apna-breadcrumb li:last-child {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        overflow: hidden !important;
+        display: block !important;
+        text-overflow: ellipsis !important;
+    }
+
+    /* Mobile order: Swipeable carousel FIRST, Title+Actions+Price card BELOW */
+    .apna-showcase-top {
+        gap: 0 !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        border: 1px solid var(--border-subtle, #E4DDD0) !important;
+        background: #FFFFFF !important;
+        box-shadow: 0 6px 20px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.08) !important;
+        margin-bottom: 14px !important;
+    }
+    .apna-hero-shell {
+        order: 1 !important;
+    }
+    .apna-title-header {
+        order: 2 !important;
+        background: #FFFFFF !important;
+        color: var(--dark-primary, #0F1D32) !important;
+        padding: 14px 14px 12px !important;
+    }
+    .apna-hero-card {
+        border-radius: 16px !important;
+        border: 1px solid var(--border-subtle, #E4DDD0) !important;
+        box-shadow: 0 6px 20px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.06) !important;
+        overflow: hidden !important;
+    }
+    .apna-hero-slide {
+        height: 245px !important;
+    }
+    .apna-hero-featured-pill {
+        top: 10px !important;
+        right: 10px !important;
+        padding: 4px 10px !important;
+        font-size: 10.5px !important;
+        background: var(--dark-primary, #0F1D32) !important;
+        color: var(--accent-gold, #D4AF6A) !important;
+        border: 1px solid rgba(212, 175, 106, 0.45) !important;
+        z-index: 4;
+    }
+    .apna-gallery-counter {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        background: rgba(var(--dark-primary-rgb, 15, 29, 50), 0.8);
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 700;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .apna-gallery-arrow {
+        position: absolute;
+        top: 105px;
+        z-index: 4;
+        width: 32px;
+        height: 32px;
+        border-radius: 9999px;
+        background: rgba(var(--dark-primary-rgb, 15, 29, 50), 0.68);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .apna-gallery-arrow.is-prev { left: 10px; }
+    .apna-gallery-arrow.is-next { right: 10px; }
+
+    /* Clean title, badges, actions & Navy+Gold pricing card BELOW gallery */
+    .apna-hero-overlay {
+        position: static !important;
+        background: #FFFFFF !important;
+        color: var(--dark-primary, #0F1D32) !important;
+        padding: 14px 14px 12px !important;
+    }
+    .apna-m-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 9px;
+    }
+    .apna-m-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3.5px 9px;
+        border-radius: 9999px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+    .apna-m-badge.is-light {
+        background: var(--bg-primary, #F6F3EC);
+        color: var(--dark-primary, #0F1D32);
+        border: 1px solid var(--border-subtle, #E4DDD0);
+    }
+    .apna-m-badge.is-navy {
+        background: var(--dark-primary, #0F1D32);
+        color: #FFFFFF;
+    }
+    .apna-m-badge.is-gold {
+        background: rgba(212, 175, 106, 0.18);
+        color: #7A5C22;
+        border: 1px solid rgba(212, 175, 106, 0.55);
+    }
+    .apna-hero-title {
+        font-size: 19px !important;
+        line-height: 1.28 !important;
+        font-weight: 800 !important;
+        color: var(--dark-primary, #0F1D32) !important;
+        margin: 0 0 6px !important;
+        word-break: break-word;
+    }
+    .apna-hero-meta {
+        font-size: 12.5px !important;
+        color: #5A626E !important;
+        gap: 8px !important;
+        margin-bottom: 12px !important;
+    }
+    .apna-hero-meta .fa-map-marker-alt {
+        color: var(--accent-gold-dark, #B88E44) !important;
+    }
+    .apna-hero-meta .distance-tag {
+        background: var(--bg-primary, #F6F3EC) !important;
+        color: var(--dark-primary, #0F1D32) !important;
+        border: 1px solid var(--border-subtle, #E4DDD0) !important;
+    }
+    .apna-hero-broker-pill {
+        font-size: 9.5px !important;
+        padding: 3px 8px !important;
+    }
+
+    /* Compact 3-button icon action strip (Save, Share, Report — NO Compare on mobile/tablet) */
+    .apna-m-action-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .apna-m-act-btn {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle, #E4DDD0);
+        background: var(--bg-primary, #F6F3EC);
+        color: var(--dark-primary, #0F1D32);
+        font-size: 10.5px;
+        font-weight: 700;
+        line-height: 1.1;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .apna-m-act-btn i {
+        font-size: 14px;
+    }
+    .apna-m-act-btn.is-saved {
+        background: #FFF1F2;
+        border-color: #FECDD3;
+        color: #E11D48;
+    }
+
+    /* Prominent Midnight Navy + Champagne Gold pricing card */
+    .apna-m-price-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--dark-primary, #0F1D32) 0%, #172B49 100%);
+        color: #FFFFFF;
+        box-shadow: 0 6px 16px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.18);
+        border: 1px solid rgba(212, 175, 106, 0.3);
+    }
+    .apna-m-price-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent-gold, #D4AF6A);
+        margin-bottom: 2px;
+    }
+    .apna-m-price-val {
+        font-size: 21px;
+        font-weight: 900;
+        line-height: 1.1;
+        color: #FFFFFF;
+    }
+    .apna-m-price-val small {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.72);
+        margin-left: 2px;
+    }
+    .apna-m-price-sub {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.85);
+        text-align: right;
+    }
+    .apna-m-price-sub strong {
+        color: #FFFFFF;
+        font-weight: 800;
+    }
+    .apna-m-price-sub .is-gold-tag {
+        padding: 2px 8px;
+        border-radius: 9999px;
+        background: rgba(212, 175, 106, 0.2);
+        border: 1px solid rgba(212, 175, 106, 0.55);
+        color: var(--accent-gold, #D4AF6A);
+        font-size: 9.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    /* Compact 2-column stat cards without excessive truncation */
+    .apna-hero-card .stat-card {
+        padding: 10px !important;
+        gap: 8px !important;
+        border-radius: 12px !important;
+        background: var(--bg-primary, #F6F3EC) !important;
+        border-color: var(--border-subtle, #E4DDD0) !important;
+    }
+    .apna-hero-card .stat-icon {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 12px !important;
+        background: var(--dark-primary, #0F1D32) !important;
+        color: var(--accent-gold, #D4AF6A) !important;
+    }
+    .apna-hero-card .stat-card .truncate {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        word-break: break-word;
+    }
+
+    /* Description read more clamp */
+    .apna-desc-text.is-clamped {
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .apna-desc-toggle {
+        color: var(--dark-primary, #0F1D32);
+        background: transparent;
+        border: none;
+        padding: 0;
+        text-decoration: underline;
+        text-decoration-color: var(--accent-gold, #D4AF6A);
+        text-underline-offset: 3px;
+    }
+
+    /* =====================================================================
+   END @media (max-width: 767px)
+   ===================================================================== */
+}
+
+/* Tablet Polish (768px - 1023px): Full-width title, wrapped action pills, balanced bento height */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .apna-title-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .apna-desktop-actions {
+        flex-wrap: wrap !important;
+    }
+    .apna-hero-title {
+        font-size: 24px !important;
+    }
+    .apna-hero-gallery.is-bento {
+        grid-template-rows: repeat(2, 165px);
+    }
+    .apna-hero-gallery.is-bento .apna-hero-slide.is-main {
+        height: 340px;
+    }
+    .apna-hero-gallery.is-bento .apna-hero-slide.is-side {
+        height: 165px;
+    }
+}
+
+/* Small Phone Polish (<= 380px, e.g. 320px / 360px): Zero crowding or horizontal overflow */
+@media (max-width: 380px) {
+    .apna-hero-title {
+        font-size: 17px !important;
+    }
+    .apna-hero-slide {
+        height: 220px !important;
+    }
+    .apna-m-action-row {
+        gap: 5px !important;
+    }
+    .apna-m-act-btn {
+        padding: 7px 2px !important;
+        font-size: 10px !important;
+    }
+    .apna-m-price-card {
+        padding: 10px 11px !important;
+        gap: 8px !important;
+    }
+    .apna-m-price-val {
+        font-size: 18px !important;
+    }
+    .apna-mobile-sticky-dock {
+        padding: 8px 10px !important;
+        gap: 8px !important;
+    }
+    .apna-mobile-sticky-dock a,
+    .apna-mobile-sticky-dock button {
+        padding-inline: 10px !important;
+    }
+}
+
+/* =====================================================================
+   CLEAN LIGHT REFERENCE POLISH (Soft Cream+Gold Icons, Light Cards)
+   ===================================================================== */
+.apna-sec-icon {
+    background: #FFF7E6;
+    color: #B88A38;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+}
+.apna-key-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.apna-key-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    color: #1E293B;
+    font-size: 12px;
+    font-weight: 700;
+}
+.apna-key-chip i {
+    color: #C19A53;
+    font-size: 12px;
+}
+.apna-spec-grid:not(:has(> div:not(.hidden))) {
+    display: none !important;
+}
+.apna-overview-card .apna-key-chips:last-child {
+    margin-bottom: 0;
+}
+
+/* Light airy Amenities tiles (4-col desktop, 3-col tablet, 2-col mobile) */
+.apna-amenity-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.apna-amenity-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 12px 10px;
+    box-shadow: 0 1px 3px rgba(15, 29, 50, 0.03);
+    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+}
+.apna-amenity-tile:hover {
+    border-color: rgba(212, 175, 106, 0.65);
+    background: #FFFCF6;
+    transform: translateY(-2px);
+}
+.apna-amenity-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFF7E6;
+    color: #B88A38;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    font-size: 15px;
+}
+.apna-amenity-label {
+    color: #1E293B;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.25;
+}
+@media (max-width: 1023px) {
+    .apna-amenity-icon-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 639px) {
+    .apna-amenity-icon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+
+/* Clean Light Move-in Cost Card (replaces heavy dark navy header bar) */
+.apna-cost-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    box-shadow: 0 2px 10px rgba(15, 29, 50, 0.04) !important;
+}
+.apna-cost-head {
+    background: #F9FAFB !important;
+    color: var(--dark-primary, #0F1D32) !important;
+    border-bottom: 1px solid #E5E7EB !important;
+    padding: 12px 16px !important;
+}
+.apna-cost-head i {
+    color: #C19A53 !important;
+}
+.apna-cost-tag {
+    background: #EBF5EF !important;
+    color: #2F6F4E !important;
+    border: 1px solid #C6E3D2 !important;
+    font-weight: 800 !important;
+}
+
+/* Light Gold-Accented Contact Card Header */
+@media (min-width: 768px) {
+    .apna-contact-card > div:first-child {
+        background: #FFFCF6 !important;
+        border-bottom: 1px solid #EFE4CC !important;
+    }
+    .apna-contact-card > div:first-child h2 {
+        color: var(--dark-primary, #0F1D32) !important;
+        font-size: 14.5px !important;
+    }
+    .apna-contact-card > div:first-child i {
+        color: #C19A53 !important;
+    }
+}
+
+/* Clean Light Exact Location Locked Card (faded map grid + gold CTA) */
+.apna-loc-locked-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    min-height: 220px;
+    box-shadow: 0 2px 10px rgba(15, 29, 50, 0.04);
+}
+.apna-loc-locked-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.86)),
+        repeating-linear-gradient(0deg, transparent, transparent 22px, rgba(15, 29, 50, 0.05) 22px, rgba(15, 29, 50, 0.05) 23px),
+        repeating-linear-gradient(90deg, transparent, transparent 22px, rgba(15, 29, 50, 0.05) 22px, rgba(15, 29, 50, 0.05) 23px),
+        #F3F5F7;
+    pointer-events: none;
+}
+.apna-loc-locked-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    background: #FFF7E6;
+    border: 1px solid rgba(212, 175, 106, 0.45);
+    color: var(--dark-primary, #0F1D32);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin: 0 auto 10px;
+}
+.apna-loc-locked-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--dark-primary, #0F1D32);
+    margin: 0 0 4px;
+}
+.apna-loc-locked-sub {
+    font-size: 12px;
+    color: #64748B;
+    max-width: 240px;
+    margin: 0 auto 14px;
+    line-height: 1.45;
+}
+.apna-gold-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: var(--secondary, #D4AF6A);
+    color: var(--dark-primary, #0F1D32);
+    font-size: 12.5px;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(212, 175, 106, 0.35);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.apna-gold-cta-btn:hover {
+    filter: brightness(0.96);
+    transform: translateY(-1px);
+}
+.apna-paused-note {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: #FFF7E6;
+    border: 1px solid rgba(212, 175, 106, 0.45);
+    color: #7A5C22;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.apna-paused-note i {
+    color: #B88A38;
+    font-size: 12px;
+}
+
+.apna-loc-locked-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Soft cream+gold stat icons on mobile too for consistency */
+.apna-hero-card .stat-card {
+    background: #FFFFFF !important;
+    border-color: #E5E7EB !important;
+}
+.apna-hero-card .stat-icon {
+    background: #FFF7E6 !important;
+    color: #B88A38 !important;
+    border: 1px solid rgba(212, 175, 106, 0.35) !important;
+}
+
+/* Clean sticky bottom contact dock sitting cleanly above the Midnight Navy bottom nav */
+@media (max-width: 767px) {
+    .apna-mobile-sticky-dock {
+        bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+        border-top-color: var(--border-subtle, #E4DDD0) !important;
+        box-shadow: 0 -6px 22px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.14) !important;
     }
 }

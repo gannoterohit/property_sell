@@ -78,7 +78,6 @@ Route::get('/properties-for-rent', function () {
 });
 Route::get('/api/localities/suggest', [RoomController::class, 'suggestLocalities'])->middleware('throttle:60,1')->name('api.localities.suggest');
 Route::get('/rooms/compare', [RoomController::class, 'compare'])->name('rooms.compare');
-Route::get('/rooms/{room}/brochure', [RoomController::class, 'brochure'])->name('rooms.brochure');
 Route::get('/rooms/{room}', [RoomController::class, 'show'])->name('rooms.show');
 Route::post('/rooms/{room}/report', [RoomController::class, 'report'])->name('rooms.report')->middleware(['auth', 'throttle:10,1']);
 Route::post('/rooms/{room}/enquire', [RoomController::class, 'enquire'])->name('rooms.enquire')->middleware('throttle:20,1');
