@@ -89,7 +89,6 @@
         footer { }
     </style>
     <link rel="stylesheet" href="{{ asset('css/base.css') }}?v={{ file_exists(public_path('css/base.css')) ? filemtime(public_path('css/base.css')) : '1.0' }}">
-    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}?v={{ file_exists(public_path('css/responsive.css')) ? filemtime(public_path('css/responsive.css')) : '1.0' }}">
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}?v={{ file_exists(public_path('css/navbar.css')) ? filemtime(public_path('css/navbar.css')) : '1.0' }}">
     <link rel="stylesheet" href="{{ asset('css/navbar-responsive.css') }}?v={{ filemtime(public_path('css/navbar-responsive.css')) }}">
 
@@ -103,6 +102,7 @@
 
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/apnanest-design-system.css') }}?v={{ filemtime(public_path('css/apnanest-design-system.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}?v={{ filemtime(public_path('css/responsive.css')) }}">
 </head>
 <body class="bg-gray-50 flex flex-col min-h-screen mobile-app-view {{ request()->routeIs('admin.*') ? 'admin-page' : '' }} {{ request()->routeIs('rooms.index', 'rooms.buy', 'rooms.rent') ? 'rooms-listing-page' : '' }}">
     <div id="page-scroll-progress" class="page-scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>

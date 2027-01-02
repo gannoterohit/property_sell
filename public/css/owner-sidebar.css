@@ -149,40 +149,7 @@
         .owner-room-form-grid > * + * { margin-top: 1rem !important; }
     }
 
-    .owner-sidebar-icon-idle {
-        background: #fff;
-        color: var(--owner-primary);
-    }
-    .owner-sidebar-group-active {
-        border-color: rgba(var(--owner-primary-rgb), .18);
-        background: rgba(var(--owner-primary-rgb), .08);
-        color: var(--owner-primary);
-    }
-    .owner-sidebar-submenu {
-        border-color: rgba(var(--owner-primary-rgb), .18);
-    }
-    .owner-sidebar-subitem-active {
-        background: #fff;
-        color: var(--owner-primary);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
-        border: 1px solid rgba(var(--owner-primary-rgb), .12);
-    }
-    .owner-sidebar-subitem-active::before {
-        content: "";
-        position: absolute;
-        left: -14px;
-        height: 1.5rem;
-        width: 3px;
-        border-radius: 999px;
-        background: var(--owner-primary);
-    }
-    .owner-sidebar-active-icon {
-        color: var(--owner-primary);
-    }
-    .owner-sidebar-idle-icon-hover:hover span {
-        background: #fff;
-        color: var(--owner-primary);
-    }
+    /* Active/idle sidebar theme colors consolidated into owner-theme.css */
     .owner-nav-chevron {
         transition: transform .2s ease;
     }

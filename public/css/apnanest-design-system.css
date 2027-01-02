@@ -668,7 +668,6 @@ button[class*="bg-white"], a[class*="bg-white"] {
     color: #FFFFFF !important;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
 }
-.room-detail-page .leaflet-container,
 .room-detail-page iframe,
 .room-detail-page img {
     max-width: 100% !important;
@@ -1507,10 +1506,7 @@ body.mobile-app-view > main .apna-contact-wrap {
 }
 .ms-price-pill:hover i, .ms-price-pill.is-active i { color: var(--dark-primary, #14181F); }
 
-/* Leaflet Popup */
-.leaflet-popup-content-wrapper { background: #FFFFFF; border-radius: 0 !important; padding: 0; overflow: hidden; border: 1px solid var(--border-subtle, #E6E2D8); box-shadow: 0 14px 32px rgba(20, 24, 31, 0.22); }
-.leaflet-popup-content { margin: 0 !important; width: 268px !important; line-height: 1.4; }
-.leaflet-container a.leaflet-popup-close-button { top: 8px !important; right: 8px !important; width: 24px !important; height: 24px !important; background: var(--dark-primary, #14181F) !important; color: var(--text-on-dark, #FAF9F6) !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 14px !important; padding: 0 !important; z-index: 20 !important; border: 0 !important; }
+/* Map Popup Card */
 .ms-popup-card { display: block; text-decoration: none; color: inherit; }
 .ms-popup-media { position: relative; width: 100%; height: 146px; background: var(--bg-primary, #FAF9F6); overflow: hidden; }
 .ms-popup-img { width: 100%; height: 146px; object-fit: cover; display: block; }

@@ -36,15 +36,12 @@
     background: #94a3b8;
 }
 
-/* Leaflet Map Styling */
+/* Google Map Styling */
 #roomMap {
     height: 350px;
     border-radius: 1rem;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     z-index: 10;
-}
-.leaflet-container {
-    font-family: inherit;
 }
 
 /* ==========================================================================
@@ -947,33 +944,6 @@
 }
 #recently-viewed-section span[class*="bg-emerald-"] i {
     color: var(--accent-gold, #d4af6a) !important;
-}
-
-/* Leaflet map popup — crisp Navy/White/Gold */
-.room-detail-page .leaflet-popup-content-wrapper {
-    border-radius: 6px !important;
-    border: 1px solid var(--border-subtle, #e4ddd0) !important;
-    box-shadow: 0 12px 28px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.20) !important;
-}
-.room-detail-page .leaflet-popup-content {
-    margin: 12px 14px !important;
-    min-width: 170px !important;
-    max-width: 220px !important;
-    font-size: 12px !important;
-    line-height: 1.4 !important;
-    color: var(--dark-primary, #0f1d32) !important;
-}
-.room-detail-page .leaflet-popup-content a {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    margin-top: 8px !important;
-    padding: 6px 12px !important;
-    background: var(--dark-primary, #0f1d32) !important;
-    color: var(--accent-gold, #d4af6a) !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    text-decoration: none !important;
 }
 
 /* Hero Photo Overlay Badge (No Broker Fee) — Crisp Gold Jewel Accent */
