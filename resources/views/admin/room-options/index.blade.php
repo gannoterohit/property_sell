@@ -27,7 +27,7 @@
         <div>
             <p class="admin-theme-text text-[10px] font-extrabold uppercase tracking-[.2em]">Property management</p>
             <h1 class="mt-1 text-2xl font-extrabold text-slate-950">Property Options</h1>
-            <p class="text-sm text-slate-500">Manage property type, furnishing, tenant and facility options from one place.</p>
+            <p class="text-sm text-slate-500">Manage shared furnishing, preferred tenant &amp; amenity options used across all property listings.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <x-admin.data-actions dataset="room-options" importable />
@@ -38,6 +38,8 @@
             <x-admin.button variant="primary" icon="fa-plus" :href="route('admin.room-options.create')">Add new option</x-admin.button>
         </div>
     </header>
+
+    @include('admin.partials.catalog-tabs', ['active' => 'options'])
 
     @if($errors->any())
         <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">

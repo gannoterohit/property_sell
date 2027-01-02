@@ -149,6 +149,8 @@ Route::middleware(['auth', 'role:admin', '2fa', 'admin.permission', 'admin.activ
     Route::patch('room-options/{roomOption}/toggle-status', [RoomOptionController::class, 'toggleStatus'])->name('room-options.toggle-status');
     Route::resource('property-types', PropertyTypeController::class)->except(['show']);
     Route::patch('property-types/{propertyType}/toggle-status', [PropertyTypeController::class, 'toggleStatus'])->name('property-types.toggle-status');
+    Route::resource('property-main-categories', \App\Http\Controllers\Admin\PropertyMainCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::patch('property-main-categories/{propertyMainCategory}/toggle-status', [\App\Http\Controllers\Admin\PropertyMainCategoryController::class, 'toggleStatus'])->name('property-main-categories.toggle-status');
     Route::resource('property-categories', PropertyCategoryController::class)->except(['show']);
     Route::patch('property-categories/{propertyCategory}/toggle-status', [PropertyCategoryController::class, 'toggleStatus'])->name('property-categories.toggle-status');
     Route::patch('rejection-reasons/{rejectionReason}/toggle-status', [RejectionReasonController::class, 'toggleStatus'])->name('rejection-reasons.toggle-status');

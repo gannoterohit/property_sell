@@ -230,14 +230,12 @@ class Room extends Model
 
     public function isCommercial(): bool
     {
-        $typeName = strtolower($this->propertyType?->slug ?? $this->propertyType?->name ?? '');
-        return in_array($typeName, ['shop', 'office', 'showroom', 'warehouse'], true) || !empty($this->feature('commercial_type'));
+        return $this->propertyType?->group_type === 'commercial';
     }
 
     public function isPlot(): bool
     {
-        $typeName = strtolower($this->propertyType?->slug ?? $this->propertyType?->name ?? '');
-        return str_contains($typeName, 'plot') || str_contains($typeName, 'land');
+        return $this->propertyType?->group_type === 'land';
     }
 
     public function ratePerSqft(): ?float
@@ -607,7 +605,7 @@ class Room extends Model
             }
         }
 
-        if ($this->feature('commercial_type')) {
+        if ($this->isCommercial() && $this->feature('commercial_type')) {
             return $this->feature('commercial_type');
         }
 

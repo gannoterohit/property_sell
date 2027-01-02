@@ -190,8 +190,12 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Type *</label>
                         <select name="property_type_id" id="propertyTypeSelect" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             <option value="">Select property type</option>
-                            @foreach($propertyTypes as $type)
-                                <option value="{{ $type->id }}" data-slug="{{ $type->slug }}" @selected(old('property_type_id', $room->property_type_id) == $type->id)>{{ $type->name }}</option>
+                            @foreach(\App\Models\PropertyType::groupedForCurrentModules($propertyTypes) as $group)
+                                <optgroup label="{{ $group['label'] }}">
+                                    @foreach($group['types'] as $type)
+                                        <option value="{{ $type->id }}" data-slug="{{ $type->slug }}" data-main-cat="{{ $type->main_category }}" @selected(old('property_type_id', $room->property_type_id) == $type->id)>{{ $type->name }}</option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>
@@ -619,32 +623,37 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Property Photos (Up to 10 photos)</label>
 
-                    {{-- Existing Photos Display --}}
-                    @if($hasExistingPhotos)
-                        <div class="mb-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-bold text-slate-700">
-                                    <i class="fas fa-images text-indigo-600 mr-1"></i> Current Active Photos ({{ count($room->photo_urls) }})
-                                </span>
-                                <span class="text-[11px] text-slate-500">Uploading new photos below will replace this set</span>
-                            </div>
-                            <div class="flex flex-wrap gap-2.5">
-                                @foreach($room->photo_urls as $photoUrl)
-                                    <img src="{{ $photoUrl }}?v={{ $room->updated_at->timestamp }}" width="400" height="300" class="h-20 w-28 rounded-xl border border-slate-200 object-cover shadow-2xs" loading="lazy" decoding="async" onerror="this.style.display='none'">
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
+                    {{-- Unified Existing + New Photo Manager (Keep, × Remove, Append up to 10) --}}
+                    @php
+                        $adminExistingPhotos = [];
+                        if (is_array($room->photos) && count($room->photos) > 0) {
+                            foreach ($room->photos as $p) {
+                                if ($p) {
+                                    $adminExistingPhotos[] = [
+                                        'path' => $p,
+                                        'url' => \App\Models\Setting::mediaUrl($p),
+                                    ];
+                                }
+                            }
+                        } elseif ($room->photo && $room->photo_url) {
+                            $adminExistingPhotos[] = [
+                                'path' => $room->photo,
+                                'url' => $room->photo_url,
+                            ];
+                        }
+                    @endphp
+                    <input type="hidden" name="existing_photos_submitted" value="1">
+                    <div id="adminExistingPhotosInputs"></div>
 
                     <label for="roomPhotos" class="upload-drop flex cursor-pointer flex-col items-center justify-center rounded-2xl bg-slate-50 p-6 text-center border-2 border-dashed border-slate-200 hover:bg-slate-100 transition">
                         <i class="fas fa-cloud-arrow-up text-3xl text-indigo-600 mb-2"></i>
-                        <span class="text-sm font-bold text-slate-700">Click to browse or drop new replacement images</span>
-                        <span class="text-xs text-slate-400 mt-0.5">JPG, PNG or WebP · Up to 10 photos · Max 5 MB each</span>
+                        <span class="text-sm font-bold text-slate-700">Click to browse or add more images</span>
+                        <span class="text-xs text-slate-400 mt-0.5">JPG, PNG or WebP · Existing photos stay saved · Max 10 total · Use × to remove</span>
                     </label>
                     <input id="roomPhotos" type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="hidden">
-                    <div id="photoPreview" class="mt-3 flex flex-wrap gap-2.5"></div>
+                    <div id="photoPreview" class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
                     <p id="photoSelection" class="mt-2 text-xs text-slate-500 font-medium">
-                        {{ $hasExistingPhotos ? 'No replacement photos selected (existing photos will be kept).' : 'No photos selected yet.' }}
+                        {{ $hasExistingPhotos ? 'Existing photos loaded. Add new or click × to remove.' : 'No photos selected yet.' }}
                     </p>
                 </div>
 
@@ -1009,28 +1018,125 @@ function removeLandmark(btn) {
     }
 }
 
-// Photos preview
+// Admin Edit Unified Photos Manager (Keep Existing + × Remove + Append New + DataTransfer Sync + Max 10)
 const photosInput = document.getElementById('roomPhotos');
-photosInput.addEventListener('change', () => {
-    const preview = document.getElementById('photoPreview');
-    const label = document.getElementById('photoSelection');
-    preview.innerHTML = '';
-    const files = [...photosInput.files];
-    if (files.length > 10) {
-        photosInput.value = '';
-        label.textContent = 'Maximum 10 photos allowed.';
-        label.className = 'mt-2 text-xs font-bold text-red-600';
-        return;
+const photoPreview = document.getElementById('photoPreview');
+const photoLabel = document.getElementById('photoSelection');
+const adminExistingPhotosInputs = document.getElementById('adminExistingPhotosInputs');
+const ADMIN_EXISTING_PHOTOS = @json($adminExistingPhotos ?? []);
+
+let adminKeptPhotos = (Array.isArray(ADMIN_EXISTING_PHOTOS) ? ADMIN_EXISTING_PHOTOS : []).filter(p => p && p.url);
+let adminNewPhotos = [];
+
+function syncAdminEditInputs() {
+    if (adminExistingPhotosInputs) {
+        adminExistingPhotosInputs.innerHTML = '';
+        adminKeptPhotos.forEach(item => {
+            if (!item.path) return;
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'existing_photos[]';
+            inp.value = item.path;
+            adminExistingPhotosInputs.appendChild(inp);
+        });
     }
-    label.className = 'mt-2 text-xs text-slate-500 font-medium';
-    label.textContent = files.length ? `${files.length} new replacement photo(s) selected.` : (HAS_EXISTING_PHOTOS ? 'No replacement photos selected (existing photos will be kept).' : 'No photos selected.');
-    files.forEach(file => {
+    try {
+        const dt = new DataTransfer();
+        adminNewPhotos.forEach(f => dt.items.add(f));
+        photosInput.files = dt.files;
+    } catch (e) {}
+}
+
+function renderAdminEditPhotos() {
+    syncAdminEditInputs();
+    photoPreview.innerHTML = '';
+    const total = adminKeptPhotos.length + adminNewPhotos.length;
+    photoLabel.className = 'mt-2 text-xs text-slate-500 font-medium';
+    photoLabel.textContent = total
+        ? `${total} photo(s) total (${adminKeptPhotos.length} saved, ${adminNewPhotos.length} new). First photo is the cover.`
+        : 'Warning: 0 photos selected. Add at least 1 photo.';
+
+    let idxGlobal = 0;
+    adminKeptPhotos.forEach((item, idx) => {
+        const isCover = idxGlobal === 0;
+        idxGlobal++;
+        const wrap = document.createElement('div');
+        wrap.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-xs bg-slate-100';
+        wrap.innerHTML = `
+            <img src="${item.url}" class="w-full h-full object-cover" alt="Saved photo ${idx + 1}">
+            ${isCover ? '<span style="position:absolute;top:6px;left:6px;z-index:10;background:#0F1D32;color:#D4AF6A;font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;">COVER</span>' : ''}
+            <button type="button" data-remove-existing="${idx}" aria-label="Remove saved photo" title="Remove photo"
+                    style="position:absolute;top:6px;right:6px;z-index:20;width:24px;height:24px;border-radius:9999px;background:#e11d48;color:#ffffff;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.28);cursor:pointer;font-size:11px;line-height:1;">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        photoPreview.appendChild(wrap);
+    });
+
+    adminNewPhotos.forEach((file, idx) => {
+        const isCover = idxGlobal === 0;
+        idxGlobal++;
+        const wrap = document.createElement('div');
+        wrap.className = 'relative aspect-square rounded-xl overflow-hidden border-2 border-emerald-400/70 shadow-xs bg-slate-100';
         const img = document.createElement('img');
         img.src = URL.createObjectURL(file);
-        img.className = 'h-20 w-28 rounded-xl border object-cover shadow-xs';
-        preview.appendChild(img);
+        img.className = 'w-full h-full object-cover';
+        img.alt = `New photo ${idx + 1}`;
+        wrap.appendChild(img);
+
+        const badge = document.createElement('span');
+        badge.style.cssText = 'position:absolute;top:6px;left:6px;z-index:10;background:#059669;color:#ffffff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;';
+        badge.textContent = isCover ? 'COVER' : 'NEW';
+        wrap.appendChild(badge);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-remove-new', String(idx));
+        btn.setAttribute('aria-label', 'Remove new photo');
+        btn.setAttribute('title', 'Remove new photo');
+        btn.style.cssText = 'position:absolute;top:6px;right:6px;z-index:20;width:24px;height:24px;border-radius:9999px;background:#e11d48;color:#ffffff;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.28);cursor:pointer;font-size:11px;line-height:1;';
+        btn.innerHTML = '<i class="fas fa-times"></i>';
+        wrap.appendChild(btn);
+
+        photoPreview.appendChild(wrap);
     });
+}
+
+photosInput.addEventListener('change', () => {
+    const chosen = [...photosInput.files].filter(f => f.type && f.type.startsWith('image/'));
+    const maxTotal = 10;
+    const allowed = Math.max(0, maxTotal - (adminKeptPhotos.length + adminNewPhotos.length));
+    if (chosen.length > allowed) {
+        photoLabel.textContent = 'Maximum 10 photos total allowed.';
+        photoLabel.className = 'mt-2 text-xs font-bold text-red-600';
+    }
+    adminNewPhotos.push(...chosen.slice(0, allowed));
+    renderAdminEditPhotos();
 });
+
+photoPreview.addEventListener('click', (e) => {
+    const remEx = e.target.closest('[data-remove-existing]');
+    if (remEx) {
+        e.preventDefault();
+        const idx = parseInt(remEx.getAttribute('data-remove-existing'), 10);
+        if (!isNaN(idx)) {
+            adminKeptPhotos.splice(idx, 1);
+            renderAdminEditPhotos();
+        }
+        return;
+    }
+    const remNew = e.target.closest('[data-remove-new]');
+    if (remNew) {
+        e.preventDefault();
+        const idx = parseInt(remNew.getAttribute('data-remove-new'), 10);
+        if (!isNaN(idx)) {
+            adminNewPhotos.splice(idx, 1);
+            renderAdminEditPhotos();
+        }
+    }
+});
+
+renderAdminEditPhotos();
 
 // Step 6: Render Review
 function renderReview() {
@@ -1055,9 +1161,8 @@ function renderReview() {
         pricingText = `₹ ${Number(rent).toLocaleString('en-IN')} / month`;
     }
 
-    const photoInfo = photosInput.files.length 
-        ? `${photosInput.files.length} new replacement photo(s)` 
-        : (HAS_EXISTING_PHOTOS ? 'Retaining existing photos' : 'No photos');
+    const totalPhotosCount = adminKeptPhotos.length + adminNewPhotos.length;
+    const photoInfo = `${totalPhotosCount} photo(s) (${adminKeptPhotos.length} saved, ${adminNewPhotos.length} new)`;
 
     const rows = [
         ['Account Holder', userName],

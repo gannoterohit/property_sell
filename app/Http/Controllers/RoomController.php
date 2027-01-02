@@ -296,7 +296,7 @@ class RoomController extends Controller {
     public function create(Request $request) {
         $propertyTypes = \App\Models\PropertyType::with(['categories' => function($q) {
             $q->where('status', true)->orderBy('name');
-        }])->where('status', true)->orderBy('name')->get();
+        }])->where('status', true)->forCurrentModules()->orderBy('id')->get();
 
         $amenities = \App\Models\RoomOption::optionsFor('amenity')->pluck('label')->all();
         if (empty($amenities)) {
@@ -796,7 +796,7 @@ class RoomController extends Controller {
 
         $propertyTypes = \App\Models\PropertyType::with(['categories' => function($q) {
             $q->where('status', true)->orderBy('name');
-        }])->where('status', true)->orderBy('name')->get();
+        }])->where('status', true)->forCurrentModules()->orderBy('id')->get();
 
         $amenities = \App\Models\RoomOption::optionsFor('amenity')->pluck('label')->all();
         if (empty($amenities)) {

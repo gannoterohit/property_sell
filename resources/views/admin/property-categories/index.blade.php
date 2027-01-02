@@ -16,6 +16,26 @@
         </div>
     </header>
 
+    @include('admin.partials.catalog-tabs', ['active' => 'categories'])
+
+    <form method="GET" action="{{ route('admin.property-categories.index') }}" class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs flex flex-wrap items-center gap-3">
+        <div class="flex-1 min-w-[200px]">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search category name or slug..." class="w-full h-10 rounded-xl border border-slate-200 px-3.5 text-sm focus:border-slate-400 focus:outline-none">
+        </div>
+        <div class="w-full sm:w-52">
+            <select name="property_type_id" class="w-full h-10 rounded-xl border border-slate-200 px-3 text-sm bg-white focus:border-slate-400 focus:outline-none" onchange="this.form.submit()">
+                <option value="">All Property Types</option>
+                @foreach($propertyTypes as $pt)
+                    <option value="{{ $pt->id }}" @selected((string) request('property_type_id') === (string) $pt->id)>{{ $pt->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="h-10 px-4 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition cursor-pointer">Filter</button>
+        @if(request()->filled('search') || request()->filled('property_type_id'))
+            <a href="{{ route('admin.property-categories.index') }}" class="h-10 px-3.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold inline-flex items-center hover:bg-slate-50 transition">Reset</a>
+        @endif
+    </form>
+
     <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-sm min-w-[720px]">
@@ -54,6 +74,11 @@
                 </tbody>
             </table>
         </div>
+        @if($categories->hasPages())
+            <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50">
+                {{ $categories->links() }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

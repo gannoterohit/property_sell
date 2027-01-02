@@ -10,10 +10,26 @@ use Illuminate\Http\Request;
 
 class PropertyCategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = PropertyCategory::with('propertyType')->orderBy('property_type_id')->orderBy('name')->get();
-        $propertyTypes = PropertyType::orderBy('name')->get();
+        $propertyTypes = PropertyType::forCurrentModules()->orderBy('id')->get();
+        $allowedTypeIds = $propertyTypes->pluck('id')->all();
+
+        $query = PropertyCategory::with('propertyType')
+            ->when(!empty($allowedTypeIds), fn ($q) => $q->whereIn('property_type_id', $allowedTypeIds));
+
+        if ($request->filled('property_type_id')) {
+            $query->where('property_type_id', (int) $request->input('property_type_id'));
+        }
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('slug', 'like', "%{$search}%");
+            });
+        }
+
+        $categories = $query->orderBy('property_type_id')->orderBy('name')->paginate(15)->withQueryString();
 
         return view('admin.property-categories.index', compact('categories', 'propertyTypes'));
     }

@@ -906,7 +906,7 @@ class AdminController extends Controller
         if (\App\Models\Setting::isOwnerModuleEnabled()) $allowedRoles[] = 'owner';
         if (\App\Models\Setting::isBrokerModuleEnabled()) $allowedRoles[] = 'broker';
         $owners = User::whereIn('role', $allowedRoles)->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
-        $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
+        $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->forCurrentModules()->orderBy('id')->get();
 
         return view('admin.rooms.create', compact('owners', 'propertyTypes'));
     }
@@ -999,7 +999,7 @@ class AdminController extends Controller
         if (\App\Models\Setting::isOwnerModuleEnabled() || $room->owner?->role === 'owner') $allowedRoles[] = 'owner';
         if (\App\Models\Setting::isBrokerModuleEnabled() || $room->owner?->role === 'broker') $allowedRoles[] = 'broker';
         $owners = User::whereIn('role', $allowedRoles)->orderByRaw("FIELD(role, 'admin', 'owner', 'broker')")->orderBy('name')->get();
-        $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->get();
+        $propertyTypes = \App\Models\PropertyType::with(['categories' => fn($q) => $q->where('status', true)])->where('status', true)->forCurrentModules()->orderBy('id')->get();
 
         return view('admin.rooms.edit', compact('room', 'owners', 'propertyTypes'));
     }

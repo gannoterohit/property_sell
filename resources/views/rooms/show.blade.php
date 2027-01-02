@@ -701,8 +701,8 @@
                         @endif
                     </div>
 
-                    {{-- Commercial Highlights (if applicable) --}}
-                    @if($room->isCommercial() || $room->feature('commercial_type') || $room->feature('is_main_road_facing') || $room->feature('frontage_width_ft'))
+                    {{-- Commercial Highlights (strictly for commercial property types only) --}}
+                    @if($room->isCommercial())
                         <div class="mt-4 pt-4 border-t border-slate-100">
                             <h3 class="text-xs font-black uppercase tracking-wider text-amber-900 mb-3 flex items-center gap-1.5">
                                 <i class="fas fa-briefcase text-amber-600"></i> Commercial Property Highlights

@@ -15,7 +15,7 @@
     if (strlen($siteHelpWaDigits) === 10) $siteHelpWaDigits = '91' . $siteHelpWaDigits;
 @endphp
 
-@if($isSell || $room->feature('existing_loan_status') || $room->feature('bank_loan_available'))
+@if($isSell)
 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 mb-4" id="propertyLoanClaritySection">
     {{-- Header --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">

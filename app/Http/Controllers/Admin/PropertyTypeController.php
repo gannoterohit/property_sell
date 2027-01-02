@@ -12,14 +12,23 @@ class PropertyTypeController extends Controller
 {
     public function index()
     {
-        $types = PropertyType::orderBy('name')->get();
+        $sellEnabled = \App\Models\Setting::isSellEnabled();
+        $types = PropertyType::withCount('rooms')->orderBy('id')->get();
 
-        return view('admin.property-types.index', compact('types'));
+        $sellOnly = $types->filter(fn ($t) => $t->isSellOnly())->values();
+        $activeTypes = $types->reject(fn ($t) => $t->isSellOnly());
+
+        $groupedSections = PropertyType::groupedForCurrentModules($activeTypes);
+        $groupedIds = collect($groupedSections)->flatMap(fn ($g) => $g['types']->pluck('id'))->all();
+        $other = $activeTypes->reject(fn ($t) => in_array($t->id, $groupedIds, true))->values();
+
+        return view('admin.property-types.index', compact('types', 'groupedSections', 'sellOnly', 'other', 'sellEnabled'));
     }
 
     public function create()
     {
-        return view('admin.property-types.create');
+        $mainCategories = \App\Models\PropertyMainCategory::cachedActive();
+        return view('admin.property-types.create', compact('mainCategories'));
     }
 
     public function store(Request $request)
@@ -27,6 +36,9 @@ class PropertyTypeController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:100', 'unique:property_types,slug'],
+            'group_type' => ['required', 'in:residential,commercial,land'],
+            'module_scope' => ['required', 'in:rent,sell,both'],
+            'main_category' => ['nullable', 'string', 'max:60', 'exists:property_main_categories,key'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'status' => ['required', 'boolean'],
         ]);
@@ -44,7 +56,8 @@ class PropertyTypeController extends Controller
 
     public function edit(PropertyType $propertyType)
     {
-        return view('admin.property-types.edit', compact('propertyType'));
+        $mainCategories = \App\Models\PropertyMainCategory::cachedActive();
+        return view('admin.property-types.edit', compact('propertyType', 'mainCategories'));
     }
 
     public function update(Request $request, PropertyType $propertyType)
@@ -52,6 +65,9 @@ class PropertyTypeController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:100', 'unique:property_types,slug,' . $propertyType->id],
+            'group_type' => ['required', 'in:residential,commercial,land'],
+            'module_scope' => ['required', 'in:rent,sell,both'],
+            'main_category' => ['nullable', 'string', 'max:60', 'exists:property_main_categories,key'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
             'remove_image' => ['nullable', 'boolean'],
             'status' => ['required', 'boolean'],
@@ -67,6 +83,10 @@ class PropertyTypeController extends Controller
             $data['image'] = $request->file('image')->store('property-types', 'public');
         } else {
             unset($data['image']);
+        }
+
+        if ($propertyType->isSellOnly() && $data['status'] && !\App\Models\Setting::isSellEnabled()) {
+            return redirect()->back()->with('error', 'Plot / Land belongs to the Sell Module and cannot be activated while Sell is OFF.');
         }
 
         $propertyType->update($data);
@@ -88,6 +108,10 @@ class PropertyTypeController extends Controller
 
     public function toggleStatus(PropertyType $propertyType)
     {
+        if ($propertyType->isSellOnly() && !$propertyType->status && !\App\Models\Setting::isSellEnabled()) {
+            return redirect()->route('admin.property-types.index')->with('error', 'Plot / Land belongs to the Sell Module and cannot be activated while Sell is OFF.');
+        }
+
         $propertyType->update(['status' => !$propertyType->status]);
 
         return redirect()->route('admin.property-types.index')->with('success', 'Property type status updated successfully.');

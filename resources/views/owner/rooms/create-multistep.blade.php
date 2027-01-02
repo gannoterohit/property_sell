@@ -171,29 +171,135 @@
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-medium">
                 </div>
 
-                {{-- Property Type & Category --}}
+                {{-- 4 Main Property Category Cards (Backed by centralized PropertyType::groupedForCurrentModules) --}}
+                @php
+                    $ownerCategoryGroups = \App\Models\PropertyType::groupedForCurrentModules($propertyTypes);
+                @endphp
+                <div class="space-y-3" id="ownerCategoryCardsWrap">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">What type of property do you want to rent out? *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="ownerMainCatGrid">
+                        @foreach($ownerCategoryGroups as $catKey => $cat)
+                            <button type="button"
+                                    class="owner-main-cat-card text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition cursor-pointer flex flex-col gap-1.5"
+                                    data-main-cat="{{ $catKey }}"
+                                    data-type-ids="{{ $cat['types']->pluck('id')->implode(',') }}">
+                                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm" style="background: #FFF7E6; color: #B88A38; border: 1px solid rgba(212,175,106,0.35);">
+                                    <i class="fas {{ $cat['icon'] }}"></i>
+                                </span>
+                                <span class="text-sm font-extrabold text-slate-900 leading-tight">{{ $cat['label'] }}</span>
+                                <span class="text-[10.5px] text-slate-500 leading-snug">{{ $cat['subtitle'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    {{-- Sub-type Pills (shown when a main category has 2+ underlying DB types, e.g. Room/PG or Commercial Space) --}}
+                    <div id="ownerSubTypeWrap" class="hidden pt-1">
+                        <span class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-2">Choose exact property type:</span>
+                        <div id="ownerSubTypePills" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                {{-- Property Type (synced behind the 4 cards) & Sub-Category --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
+                    <div class="hidden">
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Type *</label>
                         <select name="property_type_id" id="propertyTypeSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                             <option value="">-- Select Property Type --</option>
                             @foreach($propertyTypes as $pt)
-                                <option value="{{ $pt->id }}" data-slug="{{ $pt->slug }}">{{ $pt->name }}</option>
+                                <option value="{{ $pt->id }}" data-slug="{{ $pt->slug }}" data-main-cat="{{ $pt->main_category }}">{{ $pt->name }}</option>
                             @endforeach
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Sub-Category / Format</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Sub-Category / Format (Optional)</label>
                         <select name="property_category_id" id="propertyCategorySelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                             <option value="">-- Select Category --</option>
                         </select>
                     </div>
                 </div>
+                <script>
+                (function initOwnerMainCategoryCards() {
+                    const grid = document.getElementById('ownerMainCatGrid');
+                    const subWrap = document.getElementById('ownerSubTypeWrap');
+                    const subPills = document.getElementById('ownerSubTypePills');
+                    const select = document.getElementById('propertyTypeSelect');
+                    if (!grid || !select) return;
+
+                    const getOptionsForCat = (catKey) =>
+                        Array.from(select.options).filter(o => o.value && o.dataset.mainCat === catKey);
+
+                    function styleCards(activeCatKey) {
+                        grid.querySelectorAll('.owner-main-cat-card').forEach(btn => {
+                            const active = btn.dataset.mainCat === activeCatKey;
+                            btn.style.borderColor = active ? '#0F1D32' : '#E5E7EB';
+                            btn.style.background = active ? '#FFFCF6' : '#FFFFFF';
+                            btn.style.boxShadow = active ? '0 0 0 1px #D4AF6A' : 'none';
+                        });
+                    }
+
+                    function renderSubPills(catKey, selectedId) {
+                        const opts = getOptionsForCat(catKey);
+                        if (opts.length <= 1) {
+                            subWrap.classList.add('hidden');
+                            subPills.innerHTML = '';
+                            return;
+                        }
+                        subWrap.classList.remove('hidden');
+                        subPills.innerHTML = '';
+                        opts.forEach(opt => {
+                            const isActive = String(opt.value) === String(selectedId);
+                            const pill = document.createElement('button');
+                            pill.type = 'button';
+                            pill.textContent = opt.textContent;
+                            pill.className = 'px-4 py-2 rounded-full text-xs font-extrabold border cursor-pointer transition';
+                            pill.style.cssText = isActive
+                                ? 'background:#0F1D32;color:#D4AF6A;border-color:#0F1D32;'
+                                : 'background:#FFFFFF;color:#1E293B;border-color:#CBD5E1;';
+                            pill.addEventListener('click', () => {
+                                select.value = opt.value;
+                                select.dispatchEvent(new Event('change', { bubbles: true }));
+                                renderSubPills(catKey, opt.value);
+                            });
+                            subPills.appendChild(pill);
+                        });
+                    }
+
+                    function syncCardsFromSelect() {
+                        const selOpt = select.options[select.selectedIndex];
+                        const catKey = selOpt && selOpt.value ? (selOpt.dataset.mainCat || '') : '';
+                        styleCards(catKey);
+                        if (catKey) renderSubPills(catKey, selOpt.value);
+                        else { subWrap.classList.add('hidden'); subPills.innerHTML = ''; }
+                    }
+
+                    grid.querySelectorAll('.owner-main-cat-card').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const catKey = btn.dataset.mainCat;
+                            const opts = getOptionsForCat(catKey);
+                            styleCards(catKey);
+                            if (opts.length === 1) {
+                                subWrap.classList.add('hidden');
+                                subPills.innerHTML = '';
+                                select.value = opts[0].value;
+                                select.dispatchEvent(new Event('change', { bubbles: true }));
+                            } else if (opts.length > 1) {
+                                const curOpt = opts.find(o => o.value === select.value) || opts[0];
+                                select.value = curOpt.value;
+                                select.dispatchEvent(new Event('change', { bubbles: true }));
+                                renderSubPills(catKey, curOpt.value);
+                            }
+                        });
+                    });
+
+                    select.addEventListener('change', syncCardsFromSelect);
+                    setTimeout(syncCardsFromSelect, 120);
+                })();
+                </script>
 
                 {{-- Description --}}
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Description *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Property Description (Optional)</label>
                     <textarea name="description" id="descriptionInput" rows="4" maxlength="2000" placeholder="Provide details like ventilation, road connectivity, water availability, nearby hotspots..."
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm"></textarea>
                     <p class="text-[10px] text-slate-400 mt-1 text-right"><span id="descCount">0</span>/2000</p>
@@ -250,7 +356,7 @@
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pincode *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pincode (Optional)</label>
                         <input type="text" name="pincode" pattern="[0-9]{6}" placeholder="6-digit pincode"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
@@ -332,7 +438,7 @@
 
                 {{-- RENT ONLY: Available From Date --}}
                 <div id="rentAvailableDateGroup">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Available From Date *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Available From Date (Optional)</label>
                     <input type="date" name="available_from" value="{{ date('Y-m-d') }}" @if(empty($isEditMode)) min="{{ date('Y-m-d') }}" @endif
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     <p class="text-[11px] text-slate-400 mt-1">Date from which the property is ready for tenant move-in.</p>
@@ -448,7 +554,7 @@
 
                 {{-- Furnishing status: applies to residential flats/villas (both rent & sell) --}}
                 <div id="furnishingContainer">
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Furnishing Status *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Furnishing Status (Optional)</label>
                     <select name="furnishing_type" id="furnishingSelect" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                         @if(isset($furnishingOptions) && $furnishingOptions->isNotEmpty())
                             @foreach($furnishingOptions as $opt)
@@ -897,8 +1003,9 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
             });
         }
 
-        const isCommercial = ['shop', 'office', 'showroom', 'warehouse'].includes(slug);
-        const isPlot = ['plot-land', 'plot', 'land'].includes(slug);
+        const groupType = selectedType ? (selectedType.group_type || '').toLowerCase() : '';
+        const isCommercial = groupType === 'commercial';
+        const isPlot = groupType === 'land';
         const selectedPurpose = getListingPurpose();
         const isSell = (selectedPurpose === 'sell');
 
@@ -1218,53 +1325,110 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         const typeId = parseInt(typeSelect.value, 10);
         const selectedType = (window.PROPERTY_CATALOG || []).find(t => t.id === typeId);
         const slug = selectedType ? (selectedType.slug || '').toLowerCase() : '';
-        const isPlot = ['plot-land', 'plot', 'land'].includes(slug);
-        const isCommercial = ['shop', 'office', 'showroom', 'warehouse'].includes(slug);
+        const groupType = selectedType ? (selectedType.group_type || '').toLowerCase() : '';
+        const isPlot = groupType === 'land';
+        const isCommercial = groupType === 'commercial';
 
         const requiredFields = [
             { step: 1, name: 'title',            label: 'Property Title' },
             { step: 1, name: 'property_type_id', label: 'Property Type' },
-            { step: 1, name: 'description',      label: 'Description (min 20 chars)', minlength: 20 },
             { step: 2, name: 'address',          label: 'Complete Address' },
             { step: 2, name: 'city',             label: 'City' },
-            { step: 2, name: 'pincode',          label: 'Pincode' },
         ];
 
-        // Specific requirements based on purpose
+        // Specific requirements based on purpose (minimal essential fields only)
         if (isSell) {
-            requiredFields.push({ step: 3, name: 'possession_status', label: 'Possession Status' });
-            requiredFields.push({ step: 5, name: 'price', label: 'Expected Sale Price' });
+            requiredFields.push({ step: 5, name: 'price', label: 'Expected Sale Price', minNumber: 1 });
         } else {
-            requiredFields.push({ step: 3, name: 'available_from', label: 'Available From Date' });
-            requiredFields.push({ step: 5, name: 'rent', label: 'Monthly Rent' });
+            requiredFields.push({ step: 5, name: 'rent', label: 'Monthly Rent', minNumber: 1 });
         }
 
+        return runRequiredChecks(requiredFields, null);
+    }
+
+    function runRequiredChecks(requiredFields, onlyStep = null) {
         const errors = [];
         requiredFields.forEach(f => {
+            if (onlyStep !== null && f.step !== onlyStep) return;
             const el = form.querySelector(`[name="${f.name}"]`);
             if (!el) return;
             const val = (el.value || '').toString().trim();
             if (!val) {
                 errors.push(`Step ${f.step}: ${f.label} is required`);
-                el.classList.add('ring-2', 'ring-rose-400');
+                el.classList.add('ring-2', 'ring-rose-400', 'border-rose-400');
             } else if (f.minlength && val.length < f.minlength) {
                 errors.push(`Step ${f.step}: ${f.label} must be at least ${f.minlength} characters`);
-                el.classList.add('ring-2', 'ring-rose-400');
+                el.classList.add('ring-2', 'ring-rose-400', 'border-rose-400');
+            } else if (f.pattern && !f.pattern.test(val)) {
+                errors.push(`Step ${f.step}: ${f.label} is invalid`);
+                el.classList.add('ring-2', 'ring-rose-400', 'border-rose-400');
+            } else if (f.minNumber !== undefined && Number(val) < f.minNumber) {
+                errors.push(`Step ${f.step}: ${f.label} must be greater than 0`);
+                el.classList.add('ring-2', 'ring-rose-400', 'border-rose-400');
             } else {
-                el.classList.remove('ring-2', 'ring-rose-400');
+                el.classList.remove('ring-2', 'ring-rose-400', 'border-rose-400');
             }
         });
 
-        const totalPhotos = keptExistingPhotos.length + newPhotoFiles.length;
-        if (totalPhotos === 0) {
-            const draftPhotosJson = !IS_EDIT_MODE ? localStorage.getItem('room_draft_photos') : null;
-            if (!draftPhotosJson) {
-                errors.push('Step 5: At least one property photo is required');
+        if (onlyStep === null || onlyStep === 5) {
+            const totalPhotos = keptExistingPhotos.length + newPhotoFiles.length;
+            if (totalPhotos === 0) {
+                const draftPhotosJson = !IS_EDIT_MODE ? localStorage.getItem('room_draft_photos') : null;
+                if (!draftPhotosJson) {
+                    errors.push('Step 5: At least one property photo is required');
+                }
             }
         }
-
         return errors;
     }
+
+    function getStepErrors(step) {
+        const isSell = getListingPurpose() === 'sell';
+
+        const requiredFields = [
+            { step: 1, name: 'title',            label: 'Property Title' },
+            { step: 1, name: 'property_type_id', label: 'Property Type' },
+            { step: 2, name: 'address',          label: 'Complete Address' },
+            { step: 2, name: 'city',             label: 'City' },
+        ];
+        if (isSell) {
+            requiredFields.push({ step: 5, name: 'price', label: 'Expected Sale Price', minNumber: 1 });
+        } else {
+            requiredFields.push({ step: 5, name: 'rent', label: 'Monthly Rent', minNumber: 1 });
+        }
+        return runRequiredChecks(requiredFields, step);
+    }
+
+    function showStepInlineErrors(errors) {
+        let box = document.getElementById('stepValidationBanner');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'stepValidationBanner';
+            box.className = 'mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold space-y-1';
+            const stepPane = document.querySelector(`.step-pane[data-step="${currentStep}"]`);
+            if (stepPane) stepPane.prepend(box);
+        } else {
+            const stepPane = document.querySelector(`.step-pane[data-step="${currentStep}"]`);
+            if (stepPane && box.parentNode !== stepPane) stepPane.prepend(box);
+        }
+        box.innerHTML = `<div class="font-extrabold mb-1"><i class="fas fa-circle-exclamation mr-1"></i>Please fill required fields:</div>` +
+            errors.map(err => `<div>• ${err.replace(/^Step \d+:\s*/, '')}</div>`).join('');
+        box.classList.remove('hidden');
+        if (typeof toastr !== 'undefined') toastr.error(errors[0].replace(/^Step \d+:\s*/, ''));
+    }
+
+    function clearStepInlineErrors() {
+        const box = document.getElementById('stepValidationBanner');
+        if (box) box.classList.add('hidden');
+    }
+
+    // Clear red border live as user fills field
+    form.addEventListener('input', (e) => {
+        if (e.target && e.target.classList) e.target.classList.remove('ring-2', 'ring-rose-400', 'border-rose-400');
+    });
+    form.addEventListener('change', (e) => {
+        if (e.target && e.target.classList) e.target.classList.remove('ring-2', 'ring-rose-400', 'border-rose-400');
+    });
 
     function focusStep(step) {
         currentStep = step;
@@ -1279,6 +1443,15 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
     }
 
     $('nextBtn').addEventListener('click', async () => {
+        const stepErrors = getStepErrors(currentStep);
+        if (stepErrors.length > 0) {
+            showStepInlineErrors(stepErrors);
+            const pane = document.querySelector(`.step-pane[data-step="${currentStep}"]`);
+            const firstErr = pane ? pane.querySelector('.ring-rose-400') : null;
+            if (firstErr) firstErr.focus();
+            return;
+        }
+        clearStepInlineErrors();
         await saveDraft(currentStep);
         if (currentStep < TOTAL_STEPS) {
             currentStep++;
@@ -1302,11 +1475,19 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         btn.addEventListener('click', () => {
             const target = parseInt(btn.dataset.step, 10);
             if (IS_EDIT_MODE || target <= currentStep) {
+                clearStepInlineErrors();
                 currentStep = target;
                 showStep(target);
-            } else {
-                toastr && toastr.info('Please complete earlier steps first');
+                return;
             }
+            const stepErrors = getStepErrors(currentStep);
+            if (stepErrors.length > 0) {
+                showStepInlineErrors(stepErrors);
+                return;
+            }
+            clearStepInlineErrors();
+            currentStep = target;
+            showStep(target);
         });
     });
 

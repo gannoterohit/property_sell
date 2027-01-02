@@ -17,6 +17,7 @@ return [
             'label' => 'Flat / Apartment Details',
             'icon' => 'fa-building',
             'fields' => [
+                ['key' => 'bhk_type', 'label' => 'BHK Configuration', 'type' => 'select', 'options' => ['1RK', '1BHK', '2BHK', '3BHK', '4BHK+']],
                 ['key' => 'society_name', 'label' => 'Society / Apartment Name', 'type' => 'text', 'placeholder' => 'e.g. Emerald Heights'],
                 ['key' => 'bathrooms', 'label' => 'Bathrooms', 'type' => 'number', 'min' => 0, 'max' => 20, 'placeholder' => 'e.g. 2'],
                 ['key' => 'balconies', 'label' => 'Balconies', 'type' => 'number', 'min' => 0, 'max' => 10, 'placeholder' => 'e.g. 1'],
@@ -35,6 +36,7 @@ return [
             'label' => 'House / Villa / Duplex Details',
             'icon' => 'fa-house-chimney',
             'fields' => [
+                ['key' => 'bhk_type', 'label' => 'BHK Configuration', 'type' => 'select', 'options' => ['1RK', '1BHK', '2BHK', '3BHK', '4BHK+']],
                 ['key' => 'bathrooms', 'label' => 'Bathrooms', 'type' => 'number', 'min' => 0, 'max' => 20, 'placeholder' => 'e.g. 3'],
                 ['key' => 'balconies', 'label' => 'Balconies / Sit-out', 'type' => 'number', 'min' => 0, 'max' => 10, 'placeholder' => 'e.g. 2'],
                 ['key' => 'total_floors', 'label' => 'Total Floors', 'type' => 'number', 'min' => 1, 'max' => 20, 'placeholder' => 'e.g. 2'],
@@ -52,6 +54,7 @@ return [
             'label' => 'Room Details & Utilities',
             'icon' => 'fa-door-open',
             'fields' => [
+                ['key' => 'room_sharing_type', 'label' => 'Room Type', 'type' => 'select', 'options' => ['Single Room', 'Shared / Twin', 'Studio']],
                 ['key' => 'attached_bathroom', 'label' => 'Attached Bathroom', 'type' => 'select', 'options' => ['Yes (Private)', 'No (Shared)']],
                 ['key' => 'attached_balcony', 'label' => 'Attached Balcony', 'type' => 'select', 'options' => ['Yes', 'No']],
                 ['key' => 'bed_available', 'label' => 'Bed Availability', 'type' => 'select', 'options' => ['Bed with Mattress', 'Bed Frame Only', 'No Bed (Bring Own)']],
@@ -168,6 +171,8 @@ return [
      * All feature keys allowed to be merged into `rooms.features`.
      */
     'all_feature_keys' => [
+        'bhk_type',
+        'room_sharing_type',
         'society_name',
         'garden_terrace',
         'attached_bathroom',

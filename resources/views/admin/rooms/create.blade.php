@@ -177,8 +177,12 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Type *</label>
                         <select name="property_type_id" id="propertyTypeSelect" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             <option value="">Select property type</option>
-                            @foreach($propertyTypes as $type)
-                                <option value="{{ $type->id }}" data-slug="{{ $type->slug }}" @selected(old('property_type_id') == $type->id)>{{ $type->name }}</option>
+                            @foreach(\App\Models\PropertyType::groupedForCurrentModules($propertyTypes) as $group)
+                                <optgroup label="{{ $group['label'] }}">
+                                    @foreach($group['types'] as $type)
+                                        <option value="{{ $type->id }}" data-slug="{{ $type->slug }}" data-main-cat="{{ $type->main_category }}" @selected(old('property_type_id') == $type->id)>{{ $type->name }}</option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>
@@ -597,11 +601,11 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Property Photos * (1 to 10 photos)</label>
                     <label for="roomPhotos" class="upload-drop flex cursor-pointer flex-col items-center justify-center rounded-2xl bg-slate-50 p-6 text-center border-2 border-dashed border-slate-200 hover:bg-slate-100 transition">
                         <i class="fas fa-cloud-arrow-up text-3xl text-indigo-600 mb-2"></i>
-                        <span class="text-sm font-bold text-slate-700">Click to browse or drop images here</span>
-                        <span class="text-xs text-slate-400 mt-0.5">JPG, PNG or WebP · Up to 10 photos · Max 5 MB each</span>
+                        <span class="text-sm font-bold text-slate-700">Click to browse or add more images</span>
+                        <span class="text-xs text-slate-400 mt-0.5">JPG, PNG or WebP · Up to 10 photos total · Max 5 MB each · Use × to remove</span>
                     </label>
                     <input id="roomPhotos" type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="hidden">
-                    <div id="photoPreview" class="mt-3 flex flex-wrap gap-2.5"></div>
+                    <div id="photoPreview" class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
                     <p id="photoSelection" class="mt-2 text-xs text-slate-500 font-medium">No photos selected yet.</p>
                 </div>
 
@@ -919,27 +923,79 @@ function removeLandmark(btn) {
     }
 }
 
-// Photos preview
+// Admin Create Photos Manager (Append + Individual × Remove + DataTransfer Sync + Max 10)
 const photosInput = document.getElementById('roomPhotos');
-photosInput.addEventListener('change', () => {
-    const preview = document.getElementById('photoPreview');
-    const label = document.getElementById('photoSelection');
-    preview.innerHTML = '';
-    const files = [...photosInput.files];
-    if (files.length > 10) {
-        photosInput.value = '';
-        label.textContent = 'Maximum 10 photos allowed.';
-        label.className = 'mt-2 text-xs font-bold text-red-600';
-        return;
-    }
-    label.className = 'mt-2 text-xs text-slate-500 font-medium';
-    label.textContent = files.length ? `${files.length} photo(s) chosen. The first is your cover image.` : 'No photos selected.';
-    files.forEach(file => {
+const photoPreview = document.getElementById('photoPreview');
+const photoLabel = document.getElementById('photoSelection');
+let adminNewPhotos = [];
+
+function syncAdminCreateInput() {
+    try {
+        const dt = new DataTransfer();
+        adminNewPhotos.forEach(f => dt.items.add(f));
+        photosInput.files = dt.files;
+    } catch (e) {}
+}
+
+function renderAdminCreatePhotos() {
+    photoPreview.innerHTML = '';
+    photoLabel.className = 'mt-2 text-xs text-slate-500 font-medium';
+    photoLabel.textContent = adminNewPhotos.length
+        ? `${adminNewPhotos.length} photo(s) selected. First photo is the cover.`
+        : 'No photos selected yet.';
+
+    adminNewPhotos.forEach((file, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-xs bg-slate-100';
         const img = document.createElement('img');
         img.src = URL.createObjectURL(file);
-        img.className = 'h-20 w-28 rounded-xl border object-cover shadow-xs';
-        preview.appendChild(img);
+        img.className = 'w-full h-full object-cover';
+        img.alt = `Photo ${idx + 1}`;
+        wrap.appendChild(img);
+
+        if (idx === 0) {
+            const badge = document.createElement('span');
+            badge.style.cssText = 'position:absolute;top:6px;left:6px;z-index:10;background:#0F1D32;color:#D4AF6A;font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px;';
+            badge.textContent = 'COVER';
+            wrap.appendChild(badge);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-remove-new', String(idx));
+        btn.setAttribute('aria-label', 'Remove photo');
+        btn.style.cssText = 'position:absolute;top:6px;right:6px;z-index:20;width:24px;height:24px;border-radius:9999px;background:#e11d48;color:#ffffff;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.28);cursor:pointer;font-size:11px;line-height:1;';
+        btn.innerHTML = '<i class="fas fa-times"></i>';
+        wrap.appendChild(btn);
+
+        photoPreview.appendChild(wrap);
     });
+}
+
+photosInput.addEventListener('change', () => {
+    const chosen = [...photosInput.files].filter(f => f.type && f.type.startsWith('image/'));
+    if (adminNewPhotos.length + chosen.length > 10) {
+        photoLabel.textContent = 'Maximum 10 photos allowed.';
+        photoLabel.className = 'mt-2 text-xs font-bold text-red-600';
+        const roomLeft = Math.max(0, 10 - adminNewPhotos.length);
+        adminNewPhotos.push(...chosen.slice(0, roomLeft));
+    } else {
+        adminNewPhotos.push(...chosen);
+    }
+    syncAdminCreateInput();
+    renderAdminCreatePhotos();
+});
+
+photoPreview.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-new]');
+    if (!btn) return;
+    e.preventDefault();
+    const idx = parseInt(btn.getAttribute('data-remove-new'), 10);
+    if (!isNaN(idx)) {
+        adminNewPhotos.splice(idx, 1);
+        syncAdminCreateInput();
+        renderAdminCreatePhotos();
+    }
 });
 
 // Step 6: Render Review

@@ -43,6 +43,33 @@
                 </div>
             </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Category Group</label>
+                <select name="group_type" class="w-full rounded-xl border border-slate-300 px-3 py-2" required>
+                    <option value="residential" @selected(old('group_type', $propertyType->group_type) === 'residential')>Residential</option>
+                    <option value="commercial" @selected(old('group_type', $propertyType->group_type) === 'commercial')>Commercial</option>
+                    <option value="land" @selected(old('group_type', $propertyType->group_type) === 'land')>Land / Plot</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Module Scope</label>
+                <select name="module_scope" class="w-full rounded-xl border border-slate-300 px-3 py-2" required>
+                    <option value="rent" @selected(old('module_scope', $propertyType->module_scope) === 'rent')>Rent Only</option>
+                    <option value="both" @selected(old('module_scope', $propertyType->module_scope) === 'both')>Both (Rent &amp; Sell)</option>
+                    <option value="sell" @selected(old('module_scope', $propertyType->module_scope) === 'sell')>Sell Only</option>
+                </select>
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Main Category Card (Owner &amp; Admin Grouping)</label>
+            <select name="main_category" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="">-- None (Sell Only / Unassigned) --</option>
+                @foreach(($mainCategories ?? []) as $mc)
+                    <option value="{{ $mc->key }}" @selected(old('main_category', $propertyType->main_category) === $mc->key)>{{ $mc->label }}</option>
+                @endforeach
+            </select>
+        </div>
         <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Status</label>
             <select name="status" class="w-full rounded-xl border border-slate-300 px-3 py-2">

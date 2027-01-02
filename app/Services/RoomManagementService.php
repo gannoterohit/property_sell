@@ -69,6 +69,28 @@ class RoomManagementService
                     : $request->input($key);
             }
         }
+
+        // Remove stale property-type-specific keys that do not belong to the active property type
+        $activeTypeId = $data['property_type_id'] ?? $existingRoom?->property_type_id;
+        if ($activeTypeId) {
+            $activeTypeSlug = strtolower((string) (\App\Models\PropertyType::whereKey($activeTypeId)->value('slug') ?? ''));
+            if ($activeTypeSlug !== '') {
+                $sections = config('property_fields.sections', []);
+                $allowedTypeKeys = array_column($sections[$activeTypeSlug]['fields'] ?? [], 'key');
+                $allSectionKeys = [];
+                foreach ($sections as $sec) {
+                    foreach (($sec['fields'] ?? []) as $field) {
+                        if (!empty($field['key'])) {
+                            $allSectionKeys[] = $field['key'];
+                        }
+                    }
+                }
+                foreach (array_diff(array_unique($allSectionKeys), $allowedTypeKeys) as $staleKey) {
+                    unset($features[$staleKey]);
+                }
+            }
+        }
+
         $data['features'] = $features;
 
         // Area fallback
@@ -110,6 +132,16 @@ class RoomManagementService
 
         if ($request->has('hide_exact_address')) {
             $data['hide_exact_address'] = $request->boolean('hide_exact_address');
+        }
+
+        // Security: verify selected property type is allowed for the room's purpose/active modules
+        $purpose = $data['purpose'] ?? ($existingRoom?->purpose ?? 'rent');
+        $typeId = $data['property_type_id'] ?? $existingRoom?->property_type_id;
+        if ($typeId) {
+            $pt = \App\Models\PropertyType::find($typeId);
+            if ($pt && $purpose === 'rent' && $pt->isSellOnly() && !Setting::isSellEnabled()) {
+                abort(422, 'Plot / Land is reserved for the Sell module and cannot be listed for rent.');
+            }
         }
 
         if (!Setting::isColoniesEnabled()) {
@@ -192,7 +224,17 @@ class RoomManagementService
                 $data['broker_fee'] = 0;
             }
 
-            if (!Setting::isColoniesEnabled()) {
+            // Security: verify selected property type is allowed for the room's purpose/active modules
+        $purpose = $data['purpose'] ?? ($existingRoom?->purpose ?? 'rent');
+        $typeId = $data['property_type_id'] ?? $existingRoom?->property_type_id;
+        if ($typeId) {
+            $pt = \App\Models\PropertyType::find($typeId);
+            if ($pt && $purpose === 'rent' && $pt->isSellOnly() && !Setting::isSellEnabled()) {
+                abort(422, 'Plot / Land is reserved for the Sell module and cannot be listed for rent.');
+            }
+        }
+
+        if (!Setting::isColoniesEnabled()) {
                 unset($data['colony_id']);
             }
 
@@ -321,7 +363,17 @@ class RoomManagementService
                 $data['broker_fee'] = 0;
             }
 
-            if (!Setting::isColoniesEnabled()) {
+            // Security: verify selected property type is allowed for the room's purpose/active modules
+        $purpose = $data['purpose'] ?? ($existingRoom?->purpose ?? 'rent');
+        $typeId = $data['property_type_id'] ?? $existingRoom?->property_type_id;
+        if ($typeId) {
+            $pt = \App\Models\PropertyType::find($typeId);
+            if ($pt && $purpose === 'rent' && $pt->isSellOnly() && !Setting::isSellEnabled()) {
+                abort(422, 'Plot / Land is reserved for the Sell module and cannot be listed for rent.');
+            }
+        }
+
+        if (!Setting::isColoniesEnabled()) {
                 unset($data['colony_id']);
             }
 
