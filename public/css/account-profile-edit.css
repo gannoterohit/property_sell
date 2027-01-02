@@ -124,10 +124,48 @@
     background: #9e2d2d !important;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
+    .profile-layout,
+    .agent-profile-grid {
+        gap: 12px !important;
+    }
+    .profile-stack {
+        gap: 12px !important;
+    }
     .profile-card,
     .agent-profile-card {
-        padding: 1.25rem;
-        border-radius: 1rem;
+        padding: 16px !important;
+        border-radius: 16px !important;
+    }
+    .profile-card input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+    .profile-card select,
+    .profile-card textarea,
+    .agent-profile-card input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+    .agent-profile-card select,
+    .agent-profile-card textarea {
+        font-size: 16px !important;
+        min-height: 46px !important;
+        border-radius: 12px !important;
+    }
+    .profile-card button[type="submit"],
+    .agent-profile-card button[type="submit"] {
+        width: 100% !important;
+        min-height: 46px !important;
+        justify-content: center !important;
+        border-radius: 12px !important;
+        font-size: 14px !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .profile-layout,
+    .agent-profile-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .profile-card,
+    .agent-profile-card {
+        padding: 20px !important;
+        border-radius: 16px !important;
     }
 }

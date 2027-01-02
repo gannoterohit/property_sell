@@ -8,7 +8,7 @@
 @php $user = Auth::user(); @endphp
 <div class="owner-dashboard-content account-container account-body w-full px-4 sm:px-5 lg:px-6 py-5 sm:py-6">
     <!-- Executive Header -->
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-white px-5 py-4 sm:px-6"
+    <div class="profile-header-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-white px-5 py-4 sm:px-6"
          style="border-color: var(--border-subtle, #E4DDD0); border-left: 4px solid var(--accent-gold, #D4AF6A); box-shadow: 0 2px 12px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.04);">
         <div class="flex items-center gap-3.5">
             <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('dashboard') }}"

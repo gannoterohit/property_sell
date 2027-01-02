@@ -10,16 +10,33 @@
     }
     @endphp
     <style>
-        #mobile-app-menu .text-indigo-500 { color: var(--primary) !important; }
-        #mobile-app-menu .text-indigo-600 { color: var(--primary) !important; }
-        #mobile-app-menu .text-indigo-900 { color: var(--primary) !important; }
-        #mobile-app-menu .bg-indigo-50 { background-color: rgba(var(--primary-rgb), 0.06) !important; }
-        #mobile-app-menu .hover\:bg-indigo-50:hover { background-color: rgba(var(--primary-rgb), 0.08) !important; }
-        #mobile-app-menu .bg-indigo-100 { background-color: rgba(var(--primary-rgb), 0.1) !important; }
+        #mobile-app-menu {
+            background-color: var(--dark-primary, #0F1D32) !important;
+            color: var(--text-on-dark, #F6F3EC) !important;
+            border-right: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.25);
+        }
+        #mobile-app-menu .text-indigo-500,
+        #mobile-app-menu .text-indigo-600 { color: var(--accent-gold, #D4AF6A) !important; }
+        #mobile-app-menu .text-indigo-900,
+        #mobile-app-menu .text-gray-700,
+        #mobile-app-menu .text-gray-800,
+        #mobile-app-menu .text-slate-700,
+        #mobile-app-menu .text-slate-800 { color: var(--text-on-dark, #F6F3EC) !important; }
+        #mobile-app-menu .text-gray-500,
+        #mobile-app-menu .text-slate-500 { color: rgba(246, 243, 236, 0.56) !important; }
+        #mobile-app-menu .bg-indigo-50,
+        #mobile-app-menu .hover\:bg-indigo-50:hover { background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.14) !important; }
+        #mobile-app-menu .bg-indigo-100 { background-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.2) !important; }
+        #mobile-app-menu .border-gray-100,
+        #mobile-app-menu .border-slate-100 { border-color: rgba(246, 243, 236, 0.12) !important; }
+        #mobile-app-menu a[class*="bg-indigo-50"] {
+            border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.45);
+            color: var(--accent-gold, #D4AF6A) !important;
+        }
     </style>
-    <div id="mobile-app-menu" class="fixed top-0 left-0 bottom-0 w-[85%] max-w-[350px] bg-white z-[2000] shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out lg:hidden h-full flex flex-col">
+    <div id="mobile-app-menu" class="fixed top-0 left-0 bottom-0 w-[85%] max-w-[340px] z-[2000] shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out lg:hidden h-full flex flex-col">
     <!-- Drawer Header with App Branding -->
-    <div class="p-6 text-white relative flex flex-col items-center text-center" style="background-color: var(--primary);">
+    <div class="p-5 text-white relative flex flex-col items-center text-center border-b" style="background-color: var(--dark-primary, #0F1D32); border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);">
         <button id="close-mobile-menu" 
                 class="absolute top-4 right-4 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
                 aria-label="Close navigation menu">

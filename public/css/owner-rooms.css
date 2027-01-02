@@ -501,3 +501,126 @@
 .owner-btn-rented:hover i {
     color: var(--accent-gold, #d4af6a);
 }
+
+/* ==========================================================================
+   /owner/rooms — Mobile (320–767px) & Tablet (768–1023px) App Polish
+   Desktop (1024px+) stays 100% untouched.
+   ========================================================================== */
+@media (max-width: 1023px) {
+    .owner-rooms-content {
+        padding-top: 1rem !important;
+        padding-bottom: 1.5rem !important;
+    }
+    .owner-room-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+    .owner-room-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .owner-rooms-content {
+        padding: 12px !important;
+        padding-bottom: 18px !important;
+    }
+
+    /* Hide bulky desktop header & redundant toolbar on phone (topbar + bottom FAB already cover it) */
+    .owner-portfolio-header,
+    .owner-listing-toolbar {
+        display: none !important;
+    }
+
+    /* Sleek single-row horizontal status filter pills */
+    .owner-room-stats {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+        padding: 2px 0 4px !important;
+        scrollbar-width: none;
+    }
+    .owner-room-stats::-webkit-scrollbar {
+        display: none;
+    }
+    .owner-room-stat {
+        flex: 0 0 auto !important;
+        min-width: auto !important;
+        min-height: 38px !important;
+        padding: 8px 14px !important;
+        border-radius: 9999px !important;
+        align-items: center !important;
+        gap: 8px !important;
+        box-shadow: none !important;
+    }
+    .owner-room-stat > div {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+    .owner-room-stat-title {
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+    }
+    .owner-room-stat-num {
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        margin: 0 !important;
+        padding: 1px 7px !important;
+        border-radius: 9999px !important;
+        background: rgba(15, 29, 50, 0.07) !important;
+    }
+    .owner-room-stat.is-active .owner-room-stat-num {
+        background: rgba(212, 175, 106, 0.28) !important;
+        color: var(--accent-gold, #d4af6a) !important;
+    }
+    .owner-room-stat-badge {
+        display: none !important;
+    }
+
+    /* Native App-Style Property Cards (Compact: 2+ fit per screen!) */
+    .owner-room-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+    }
+    .owner-room-card {
+        border-radius: 16px !important;
+        transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    .owner-room-card:active {
+        transform: scale(0.985) !important;
+    }
+    .owner-room-media {
+        height: 150px !important;
+        min-height: 150px !important;
+        max-height: 150px !important;
+    }
+    .owner-room-card > div:last-child {
+        padding: 12px !important;
+    }
+    .owner-room-card > div:last-child .mt-5 {
+        margin-top: 10px !important;
+        gap: 8px !important;
+    }
+    .owner-room-card > div:last-child .mt-2\.5,
+    .owner-room-card > div:last-child .mt-3 {
+        margin-top: 8px !important;
+    }
+    .owner-btn-view,
+    .owner-btn-edit,
+    .owner-btn-rented,
+    .owner-room-card button {
+        min-height: 38px !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        border-radius: 10px !important;
+        font-size: 12px !important;
+    }
+}

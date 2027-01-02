@@ -3,6 +3,17 @@
 @section('title', (request('city') ? 'Verified Rooms & PG in ' . request('city') : 'Browse Rooms & PG for Rent') . ' | ' . \App\Models\Setting::get('website_name', 'RoomRental'))
 @section('description', (request('city') ? 'Find the best verified rooms, apartments, and PG in ' . request('city') . '. Browse listings with photos, rents, and owner contacts.' : 'Browse verified room listings in your city. Find apartments, houses, and rooms for rent with verified owners.'))
 @section('keywords', (request('city') ? 'pg in ' . request('city') . ', room for rent in ' . request('city') . ', ' : '') . 'browse rooms, room listings, ' . \App\Models\Setting::get('seo_meta_keywords', 'apartment, house, property'))
+@php
+    $isFilteredListing = collect([
+        'q', 'search', 'sort_by', 'sort',
+        'min_rent', 'max_rent', 'min_price', 'max_price',
+        'min_area_sqft', 'max_area_sqft',
+        'property_type_id', 'property_category_id',
+        'tenant_type', 'furnishing_type', 'amenities',
+        'available_now', 'availability_from', 'lat', 'lng',
+    ])->contains(fn (string $key): bool => filled(request()->query($key)));
+@endphp
+@section('robots', $isFilteredListing ? 'noindex, follow' : 'index, follow')
 
 @php
     $cityContext = $cityContext ?? ['isFallback' => false, 'activeCityName' => request('city') ?? session('user_city'), 'launchingSoonCityName' => null];

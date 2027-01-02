@@ -26,12 +26,13 @@
         $query = isset($parts['query']) ? '?' . $parts['query'] : '';
         return $siteBase . $parts['path'] . $query;
     };
-    $title = trim($__env->yieldContent('title')) ?: $siteName;
-    $description = trim($__env->yieldContent('description')) ?: $defaultDescription;
-    $keywords = trim($__env->yieldContent('keywords')) ?: $defaultKeywords;
+    $decodeEntities = static fn (string $value): string => html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $title = $decodeEntities(trim($__env->yieldContent('title')) ?: $siteName);
+    $description = $decodeEntities(trim($__env->yieldContent('description')) ?: $defaultDescription);
+    $keywords = $decodeEntities(trim($__env->yieldContent('keywords')) ?: $defaultKeywords);
     $canonical = $toPublicUrl(trim($__env->yieldContent('canonical')) ?: url()->current());
-    $ogTitle = trim($__env->yieldContent('og_title')) ?: $title;
-    $ogDescription = trim($__env->yieldContent('og_description')) ?: $description;
+    $ogTitle = $decodeEntities(trim($__env->yieldContent('og_title')) ?: $title);
+    $ogDescription = $decodeEntities(trim($__env->yieldContent('og_description')) ?: $description);
     $ogUrl = $toPublicUrl(trim($__env->yieldContent('og_url')) ?: $canonical);
     $ogImage = $toPublicUrl(trim($__env->yieldContent('og_image')) ?: $defaultImage);
 @endphp

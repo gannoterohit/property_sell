@@ -1,5 +1,7 @@
 @extends('layouts.base')
 
+@section('robots', 'noindex, nofollow')
+
 @push('styles')
 <style>[x-cloak] { display: none !important; }</style>
 <link rel="stylesheet" href="{{ asset('css/owner-sidebar.css') }}?v={{ filemtime(public_path('css/owner-sidebar.css')) }}">
@@ -120,10 +122,20 @@
     <main class="owner-main">
         <header class="owner-topbar">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" id="ownerDrawerOpen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open navigation">
+                <button type="button" id="ownerDrawerOpen" class="owner-topbar-menu flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open navigation">
                     <i class="fas fa-bars text-sm"></i>
                 </button>
-                <div class="min-w-0">
+                {{-- Mobile Navy App Brand (shown only < 1024px) --}}
+                <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-2 min-w-0 lg:hidden no-underline">
+                    @if($ownerLogo)
+                        <img src="{{ asset('storage/' . $ownerLogo) }}" alt="ApnaNest" class="h-7 w-7 shrink-0 rounded-lg object-contain">
+                    @else
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style="background: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18); color: var(--accent-gold, #d4af6a);"><i class="fas fa-house text-xs"></i></span>
+                    @endif
+                    <span class="text-[15px] font-black tracking-tight text-white truncate">{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}</span>
+                </a>
+                {{-- Desktop Page Title (hidden < 1024px, shown in mobile strip below) --}}
+                <div class="hidden lg:block min-w-0">
                     <p class="text-[11px] uppercase tracking-[.16em] font-bold text-slate-400">Owner Workspace</p>
                     <h1 class="text-base font-bold text-slate-800 truncate">@yield('title', 'Owner Dashboard')</h1>
                 </div>
@@ -183,10 +195,55 @@
                 </a>
             </div>
         </header>
+        {{-- Mobile Page Title Strip (matches reference app) --}}
+        <div class="owner-mobile-title-strip lg:hidden">
+            <span class="owner-mts-bar"></span>
+            <div class="min-w-0">
+                <p class="owner-mts-eyebrow">Owner Workspace</p>
+                <h1 class="owner-mts-title truncate">@yield('title', 'Owner Dashboard')</h1>
+            </div>
+        </div>
         <div class="owner-content bg-slate-50">
             @yield('owner-content')
         </div>
     </main>
+
+    {{-- App-like Fixed Bottom Navigation Bar (Mobile & Tablet < 1024px) --}}
+    @php
+        $ownerMobileUnread = \Illuminate\Support\Facades\Schema::hasTable('user_notifications')
+            ? \App\Models\UserNotification::where('user_id', $ownerUser?->id)->where('is_read', false)->count()
+            : 0;
+        $ownerCanAdd = \App\Models\Setting::areNewListingsEnabled();
+    @endphp
+    <nav class="owner-mobile-bottom-nav lg:hidden" aria-label="Owner quick navigation">
+        <a href="{{ route('owner.dashboard') }}" class="owner-mbn-item {{ request()->routeIs('owner.dashboard') ? 'is-active' : '' }}">
+            <i class="fas fa-chart-pie"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ route('owner.rooms') }}" class="owner-mbn-item {{ request()->routeIs('owner.rooms') || request()->routeIs('owner.rooms.edit') || request()->routeIs('owner.rooms.show') ? 'is-active' : '' }}">
+            <i class="fas fa-building"></i>
+            <span>Properties</span>
+        </a>
+        @if($ownerCanAdd)
+            <a href="{{ route('owner.rooms.create') }}" class="owner-mbn-fab" aria-label="Add new property">
+                <span class="owner-mbn-fab-circle"><i class="fas fa-plus"></i></span>
+                <span class="owner-mbn-fab-label">Add</span>
+            </a>
+        @else
+            <a href="{{ route('owner.rooms.drafts') }}" class="owner-mbn-item {{ request()->routeIs('owner.rooms.drafts*') ? 'is-active' : '' }}">
+                <i class="fas fa-folder-open"></i>
+                <span>Drafts</span>
+            </a>
+        @endif
+        <a href="{{ route('owner.rooms.drafts') }}" class="owner-mbn-item {{ request()->routeIs('owner.rooms.drafts*') ? 'is-active' : '' }}">
+            <i class="fas fa-folder-open"></i>
+            <span>Drafts</span>
+        </a>
+        <button type="button" id="ownerBottomMenuBtn" class="owner-mbn-item" aria-label="Open menu">
+            <i class="fas fa-bars"></i>
+            <span>Menu</span>
+        </button>
+    </nav>
 </div>
 @endsection
 
@@ -206,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     openBtn?.addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('ownerBottomMenuBtn')?.addEventListener('click', () => toggleDrawer(true));
     closeBtn?.addEventListener('click', () => toggleDrawer(false));
     backdrop?.addEventListener('click', () => toggleDrawer(false));
     document.addEventListener('keydown', (e) => {

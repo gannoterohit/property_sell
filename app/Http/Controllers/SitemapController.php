@@ -218,7 +218,7 @@ class SitemapController extends Controller
             . "Disallow: /agent/\n"
             . "Disallow: /colony-owner/\n"
             . "Disallow: /dashboard\n"
-            . "Disallow: /profile/\n"
+            . "Disallow: /profile\n"
             . "Disallow: /wallet\n"
             . "Disallow: /wishlist\n"
             . "Disallow: /unlocked-contacts\n"

@@ -13,7 +13,7 @@
     <meta name="description" content="@yield('description', \App\Models\Setting::get('seo_meta_description', 'Find verified rooms, flats, and PGs for rent in your city.'))">
     <meta name="keywords" content="@yield('keywords', \App\Models\Setting::get('seo_meta_keywords', 'room for rent, flat for rent, pg, rental property'))">
     <meta name="author" content="{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}">
-    <meta name="robots" content="@yield('robots', request()->routeIs('admin.*', 'owner.*', 'colony-owner.*', 'broker.*', 'agent.*', 'login', 'register', 'password.*', 'rooms.compare', 'dashboard', 'profile.*', 'wallet', 'referral.*', 'wishlist.*', 'complaints.*') ? 'noindex, nofollow' : 'index, follow')">
+    <meta name="robots" content="@yield('robots', request()->routeIs('admin.*', 'owner.*', 'colony-owner.*', 'broker.*', 'agent.*', 'login', 'register', 'password.*', 'rooms.compare', 'dashboard', 'profile.*', 'wallet', 'referral.*', 'wishlist.*', 'complaints.*', 'user.notifications.*', 'unlocks.*', 'payments.*') ? 'noindex, nofollow' : 'index, follow')">
     <meta name="theme-color" content="{{ \App\Models\Setting::get('primary_color', '#14181F') }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">

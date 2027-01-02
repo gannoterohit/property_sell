@@ -434,3 +434,129 @@
     box-shadow: 0 0 0 3px rgba(var(--accent-gold-rgb, 212, 175, 106), 0.18) !important;
     outline: none !important;
 }
+
+/* ==========================================================================
+   Multi-Step Wizard — Mobile (320–767px) & Tablet (768–1023px) App Polish
+   Desktop (1024px+) stays 100% untouched.
+   ========================================================================== */
+@media (max-width: 1023px) {
+    .owner-multistep-shell {
+        padding: 0.875rem !important;
+        padding-bottom: 1.5rem !important;
+    }
+    .owner-multistep-shell .owner-portfolio-header {
+        padding: 14px 16px !important;
+    }
+    .owner-multistep-shell #stepper {
+        gap: 4px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .owner-multistep-shell #stepper::-webkit-scrollbar {
+        display: none;
+    }
+    .owner-multistep-shell #ownerLocationMap {
+        height: 300px !important;
+        min-height: 300px !important;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Keep phone wizard header compact (topbar already shows title) */
+    .owner-multistep-shell .owner-portfolio-header {
+        display: none !important;
+    }
+    .owner-multistep-shell {
+        padding: 12px !important;
+        padding-bottom: 18px !important;
+    }
+    .owner-multistep-shell h1 {
+        font-size: 1.25rem !important;
+        line-height: 1.3 !important;
+    }
+    .owner-multistep-shell .step-btn {
+        min-width: 56px !important;
+    }
+    .owner-multistep-shell .step-circle {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 11px !important;
+    }
+    .owner-multistep-shell .step-label {
+        font-size: 10px !important;
+    }
+    .owner-multistep-shell .step-connector {
+        min-width: 14px !important;
+        margin-top: -16px !important;
+    }
+    /* Sticky stepper directly under 58px mobile topbar */
+    .owner-multistep-shell > div:has(#stepper) {
+        top: 58px !important;
+        padding: 10px 8px !important;
+        border-radius: 14px !important;
+    }
+    .owner-multistep-shell #multiStepForm {
+        padding: 16px !important;
+        border-radius: 16px !important;
+    }
+    .owner-multistep-shell #multiStepForm h2 {
+        font-size: 1.05rem !important;
+    }
+    /* Full-width stacked touch controls on small phones */
+    .owner-multistep-shell .step-pane .grid.grid-cols-2,
+    .owner-multistep-shell .step-pane .grid.grid-cols-3,
+    .owner-multistep-shell .step-pane .grid.grid-cols-4 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    /* Keep purpose selector cards side-by-side */
+    .owner-multistep-shell .step-pane .grid:has(.purpose-card) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .owner-multistep-shell .purpose-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+    }
+    /* Compact photo preview grid */
+    .owner-multistep-shell #photoPreview {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    /* Compact map for phone viewport */
+    .owner-multistep-shell #ownerLocationMap {
+        height: 240px !important;
+        min-height: 240px !important;
+    }
+    /* Touch-friendly Wizard Navigation Footer */
+    .owner-multistep-shell #multiStepForm > div:last-child {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        padding-top: 14px !important;
+        margin-top: 20px !important;
+    }
+    .owner-multistep-shell #prevBtn,
+    .owner-multistep-shell #saveDraftBtn,
+    .owner-multistep-shell #nextBtn,
+    .owner-multistep-shell #publishBtn {
+        min-height: 46px !important;
+        justify-content: center !important;
+        border-radius: 12px !important;
+        font-size: 13px !important;
+    }
+    .owner-multistep-shell #multiStepForm > div:last-child > div:last-child {
+        flex: 1 1 auto !important;
+        display: flex !important;
+    }
+    .owner-multistep-shell #nextBtn,
+    .owner-multistep-shell #publishBtn {
+        width: 100% !important;
+    }
+    /* Bigger readable inputs (no iOS zoom) */
+    .owner-multistep-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    .owner-multistep-shell select,
+    .owner-multistep-shell textarea {
+        font-size: 16px !important;
+        min-height: 46px;
+        border-radius: 12px !important;
+    }
+}

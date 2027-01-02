@@ -13,8 +13,9 @@
         <div class="header-left">
                     @php $mobileLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo'); @endphp
                     @if($mobileLogo)
-                        <a href="{{ route('home') }}" class="mobile-brand-logo-link" aria-label="{{ \App\Models\Setting::get('website_name', 'RoomRental') }} home">
-                            <img src="{{ \App\Models\Setting::mediaUrl($mobileLogo) }}" srcset="{{ \App\Models\Setting::mediaUrl($mobileLogo) }} 1x, {{ \App\Models\Setting::mediaUrl($mobileLogo) }} 2x" alt="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" width="115" height="50" class="mobile-brand-logo" fetchpriority="high" decoding="async">
+                        <a href="{{ route('home') }}" class="mobile-brand-logo-link" aria-label="{{ \App\Models\Setting::get('website_name', 'ApnaNest') }} home">
+                            <img src="{{ \App\Models\Setting::mediaUrl($mobileLogo) }}" alt="{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}" width="36" height="36" class="mobile-brand-logo" fetchpriority="high" decoding="async">
+                            <span class="mobile-brand-name-inline">{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}</span>
                         </a>
                     @else
                         <div class="app-icon">
@@ -103,10 +104,6 @@
                         <a href="{{ route('agencies.index') }}" class="nav-tab {{ request()->routeIs('agencies.*') || request()->routeIs('agency.*') ? 'nav-tab-active' : '' }}">
                             Agencies
                         </a>
-                        @endif
-
-                        @if(\App\Models\Setting::isOwnerModuleEnabled())
-                        <a href="{{ Auth::check() ? (Auth::user()->role === 'owner' ? route('owner.dashboard') : route('dashboard')) : route('register', ['role' => 'owner']) }}" class="nav-tab {{ request()->routeIs('owner.*') || (request()->routeIs('register') && request('role') === 'owner') ? 'nav-tab-active' : '' }}">For Owners</a>
                         @endif
 
                         @if(\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())
@@ -283,24 +280,29 @@
                         <a href="{{ route('register') }}" class="nav-btn-signup">
                             Sign Up
                         </a>
-                        @if(\App\Models\Setting::areNewListingsEnabled() && \App\Models\Setting::isOwnerModuleEnabled())
-                        <a href="{{ route('register') }}?role=owner" class="nav-btn-post">
-                            Post Property
-                        </a>
-                        @endif
                     @endauth
                 </div>
             </div>
         </div>
     </nav>
-    @if(request()->routeIs('home'))
+    <style>
+    #main-desktop-nav.apna-nav-navy {
+        transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, backdrop-filter 0.28s ease;
+    }
+    #main-desktop-nav.apna-nav-navy.is-scrolled {
+        background-color: rgba(var(--dark-primary-rgb, 15, 29, 50), 0.94) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.22);
+        border-bottom: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.28);
+    }
+    </style>
     <script>
     (function () {
         const nav = document.getElementById('main-desktop-nav');
         if (!nav) return;
-        const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+        const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 30);
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
     })();
     </script>
-    @endif

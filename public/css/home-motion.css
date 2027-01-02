@@ -319,6 +319,254 @@
     .market-owner-banner .owner-banner-card {
         animation: none;
     }
+
+    /* ── APP-LIKE MOBILE HOMEPAGE (Navy Header + Visible Search + Bottom Nav) ── */
+    .market-home {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Midnight Navy Mobile Header (high specificity to override navbar-responsive.css) */
+    html body .mobile-app-header {
+        background: var(--dark-primary, #0F1D32) !important;
+        background-color: var(--dark-primary, #0F1D32) !important;
+        border-bottom: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.24) !important;
+        box-shadow: 0 4px 16px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.22) !important;
+        padding: 0 14px !important;
+        min-height: 56px !important;
+        height: 56px !important;
+    }
+    html body .mobile-app-header .mobile-brand-logo-link {
+        display: flex !important;
+        align-items: center !important;
+        gap: 9px !important;
+        text-decoration: none !important;
+    }
+    html body .mobile-app-header .mobile-brand-logo {
+        height: 34px !important;
+        width: 34px !important;
+        object-fit: contain !important;
+        border-radius: 8px !important;
+    }
+    html body .mobile-app-header .mobile-brand-name-inline {
+        font-family: 'Playfair Display', Georgia, serif !important;
+        font-size: 18px !important;
+        font-weight: 700 !important;
+        color: #ffffff !important;
+        letter-spacing: -0.01em !important;
+        line-height: 1 !important;
+    }
+    html body .mobile-app-header .menu-toggle {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35) !important;
+        color: var(--accent-gold, #D4AF6A) !important;
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 10px !important;
+    }
+
+    /* Midnight Navy Mobile Bottom App Bar (exact reference match) */
+    html body .apna-bottom-nav,
+    html body .bottom-nav {
+        background: rgba(var(--dark-primary-rgb, 15, 29, 50), 0.98) !important;
+        background-color: var(--dark-primary, #0F1D32) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+        border-top: 1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.28) !important;
+        box-shadow: 0 -8px 26px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.24) !important;
+        height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+    html body .apna-bottom-nav .bottom-nav-item,
+    html body .bottom-nav .bottom-nav-item {
+        color: rgba(246, 243, 236, 0.72) !important;
+        position: relative !important;
+        background: transparent !important;
+    }
+    html body .apna-bottom-nav .bottom-nav-item.active,
+    html body .bottom-nav .bottom-nav-item.active {
+        color: var(--accent-gold, #D4AF6A) !important;
+    }
+    html body .apna-bottom-nav .bottom-nav-item.active::after,
+    html body .bottom-nav .bottom-nav-item.active::after {
+        content: "";
+        position: absolute;
+        bottom: 2px;
+        left: 24%;
+        right: 24%;
+        height: 3px;
+        border-radius: 9999px;
+        background: var(--accent-gold, #D4AF6A);
+    }
+
+    /* Compact Reference-Style Hero + Full-Row Search Card (no clipping!) */
+    html body .market-home .market-hero-box {
+        height: auto !important;
+        min-height: 0 !important;
+        padding-bottom: 14px !important;
+        overflow: visible !important;
+    }
+    html body .market-home .market-hero-container {
+        padding: 18px 14px 8px !important;
+    }
+    html body .market-home .market-hero-copy {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    html body .market-home .hero-main-title {
+        font-size: 28px !important;
+        line-height: 1.14 !important;
+        margin-bottom: 6px !important;
+    }
+    html body .market-home .hero-subtext {
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+        margin-bottom: 10px !important;
+    }
+    html body .market-home .market-search-wrap {
+        display: block !important;
+        width: 100% !important;
+        padding: 6px 0 0 !important;
+    }
+    html body .market-home .apna-hero-quick-tabs {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 14px !important;
+        margin-bottom: 8px !important;
+        scrollbar-width: none;
+    }
+    html body .market-home .apna-hero-quick-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    html body .market-home .apna-compact-search {
+        background: #ffffff !important;
+        border-radius: 16px !important;
+        padding: 12px !important;
+        box-shadow: 0 10px 28px rgba(15, 29, 50, 0.22) !important;
+    }
+    html body .market-home .apna-compact-search .search-fields-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+    html body .market-home .apna-compact-search .search-field {
+        width: 100% !important;
+        border: 1px solid var(--border-subtle, #E4DDD0) !important;
+        border-radius: 10px !important;
+        padding: 6px 12px !important;
+        background: var(--bg-primary, #F6F3EC) !important;
+    }
+    html body .market-home .apna-compact-search .search-field label {
+        font-size: 9.5px !important;
+        margin-bottom: 1px !important;
+    }
+    html body .market-home .apna-compact-search .search-field input,
+    html body .market-home .apna-compact-search .search-field select {
+        font-size: 14.5px !important;
+        min-height: 26px !important;
+        width: 100% !important;
+        background: transparent !important;
+    }
+    html body .market-home .apna-hero-search-cta {
+        width: 100% !important;
+        min-height: 44px !important;
+        border-radius: 10px !important;
+        justify-content: center !important;
+        font-size: 14px !important;
+    }
+    html body .market-home .apna-hero-popular-row,
+    html body .market-home .apna-hero-inline-trust {
+        display: none !important;
+    }
+
+    /* Compact 4-up Mini Category Cards (exact reference look: PG, Flat, Room, House visible instantly!) */
+    html body .apna-cat-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        overflow: visible !important;
+        padding: 2px 0 4px !important;
+    }
+    html body .apna-cat-grid > * {
+        flex: none !important;
+        width: 100% !important;
+        border-radius: 12px !important;
+    }
+    html body .apna-cat-grid > a,
+    html body .apna-cat-card {
+        aspect-ratio: 1 / 1.05 !important;
+    }
+
+    /* Scroll-snap horizontal swipe rows */
+    .apna-prop-grid,
+    .apna-featured-grid,
+    .apna-comm-grid,
+    .apna-locality-grid,
+    .apna-home-blog-grid {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px !important;
+        padding: 4px 2px 12px !important;
+        scrollbar-width: none;
+    }
+    .apna-prop-grid::-webkit-scrollbar,
+    .apna-featured-grid::-webkit-scrollbar,
+    .apna-comm-grid::-webkit-scrollbar,
+    .apna-locality-grid::-webkit-scrollbar,
+    .apna-home-blog-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Peek-card widths so users see next card immediately */
+    .apna-prop-grid > *,
+    .apna-featured-grid > *,
+    .apna-comm-grid > *,
+    .apna-home-blog-grid > * {
+        flex: 0 0 84% !important;
+        scroll-snap-align: start;
+    }
+    .apna-locality-grid > * {
+        flex: 0 0 70% !important;
+        scroll-snap-align: start;
+    }
+
+    /* Balanced 2-col compact Budget & Trust grids */
+    .apna-budget-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    .apna-budget-card {
+        padding: 14px 12px !important;
+        border-radius: 14px !important;
+    }
+
+    /* App-like rounded cards & tactile tap feedback */
+    .apna-prop-card,
+    .apna-comm-card,
+    .apna-blog-card,
+    .apna-cat-card,
+    .apna-locality-card,
+    .apna-budget-card {
+        border-radius: 16px !important;
+    }
+    .apna-prop-card:active,
+    .apna-comm-card:active,
+    .apna-blog-card:active,
+    .apna-cat-card:active,
+    .apna-locality-card:active,
+    .apna-budget-card:active {
+        transform: scale(0.97) !important;
+    }
+
+    /* Tighter mobile section rhythm */
+    .market-section,
+    .apna-section {
+        padding-top: 28px !important;
+        padding-bottom: 28px !important;
+    }
 }
 
 /* ── 12. STRICT ACCESSIBILITY: RESPECT REDUCED MOTION ── */
