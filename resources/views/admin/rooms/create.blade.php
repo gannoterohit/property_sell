@@ -188,15 +188,15 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Category *</label>
-                        <select name="property_category_id" id="propertyCategorySelect" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Category (Optional)</label>
+                         <select name="property_category_id" id="propertyCategorySelect" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             <option value="">Select category</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Description *</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Description (Optional)</label>
                     <textarea name="description" id="adminDescInput" rows="4" required class="w-full rounded-xl border border-slate-200 p-3.5 text-sm" placeholder="Describe the layout, flooring, orientation, and community highlights...">{{ old('description') }}</textarea>
                 </div>
             </div>
@@ -336,7 +336,7 @@
             <div class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Furnishing Status *</label>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Furnishing Status (Optional)</label>
                         <select name="furnishing_type" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             @foreach(App\Models\RoomOption::optionsFor('furnishing_type') as $option)
                                 <option value="{{ $option->id }}" @selected(old('furnishing_type') == $option->id)>{{ $option->label }}</option>

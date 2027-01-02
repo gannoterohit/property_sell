@@ -201,16 +201,16 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Category *</label>
-                        <select name="property_category_id" id="propertyCategorySelect" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Category (Optional)</label>
+                        <select name="property_category_id" id="propertyCategorySelect" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             <option value="">Select category</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Description *</label>
-                    <textarea name="description" id="adminDescInput" rows="4" required class="w-full rounded-xl border border-slate-200 p-3.5 text-sm" placeholder="Describe the layout, flooring, orientation, and community highlights...">{{ old('description', $room->description) }}</textarea>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Property Description (Optional)</label>
+                    <textarea name="description" id="adminDescInput" rows="4" class="w-full rounded-xl border border-slate-200 p-3.5 text-sm" placeholder="Describe the layout, flooring, orientation, and community highlights (optional)...">{{ old('description', $room->description) }}</textarea>
                 </div>
             </div>
         </div>
@@ -358,8 +358,8 @@
             <div class="space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Furnishing Status *</label>
-                        <select name="furnishing_type" required class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Furnishing Status (Optional)</label>
+                        <select name="furnishing_type" class="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium">
                             @foreach(App\Models\RoomOption::optionsFor('furnishing_type', $room->furnishing_option_id) as $option)
                                 <option value="{{ $option->id }}" @selected(old('furnishing_type', $room->furnishing_option_id) == $option->id)>{{ $option->label }}</option>
                             @endforeach
@@ -820,14 +820,10 @@ function validateCurrentStep(step) {
         const user = document.getElementById('adminUserSelect').value;
         const title = document.getElementById('adminTitleInput').value.trim();
         const type = document.getElementById('propertyTypeSelect').value;
-        const cat = document.getElementById('propertyCategorySelect').value;
-        const desc = document.getElementById('adminDescInput').value.trim();
 
         if (!user) { toastr.warning('Please select an account holder (Owner or Broker)'); return false; }
         if (!title) { toastr.warning('Please enter a property title'); return false; }
         if (!type) { toastr.warning('Please select a property type'); return false; }
-        if (!cat) { toastr.warning('Please select a property category'); return false; }
-        if (!desc) { toastr.warning('Please write a brief property description'); return false; }
     } else if (step === 2) {
         const city = document.getElementById('adminCityInput').value.trim();
         const address = document.getElementById('adminAddressInput').value.trim();
