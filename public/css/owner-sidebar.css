@@ -1,11 +1,5 @@
     body { background: #f8fafc !important; color: #1f2937; }
     body > main { padding-top: 0 !important; }
-    .owner-shell {
-        --owner-primary: var(--primary, #4f46e5);
-        --owner-secondary: var(--secondary, #10b981);
-        --owner-primary-rgb: var(--primary-rgb, 79,70,229);
-        --owner-secondary-rgb: var(--secondary-rgb, 16,185,129);
-    }
     .owner-workspace {
         display: flex !important;
         flex-direction: row !important;
@@ -702,22 +696,6 @@ body > main,
         letter-spacing: 0.02em;
     }
 
-    .owner-mbn-dot {
-        position: absolute;
-        top: -5px;
-        right: -8px;
-        min-width: 15px;
-        height: 15px;
-        padding: 0 4px;
-        border-radius: 9999px;
-        background: #dc2626;
-        color: #ffffff;
-        font-size: 8.5px;
-        font-weight: 900;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
 
     /* Midnight Navy Mobile Drawer (matches Desktop Sidebar) */
     #ownerMobileDrawer {

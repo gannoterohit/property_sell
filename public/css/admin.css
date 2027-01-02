@@ -74,7 +74,7 @@
     .admin-content th { color:#64748b !important; font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
     .admin-content td, .admin-content th { padding-top:.8rem !important; padding-bottom:.8rem !important; }
     .admin-content input:not([type=checkbox]):not([type=radio]), .admin-content select, .admin-content textarea { border:1px solid #dbe1ea !important; box-shadow:none !important; }
-    .admin-content input:focus, .admin-content select:focus, .admin-content textarea:focus { border-color:#4f46e5 !important; box-shadow:0 0 0 3px rgba(79,70,229,.1) !important; }
+    .admin-content input:focus, .admin-content select:focus, .admin-content textarea:focus { border-color:var(--admin-primary) !important; box-shadow:0 0 0 3px rgba(79,70,229,.1) !important; }
 
     /* Admin design system helpers use settings-driven colors at source level. */
     .admin-content input:focus, .admin-content select:focus, .admin-content textarea:focus {

@@ -1,5 +1,4 @@
     .owner-rooms-page { background: #f8fafc; }
-    .owner-rooms-header-inner { padding-top: 2rem !important; padding-bottom: 2rem !important; }
     .owner-rooms-content { padding-top: 2rem !important; padding-bottom: 3.5rem !important; }
 
     /* ── Stat Tiles ── */
@@ -31,12 +30,10 @@
     .owner-room-stat-icon { font-size: .8rem; flex-shrink: 0; }
     .owner-room-stat-label { font-size: .72rem; font-weight: 600; color: #64748b; }
     .owner-room-stat-value { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
-    .stat-indigo { color: #4f46e5; }
-    .stat-emerald { color: #059669; }
+    .stat-indigo { color: var(--owner-primary); }
+    .stat-emerald { color: var(--owner-secondary); }
     .stat-amber { color: #d97706; }
     .stat-rose { color: #e11d48; }
-    .stat-emerald-val { color: #059669; }
-    .stat-amber-val { color: #d97706; }
 
     /* ── Page Header ── */
     .agent-page-header {
@@ -129,8 +126,8 @@
         box-shadow: 0 1px 4px rgba(15,23,42,.12);
     }
     .badge-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
-    .badge-active { color: #059669; }
-    .badge-active .badge-dot { background: #10b981; }
+    .badge-active { color: var(--owner-secondary); }
+    .badge-active .badge-dot { background: var(--owner-secondary); }
     .badge-pending { color: #d97706; }
     .badge-pending .badge-dot { background: #f59e0b; }
     .badge-booked { color: #e11d48; }
@@ -159,18 +156,18 @@
     }
     .owner-room-btn-outline { border: 1px solid #e2e8f0; background: #fff; color: #475569; }
     .owner-room-btn-outline:hover { background: #f8fafc; color: #0f172a; }
-    .owner-room-btn-indigo { background: #eef2ff; color: #4f46e5; border: 1px solid transparent; }
+    .owner-room-btn-indigo { background: #eef2ff; color: var(--owner-primary); border: 1px solid transparent; }
     .owner-room-btn-indigo:hover { background: #e0e7ff; }
     .owner-room-btn-full { grid-column: 1 / -1; margin-top: .35rem; }
     .owner-room-btn-rose { background: #fff1f2; color: #e11d48; border: 1px solid transparent; }
     .owner-room-btn-rose:hover { background: #ffe4e6; }
-    .owner-room-btn-green { background: #059669; color: #fff; border: 1px solid transparent; }
+    .owner-room-btn-green { background: var(--owner-secondary); color: #fff; border: 1px solid transparent; }
     .owner-room-btn-green:hover { background: #047857; }
 
     /* ── Lead Card specifics ── */
     .owner-lead-avatar {
         width: 36px; height: 36px; border-radius: 50%;
-        background: #eef2ff; color: #4f46e5;
+        background: #eef2ff; color: var(--owner-primary);
         display: flex; align-items: center; justify-content: center;
         font-size: .8rem; font-weight: 800; flex-shrink: 0;
     }
@@ -193,19 +190,18 @@
     .agent-empty-state > p { font-size: .85rem; color: #64748b; margin: 0 0 1.5rem; }
     .agent-empty-btn {
         display: inline-flex; align-items: center; gap: .5rem;
-        background: #4f46e5; color: #fff !important;
+        background: var(--owner-primary); color: #fff !important;
         padding: .75rem 1.5rem; border-radius: .875rem;
         font-size: .875rem; font-weight: 700; text-decoration: none;
         box-shadow: 0 4px 12px rgba(79,70,229,.18); transition: background .15s ease;
     }
-    .agent-empty-btn:hover { background: #4338ca; }
+    .agent-empty-btn:hover { background: var(--owner-primary); }
 
     /* ── 3-col stat bar (enquiries) ── */
     .owner-room-stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     @media (max-width: 1279px) { .owner-room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 767px) {
-        .owner-rooms-header-inner { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
         .owner-rooms-content { padding-top: 1.5rem !important; padding-bottom: 2.5rem !important; }
         .owner-room-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
         .owner-room-stat { min-height: 78px; padding: .875rem !important; }

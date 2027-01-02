@@ -39,7 +39,7 @@
 .history-row>div{flex:1;min-width:0}
 .history-row strong{display:block;color:#0f172a;font-size:13px;font-weight:800}
 .history-row small{color:#64748b;font-size:10px}
-.history-row>b{color:#059669;font-size:12px;font-weight:900;white-space:nowrap}
+.history-row>b{color:var(--secondary);font-size:12px;font-weight:900;white-space:nowrap}
 .referral-guide h2{margin:0;font-size:16px;font-weight:900;color:#0f172a}
 .referral-guide p{margin:4px 0 0;color:#64748b;font-size:11px}
 .referral-guide ol{margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}

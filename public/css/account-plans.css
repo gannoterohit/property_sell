@@ -8,10 +8,10 @@
 .plan-includes{border-radius:14px;background:#f8fafc;padding:16px;margin-top:20px}
 .plan-includes p:first-child{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin:0 0 4px}
 .plan-includes p:last-child{font-size:22px;font-weight:900;color:#0f172a;margin:0}
-.plan-save{font-size:11px;font-weight:800;color:#059669;margin-top:4px}
+.plan-save{font-size:11px;font-weight:800;color:var(--secondary);margin-top:4px}
 .plan-features{display:flex;flex-direction:column;gap:12px;margin:20px 0}
 .plan-features li{display:flex;gap:10px;font-size:13px;color:#475569;font-weight:600;line-height:1.4}
-.plan-features li i{color:#059669;margin-top:2px;font-size:12px}
+.plan-features li i{color:var(--secondary);margin-top:2px;font-size:12px}
 .plan-btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:14px 20px;font-size:13px;font-weight:800;cursor:pointer;border:none;width:100%;transition:all .15s ease}
 .plan-btn.primary{background:var(--primary);color:#fff}
 .plan-btn.primary:hover{background:var(--primary-dark);transform:translateY(-1px)}

@@ -31,21 +31,7 @@
 }
 
 /* Masked word-by-word heading reveal */
-.an-word-mask {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
-}
 
-.an-word-inner {
-    display: inline-block;
-    transform: translateY(105%);
-    opacity: 0;
-    transition: transform 0.65s var(--an-ease-out), opacity 0.5s ease;
-    will-change: transform, opacity;
-}
 
 .an-hero-ready .an-word-inner {
     transform: translateY(0);
@@ -109,9 +95,6 @@
 
 /* ── 4. BROWSE BY SPACE (Category cards hover lift & zoom) ── */
 .apna-cat-grid a,
-.apna-cat-card {
-    transition: transform 0.35s var(--an-ease-out), box-shadow 0.35s var(--an-ease-out), border-color 0.3s ease;
-}
 
 .apna-cat-grid a img,
 .apna-cat-card img {
@@ -180,9 +163,6 @@
     100% { transform: scale(1); }
 }
 
-.an-heart-pop {
-    animation: anHeartPop 0.42s var(--an-ease-spring);
-}
 
 /* ── 6. BUDGET CARDS (Smooth lift + golden border highlight) ── */
 .apna-budget-card {
@@ -259,10 +239,6 @@
 }
 
 /* Magnetic button smoothing */
-.an-magnetic {
-    transition: transform 0.25s var(--an-ease-out), box-shadow 0.3s ease;
-    will-change: transform;
-}
 
 /* ── 9. NEIGHBORHOODS & TRUST ── */
 .apna-locality-card {

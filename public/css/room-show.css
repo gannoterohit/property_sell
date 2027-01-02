@@ -8,9 +8,6 @@
     50% { transform: translateY(-8px); }
 }
 
-.float-animation {
-    animation: float 3s ease-in-out infinite;
-}
 
 /* Glassmorphism effect */
 .glass {
@@ -258,7 +255,7 @@
 
 .related-tag {
     display: inline-block;
-    color: #4f46e5;
+    color: var(--primary);
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
@@ -287,7 +284,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #4f46e5;
+    color: var(--primary);
     text-decoration: none;
     font-size: 13px;
     font-weight: 750;
@@ -304,23 +301,7 @@
     transform: translateX(2px);
 }
 
-.related-room-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-}
 
-.related-room-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid #e2e8f0;
-    border-radius: 18px;
-    background: #ffffff;
-    text-decoration: none;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
 
 .related-room-card:hover {
     transform: translateY(-5px);
@@ -328,12 +309,6 @@
     box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
 }
 
-.related-room-image {
-    position: relative;
-    height: 165px;
-    background: #f1f5f9;
-    overflow: hidden;
-}
 
 .related-room-image img {
     width: 100%;
@@ -346,15 +321,6 @@
     transform: scale(1.05);
 }
 
-.related-badges {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    z-index: 2;
-}
 
 .badge-featured {
     padding: 4px 8px;
@@ -371,7 +337,7 @@
 .badge-owner {
     padding: 4px 8px;
     border-radius: 7px;
-    background: #059669;
+    background: var(--secondary);
     color: #ffffff;
     font-size: 10px;
     font-weight: 800;
@@ -392,21 +358,6 @@
     box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
 }
 
-.related-price-tag {
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    background: rgba(15, 23, 42, 0.82);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 4px 10px;
-    border-radius: 8px;
-    color: #ffffff;
-    display: flex;
-    align-items: baseline;
-    gap: 2px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
 
 .related-price-tag strong {
     font-size: 15px;
@@ -420,40 +371,9 @@
     color: #cbd5e1;
 }
 
-.related-room-copy {
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-}
 
-.related-room-type-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-}
 
-.type-pill {
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 11px;
-    font-weight: 750;
-    text-transform: capitalize;
-}
 
-.tenant-pill {
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #64748b;
-    font-size: 11px;
-    font-weight: 650;
-    text-transform: capitalize;
-}
 
 .related-room-copy h3 {
     margin: 0 0 6px;
@@ -466,28 +386,12 @@
     text-overflow: ellipsis;
 }
 
-.related-city {
-    margin: 0 0 12px;
-    color: #64748b;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
 
 .related-city i {
     color: #ef4444;
     font-size: 11px;
 }
 
-.related-room-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid #f1f5f9;
-}
 
 .related-room-meta span {
     display: inline-flex;
@@ -503,7 +407,7 @@
 }
 
 .related-room-meta i {
-    color: #4f46e5;
+    color: var(--primary);
     font-size: 10px;
 }
 
@@ -572,9 +476,6 @@
         grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr) !important;
         gap: 18px !important;
     }
-    .related-room-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
 }
 
 @media (max-width: 1023px) {
@@ -587,9 +488,6 @@
     }
     .room-detail-page .sticky {
         position: static !important;
-    }
-    .related-room-grid {
-        grid-template-columns: repeat(2, 1fr);
     }
 }
 
@@ -604,13 +502,6 @@
         align-items: flex-start;
         flex-direction: column;
         gap: 12px;
-    }
-    .related-room-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-    .related-room-image {
-        height: 180px;
     }
 }
 
@@ -917,12 +808,6 @@
 }
 
 /* Similar & Recently Viewed cards -> exact Homepage luxury hover */
-.related-room-card {
-    background: #ffffff !important;
-    border-color: var(--border-subtle, #e4ddd0) !important;
-    box-shadow: 0 3px 14px rgba(var(--dark-primary-rgb, 15, 29, 50), 0.05) !important;
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
-}
 .related-room-card:hover {
     transform: translateY(-2px) !important;
     border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.7) !important;
@@ -947,19 +832,6 @@
 }
 
 /* Hero Photo Overlay Badge (No Broker Fee) — Crisp Gold Jewel Accent */
-.apna-hero-pill-gold {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    background: var(--accent-gold, #d4af6a);
-    color: var(--dark-primary, #0f1d32);
-    border: 1px solid var(--accent-gold, #d4af6a);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
-}
 
 /* Authoritative Move-in Cost Card (Bold Navy Header matching Contact Direct Owner) */
 .apna-cost-card {
@@ -1440,12 +1312,6 @@
     .apna-gallery-arrow.is-next { right: 10px; }
 
     /* Clean title, badges, actions & Navy+Gold pricing card BELOW gallery */
-    .apna-hero-overlay {
-        position: static !important;
-        background: #FFFFFF !important;
-        color: var(--dark-primary, #0F1D32) !important;
-        padding: 14px 14px 12px !important;
-    }
     .apna-m-badges {
         display: flex;
         flex-wrap: wrap;
@@ -1499,10 +1365,6 @@
         background: var(--bg-primary, #F6F3EC) !important;
         color: var(--dark-primary, #0F1D32) !important;
         border: 1px solid var(--border-subtle, #E4DDD0) !important;
-    }
-    .apna-hero-broker-pill {
-        font-size: 9.5px !important;
-        padding: 3px 8px !important;
     }
 
     /* Compact 3-button icon action strip (Save, Share, Report — NO Compare on mobile/tablet) */

@@ -99,7 +99,7 @@
 }
 .tab-btn[aria-selected="true"] {
     border-bottom: 2px solid var(--accent-gold, #d4af6a);
-    color: #4f46e5;
+    color: var(--admin-primary);
     font-weight: 800;
 }
 
@@ -107,14 +107,14 @@
 .report-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:16px}.report-cities{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}@media(max-width:1199px){.report-kpis{grid-template-columns:repeat(2,1fr)}.report-main{grid-template-columns:1fr}.report-cities{grid-template-columns:repeat(3,1fr)}}@media(max-width:639px){.report-kpis,.report-cities{grid-template-columns:1fr}}
 
 /* admin-activity-index.css */
-.audit-summary{display:flex;align-items:center;overflow:hidden;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.audit-summary span{display:flex;min-width:76px;flex-direction:column;padding:8px 14px;border-right:1px solid #e2e8f0;color:#94a3b8;font-size:8px;font-weight:800;text-transform:uppercase}.audit-summary strong{color:#0f172a;font-size:14px;line-height:16px}.audit-summary em{display:flex;align-items:center;gap:5px;padding:0 13px;color:#059669;font-size:9px;font-style:normal;font-weight:800}.audit-filters{display:grid;grid-template-columns:minmax(240px,1fr) 200px 150px 150px 150px auto auto;gap:8px;align-items:center}
+.audit-summary{display:flex;align-items:center;overflow:hidden;border:1px solid #e2e8f0;border-radius:12px;background:#fff}.audit-summary span{display:flex;min-width:76px;flex-direction:column;padding:8px 14px;border-right:1px solid #e2e8f0;color:#94a3b8;font-size:8px;font-weight:800;text-transform:uppercase}.audit-summary strong{color:#0f172a;font-size:14px;line-height:16px}.audit-summary em{display:flex;align-items:center;gap:5px;padding:0 13px;color:var(--admin-secondary);font-size:9px;font-style:normal;font-weight:800}.audit-filters{display:grid;grid-template-columns:minmax(240px,1fr) 200px 150px 150px 150px auto auto;gap:8px;align-items:center}
     @media(max-width:1180px){.audit-filters{grid-template-columns:1fr 1fr 1fr}.audit-summary{width:100%;flex-wrap:wrap}.audit-summary span{flex:1}.audit-summary em{min-height:34px}}
     @media(max-width:760px){.audit-filters{grid-template-columns:1fr}.audit-filters button,.audit-filters a{width:100%}}
 
 /* admin-roles-index.css */
 .role-workspace{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}.role-list-panel{position:sticky;top:80px;overflow:hidden;border:1px solid #e2e8f0;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
     .permission-head,.permission-row{display:grid;grid-template-columns:minmax(240px,1fr) 90px 90px;align-items:center}.permission-head{padding:9px 14px;background:#f8fafc;color:#64748b;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.permission-head span:not(:first-child){text-align:center}.permission-row{min-height:52px;padding:7px 14px}
-    .permission-check{display:inline-flex;cursor:pointer}.permission-check input{position:absolute;opacity:0;pointer-events:none}.permission-check span{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:transparent;font-size:10px}.permission-check input:checked+span{border-color:#4f46e5;background:#4f46e5;color:#fff}.permission-check.manage input:checked+span{border-color:#059669;background:#059669}
+    .permission-check{display:inline-flex;cursor:pointer}.permission-check input{position:absolute;opacity:0;pointer-events:none}.permission-check span{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:transparent;font-size:10px}.permission-check input:checked+span{border-color:var(--admin-primary);background:var(--admin-primary);color:#fff}.permission-check.manage input:checked+span{border-color:var(--admin-secondary);background:var(--admin-secondary)}
     @media(max-width:900px){.role-workspace{grid-template-columns:1fr}.role-list-panel{position:static}.role-list-panel>div:nth-child(2){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.permission-head,.permission-row{grid-template-columns:minmax(160px,1fr) 62px 62px}}
 
 /* admin-data-transfer-report.css */
@@ -160,7 +160,7 @@
         cursor: pointer !important;
         vertical-align: middle !important;
     }
-    .availability-switch.is-on { border-color: #4f46e5 !important; background: #4f46e5 !important; }
+    .availability-switch.is-on { border-color: var(--admin-primary) !important; background: var(--admin-primary) !important; }
     .availability-switch.is-danger.is-on { border-color: #dc2626 !important; background: #dc2626 !important; }
     .availability-switch-knob {
         position: absolute !important;

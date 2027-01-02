@@ -66,8 +66,8 @@
                         @if($ownerCtaImageUrl)
                             <img src="{{ $ownerCtaImageUrl }}" alt="Property Owner" width="600" height="380" loading="lazy" decoding="async" class="owner-visual-img" onerror="this.style.display='none';">
                         @else
-                            <div class="owner-visual-img flex items-center justify-center" style="background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, #0f172a) 0%, #0f172a 100%);">
-                                <i class="fas fa-house-user text-6xl text-emerald-400/35"></i>
+                            <div class="owner-visual-img" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:240px;background:linear-gradient(135deg, rgba(var(--accent-gold-rgb, 212, 175, 106), 0.14) 0%, rgba(15, 29, 50, 0.96) 100%);border:1px solid rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);border-radius:12px;">
+                                <i class="fas fa-house-chimney" style="font-size:64px;color:rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35);"></i>
                             </div>
                         @endif
                         

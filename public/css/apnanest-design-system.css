@@ -47,12 +47,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     background: var(--accent-gold-hover) !important;
     border-color: var(--accent-gold-hover) !important;
 }
-.apna-btn-dark {
-    background: var(--dark-primary) !important;
-    color: var(--text-on-dark) !important;
-    border: 1px solid var(--dark-primary) !important;
-    font-weight: 700 !important;
-}
 .apna-btn-dark:hover { background: var(--dark-secondary) !important; }
 .apna-btn-outline, .apna-link-more {
     background: transparent !important;
@@ -318,14 +312,6 @@ footer a.apna-footer-contact-btn:hover i {
     background: var(--surface-secondary) !important;
     border: 1px solid var(--border-subtle) !important;
 }
-.apna-hero-search-icon {
-    width: 48px !important;
-    height: 48px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
 .market-home .hero-purpose-tabs {
     background: rgba(var(--dark-primary-rgb), 0.9) !important;
     border: 1px solid rgba(var(--accent-gold-rgb), 0.35) !important;
@@ -371,7 +357,6 @@ footer a.apna-footer-contact-btn:hover i {
 .apna-prop-price { color: var(--accent-gold) !important; }
 .apna-prop-loc { color: var(--text-secondary) !important; }
 .apna-prop-loc i { color: var(--accent-gold) !important; }
-.apna-dot-sep { color: var(--border-subtle); margin: 0 2px; }
 .apna-badge-verified {
     background: var(--status-verified-bg) !important;
     color: var(--status-verified-text) !important;
@@ -1481,22 +1466,6 @@ body.mobile-app-view > main .apna-contact-wrap {
 .ms-floating-dot { width: 7px; height: 7px; background: var(--accent-gold, #C8A45D); }
 
 /* Square Price Marker */
-.custom-price-marker { background: transparent; border: 0; }
-.ms-price-pill {
-    background: var(--dark-primary, #14181F);
-    color: var(--text-on-dark, #FAF9F6);
-    font-weight: 800;
-    font-size: 11.5px;
-    padding: 5px 10px;
-    border: 1.5px solid var(--accent-gold, #C8A45D);
-    box-shadow: 0 4px 12px rgba(20, 24, 31, 0.28);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background .15s, color .15s, transform .15s;
-}
 .ms-price-pill i { font-size: 9px; color: var(--accent-gold, #C8A45D); }
 .ms-price-pill:hover, .ms-price-pill.is-active {
     background: var(--accent-gold, #C8A45D);
@@ -2277,16 +2246,7 @@ body:has(.apna-reg-page) {
     .filter-pill,
     .locality-chip,
     .mobile-search-box,
-    .mobile-filter-btn {
-        border-radius: 0 !important;
-    }
     .rooms-empty-state,
-    .empty-state-card {
-        border-radius: 0 !important;
-        border: 1px solid var(--border-subtle, #E6E2D8) !important;
-        border-top: 3px solid var(--accent-gold, #C8A45D) !important;
-        margin-bottom: 24px !important;
-    }
 
     /* Cookie Banner Safe Offset Above Bottom Nav */
     #apnaCookieBanner {
@@ -2592,14 +2552,6 @@ body:has(.apna-reg-page) {
 /* Featured Badge: Champagne Gold + Charcoal instead of bright orange */
 [class*="from-amber-500"][class*="to-orange-500"],
 .badge-featured,
-.featured-badge {
-    background: var(--accent-gold, #C8A45D) !important;
-    background-image: none !important;
-    color: var(--dark-primary, #14181F) !important;
-    border: 1px solid var(--accent-gold, #C8A45D) !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-}
 [class*="from-amber-500"][class*="to-orange-500"] i,
 .badge-featured i,
 .featured-badge i {
@@ -2608,12 +2560,6 @@ body:has(.apna-reg-page) {
 
 /* Top-left Rent badge on image cards */
 .room-badge-rent,
-.purpose-badge-rent {
-    background: var(--dark-primary, #14181F) !important;
-    color: #FAF9F6 !important;
-    border-color: var(--dark-primary, #14181F) !important;
-    border-radius: 0 !important;
-}
 
 /* Trust Strip below listings grid (square luxury styling + exact DOM classes) */
 .rooms-trust-strip {
@@ -3074,7 +3020,9 @@ a.apna-contact-info-item:hover .apna-contact-icon {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
     .apna-comm-grid.apna-comm-grid-2 .apna-prop-media {
-        aspect-ratio: 16 / 9 !important;
+        aspect-ratio: auto !important;
+        height: 240px !important;
+        max-height: 240px !important;
     }
     .apna-comm-grid.apna-comm-grid-1 {
         grid-template-columns: 1fr !important;
@@ -4082,15 +4030,6 @@ nav.site-navbar {
     padding-right: env(safe-area-inset-right, 0px);
 }
 #mobile-app-menu,
-.owner-mobile-drawer {
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-}
 .site-footer,
 footer.site-footer {
     padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
@@ -4145,10 +4084,6 @@ footer.site-footer {
     line-height: 1.12;
 }
 .market-section h2,
-.section-title {
-    font-size: clamp(20px, 2.4vw, 30px);
-    line-height: 1.22;
-}
 
 /* Compact small-mobile container padding (320px-375px) */
 @media (max-width: 375px) {
