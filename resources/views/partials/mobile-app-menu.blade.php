@@ -35,26 +35,28 @@
         }
     </style>
     <div id="mobile-app-menu" class="fixed top-0 left-0 bottom-0 w-[85%] max-w-[340px] z-[2000] shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out lg:hidden h-full flex flex-col">
-    <!-- Drawer Header with App Branding -->
-    <div class="p-5 text-white relative flex flex-col items-center text-center border-b" style="background-color: var(--dark-primary, #0F1D32); border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.22);">
-        <button id="close-mobile-menu" 
-                class="absolute top-4 right-4 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
-                aria-label="Close navigation menu">
-            <i class="fas fa-times text-white" aria-hidden="true"></i>
-        </button>
-        
-        @php $menuLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo'); @endphp
-        @if($menuLogo)
-            <a href="{{ route('home') }}" class="mb-3">
-                <img src="{{ \App\Models\Setting::mediaUrl($menuLogo) }}" alt="{{ \App\Models\Setting::get('website_name', 'RoomRental') }}" width="128" height="56" loading="lazy" decoding="async" class="h-14 w-auto rounded-xl shadow-lg">
-            </a>
-        @elseif(\App\Models\Setting::isUserPanelEnabled())
-            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-3 shadow-lg">
-                <i class="fas fa-home text-3xl text-white"></i>
+    <!-- Drawer Header with Compact Horizontal App Branding -->
+    <div class="px-4 py-3.5 text-white relative flex items-center justify-between gap-3 border-b shrink-0" style="background-color: var(--dark-primary, #0F1D32); border-color: rgba(var(--accent-gold-rgb, 212, 175, 106), 0.35);">
+        <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0">
+            @php $menuLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo'); @endphp
+            @if($menuLogo)
+                <img src="{{ \App\Models\Setting::mediaUrl($menuLogo) }}" alt="{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}" width="40" height="40" loading="lazy" decoding="async" class="h-10 w-10 object-contain rounded-lg shrink-0 shadow">
+            @else
+                <div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center shrink-0">
+                    <i class="fas fa-home text-lg" style="color: var(--accent-gold, #D4AF6A);"></i>
+                </div>
+            @endif
+            <div class="min-w-0 text-left">
+                <h3 class="font-bold text-base leading-tight text-white truncate">{{ \App\Models\Setting::get('website_name', 'ApnaNest') }}</h3>
+                <p class="text-[10px] font-semibold uppercase tracking-wider truncate" style="color: var(--accent-gold, #D4AF6A);">Find Your Perfect Stay</p>
             </div>
-        @endif
-        <h3 class="font-bold text-lg mb-0.5">{{ \App\Models\Setting::get('website_name', 'RoomRental') }}</h3>
-        <p class="text-xs text-white/70 uppercase font-black tracking-widest">Find Your Perfect Stay</p>
+        </a>
+        <button id="close-mobile-menu"
+                class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);"
+                aria-label="Close navigation menu">
+            <i class="fas fa-times text-white text-sm" aria-hidden="true"></i>
+        </button>
     </div>
     
     <!-- Drawer Body with Navigation -->
@@ -133,6 +135,11 @@
                 @if(\App\Models\Setting::isOwnerModuleEnabled())
                 <a href="{{ route('register', ['role' => 'owner']) }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('register') && request('role') === 'owner' ? 'bg-indigo-50 text-indigo-600' : '' }}">
                     <i class="fas fa-user-plus w-5 text-indigo-500"></i> For Owners
+                </a>
+                @endif
+                @if(\App\Models\Setting::isColoniesEnabled() && \App\Models\Setting::isColonyOwnerModuleEnabled())
+                <a href="{{ Auth::check() && Auth::user()->role === 'colony_owner' ? route('colony-owner.dashboard') : route('register', ['role' => 'colony_owner']) }}" class="flex items-center gap-4 p-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-bold {{ request()->routeIs('colony-owner.*') || (request()->routeIs('register') && request('role') === 'colony_owner') ? 'bg-indigo-50 text-indigo-600' : '' }}">
+                    <i class="fas fa-city w-5 text-indigo-500"></i> For Colony Owners
                 </a>
                 @endif
                 @if(\App\Models\Setting::isBrokerModuleEnabled())

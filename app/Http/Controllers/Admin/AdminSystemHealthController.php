@@ -7,9 +7,17 @@ use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Services\CacheMaintenanceService;
 
 class AdminSystemHealthController extends Controller
 {
+    public function clearCache(CacheMaintenanceService $cacheMaintenance)
+    {
+        $cacheMaintenance->clearAllApplicationCaches();
+
+        return back()->with('success', 'Application, view, route and config caches cleared successfully.');
+    }
+
     public function index()
     {
         $health = [];

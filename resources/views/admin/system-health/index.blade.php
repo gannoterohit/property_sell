@@ -18,6 +18,12 @@
             <a href="{{ route('admin.system-health.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition">
                 <i class="fas fa-arrows-rotate text-indigo-500"></i> Refresh Health Checks
             </a>
+            <form method="POST" action="{{ route('admin.system-health.clear-cache') }}" onsubmit="return confirm('Clear application, view, route and config caches?');">
+                @csrf
+                <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-800 hover:bg-amber-100 shadow-2xs transition">
+                    <i class="fas fa-broom"></i> Clear Cache
+                </button>
+            </form>
         </div>
     </div>
 

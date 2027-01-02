@@ -9,7 +9,7 @@
     $cmsPageLive = fn (string $slug): bool => $publishedCmsSlugs->has($slug);
 @endphp
     <!-- Mobile App Header - Enhanced App Style -->
-    <div class="mobile-app-header lg:hidden">
+    <div class="mobile-app-header 2xl:hidden">
         <div class="header-left">
                     @php $mobileLogo = \App\Models\Setting::get('navbar_logo') ?: \App\Models\Setting::get('website_logo'); @endphp
                     @if($mobileLogo)

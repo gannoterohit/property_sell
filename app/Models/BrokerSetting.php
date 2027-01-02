@@ -51,6 +51,7 @@ class BrokerSetting extends Model
     public static function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        app(\App\Services\CacheMaintenanceService::class)->invalidatePublicContentCaches();
     }
 
     public static function isEnabled(string $key, bool $default = true): bool

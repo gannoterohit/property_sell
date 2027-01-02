@@ -1083,6 +1083,37 @@ button[data-settings-tab][aria-selected="true"] i {
     .apna-hiw-wrap,
     .apna-blog-wrap { padding: 0 16px; }
 }
+body.mobile-app-view > main .container,
+body.mobile-app-view > main .max-w-7xl,
+body.mobile-app-view > main .market-wrap,
+body.mobile-app-view > main .market-hero-container,
+body.mobile-app-view > main .apna-blog-wrap,
+body.mobile-app-view > main .apna-sitemap-container,
+body.mobile-app-view > main .apna-hiw-wrap,
+body.mobile-app-view > main .ms-container,
+body.mobile-app-view > main .apna-contact-wrap {
+    width: 100% !important;
+    max-width: 1600px !important;
+    margin-right: auto !important;
+    margin-left: auto !important;
+    padding-right: 14px !important;
+    padding-left: 14px !important;
+    box-sizing: border-box !important;
+}
+@media (min-width: 1366px) {
+    body.mobile-app-view > main .container,
+    body.mobile-app-view > main .max-w-7xl,
+    body.mobile-app-view > main .market-wrap,
+    body.mobile-app-view > main .market-hero-container,
+    body.mobile-app-view > main .apna-blog-wrap,
+    body.mobile-app-view > main .apna-sitemap-container,
+    body.mobile-app-view > main .apna-hiw-wrap,
+    body.mobile-app-view > main .ms-container,
+    body.mobile-app-view > main .apna-contact-wrap {
+        padding-right: 24px !important;
+        padding-left: 24px !important;
+    }
+}
 
 /* --- Footer --- */
 .apna-footer {
@@ -2171,31 +2202,79 @@ body:has(.apna-reg-page) {
         font-weight: 800 !important;
     }
 
-    /* Mobile Drawer Theme Polish */
+    /* Mobile & Tablet Drawer Luxury Polish (Compact Header, Borderless Links, Sleek Width) */
     #mobile-app-menu {
-        border-radius: 0 !important;
-        border-right: 1px solid var(--border-subtle, #E6E2D8) !important;
+        width: min(320px, 84vw) !important;
+        max-width: 340px !important;
+        background: var(--dark-primary, #0F1D32) !important;
+        border-right: 1px solid rgba(212, 175, 106, 0.28) !important;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.38) !important;
     }
     #mobile-app-menu > div:first-child {
-        background: var(--dark-primary, #14181F) !important;
-        border-bottom: 2px solid var(--accent-gold, #C8A45D) !important;
+        background: var(--dark-primary, #0F1D32) !important;
+        border-bottom: 1px solid rgba(212, 175, 106, 0.35) !important;
     }
-    #mobile-app-menu .rounded-xl,
-    #mobile-app-menu .rounded-2xl,
-    #mobile-app-menu .rounded-full {
-        border-radius: 0 !important;
+    #mobile-app-menu .rounded-lg { border-radius: 10px !important; }
+    #mobile-app-menu .rounded-xl { border-radius: 12px !important; }
+    #mobile-app-menu .rounded-full { border-radius: 9999px !important; }
+
+    /* Remove boxy white border rectangles on nav items */
+    #mobile-app-menu nav a,
+    #mobile-app-menu .flex-1 a:not(.apna-drawer-cta) {
+        border: none !important;
+        border-radius: 10px !important;
+        min-height: 44px !important;
+        padding: 10px 12px !important;
+        color: rgba(246, 243, 236, 0.9) !important;
+        background: transparent !important;
+        transition: background-color 0.16s ease, color 0.16s ease !important;
     }
-    #mobile-app-menu .bg-indigo-50,
+    #mobile-app-menu nav a:hover,
+    #mobile-app-menu .flex-1 a:hover {
+        background: rgba(255, 255, 255, 0.08) !important;
+        color: #FFFFFF !important;
+    }
+    #mobile-app-menu nav a.bg-indigo-50,
+    #mobile-app-menu nav a[class*="bg-indigo-50"],
+    #mobile-app-menu a[class*="bg-indigo-50"] {
+        border: none !important;
+        border-left: 3px solid var(--accent-gold, #D4AF6A) !important;
+        background: rgba(212, 175, 106, 0.14) !important;
+        color: var(--accent-gold, #D4AF6A) !important;
+        font-weight: 700 !important;
+    }
+
+    /* Profile card inside drawer */
+    #mobile-app-menu .bg-indigo-50 {
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(212, 175, 106, 0.28) !important;
+        border-radius: 12px !important;
+    }
     #mobile-app-menu .bg-indigo-100 {
-        background: var(--bg-primary, #FAF9F6) !important;
-        border: 1px solid var(--border-subtle, #E6E2D8) !important;
+        background: rgba(212, 175, 106, 0.18) !important;
+        border: 1px solid rgba(212, 175, 106, 0.35) !important;
     }
     #mobile-app-menu .text-indigo-500,
     #mobile-app-menu .text-indigo-600 {
-        color: var(--accent-gold, #C8A45D) !important;
+        color: var(--accent-gold, #D4AF6A) !important;
     }
     #mobile-app-menu .text-indigo-900 {
-        color: var(--dark-primary, #14181F) !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Soft dark-rose Logout button instead of harsh white strip */
+    #mobile-app-menu form[action*="logout"] button,
+    #mobile-app-menu button[type="submit"] {
+        background: rgba(225, 29, 72, 0.14) !important;
+        border: 1px solid rgba(251, 113, 133, 0.35) !important;
+        color: #FDA4AF !important;
+        border-radius: 12px !important;
+        min-height: 44px !important;
+        font-weight: 700 !important;
+    }
+    #mobile-app-menu form[action*="logout"] button i,
+    #mobile-app-menu button[type="submit"] i {
+        color: #FDA4AF !important;
     }
 
     /* Rooms Listing Mobile Filter & Empty State Polish */
@@ -3963,3 +4042,212 @@ a.apna-contact-info-item:hover .apna-contact-icon {
         color: #E5B654 !important;
     }
 }
+
+/* ==========================================================================
+   GLOBAL RESPONSIVE FOUNDATION (320px -> 1920px+ | iOS Safe Area | Retina)
+   Single source of truth loaded last — prevents conflicting overrides.
+   ========================================================================== */
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+img, svg, video {
+    max-width: 100%;
+}
+
+/* Ultrawide & Desktop Container Alignment (Header, Content, Footer share exact max-width) */
+@media (min-width: 1536px) {
+    .room-detail-page > .container,
+    .related-room-container,
+    #recently-viewed-section > .container,
+    .market-wrap,
+    .market-hero-container,
+    .site-footer > .container,
+    footer > .container {
+        max-width: 1440px !important;
+        margin-inline: auto !important;
+    }
+}
+
+/* iOS Safari Notch / Dynamic Island Safe Areas & 100dvh */
+.mobile-header,
+header.sticky,
+nav.site-navbar {
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+.apna-bottom-nav,
+.bottom-nav,
+.owner-mobile-bottom-nav {
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+}
+#mobile-app-menu,
+.owner-mobile-drawer {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.site-footer,
+footer.site-footer {
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+}
+
+/* Prevent iOS auto-zoom on form focus (< 1024px) */
+@media (max-width: 1023px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Comfortable 44x44px touch targets on coarse-pointer mobile/tablet devices */
+@media (pointer: coarse) and (max-width: 1023px) {
+    button.mobile-menu-btn,
+    #mobileMenuBtn,
+    .apna-mobile-hamburger,
+    .owner-mbn-item,
+    .apna-bottom-nav a,
+    .bottom-nav a,
+    .apna-gallery-arrow {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Hover transitions only on devices with a real hover pointer (MacBook / Desktop) */
+@media (hover: none) {
+    .apna-cat-tile:hover,
+    .apna-blog-card:hover,
+    .apna-amenity-tile:hover,
+    .apna-d-act-btn:hover {
+        transform: none !important;
+    }
+}
+
+/* Scrollable wide tables on small screens */
+.table-responsive,
+.overflow-x-auto {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Fluid heading scaling between mobile, tablet, MacBook & ultrawide */
+.hero-main-title,
+.market-hero h1 {
+    font-size: clamp(26px, 4.2vw, 52px);
+    line-height: 1.12;
+}
+.market-section h2,
+.section-title {
+    font-size: clamp(20px, 2.4vw, 30px);
+    line-height: 1.22;
+}
+
+/* Compact small-mobile container padding (320px-375px) */
+@media (max-width: 375px) {
+    .market-home .market-wrap {
+        padding-inline: 12px !important;
+    }
+}
+
+/* ==========================================================================
+   TABLET & MACBOOK FIXES (768px+ Hero Search Always Visible + Rounded Pill)
+   ========================================================================== */
+@media (min-width: 768px) {
+    /* Never hide hero search bar on Tablet (768px-1023px) or Desktop */
+    html body .market-home .apna-mockup-hero .market-search-wrap {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    /* Guarantee crisp rounded pill geometry on Hero Search Bar (beats flat rules) */
+    html body .apna-mockup-hero .apna-hero-quick-tabs {
+        border-radius: 9999px !important;
+    }
+    html body .apna-mockup-hero .apna-quick-tab {
+        border-radius: 9999px !important;
+    }
+    html body .apna-mockup-hero form#heroSearchForm.apna-compact-search {
+        border-radius: 18px !important;
+    }
+    html body .apna-mockup-hero button#heroSearchBtn.apna-hero-search-cta {
+        border-radius: 9999px !important;
+    }
+    html body .apna-mockup-hero .apna-hero-popular-row a {
+        border-radius: 9999px !important;
+    }
+}
+
+/* Tablet Portrait (768px-1023px): Crisp full-width 2x2 Hero Search Grid + readable overlay */
+@media (min-width: 768px) and (max-width: 1023px) {
+    html body .apna-mockup-hero .market-hero-overlay {
+        background: linear-gradient(95deg, rgba(15, 29, 50, 0.88) 0%, rgba(15, 29, 50, 0.66) 55%, rgba(15, 29, 50, 0.42) 100%) !important;
+    }
+    html body .apna-mockup-hero .market-hero-container {
+        padding-top: 38px !important;
+        padding-bottom: 34px !important;
+        padding-inline: 20px !important;
+    }
+    html body .apna-mockup-hero form#heroSearchForm.apna-compact-search {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 12px !important;
+    }
+    html body .apna-mockup-hero form#heroSearchForm.apna-compact-search .search-fields-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+    html body .apna-mockup-hero form#heroSearchForm.apna-compact-search .search-field {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        border-right: none !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 12px !important;
+        background: #F9FAFB !important;
+        padding: 10px 14px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+    html body .apna-mockup-hero form#heroSearchForm.apna-compact-search .search-submit-wrap {
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: stretch !important;
+    }
+    html body .apna-mockup-hero button#heroSearchBtn.apna-hero-search-cta {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 56px !important;
+        border-radius: 12px !important;
+    }
+}
+
+/* MacBook Air / Small Laptop (1024px-1279px): Clean compact horizontal navbar spacing */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    #main-desktop-nav .desktop-nav-link,
+    #main-desktop-nav a {
+        font-size: 13px !important;
+        padding-inline: 8px !important;
+    }
+    html body .apna-mockup-hero form#heroSearchForm.apna-compact-search {
+        max-width: 100% !important;
+    }
+}
+

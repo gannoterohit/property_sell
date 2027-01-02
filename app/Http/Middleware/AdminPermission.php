@@ -180,6 +180,7 @@ class AdminPermission
         if ($route === 'admin.reports' || str_starts_with($route, 'admin.analytics')) return $write ? 'reports.manage' : 'reports.view';
 
         // Settings & Maintenance
+        if ($route === 'admin.system-health.clear-cache') return 'settings.general';
         if (str_starts_with($route, 'admin.cookies.policy')) return $write ? 'cookie-policy.manage' : 'cookie-settings.view';
         if (str_starts_with($route, 'admin.cookies.categories') || str_starts_with($route, 'admin.cookies.entries')) return 'cookie-categories.manage';
         if ($route === 'admin.cookies.consents' || $route === 'admin.cookies.export') return 'cookie-consents.view';

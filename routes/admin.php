@@ -93,6 +93,7 @@ Route::middleware(['auth', 'role:admin', '2fa', 'admin.permission', 'admin.activ
     Route::get('/settings/history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings.history');
     Route::get('/settings-history', [\App\Http\Controllers\Admin\AdminSettingHistoryController::class, 'index'])->name('settings-history.index');
     Route::get('/system-health', [\App\Http\Controllers\Admin\AdminSystemHealthController::class, 'index'])->name('system-health.index');
+    Route::post('/system-health/clear-cache', [\App\Http\Controllers\Admin\AdminSystemHealthController::class, 'clearCache'])->name('system-health.clear-cache');
     Route::get('/maintenance', [BusinessSettingsController::class, 'maintenance'])->name('maintenance');
     Route::post('/maintenance', [BusinessSettingsController::class, 'updateMaintenance'])->name('maintenance.update');
     Route::get('/data-maintenance', [\App\Http\Controllers\Admin\DataMaintenanceController::class, 'index'])->name('data-maintenance.index');
