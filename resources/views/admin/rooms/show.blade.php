@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
 <link rel="stylesheet" href="{{ asset('css/admin-list.css') }}">
 @if($room->latitude && $room->longitude)
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{{-- Google Maps loaded via partials.google-maps-loader --}}
 @endif
 <style>
 .gallery-thumb.active, .gallery-thumb:hover {
@@ -894,39 +894,47 @@
 @endsection
 
 @push('scripts')
-{{-- Leaflet Map Init --}}
+{{-- Google Maps Init --}}
 @if($room->latitude && $room->longitude)
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+@include('partials.google-maps-loader')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const mapElement = document.getElementById('adminRoomMap');
-    if (!mapElement || typeof L === 'undefined') return;
+    if (!mapElement || !window.ApnaGoogleMaps) return;
 
-    const coords = [{{ $room->latitude }}, {{ $room->longitude }}];
+    const coords = { lat: {{ $room->latitude }}, lng: {{ $room->longitude }} };
     const roomTitle = @json($room->title);
     const roomCity = @json($room->city ?? '');
-    const map = L.map('adminRoomMap').setView(coords, 15);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    const markerIcon = L.divIcon({
-        html: '<div class="flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white bg-indigo-600 shadow-xl"><i class="fas fa-building text-sm text-white"></i></div>',
-        className: 'admin-room-marker',
-        iconSize: [40, 40],
-        iconAnchor: [20, 20]
+    window.ApnaGoogleMaps.load().then((gmaps) => {
+        const map = new gmaps.Map(mapElement, {
+            center: coords,
+            zoom: 15,
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true,
+        });
+        const marker = new gmaps.Marker({
+            position: coords,
+            map: map,
+            title: roomTitle,
+        });
+        const infoWindow = new gmaps.InfoWindow({
+            content: `
+                <div style="padding:6px;max-width:220px;">
+                    <h3 style="margin:0 0 4px;font-weight:800;color:#0f172a;font-size:13px;">${roomTitle.replace(/</g,'&lt;')}</h3>
+                    <p style="margin:0 0 8px;font-size:11px;color:#475569;">${roomCity.replace(/</g,'&lt;')}</p>
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ $room->latitude }},{{ $room->longitude }}" target="_blank" rel="noopener" style="display:inline-block;border-radius:6px;background:#0f172a;padding:6px 10px;font-size:10px;font-weight:700;color:#fbbf24;text-decoration:none;">
+                        Get Directions
+                    </a>
+                </div>
+            `
+        });
+        marker.addListener('click', () => infoWindow.open(map, marker));
+        infoWindow.open(map, marker);
+    }).catch(() => {
+        window.ApnaGoogleMaps.renderUnavailable(mapElement);
     });
-
-    L.marker(coords, { icon: markerIcon }).addTo(map).bindPopup(`
-        <div class="p-2">
-            <h3 class="mb-1 font-black text-indigo-700">${roomTitle}</h3>
-            <p class="mb-2 text-xs text-slate-600">${roomCity}</p>
-            <a href="https://www.google.com/maps/dir/?api=1&destination={{ $room->latitude }},{{ $room->longitude }}" target="_blank" class="inline-block rounded-lg bg-indigo-600 px-3 py-1.5 text-[10px] font-bold text-white no-underline">
-                Get Directions
-            </a>
-        </div>
-    `).openPopup();
 });
 </script>
 @endif

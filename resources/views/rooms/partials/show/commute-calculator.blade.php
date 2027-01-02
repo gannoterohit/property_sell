@@ -206,13 +206,23 @@
         return remaining > 0 ? `~${hrs}h ${remaining}m` : `~${hrs} hr`;
     }
 
-    // Dynamic Geocoder using OpenStreetMap Nominatim with local session cache
+    // Dynamic Geocoder using Google Maps Geocoding API with local session cache
     async function geocodeLandmark(placeName, allowIndiaFallback = false) {
-        const cacheKey = 'geo_' + encodeURIComponent((placeName + '_' + (allowIndiaFallback ? 'any' : propertyCity)).toLowerCase());
+        const cacheKey = 'ggeo_' + encodeURIComponent((placeName + '_' + (allowIndiaFallback ? 'any' : propertyCity)).toLowerCase());
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
             try { return JSON.parse(cached); } catch(e) {}
         }
+
+        if (!window.ApnaGoogleMaps) return null;
+
+        let gmaps = null;
+        try {
+            gmaps = await window.ApnaGoogleMaps.load();
+        } catch (e) {
+            return null;
+        }
+        const geocoder = new gmaps.Geocoder();
 
         const queries = [
             `${placeName}, ${propertyCity}`,
@@ -223,19 +233,23 @@
 
         for (const rawQuery of queries) {
             try {
-                const q = encodeURIComponent(rawQuery);
-                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}&limit=1`, {
-                    headers: { 'Accept-Language': 'en' }
+                const res = await new Promise((resolve) => {
+                    geocoder.geocode({ address: rawQuery, componentRestrictions: { country: 'IN' } }, (results, status) => {
+                        if (status === 'OK' && results && results[0]) {
+                            const loc = results[0].geometry.location;
+                            resolve({
+                                lat: loc.lat(),
+                                lng: loc.lng(),
+                                label: results[0].formatted_address ? results[0].formatted_address.split(',').slice(0, 2).join(', ') : placeName
+                            });
+                        } else {
+                            resolve(null);
+                        }
+                    });
                 });
-                const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    const coords = {
-                        lat: parseFloat(data[0].lat),
-                        lng: parseFloat(data[0].lon),
-                        label: data[0].display_name ? data[0].display_name.split(',').slice(0, 2).join(', ') : placeName
-                    };
-                    try { sessionStorage.setItem(cacheKey, JSON.stringify(coords)); } catch(e) {}
-                    return coords;
+                if (res) {
+                    try { sessionStorage.setItem(cacheKey, JSON.stringify(res)); } catch(e) {}
+                    return res;
                 }
             } catch(e) {
                 console.warn('Geocode error:', e);
@@ -332,7 +346,7 @@
         }
     };
 
-    // Live Google Maps-style Autocomplete Suggestions (OpenStreetMap Nominatim, India-biased)
+    // Live Google Maps Autocomplete Suggestions (Google Geocoding API, India-biased)
     const acInput = document.getElementById('customDestinationInput');
     const acList = document.getElementById('commuteSuggestionsList');
     const acWrap = document.getElementById('commuteAutocompleteWrap');
@@ -578,14 +592,28 @@
                         }
                     }
 
-                    // Fallback: Nominatim India search
-                    const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=6&q=${encodeURIComponent(q)}`;
-                    const nomRes = await fetch(nomUrl, {
-                        headers: { 'Accept-Language': 'en' },
-                        signal: acAbort.signal
-                    });
-                    const nomData = await nomRes.json();
-                    renderSuggestions(Array.isArray(nomData) ? nomData : []);
+                    // Fallback: Google Geocoder India search
+                    if (window.ApnaGoogleMaps) {
+                        const gmaps = await window.ApnaGoogleMaps.load();
+                        const geocoder = new gmaps.Geocoder();
+                        const gResults = await new Promise((resolve) => {
+                            geocoder.geocode({ address: q, componentRestrictions: { country: 'IN' } }, (results, status) => {
+                                if (status === 'OK' && Array.isArray(results)) {
+                                    resolve(results.slice(0, 6).map(r => ({
+                                        name: (r.formatted_address || q).split(',')[0],
+                                        display_name: r.formatted_address || q,
+                                        lat: r.geometry.location.lat(),
+                                        lon: r.geometry.location.lng(),
+                                    })));
+                                } else {
+                                    resolve([]);
+                                }
+                            });
+                        });
+                        renderSuggestions(gResults);
+                    } else {
+                        renderSuggestions([]);
+                    }
                 } catch (err) {
                     if (err && err.name !== 'AbortError') {
                         closeSuggestions();

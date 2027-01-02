@@ -38,7 +38,7 @@
 @endpush
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
+{{-- Google Maps loaded via partials.google-maps-loader --}}
 <style>
     /* ========================================================= */
     /* Bulletproof Responsive Proportions matching Reference UI */
@@ -898,7 +898,7 @@
                 </div>
             </div>
 
-            <!-- Box 4: Location & Connectivity (Leaflet Map + Dynamic Distances) -->
+            <!-- Box 4: Location & Connectivity (Google Maps + Dynamic Distances) -->
             <div class="c-card p-5 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-2">
@@ -908,7 +908,7 @@
                         </a>
                     </div>
                     
-                    <!-- Leaflet Map Container -->
+                    <!-- Google Maps Container -->
                     <div class="relative w-full rounded-xl overflow-hidden border border-slate-200 mb-2.5 bg-slate-100" style="height: 120px;">
                         <div id="colonyMap" class="w-full h-full" style="z-index: 1;"></div>
                     </div>
@@ -1480,51 +1480,45 @@
 </div>
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+@include('partials.google-maps-loader')
 <script>
-// Leaflet Map Initialization
+// Google Maps Initialization
 document.addEventListener('DOMContentLoaded', function() {
     const colonyMapElem = document.getElementById('colonyMap');
-    if (!colonyMapElem) return;
+    if (!colonyMapElem || !window.ApnaGoogleMaps) return;
 
-    const lat = {{ $lat }};
-    const lng = {{ $lng }};
+    const coords = { lat: {{ $lat }}, lng: {{ $lng }} };
 
-    try {
-        const map = L.map('colonyMap', {
-            scrollWheelZoom: false
-        }).setView([lat, lng], 14);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
-        }).addTo(map);
-
-        const colonyPin = L.divIcon({
-            html: '<div style="background:#059669;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px -5px rgba(5,150,105,0.6);border:3px solid #fff;font-size:14px;"><i class="fas fa-location-dot"></i></div>',
-            className: 'custom-colony-pin',
-            iconSize: [34, 34],
-            iconAnchor: [17, 17]
+    window.ApnaGoogleMaps.load().then((gmaps) => {
+        const map = new gmaps.Map(colonyMapElem, {
+            center: coords,
+            zoom: 14,
+            scrollwheel: false,
+            mapTypeControl: false,
+            streetViewControl: false,
         });
 
-        const popupHtml = `
-            <div style="font-family:inherit;min-width:180px;padding:2px;">
-                <h4 style="font-weight:800;font-size:12px;color:#0f172a;margin:0 0 2px 0;">{{ addslashes($colony->name) }}</h4>
-                <p style="font-size:10px;color:#64748b;margin:0 0 6px 0;line-height:1.3;">{{ addslashes($colony->address ?: $colony->city) }}</p>
-                <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;background:#059669;color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:6px;text-decoration:none;">
-                    <i class="fas fa-diamond-turn-right"></i> Navigate
-                </a>
-            </div>
-        `;
+        const marker = new gmaps.Marker({
+            position: coords,
+            map: map,
+            title: @json($colony->name),
+        });
 
-        L.marker([lat, lng], { icon: colonyPin }).addTo(map)
-            .bindPopup(popupHtml);
-
-        setTimeout(() => {
-            map.invalidateSize();
-        }, 300);
-    } catch (e) {
-        console.error("Leaflet map initialization error:", e);
-    }
+        const infoWindow = new gmaps.InfoWindow({
+            content: `
+                <div style="font-family:inherit;min-width:180px;padding:4px;">
+                    <h4 style="font-weight:800;font-size:12px;color:#0f172a;margin:0 0 2px 0;">{{ addslashes($colony->name) }}</h4>
+                    <p style="font-size:10px;color:#64748b;margin:0 0 6px 0;line-height:1.3;">{{ addslashes($colony->address ?: $colony->city) }}</p>
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;background:#0f172a;color:#fbbf24;font-size:10px;font-weight:700;padding:4px 10px;border-radius:6px;text-decoration:none;">
+                        Navigate
+                    </a>
+                </div>
+            `
+        });
+        marker.addListener('click', () => infoWindow.open(map, marker));
+    }).catch(() => {
+        window.ApnaGoogleMaps.renderUnavailable(colonyMapElem);
+    });
 });
 
 // Interactive "What are you looking for?" Filter functionality

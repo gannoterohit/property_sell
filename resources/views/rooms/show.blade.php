@@ -10,7 +10,7 @@
 @section('canonical', route('rooms.show', $room))
 
 @push('head')
-<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
+{{-- Google Maps loaded via partials.google-maps-loader --}}
 @php
     $publicAmenities = $room->publicAmenities();
     $propertyCategoryName = $room->propertyCategory?->name ?? 'Apartment';
@@ -2094,55 +2094,78 @@ function changeMainImage(imageSrc, imageId = 'mainImage') {
 </script>
 
 <!-- Google Maps Integration -->
+@include('partials.google-maps-loader')
 <script>
-const googleMapsKey = '{{ trim(\App\Models\Setting::get("google_maps_api_key", "")) }}';
 const roomLat = {{ $room->latitude ?? 'null' }};
 const roomLng = {{ $room->longitude ?? 'null' }};
 </script>
 @if($room->latitude && $room->longitude)
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-function initLeafletMap() {
-    const coords = [{{ $room->latitude }}, {{ $room->longitude }}];
-    const map = L.map('roomMap').setView(coords, 15);
+function initRoomGoogleMap() {
+    const mapEl = document.getElementById('roomMap');
+    const lockedEl = document.getElementById('lockedMap');
+    const coords = { lat: {{ $room->latitude }}, lng: {{ $room->longitude }} };
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    if (!window.ApnaGoogleMaps) return;
 
-    const markerIcon = L.divIcon({
-        html: '<div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center border-4 border-white shadow-xl transform -translate-x-1/2 -translate-y-1/2 pulse-glow"><i class="fas fa-house-chimney text-white text-sm"></i></div>',
-        className: 'custom-div-icon',
-        iconSize: [40, 40],
-        iconAnchor: [20, 20]
+    window.ApnaGoogleMaps.load().then((gmaps) => {
+        if (mapEl && !mapEl.__apnaGoogleMap) {
+            const map = new gmaps.Map(mapEl, {
+                center: coords,
+                zoom: 15,
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: true,
+            });
+            const marker = new gmaps.Marker({
+                position: coords,
+                map: map,
+                title: @json($room->title),
+            });
+            const infoWindow = new gmaps.InfoWindow({
+                content: `
+                    <div style="padding:6px;max-width:220px;font-family:inherit;">
+                        <h3 style="font-weight:800;color:#0f172a;font-size:13px;margin:0 0 4px;">{{ e($room->title) }}</h3>
+                        <p style="font-size:11px;color:#475569;margin:0 0 8px;">{{ e($room->city) }}</p>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $room->latitude }},{{ $room->longitude }}" target="_blank" rel="noopener" style="display:inline-block;background:#0f172a;color:#fbbf24;font-size:11px;font-weight:700;padding:6px 10px;border-radius:6px;text-decoration:none;">Get Directions</a>
+                    </div>
+                `
+            });
+            marker.addListener('click', () => infoWindow.open(map, marker));
+            infoWindow.open(map, marker);
+            mapEl.__apnaGoogleMap = map;
+        }
+
+        if (lockedEl && !lockedEl.__apnaGoogleMap) {
+            const lMap = new gmaps.Map(lockedEl, {
+                center: coords,
+                zoom: 14,
+                disableDefaultUI: true,
+                gestureHandling: 'none',
+                draggable: false,
+                scrollwheel: false,
+            });
+            new gmaps.Circle({
+                strokeColor: '#0f172a',
+                strokeOpacity: 0.4,
+                strokeWeight: 1,
+                fillColor: '#fbbf24',
+                fillOpacity: 0.18,
+                map: lMap,
+                center: coords,
+                radius: 350,
+            });
+            lockedEl.__apnaGoogleMap = lMap;
+        }
+    }).catch(() => {
+        if (mapEl) window.ApnaGoogleMaps.renderUnavailable(mapEl);
+        if (lockedEl) window.ApnaGoogleMaps.renderUnavailable(lockedEl, 'Location preview requires Google Maps.');
     });
-
-    L.marker(coords, { icon: markerIcon }).addTo(map)
-     .bindPopup(`
-        <div class="p-2">
-            <h3 class="font-black text-indigo-700 mb-1">{{ $room->title }}</h3>
-            <p class="text-xs text-slate-600 mb-2">{{ $room->city }}</p>
-            <a href="https://www.google.com/maps/dir/?api=1&destination={{ $room->latitude }},{{ $room->longitude }}" target="_blank" class="inline-block bg-indigo-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg no-underline hover:bg-indigo-700 transition">
-                <i class="fas fa-directions mr-1"></i> Get Directions
-            </a>
-        </div>
-     `).openPopup();
 }
 
     document.addEventListener('DOMContentLoaded', function() {
-        if (document.getElementById('roomMap')) {
-            initLeafletMap();
-        }
-        if (document.getElementById('lockedMap')) {
-             const coords = [{{ $room->latitude ?? 22.75 }}, {{ $room->longitude ?? 75.86 }}];
-             const lMap = L.map('lockedMap', {
-                zoomControl: false,
-                dragging: false,
-                scrollWheelZoom: false,
-                doubleClickZoom: false,
-                touchZoom: false
-            }).setView(coords, 14);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(lMap);
+        if (document.getElementById('roomMap') || document.getElementById('lockedMap')) {
+            initRoomGoogleMap();
         }
     });
 

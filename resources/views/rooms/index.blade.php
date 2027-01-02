@@ -538,10 +538,10 @@ const ROOM_SECONDARY_COLOR = '{{ \App\Models\Setting::get("secondary_color", "#1
             const lng = position.coords.longitude;
             
             try {
-                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
-                const data = await response.json();
-                const city = data.address.city || data.address.town || data.address.village || data.address.suburb || data.address.state_district;
-                
+                const city = window.ApnaGoogleMaps && typeof window.ApnaGoogleMaps.reverseGeocodeCity === 'function'
+                    ? await window.ApnaGoogleMaps.reverseGeocodeCity(lat, lng)
+                    : null;
+
                 if (city) {
                     sessionStorage.setItem('apnanest_location_checked', '1');
                     if (cityInput) {

@@ -5,7 +5,7 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
 <link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{{-- Google Maps loaded via partials.google-maps-loader --}}
 <style>
     #cityMap { height: 420px; }
     .city-create-grid {
@@ -251,7 +251,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+@include('partials.google-maps-loader')
 <script>
 function updateExistingImageCount() {
     var container = document.getElementById('existingImagesContainer');
@@ -296,38 +296,45 @@ function removeAllExistingImages() {
 
     var defaultLat = {{ (float) ($city->latitude ?: 22.7196) }};
     var defaultLng = {{ (float) ($city->longitude ?: 75.8577) }};
-    var map = L.map('cityMap').setView([defaultLat, defaultLng], 12);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    var marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-
     var latInput = document.getElementById('cityLatitude');
     var lngInput = document.getElementById('cityLongitude');
     var nameInput = document.getElementById('cityName');
     var stateInput = document.getElementById('cityState');
     var locationLabel = document.getElementById('selectedLocationLabel');
+    var map = null, marker = null, geocoder = null;
 
     function updateMarker(lat, lng, labelText) {
-        marker.setLatLng([lat, lng]);
-        latInput.value = lat.toFixed(7);
-        lngInput.value = lng.toFixed(7);
-        if (labelText) {
-            locationLabel.textContent = labelText;
-        }
+        if (marker) marker.setPosition({ lat: Number(lat), lng: Number(lng) });
+        latInput.value = Number(lat).toFixed(7);
+        lngInput.value = Number(lng).toFixed(7);
+        if (labelText && locationLabel) locationLabel.textContent = labelText;
     }
 
-    marker.on('dragend', function () {
-        var pos = marker.getLatLng();
-        updateMarker(pos.lat, pos.lng);
-    });
-
-    map.on('click', function (e) {
-        updateMarker(e.latlng.lat, e.latlng.lng);
-    });
+    if (window.ApnaGoogleMaps) {
+        window.ApnaGoogleMaps.load().then(function (gmaps) {
+            geocoder = new gmaps.Geocoder();
+            map = new gmaps.Map(document.getElementById('cityMap'), {
+                center: { lat: defaultLat, lng: defaultLng },
+                zoom: 12,
+                mapTypeControl: false,
+                streetViewControl: false,
+            });
+            marker = new gmaps.Marker({
+                position: { lat: defaultLat, lng: defaultLng },
+                map: map,
+                draggable: true,
+            });
+            marker.addListener('dragend', function () {
+                var pos = marker.getPosition();
+                if (pos) updateMarker(pos.lat(), pos.lng());
+            });
+            map.addListener('click', function (e) {
+                if (e && e.latLng) updateMarker(e.latLng.lat(), e.latLng.lng());
+            });
+        }).catch(function () {
+            window.ApnaGoogleMaps.renderUnavailable('cityMap');
+        });
+    }
 
     // Search Geocoding
     var searchInput = document.getElementById('citySearchInput');
@@ -338,43 +345,32 @@ function removeAllExistingImages() {
 
     function searchCity() {
         var query = searchInput.value.trim();
-        if (!query) return;
+        if (!query || !geocoder) return;
 
         searchBtn.disabled = true;
         searchIcon.className = 'fas fa-spinner fa-spin';
         searchButtonText.textContent = 'Searching...';
         searchStatus.textContent = 'Searching location...';
 
-        fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=' + encodeURIComponent(query))
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (data && data.length > 0) {
-                    var result = data[0];
-                    var lat = parseFloat(result.lat);
-                    var lng = parseFloat(result.lon);
-                    map.setView([lat, lng], 12);
-                    updateMarker(lat, lng, result.display_name);
+        geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' } }, function (results, st) {
+            searchBtn.disabled = false;
+            searchIcon.className = 'fas fa-search';
+            searchButtonText.textContent = 'Search City';
 
-                    var address = result.address || {};
-                    var cityName = address.city || address.town || address.village || address.municipality || address.county || searchInput.value.split(',')[0].trim();
-                    var stateName = address.state || address.region || '';
-
-                    if (!nameInput.value) nameInput.value = cityName;
-                    if (stateName && !stateInput.value) stateInput.value = stateName;
-
-                    searchStatus.textContent = 'Location found: ' + result.display_name;
-                } else {
-                    searchStatus.textContent = 'Location not found. Try searching city name with state.';
-                }
-            })
-            .catch(function () {
-                searchStatus.textContent = 'Search failed. Please try clicking directly on the map.';
-            })
-            .finally(function () {
-                searchBtn.disabled = false;
-                searchIcon.className = 'fas fa-search';
-                searchButtonText.textContent = 'Search City';
-            });
+            if (st === 'OK' && results && results[0]) {
+                var r = results[0];
+                var loc = r.geometry.location;
+                map.setCenter(loc);
+                map.setZoom(12);
+                updateMarker(loc.lat(), loc.lng(), r.formatted_address);
+                var parsed = window.ApnaGoogleMaps.extractAddressComponents(r.address_components);
+                if (!nameInput.value && parsed.city) nameInput.value = parsed.city;
+                if (parsed.state && !stateInput.value) stateInput.value = parsed.state;
+                searchStatus.textContent = 'Location found: ' + r.formatted_address;
+            } else {
+                searchStatus.textContent = 'Location not found. Try searching city name with state.';
+            }
+        });
     }
 
     searchBtn.addEventListener('click', searchCity);

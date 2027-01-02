@@ -550,10 +550,10 @@
 </div>
 
 @include('owner.rooms.partials.editor-styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@include('partials.google-maps-loader')
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
 const ROOM_PRIMARY_COLOR = '{{ \App\Models\Setting::get("primary_color", "#4F46E5") }}';
 const razorpayKey = '{{ \App\Models\Setting::get("razorpay_key", "") }}';
@@ -714,157 +714,35 @@ if (bTypeSelect && bFeeInput && bHint) {
     updateBHint();
 }
 
-// Leaflet Map Initialization
-let leafletMap = null;
-let leafletMarker = null;
-
-function updateLocation(lat, lng, addressText) {
-    document.getElementById('latitude').value = Number(lat).toFixed(7);
-    document.getElementById('longitude').value = Number(lng).toFixed(7);
-
-    if (addressText) {
-        document.getElementById('location_address').value = addressText;
-        document.getElementById('full-address-text').textContent = addressText;
-    } else {
-        // Reverse geocoding via Nominatim
-        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
-            .then(r => r.json())
-            .then(data => {
-                if (data && data.display_name) {
-                    document.getElementById('location_address').value = data.display_name;
-                    document.getElementById('full-address-text').textContent = data.display_name;
-                    const addr = data.address || {};
-                    const city = addr.city || addr.town || addr.village || addr.county || '';
-                    const state = addr.state || '';
-                    if (city) {
-                        document.getElementById('cityInput').value = city;
-                        document.getElementById('city-text').textContent = city;
-                    }
-                    if (state) {
-                        document.getElementById('stateInput').value = state;
-                        document.getElementById('state-text').textContent = state;
-                    }
-                }
-            })
-            .catch(() => {});
-    }
+// Google Maps Initialization (via reusable ApnaGoogleMaps picker)
+function initBrokerGoogleMap() {
+    if (!window.ApnaGoogleMaps) return;
+    window.ApnaGoogleMaps.initPicker({
+        mapId: 'map',
+        latId: 'latitude',
+        lngId: 'longitude',
+        addressId: 'location_address',
+        cityId: 'cityInput',
+        stateId: 'stateInput',
+        searchId: 'locationSearch',
+        searchBtnId: 'brokerSearchBtn',
+        locateBtnId: 'getCurrentLocationBtn',
+        defaultLat: 22.7196,
+        defaultLng: 75.8577,
+        height: '380px',
+        onAddress: function (place) {
+            const fullText = document.getElementById('full-address-text');
+            if (fullText && place && place.formatted_address) fullText.textContent = place.formatted_address;
+            const parsed = window.ApnaGoogleMaps.extractAddressComponents(place ? place.address_components : []);
+            const cityText = document.getElementById('city-text');
+            const stateText = document.getElementById('state-text');
+            if (cityText && parsed.city) cityText.textContent = parsed.city;
+            if (stateText && parsed.state) stateText.textContent = parsed.state;
+        },
+    });
 }
 
-function initBrokerLeafletMap() {
-    const mapEl = document.getElementById('map');
-    if (!mapEl) return;
-
-    mapEl.style.height = '380px';
-    mapEl.style.minHeight = '380px';
-    mapEl.style.display = 'block';
-
-    if (typeof L === 'undefined') {
-        setTimeout(initBrokerLeafletMap, 150);
-        return;
-    }
-
-    const latInput = document.getElementById('latitude');
-    const lngInput = document.getElementById('longitude');
-
-    let initialLat = parseFloat(latInput?.value) || 22.7196;
-    let initialLng = parseFloat(lngInput?.value) || 75.8577;
-    const hasExistingCoords = Boolean(latInput?.value && lngInput?.value);
-
-    if (!leafletMap) {
-        leafletMap = L.map('map').setView([initialLat, initialLng], hasExistingCoords ? 15 : 12);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19
-        }).addTo(leafletMap);
-
-        leafletMarker = L.marker([initialLat, initialLng], { draggable: true }).addTo(leafletMap);
-
-        leafletMarker.on('dragend', () => {
-            const pos = leafletMarker.getLatLng();
-            updateLocation(pos.lat, pos.lng);
-        });
-
-        leafletMap.on('click', (e) => {
-            leafletMarker.setLatLng(e.latlng);
-            updateLocation(e.latlng.lat, e.latlng.lng);
-        });
-
-        // Search Input handler
-        const searchInput = document.getElementById('locationSearch');
-        const searchBtn = document.getElementById('brokerSearchBtn');
-
-        const doSearch = () => {
-            const q = searchInput?.value.trim();
-            if (!q) return;
-            const orig = searchBtn ? searchBtn.innerHTML : '';
-            if (searchBtn) searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.length > 0) {
-                        const lat = parseFloat(data[0].lat);
-                        const lon = parseFloat(data[0].lon);
-                        leafletMap.setView([lat, lon], 15);
-                        leafletMarker.setLatLng([lat, lon]);
-                        updateLocation(lat, lon, data[0].display_name);
-                        toastr && toastr.success('Location found and pinned on map!');
-                    } else {
-                        toastr && toastr.warning('Location not found. Try entering city name with area.');
-                    }
-                })
-                .catch(() => toastr && toastr.error('Search failed. Please click directly on the map.'))
-                .finally(() => {
-                    if (searchBtn) searchBtn.innerHTML = orig;
-                });
-        };
-
-        if (searchBtn) searchBtn.addEventListener('click', doSearch);
-        if (searchInput) {
-            searchInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    doSearch();
-                }
-            });
-        }
-
-        // GPS Locate Me Button
-        const locateBtn = document.getElementById('getCurrentLocationBtn');
-        if (locateBtn) {
-            locateBtn.addEventListener('click', () => {
-                if (navigator.geolocation) {
-                    const orig = locateBtn.innerHTML;
-                    locateBtn.disabled = true;
-                    locateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Locating...';
-
-                    navigator.geolocation.getCurrentPosition((pos) => {
-                        const lat = pos.coords.latitude;
-                        const lng = pos.coords.longitude;
-                        leafletMap.setView([lat, lng], 16);
-                        leafletMarker.setLatLng([lat, lng]);
-                        updateLocation(lat, lng);
-                        locateBtn.disabled = false;
-                        locateBtn.innerHTML = orig;
-                        toastr && toastr.success('Current GPS location pinned!');
-                    }, () => {
-                        locateBtn.disabled = false;
-                        locateBtn.innerHTML = orig;
-                        toastr && toastr.warning('Could not detect location. Please allow browser location access.');
-                    });
-                } else {
-                    toastr && toastr.error('Geolocation is not supported by your browser.');
-                }
-            });
-        }
-    }
-
-    setTimeout(() => {
-        if (leafletMap) leafletMap.invalidateSize();
-    }, 200);
-}
-
-document.addEventListener('DOMContentLoaded', initBrokerLeafletMap);
+document.addEventListener('DOMContentLoaded', initBrokerGoogleMap);
 
 // Form Submit
 document.getElementById('editRoomForm').addEventListener('submit', async function(e) {

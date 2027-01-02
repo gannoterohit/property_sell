@@ -124,15 +124,17 @@
     </div>
 </div>
 
-<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@include('partials.google-maps-loader')
 
 <script>
 (function () {
     'use strict';
 
     const initialMarkers = @json($markers);
-    let map, markersLayer;
+    let map = null;
+    let infoWindow = null;
+    let googleMarkers = [];
+    let gmapsRef = null;
     let allMarkers = initialMarkers.slice();
     let isLoading = false;
     let moveTimer = null;
@@ -210,53 +212,48 @@
         `;
     }
 
+    function clearMarkers() {
+        googleMarkers.forEach(mk => mk.setMap(null));
+        googleMarkers = [];
+    }
+
     function renderMarkers(markers) {
-        if (!markersLayer) return;
-        markersLayer.clearLayers();
+        if (!map || !gmapsRef) return;
+        clearMarkers();
 
         markers.forEach(m => {
             if (!m.lat || !m.lng) return;
-            const isSell = Boolean(m.is_for_sell || m.purpose === 'sell');
             const shortPrice = formatShortPrice(m);
-            const iconHtml = `<div class="ms-price-pill"><i class="fas ${isSell ? 'fa-tag' : 'fa-home'}"></i><span>${shortPrice}</span></div>`;
-            const icon = L.divIcon({
-                className: 'custom-price-marker',
-                html: iconHtml,
-                iconSize: [null, null],
-                iconAnchor: [35, 14],
-                popupAnchor: [0, -16],
-            });
-            const marker = L.marker([m.lat, m.lng], { icon });
-
-            marker.bindPopup(buildPopupHtml(m), {
-                maxWidth: 280,
-                minWidth: 268,
-                autoPan: true,
-                autoPanPadding: [25, 25],
-                className: 'ms-clean-popup'
+            const marker = new gmapsRef.Marker({
+                position: { lat: Number(m.lat), lng: Number(m.lng) },
+                map: map,
+                title: m.title || 'Property',
+                label: {
+                    text: shortPrice,
+                    color: '#0f172a',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                },
             });
 
-            marker.on('popupopen', (e) => {
-                const pill = e.target.getElement()?.querySelector('.ms-price-pill');
-                if (pill) pill.classList.add('is-active');
-            });
-            marker.on('popupclose', (e) => {
-                const pill = e.target.getElement()?.querySelector('.ms-price-pill');
-                if (pill) pill.classList.remove('is-active');
+            marker.addListener('click', () => {
+                if (!infoWindow) infoWindow = new gmapsRef.InfoWindow({ maxWidth: 290 });
+                infoWindow.setContent(buildPopupHtml(m));
+                infoWindow.open(map, marker);
             });
 
-            markersLayer.addLayer(marker);
+            googleMarkers.push(marker);
         });
         setRoomCount(markers.length);
     }
 
-    function computeBounds(markers) {
+    function fitToMarkers(markers) {
+        if (!map || !gmapsRef) return;
         const valid = markers.filter(m => m.lat && m.lng);
-        if (!valid.length) return null;
-        return [
-            [Math.min(...valid.map(m => m.lat)), Math.min(...valid.map(m => m.lng))],
-            [Math.max(...valid.map(m => m.lat)), Math.max(...valid.map(m => m.lng))]
-        ];
+        if (!valid.length) return;
+        const bounds = new gmapsRef.LatLngBounds();
+        valid.forEach(m => bounds.extend({ lat: Number(m.lat), lng: Number(m.lng) }));
+        map.fitBounds(bounds, 40);
     }
 
     function debounce(fn, ms) {
@@ -265,31 +262,12 @@
     }
 
     function initMap() {
-        const defaultCenter = initialMarkers.length > 0
-            ? [initialMarkers[0].lat, initialMarkers[0].lng]
-            : [23.2599, 77.4126];
-        const defaultZoom = initialMarkers.length > 0 ? 12 : 6;
+        const mapEl = $('map');
+        if (!mapEl) return;
+        if (!window.ApnaGoogleMaps) return;
 
-        map = L.map('map', { zoomControl: true }).setView(defaultCenter, defaultZoom);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors',
-            maxZoom: 19,
-        }).addTo(map);
-
-        markersLayer = L.layerGroup().addTo(map);
-        renderMarkers(allMarkers);
-
-        if (initialMarkers.length > 0) {
-            setTimeout(() => {
-                const b = computeBounds(initialMarkers);
-                if (b) map.fitBounds(b, { padding: [40, 40], animate: false });
-            }, 100);
-        }
-
-        map.on('moveend', scheduleReload);
-
-        $('searchBtn').addEventListener('click', manualSearch);
-        $('resetBtn').addEventListener('click', resetFilters);
+        $('searchBtn')?.addEventListener('click', manualSearch);
+        $('resetBtn')?.addEventListener('click', resetFilters);
 
         ['cityFilter', 'purposeFilter'].forEach(id => {
             const el = $(id);
@@ -299,11 +277,37 @@
             const el = $(id);
             if (el) el.addEventListener('input', debounce(manualSearch, 600));
         });
+
+        window.ApnaGoogleMaps.load().then((gmaps) => {
+            gmapsRef = gmaps;
+            const defaultCenter = initialMarkers.length > 0
+                ? { lat: Number(initialMarkers[0].lat), lng: Number(initialMarkers[0].lng) }
+                : { lat: 23.2599, lng: 77.4126 };
+            const defaultZoom = initialMarkers.length > 0 ? 12 : 6;
+
+            map = new gmaps.Map(mapEl, {
+                center: defaultCenter,
+                zoom: defaultZoom,
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: true,
+            });
+            infoWindow = new gmaps.InfoWindow({ maxWidth: 290 });
+
+            renderMarkers(allMarkers);
+            if (initialMarkers.length > 0) {
+                setTimeout(() => fitToMarkers(initialMarkers), 120);
+            }
+            map.addListener('idle', scheduleReload);
+        }).catch(() => {
+            window.ApnaGoogleMaps.renderUnavailable(mapEl);
+            setRoomCount(0);
+        });
     }
 
     function scheduleReload() {
         if (moveTimer) clearTimeout(moveTimer);
-        moveTimer = setTimeout(() => fetchMarkersInView(), 600);
+        moveTimer = setTimeout(() => fetchMarkersInView(), 900);
     }
 
     function fetchMarkersInView() {
@@ -340,13 +344,7 @@
     function manualSearch() {
         if (moveTimer) { clearTimeout(moveTimer); moveTimer = null; }
         fetchMarkersInView().then(() => {
-            if (allMarkers.length > 0) {
-                const b = computeBounds(allMarkers);
-                if (b) {
-                    const currentZoom = map.getZoom();
-                    map.fitBounds(b, { padding: [50, 50], maxZoom: Math.max(currentZoom, 12), animate: true });
-                }
-            }
+            if (allMarkers.length > 0) fitToMarkers(allMarkers);
         });
     }
 
@@ -355,10 +353,7 @@
         if ($('purposeFilter')) $('purposeFilter').value = '';
         if ($('minRent')) $('minRent').value = '';
         if ($('maxRent')) $('maxRent').value = '';
-        if (initialMarkers.length > 0) {
-            const b = computeBounds(initialMarkers);
-            if (b) map.fitBounds(b, { padding: [40, 40], animate: true });
-        }
+        if (initialMarkers.length > 0) fitToMarkers(initialMarkers);
         manualSearch();
     }
 

@@ -872,8 +872,6 @@
     </form>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 #brokerLocationMap {
     height: 380px !important;
@@ -884,10 +882,6 @@
     z-index: 1 !important;
     border-radius: 16px !important;
 }
-.leaflet-container {
-    height: 100% !important;
-    width: 100% !important;
-}
 .step-pane { animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .step-circle.active { background: #6366f1; color: #fff; border-color: #6366f1; }
@@ -897,7 +891,7 @@
 .step-connector.completed { background: #10b981; }
 </style>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@include('partials.google-maps-loader')
 <script>
 window.PROPERTY_CATALOG = @json($propertyTypes);
 
@@ -1177,9 +1171,6 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
         if (step === 2) {
             setTimeout(initBrokerStep2Map, 50);
-            setTimeout(() => {
-                if (brokerLocationMap) brokerLocationMap.invalidateSize(true);
-            }, 250);
         }
 
         if (step === TOTAL_STEPS) renderReview();
@@ -1605,133 +1596,32 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         mapEl.style.minHeight = '380px';
         mapEl.style.display = 'block';
 
-        if (typeof L === 'undefined') {
+        if (!window.ApnaGoogleMaps) {
             setTimeout(initBrokerStep2Map, 150);
             return;
         }
 
         const latInput = $('latitude');
         const lngInput = $('longitude');
-        const badge = $('brokerMapPinBadge');
-
-        let initialLat = parseFloat(latInput?.value) || 22.7196;
-        let initialLng = parseFloat(lngInput?.value) || 75.8577;
-        const hasExistingCoords = Boolean(latInput?.value && lngInput?.value);
-
-        if (brokerLocationMap) {
-            setTimeout(() => {
-                brokerLocationMap.invalidateSize(true);
-            }, 100);
-            return;
+        if (window.ApnaGoogleMaps) {
+            window.ApnaGoogleMaps.initPicker({
+                mapId: 'brokerLocationMap',
+                latId: 'latitude',
+                lngId: 'longitude',
+                addressId: 'location_address',
+                cityId: 'cityInput',
+                stateId: 'stateInput',
+                countryId: 'countryInput',
+                pincodeId: 'pincodeInput',
+                searchId: 'brokerMapSearchInput',
+                searchBtnId: 'brokerMapSearchBtn',
+                locateBtnId: 'brokerLocateMeBtn',
+                badgeId: 'brokerMapPinBadge',
+                defaultLat: 22.7196,
+                defaultLng: 75.8577,
+                height: '380px',
+            });
         }
-
-        brokerLocationMap = L.map('brokerLocationMap', {
-            attributionControl: true
-        }).setView([initialLat, initialLng], hasExistingCoords ? 15 : 12);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19
-        }).addTo(brokerLocationMap);
-
-            brokerLocationMarker = L.marker([initialLat, initialLng], { draggable: true }).addTo(brokerLocationMap);
-
-            const updateCoords = (lat, lng) => {
-                if (latInput) latInput.value = lat.toFixed(7);
-                if (lngInput) lngInput.value = lng.toFixed(7);
-                if (badge) {
-                    badge.classList.remove('hidden');
-                    badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-                }
-            };
-
-            if (hasExistingCoords) {
-                updateCoords(initialLat, initialLng);
-            }
-
-            brokerLocationMarker.on('dragend', () => {
-                const pos = brokerLocationMarker.getLatLng();
-                updateCoords(pos.lat, pos.lng);
-            });
-
-            brokerLocationMap.on('click', (e) => {
-                brokerLocationMarker.setLatLng(e.latlng);
-                updateCoords(e.latlng.lat, e.latlng.lng);
-            });
-
-            // Search address / area on Map
-            const doSearch = () => {
-                const q = $('brokerMapSearchInput')?.value.trim();
-                if (!q) return;
-                const btn = $('brokerMapSearchBtn');
-                const orig = btn ? btn.innerHTML : '';
-                if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-                fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
-                    .then(r => r.json())
-                    .then(data => {
-                        if (data && data.length > 0) {
-                            const lat = parseFloat(data[0].lat);
-                            const lon = parseFloat(data[0].lon);
-                            brokerLocationMap.setView([lat, lon], 15);
-                            brokerLocationMarker.setLatLng([lat, lon]);
-                            updateCoords(lat, lon);
-                            toastr && toastr.success('Location found and pinned on map!');
-                        } else {
-                            toastr && toastr.warning('Location not found. Try entering city name with area.');
-                        }
-                    })
-                    .catch(() => toastr && toastr.error('Search failed. Please click directly on the map.'))
-                    .finally(() => {
-                        if (btn) btn.innerHTML = orig;
-                    });
-            };
-
-            $('brokerMapSearchBtn')?.addEventListener('click', doSearch);
-            $('brokerMapSearchInput')?.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
-            });
-
-            // Current Location (GPS)
-            $('brokerLocateMeBtn')?.addEventListener('click', () => {
-                if (navigator.geolocation) {
-                    navigator.geolocation.getCurrentPosition((pos) => {
-                        const lat = pos.coords.latitude;
-                        const lng = pos.coords.longitude;
-                        brokerLocationMap.setView([lat, lng], 16);
-                        brokerLocationMarker.setLatLng([lat, lng]);
-                        updateCoords(lat, lng);
-                        toastr && toastr.success('Current GPS location pinned!');
-                    }, () => {
-                        toastr && toastr.warning('Could not retrieve location. Please allow browser GPS access.');
-                    });
-                } else {
-                    toastr && toastr.warning('Geolocation is not supported by your browser.');
-                }
-            });
-
-            // Manual edit sync
-            const syncInputs = () => {
-                const lat = parseFloat(latInput?.value);
-                const lng = parseFloat(lngInput?.value);
-                if (!isNaN(lat) && !isNaN(lng)) {
-                    brokerLocationMarker.setLatLng([lat, lng]);
-                    brokerLocationMap.setView([lat, lng], 15);
-                    if (badge) {
-                        badge.classList.remove('hidden');
-                        badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-                    }
-                }
-            };
-            latInput?.addEventListener('change', syncInputs);
-            lngInput?.addEventListener('change', syncInputs);
-
-        setTimeout(() => {
-            if (brokerLocationMap) brokerLocationMap.invalidateSize(true);
-        }, 150);
-        setTimeout(() => {
-            if (brokerLocationMap) brokerLocationMap.invalidateSize(true);
-        }, 400);
     }
 
     // Initialize with default or current purpose

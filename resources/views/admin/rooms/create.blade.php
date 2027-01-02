@@ -4,8 +4,6 @@
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/admin-shared.css') }}">
 <link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 #adminLocationMap {
     height: 380px !important;
@@ -15,10 +13,6 @@
     position: relative !important;
     z-index: 1 !important;
     border-radius: 16px !important;
-}
-.leaflet-container {
-    height: 100% !important;
-    width: 100% !important;
 }
 .step-circle.active {
     background-color: var(--primary, #4f46e5);
@@ -215,28 +209,68 @@
             </div>
 
             <div class="space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {{-- 1. Interactive Map Location Picker (TOP of Step 2 — auto-fills address fields below) --}}
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wide">
+                                <i class="fas fa-map-location-dot text-indigo-600 mr-1"></i> Pin Exact Location on Map
+                            </label>
+                            <p class="text-[11px] text-slate-500">Search, click map or drag pin — City, State, Country, Pincode &amp; Address auto-fill below</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="adminLocateMeBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+                                <i class="fas fa-crosshairs text-indigo-600"></i> My Location
+                            </button>
+                            <span id="adminMapPinBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hidden">
+                                <i class="fas fa-check-circle mr-1"></i> Location Pinned
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Search on Map --}}
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <input type="text" id="adminMapSearchInput" placeholder="Search area, locality, colony, landmark or city on map..." class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium">
+                            <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
+                        </div>
+                        <button type="button" id="adminMapSearchBtn" class="px-4 h-10 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                            Search Pin
+                        </button>
+                    </div>
+
+                    {{-- Map Container --}}
+                    <div id="adminLocationMap" style="height: 360px; min-height: 360px; width: 100%; display: block; position: relative; z-index: 1;" class="w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-inner"></div>
+                </div>
+
+                {{-- Hidden GPS Coordinates (auto-filled by map pin) --}}
+                <input type="hidden" name="latitude" id="adminLatitudeInput" value="{{ old('latitude') }}">
+                <input type="hidden" name="longitude" id="adminLongitudeInput" value="{{ old('longitude') }}">
+
+                {{-- 2. Full Street Address + Extra Details (Flat No., Building Name, etc.) --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Full Street Address * <span class="font-normal normal-case text-slate-400">(auto-filled — add Flat No., Building Name, etc.)</span></label>
+                    <input type="text" name="address" id="adminAddressInput" value="{{ old('address') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-medium" placeholder="Flat No / Unit, Building Name, Street & Colony">
+                </div>
+
+                {{-- 3. Auto-filled City, State, Country & Pincode --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">City *</label>
                         <input type="text" name="city" id="adminCityInput" value="{{ old('city', \App\Models\City::where('is_default', true)->value('name') ?: 'Bhopal') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-semibold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">State</label>
-                        <input type="text" name="state" value="{{ old('state', 'Madhya Pradesh') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
+                        <input type="text" name="state" id="adminStateInput" value="{{ old('state', 'Madhya Pradesh') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Country</label>
-                        <input type="text" name="country" value="{{ old('country', 'India') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
+                        <input type="text" name="country" id="adminCountryInput" value="{{ old('country', 'India') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Pincode</label>
-                        <input type="text" name="pincode" value="{{ old('pincode') }}" maxlength="12" pattern="[0-9]{6}" placeholder="6-digit pincode" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
+                        <input type="text" name="pincode" id="adminPincodeInput" value="{{ old('pincode') }}" maxlength="12" pattern="[0-9]{6}" placeholder="6-digit pincode" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm">
                     </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Full Street Address *</label>
-                    <input type="text" name="address" id="adminAddressInput" value="{{ old('address') }}" required class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-medium" placeholder="Flat No / Unit, Building Name, Street & Colony">
                 </div>
 
                 @if(\App\Models\Setting::isColoniesEnabled())
@@ -256,58 +290,18 @@
                 </div>
                 @endif
 
-                {{-- Interactive Map Location Picker --}}
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-800 uppercase tracking-wide">
-                                <i class="fas fa-map-location-dot text-indigo-600 mr-1"></i> Pin Exact Location on Map
-                            </label>
-                            <p class="text-[11px] text-slate-500">Search address, click on map or drag the marker to set GPS coordinates</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="adminLocateMeBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
-                                <i class="fas fa-crosshairs text-indigo-600"></i> My Location
-                            </button>
-                            <span id="adminMapPinBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hidden">
-                                <i class="fas fa-check-circle mr-1"></i> Pin Set
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- Search on Map --}}
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <input type="text" id="adminMapSearchInput" placeholder="Search area, locality, colony, landmark or city on map..." class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium">
-                            <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
-                        </div>
-                        <button type="button" id="adminMapSearchBtn" class="px-4 h-10 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
-                            Search Pin
-                        </button>
-                    </div>
-
-                    {{-- Map Container --}}
-                    <div id="adminLocationMap" style="height: 380px; min-height: 380px; width: 100%; display: block; position: relative; z-index: 1;" class="w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-inner"></div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Latitude (GPS)</label>
-                        <input type="number" step="any" name="latitude" id="adminLatitudeInput" value="{{ old('latitude') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-mono" placeholder="e.g. 22.7196">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Longitude (GPS)</label>
-                        <input type="number" step="any" name="longitude" id="adminLongitudeInput" value="{{ old('longitude') }}" class="w-full h-11 rounded-xl border border-slate-200 px-3.5 text-sm font-mono" placeholder="e.g. 75.8577">
-                    </div>
-                </div>
-
                 {{-- Landmarks --}}
                 <div class="pt-2">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <label class="text-xs font-bold text-slate-700 uppercase tracking-wide">Nearby Landmarks</label>
-                        <button type="button" id="addLandmarkBtn" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                            <i class="fas fa-plus mr-1"></i> Add Another
-                        </button>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="autoFetchLandmarksBtn" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer inline-flex items-center gap-1">
+                                <i class="fas fa-location-crosshairs"></i> Auto-Fetch Nearby
+                            </button>
+                            <button type="button" id="addLandmarkBtn" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                                <i class="fas fa-plus mr-1"></i> Add Another
+                            </button>
+                        </div>
                     </div>
                     <div id="landmarksContainer" class="space-y-2">
                         <div class="landmark-row flex gap-2">
@@ -682,7 +676,6 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 window.PROPERTY_CATALOG = @json($propertyTypes);
 
@@ -719,10 +712,7 @@ function showStep(step) {
     document.getElementById('publishBtn').classList.toggle('hidden', step !== TOTAL_STEPS);
 
     if (step === 2) {
-        setTimeout(initStep2Map, 50);
-        setTimeout(() => {
-            if (locationMap) locationMap.invalidateSize(true);
-        }, 250);
+        setTimeout(() => { if (typeof window.initStep2Map === 'function') window.initStep2Map(); }, 50);
     }
 
     if (step === TOTAL_STEPS) {
@@ -733,16 +723,11 @@ function showStep(step) {
 // Step validation
 function validateCurrentStep(step) {
     if (step === 1) {
-        const user = document.getElementById('adminUserSelect').value;
         const title = document.getElementById('adminTitleInput').value.trim();
         const type = document.getElementById('propertyTypeSelect').value;
-        const cat = document.getElementById('propertyCategorySelect').value;
-        const desc = document.getElementById('adminDescInput').value.trim();
 
         if (!title) { toastr.warning('Please enter a property title'); return false; }
         if (!type) { toastr.warning('Please select a property type'); return false; }
-        if (!cat) { toastr.warning('Please select a property category'); return false; }
-        if (!desc) { toastr.warning('Please write a brief property description'); return false; }
     } else if (step === 2) {
         const city = document.getElementById('adminCityInput').value.trim();
         const address = document.getElementById('adminAddressInput').value.trim();
@@ -923,6 +908,76 @@ function removeLandmark(btn) {
     }
 }
 
+document.getElementById('autoFetchLandmarksBtn')?.addEventListener('click', () => {
+    const btn = document.getElementById('autoFetchLandmarksBtn');
+    const lat = document.getElementById('adminLatitudeInput')?.value;
+    const lng = document.getElementById('adminLongitudeInput')?.value;
+    if (!lat || !lng) {
+        toastr.warning('Please pin the property location on the map first.');
+        return;
+    }
+    if (!window.ApnaGoogleMaps || typeof window.ApnaGoogleMaps.fetchNearbyLandmarks !== 'function') {
+        toastr.error('Google Maps helper is not loaded yet.');
+        return;
+    }
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+
+    const mapEl = document.getElementById('adminLocationMap');
+    const mapInstance = mapEl && mapEl.__apnaGoogleMap ? mapEl.__apnaGoogleMap.map : null;
+
+    window.ApnaGoogleMaps.fetchNearbyLandmarks(lat, lng, { mapInstance, radius: 3000, maxResults: 4 })
+        .then((items) => {
+            if (!items || !items.length) {
+                toastr.info('No famous nearby landmarks found within 3 km. You can add them manually.');
+                return;
+            }
+            const container = document.getElementById('landmarksContainer');
+            const existing = new Set(
+                Array.from(container.querySelectorAll('input[name="landmarks[]"]'))
+                    .map(i => i.value.trim().toLowerCase())
+                    .filter(Boolean)
+            );
+            let added = 0;
+            items.forEach((item) => {
+                const nameKey = item.name.toLowerCase();
+                if ([...existing].some(e => e.includes(nameKey))) return;
+
+                const emptyInput = Array.from(container.querySelectorAll('input[name="landmarks[]"]'))
+                    .find(i => !i.value.trim());
+                if (emptyInput) {
+                    emptyInput.value = item.label;
+                } else {
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="landmark-row flex gap-2">
+                            <input type="text" name="landmarks[]" class="flex-1 h-11 rounded-xl border border-slate-200 px-3.5 text-sm" placeholder="e.g. Near Metro Station / Shopping Mall">
+                            <button type="button" class="remove-landmark px-3.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100" onclick="removeLandmark(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `);
+                    const inputs = container.querySelectorAll('input[name="landmarks[]"]');
+                    inputs[inputs.length - 1].value = item.label;
+                }
+                existing.add(item.label.toLowerCase());
+                added++;
+            });
+            toastr.success(added ? `Added ${added} nearby landmark(s). You can edit or add more.` : 'All nearby landmarks are already listed.');
+        })
+        .catch((err) => {
+            if (err && err.message === 'PLACES_REQUEST_DENIED') {
+                toastr.error('Google Places API is not enabled or restricted for this key.');
+            } else {
+                toastr.warning('Could not fetch nearby landmarks right now. Please add manually.');
+            }
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+        });
+});
+
 // Admin Create Photos Manager (Append + Individual × Remove + DataTransfer Sync + Max 10)
 const photosInput = document.getElementById('roomPhotos');
 const photoPreview = document.getElementById('photoPreview');
@@ -1039,151 +1094,12 @@ function renderReview() {
     `).join('');
 }
 
-// Interactive Map Picker (Step 2)
-let locationMap = null;
-let locationMarker = null;
-
-function initStep2Map() {
-    const mapEl = document.getElementById('adminLocationMap');
-    if (!mapEl) return;
-
-    mapEl.style.height = '380px';
-    mapEl.style.minHeight = '380px';
-    mapEl.style.display = 'block';
-
-    if (typeof L === 'undefined') {
-        setTimeout(initStep2Map, 150);
-        return;
-    }
-
-    const latInput = document.getElementById('adminLatitudeInput');
-    const lngInput = document.getElementById('adminLongitudeInput');
-    const badge = document.getElementById('adminMapPinBadge');
-
-    let initialLat = parseFloat(latInput?.value) || 22.7196;
-    let initialLng = parseFloat(lngInput?.value) || 75.8577;
-    const hasExistingCoords = Boolean(latInput?.value && lngInput?.value);
-
-    if (locationMap) {
-        setTimeout(() => {
-            locationMap.invalidateSize(true);
-        }, 100);
-        return;
-    }
-
-    locationMap = L.map('adminLocationMap', {
-        attributionControl: true
-    }).setView([initialLat, initialLng], hasExistingCoords ? 15 : 12);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
-    }).addTo(locationMap);
-
-    locationMarker = L.marker([initialLat, initialLng], { draggable: true }).addTo(locationMap);
-
-    const updateCoords = (lat, lng) => {
-        if (latInput) latInput.value = lat.toFixed(7);
-        if (lngInput) lngInput.value = lng.toFixed(7);
-        if (badge) {
-            badge.classList.remove('hidden');
-            badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-        }
-    };
-
-    if (hasExistingCoords) {
-        updateCoords(initialLat, initialLng);
-    }
-
-    locationMarker.on('dragend', () => {
-        const pos = locationMarker.getLatLng();
-        updateCoords(pos.lat, pos.lng);
-    });
-
-    locationMap.on('click', (e) => {
-        locationMarker.setLatLng(e.latlng);
-        updateCoords(e.latlng.lat, e.latlng.lng);
-    });
-
-    // Search address / area on Map
-    const doSearch = () => {
-        const q = document.getElementById('adminMapSearchInput')?.value.trim();
-        if (!q) return;
-        const btn = document.getElementById('adminMapSearchBtn');
-        const orig = btn ? btn.innerHTML : '';
-        if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-        fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
-            .then(r => r.json())
-            .then(data => {
-                if (data && data.length > 0) {
-                    const lat = parseFloat(data[0].lat);
-                    const lon = parseFloat(data[0].lon);
-                    locationMap.setView([lat, lon], 15);
-                    locationMarker.setLatLng([lat, lon]);
-                    updateCoords(lat, lon);
-                    toastr.success('Location found and pinned on map!');
-                } else {
-                    toastr.warning('Location not found. Try entering city name with area.');
-                }
-            })
-            .catch(() => toastr.error('Search failed. Please click directly on the map.'))
-            .finally(() => {
-                if (btn) btn.innerHTML = orig;
-            });
-    };
-
-    document.getElementById('adminMapSearchBtn')?.addEventListener('click', doSearch);
-    document.getElementById('adminMapSearchInput')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
-    });
-
-    // Current Location (GPS)
-    document.getElementById('adminLocateMeBtn')?.addEventListener('click', () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition((pos) => {
-                const lat = pos.coords.latitude;
-                const lng = pos.coords.longitude;
-                locationMap.setView([lat, lng], 16);
-                locationMarker.setLatLng([lat, lng]);
-                updateCoords(lat, lng);
-                toastr.success('Current GPS location pinned!');
-            }, () => {
-                toastr.warning('Could not retrieve location. Please allow browser GPS access.');
-            });
-        } else {
-            toastr.warning('Geolocation is not supported by your browser.');
-        }
-    });
-
-    // Manual edit sync
-    const syncInputs = () => {
-        const lat = parseFloat(latInput?.value);
-        const lng = parseFloat(lngInput?.value);
-        if (!isNaN(lat) && !isNaN(lng)) {
-            locationMarker.setLatLng([lat, lng]);
-            locationMap.setView([lat, lng], 15);
-            if (badge) {
-                badge.classList.remove('hidden');
-                badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-            }
-        }
-    };
-    latInput?.addEventListener('change', syncInputs);
-    lngInput?.addEventListener('change', syncInputs);
-
-    setTimeout(() => {
-        if (locationMap) locationMap.invalidateSize(true);
-    }, 150);
-    setTimeout(() => {
-        if (locationMap) locationMap.invalidateSize(true);
-    }, 400);
-}
-
+// Interactive Map Picker (Step 2) — powered by admin/rooms/partials/google-map-picker.blade.php
 window.addEventListener('load', () => {
-    if (currentStep === 2) {
-        setTimeout(initStep2Map, 100);
+    if (currentStep === 2 && typeof window.initStep2Map === 'function') {
+        setTimeout(window.initStep2Map, 100);
     }
 });
 </script>
 @endpush
+@include('admin.rooms.partials.google-map-picker')

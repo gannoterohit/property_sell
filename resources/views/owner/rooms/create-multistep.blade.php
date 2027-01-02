@@ -7,7 +7,6 @@
 @section('title', $isEditMode ? 'Edit Property - Multi Step' : 'Post Property - Multi Step')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/leaflet.css') }}?v=1.9.4">
 <link rel="stylesheet" href="{{ asset('css/owner-rooms-editor-styles.css') }}?v={{ filemtime(public_path('css/owner-rooms-editor-styles.css')) }}">
 <style>
 #ownerLocationMap {
@@ -19,10 +18,6 @@
     z-index: 1 !important;
     border-radius: 12px !important;
     border: 1px solid var(--border-subtle, #e4ddd0);
-}
-.leaflet-container {
-    height: 100% !important;
-    width: 100% !important;
 }
 </style>
 @endpush
@@ -357,16 +352,60 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Pincode (Optional)</label>
-                        <input type="text" name="pincode" pattern="[0-9]{6}" placeholder="6-digit pincode"
+                        <input type="text" name="pincode" id="pincodeInput" pattern="[0-9]{6}" placeholder="6-digit pincode"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm font-semibold">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Popular Landmark / Locality</label>
-                    <input type="text" name="landmark" placeholder="e.g. Near Metro Station Gate 2, Behind Phoenix Mall"
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">Popular Landmark / Locality</label>
+                        <button type="button" id="ownerAutoFetchLandmarkBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer inline-flex items-center gap-1">
+                            <i class="fas fa-location-crosshairs"></i> Auto-Fetch Nearby
+                        </button>
+                    </div>
+                    <input type="text" name="landmark" id="ownerLandmarkInput" placeholder="e.g. Near Metro Station Gate 2, Behind Phoenix Mall"
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition text-sm">
                 </div>
+                <script>
+                document.getElementById('ownerAutoFetchLandmarkBtn')?.addEventListener('click', () => {
+                    const btn = document.getElementById('ownerAutoFetchLandmarkBtn');
+                    const lat = document.getElementById('latitude')?.value;
+                    const lng = document.getElementById('longitude')?.value;
+                    const input = document.getElementById('ownerLandmarkInput');
+                    if (!lat || !lng) {
+                        if (typeof toastr !== 'undefined') toastr.warning('Please pin the property location on the map first.');
+                        return;
+                    }
+                    if (!window.ApnaGoogleMaps || typeof window.ApnaGoogleMaps.fetchNearbyLandmarks !== 'function') return;
+                    const orig = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+                    const mapEl = document.getElementById('ownerLocationMap');
+                    const mapInstance = mapEl && mapEl.__apnaGoogleMap ? mapEl.__apnaGoogleMap.map : null;
+                    window.ApnaGoogleMaps.fetchNearbyLandmarks(lat, lng, { mapInstance, radius: 3000, maxResults: 4 })
+                        .then((items) => {
+                            if (!items || !items.length) {
+                                if (typeof toastr !== 'undefined') toastr.info('No nearby landmarks found. You can enter manually.');
+                                return;
+                            }
+                            const val = items.map(i => i.label).join(', ');
+                            if (input) input.value = val.slice(0, 250);
+                            if (typeof toastr !== 'undefined') toastr.success('Nearby landmarks auto-filled! You can edit or add more.');
+                        })
+                        .catch((err) => {
+                            if (typeof toastr !== 'undefined') {
+                                toastr.warning(err && err.message === 'PLACES_REQUEST_DENIED'
+                                    ? 'Google Places API is not enabled or restricted for this key.'
+                                    : 'Could not fetch nearby landmarks right now. Please add manually.');
+                            }
+                        })
+                        .finally(() => {
+                            btn.disabled = false;
+                            btn.innerHTML = orig;
+                        });
+                });
+                </script>
 
                 {{-- Interactive Map Location Picker --}}
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
@@ -848,7 +887,7 @@
 .step-connector.completed { background: var(--accent-gold, #D4AF6A) !important; }
 </style>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@include('partials.google-maps-loader')
 <script>
 window.PROPERTY_CATALOG = @json($propertyTypes);
 
@@ -1110,9 +1149,6 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
 
         if (step === 2) {
             setTimeout(initOwnerStep2Map, 50);
-            setTimeout(() => {
-                if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
-            }, 250);
         }
 
         if (step === TOTAL_STEPS) renderReview();
@@ -1737,133 +1773,48 @@ window.PROPERTY_CATALOG = @json($propertyTypes);
         mapEl.style.minHeight = '380px';
         mapEl.style.display = 'block';
 
-        if (typeof L === 'undefined') {
+        if (!window.ApnaGoogleMaps) {
             setTimeout(initOwnerStep2Map, 150);
             return;
         }
 
-        const latInput = $('latitude');
-        const lngInput = $('longitude');
-        const badge = $('ownerMapPinBadge');
-
-        let initialLat = parseFloat(latInput?.value) || 22.7196;
-        let initialLng = parseFloat(lngInput?.value) || 75.8577;
-        const hasExistingCoords = Boolean(latInput?.value && lngInput?.value);
-
-        if (ownerLocationMap) {
-            setTimeout(() => {
-                ownerLocationMap.invalidateSize(true);
-            }, 100);
-            return;
+        if (window.ApnaGoogleMaps) {
+            let lastOwnerLandmarkKey = '';
+            let ownerLandmarkTimer = null;
+            const latVal = $('latitude')?.value;
+            const lngVal = $('longitude')?.value;
+            if (latVal && lngVal) {
+                lastOwnerLandmarkKey = Number(latVal).toFixed(4) + ',' + Number(lngVal).toFixed(4);
+            }
+            window.ApnaGoogleMaps.initPicker({
+                mapId: 'ownerLocationMap',
+                latId: 'latitude',
+                lngId: 'longitude',
+                addressId: 'location_address',
+                cityId: 'cityInput',
+                stateId: 'stateInput',
+                countryId: 'countryInput',
+                pincodeId: 'pincodeInput',
+                searchId: 'ownerMapSearchInput',
+                searchBtnId: 'ownerMapSearchBtn',
+                locateBtnId: 'ownerLocateMeBtn',
+                badgeId: 'ownerMapPinBadge',
+                defaultLat: 22.7196,
+                defaultLng: 75.8577,
+                height: '380px',
+                onPin: function (lat, lng) {
+                    const key = Number(lat).toFixed(4) + ',' + Number(lng).toFixed(4);
+                    if (key === lastOwnerLandmarkKey) return;
+                    lastOwnerLandmarkKey = key;
+                    const btn = document.getElementById('ownerAutoFetchLandmarkBtn');
+                    if (!btn) return;
+                    if (ownerLandmarkTimer) clearTimeout(ownerLandmarkTimer);
+                    ownerLandmarkTimer = setTimeout(() => {
+                        if (!btn.disabled) btn.click();
+                    }, 450);
+                },
+            });
         }
-
-        ownerLocationMap = L.map('ownerLocationMap', {
-            attributionControl: true
-        }).setView([initialLat, initialLng], hasExistingCoords ? 15 : 12);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19
-        }).addTo(ownerLocationMap);
-
-        ownerLocationMarker = L.marker([initialLat, initialLng], { draggable: true }).addTo(ownerLocationMap);
-
-        const updateCoords = (lat, lng) => {
-            if (latInput) latInput.value = lat.toFixed(7);
-            if (lngInput) lngInput.value = lng.toFixed(7);
-            if (badge) {
-                badge.classList.remove('hidden');
-                badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-            }
-        };
-
-        if (hasExistingCoords) {
-            updateCoords(initialLat, initialLng);
-        }
-
-        ownerLocationMarker.on('dragend', () => {
-            const pos = ownerLocationMarker.getLatLng();
-            updateCoords(pos.lat, pos.lng);
-        });
-
-        ownerLocationMap.on('click', (e) => {
-            ownerLocationMarker.setLatLng(e.latlng);
-            updateCoords(e.latlng.lat, e.latlng.lng);
-        });
-
-        // Search address / area on Map
-        const doSearch = () => {
-            const q = $('ownerMapSearchInput')?.value.trim();
-            if (!q) return;
-            const btn = $('ownerMapSearchBtn');
-            const orig = btn ? btn.innerHTML : '';
-            if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`)
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.length > 0) {
-                        const lat = parseFloat(data[0].lat);
-                        const lon = parseFloat(data[0].lon);
-                        ownerLocationMap.setView([lat, lon], 15);
-                        ownerLocationMarker.setLatLng([lat, lon]);
-                        updateCoords(lat, lon);
-                        toastr && toastr.success('Location found and pinned on map!');
-                    } else {
-                        toastr && toastr.warning('Location not found. Try entering city name with area.');
-                    }
-                })
-                .catch(() => toastr && toastr.error('Search failed. Please click directly on the map.'))
-                .finally(() => {
-                    if (btn) btn.innerHTML = orig;
-                });
-        };
-
-        $('ownerMapSearchBtn')?.addEventListener('click', doSearch);
-        $('ownerMapSearchInput')?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
-        });
-
-        // Current Location (GPS)
-        $('ownerLocateMeBtn')?.addEventListener('click', () => {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition((pos) => {
-                    const lat = pos.coords.latitude;
-                    const lng = pos.coords.longitude;
-                    ownerLocationMap.setView([lat, lng], 16);
-                    ownerLocationMarker.setLatLng([lat, lng]);
-                    updateCoords(lat, lng);
-                    toastr && toastr.success('Current GPS location pinned!');
-                }, () => {
-                    toastr && toastr.warning('Could not retrieve location. Please allow browser GPS access.');
-                });
-            } else {
-                toastr && toastr.warning('Geolocation is not supported by your browser.');
-            }
-        });
-
-        // Manual edit sync
-        const syncInputs = () => {
-            const lat = parseFloat(latInput?.value);
-            const lng = parseFloat(lngInput?.value);
-            if (!isNaN(lat) && !isNaN(lng)) {
-                ownerLocationMarker.setLatLng([lat, lng]);
-                ownerLocationMap.setView([lat, lng], 15);
-                if (badge) {
-                    badge.classList.remove('hidden');
-                    badge.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Pin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-                }
-            }
-        };
-        latInput?.addEventListener('change', syncInputs);
-        lngInput?.addEventListener('change', syncInputs);
-
-        setTimeout(() => {
-            if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
-        }, 150);
-        setTimeout(() => {
-            if (ownerLocationMap) ownerLocationMap.invalidateSize(true);
-        }, 400);
     }
 
     // Dynamic Colony - City synchronization
